@@ -3,4 +3,5 @@ dist/
 *.log
 !tests/milestone-A-raw.log
 !tests/milestone-B-raw.log
+!tests/milestone-C-raw.log
 .DS_Store

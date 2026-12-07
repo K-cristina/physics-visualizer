@@ -3,37 +3,107 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PHYS-001 里程碑 A · 静态几何</title>
+    <title>PHYS-001 · 斜面 → 圆弧 → 抛体</title>
     <style>
       body {
         margin: 0;
-        padding: 24px;
+        padding: 20px;
         font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
         background: #f7f8fa;
         color: #1f2329;
       }
       h1 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
-      p { margin: 0 0 16px; font-size: 13px; color: #646a73; }
+      p { margin: 0 0 12px; font-size: 13px; color: #646a73; }
       canvas {
         background: #fff;
         border: 1px solid #dfe2e6;
         border-radius: 8px;
         display: block;
       }
-      ul { font-size: 13px; line-height: 1.7; margin-top: 16px; }
+      .panel {
+        max-width: 960px;
+        margin-top: 12px;
+        padding: 12px;
+        background: #fff;
+        border: 1px solid #dfe2e6;
+        border-radius: 8px;
+      }
+      .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+      button {
+        padding: 6px 12px;
+        border: 1px solid #c9cdd4;
+        border-radius: 6px;
+        background: #fff;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      button:hover { background: #f2f3f5; }
+      select { font-size: 13px; padding: 5px; }
+      label { font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+      .timeline-wrap { position: relative; padding: 16px 0 4px; }
+      input[type="range"] { width: 100%; }
+      .markers { position: absolute; top: 2px; left: 0; right: 0; height: 14px; }
+      .marker {
+        position: absolute;
+        width: 2px;
+        height: 12px;
+        background: #f53f3f;
+        cursor: pointer;
+      }
+      .marker::after {
+        content: attr(data-label);
+        position: absolute;
+        top: -2px;
+        left: 4px;
+        font-size: 11px;
+        color: #646a73;
+        white-space: nowrap;
+      }
+      .readout {
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        line-height: 1.7;
+        background: #f7f8fa;
+        border-radius: 6px;
+        padding: 8px 12px;
+      }
+      .readout b { color: #3370ff; font-weight: 600; }
       code { font-family: ui-monospace, monospace; }
     </style>
   </head>
   <body>
-    <h1>里程碑 A · 静态几何</h1>
-    <p>斜面 → 圆弧 → 圆心 → 坐标系 → 物体初始位置（无物理计算）</p>
+    <h1>PHYS-001 · 斜面 → 圆弧 → 抛体</h1>
+    <p>物理计算由求解器完成，动画只回放帧数据。可暂停在脱离瞬间核对位置、速度与受力。</p>
     <canvas id="scene" width="960" height="560"></canvas>
-    <ul>
-      <li><code>P0 = (0, 0)</code>　斜面末端 = 圆弧入口</li>
-      <li><code>Pi = (-3.464, 2)</code>　物体初始位置</li>
-      <li><code>C = (1, 1.732)</code>　内部使用 √3 保证连接点精确为 (0, 0)</li>
-      <li><code>R = 2 m</code>　<code>θ0 = -120°</code>　<code>L = 4 m</code>　<code>α = 30°</code></li>
-    </ul>
+
+    <div class="panel">
+      <div class="row">
+        <button id="toggle">播放</button>
+        <button id="reset">重置</button>
+        <button id="stepBack">上一帧</button>
+        <button id="stepForward">下一帧</button>
+        <select id="speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+        </select>
+        <button id="seekEnter">入弧事件</button>
+        <button id="seekDetach">脱离事件</button>
+        <button id="seekLanding">落地事件</button>
+      </div>
+      <div class="timeline-wrap">
+        <div class="markers" id="markers"></div>
+        <input type="range" id="timeline" min="0" max="1" step="0.001" value="0" />
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="layerTrail" checked />轨迹</label>
+        <label><input type="checkbox" id="layerVelocity" checked />速度 v</label>
+        <label><input type="checkbox" id="layerAcceleration" checked />加速度 a</label>
+        <label><input type="checkbox" id="layerForces" checked />受力 mg / N</label>
+      </div>
+      <div class="readout" id="readout"></div>
+    </div>
+
     <script type="module" src="./dist/main.js"></script>
   </body>
 </html>
