@@ -1,5 +1,6 @@
 import type { SimulationEvent, SimulationResult } from "../physics/types.js";
 import { frameAt, frameIndexAt, type RenderState } from "./frameInterpolation.js";
+import { DEFAULT_RENDER_CONFIG } from "./renderConfig.js";
 
 export interface PlaybackSnapshot {
   time: number;
@@ -14,9 +15,14 @@ export class PlaybackController {
   private playing = false;
   private speed = 1;
   private readonly dt: number;
+  private readonly allowedSpeeds: number[];
 
-  constructor(private readonly result: SimulationResult) {
+  constructor(
+    private readonly result: SimulationResult,
+    allowedSpeeds: number[] = DEFAULT_RENDER_CONFIG.allowedSpeeds,
+  ) {
     this.dt = result.meta.dt;
+    this.allowedSpeeds = [...allowedSpeeds];
   }
 
   get duration(): number {
@@ -64,8 +70,8 @@ export class PlaybackController {
   }
 
   setSpeed(speed: number): void {
-    if (![0.5, 1, 2].includes(speed)) {
-      throw new Error("播放速度只能是 0.5、1 或 2");
+    if (!this.allowedSpeeds.includes(speed)) {
+      throw new Error(`播放速度只能是 ${this.allowedSpeeds.join("、")}`);
     }
     this.speed = speed;
   }

@@ -2,6 +2,7 @@ import type { Vector2 } from "../scene/types.js";
 import type { SimulationResult } from "../physics/types.js";
 import type { ViewTransform } from "../scene/types.js";
 import type { RenderState } from "./frameInterpolation.js";
+import { DEFAULT_RENDER_CONFIG, type ArrowStyle, type RenderConfig } from "./renderConfig.js";
 
 export interface LayerOptions {
   trail: boolean;
@@ -25,31 +26,25 @@ export const DEFAULT_LAYERS: LayerOptions = {
   forces: true,
 };
 
-const VELOCITY_SCALE = 12;
-const ACCELERATION_SCALE = 8;
-const FORCE_SCALE = 4;
-const MAX_ARROW_PX = 140;
-
 function makeArrow(
   origin: Vector2,
   vector: Vector2,
-  scale: number,
-  color: string,
-  label: string,
+  style: ArrowStyle,
+  maxArrowPx: number,
 ): ArrowSpec | null {
   const magnitude = Math.hypot(vector.x, vector.y);
   if (magnitude < 1e-12) return null;
 
-  const rawLength = magnitude * scale;
-  const factor = Math.min(1, MAX_ARROW_PX / rawLength);
+  const rawLength = magnitude * style.scale;
+  const factor = Math.min(1, maxArrowPx / rawLength);
   return {
     from: { ...origin },
     to: {
-      x: origin.x + vector.x * scale * factor,
-      y: origin.y - vector.y * scale * factor,
+      x: origin.x + vector.x * style.scale * factor,
+      y: origin.y - vector.y * style.scale * factor,
     },
-    color,
-    label,
+    color: style.color,
+    label: style.label,
     magnitude,
   };
 }
@@ -58,17 +53,18 @@ export function buildArrows(
   view: ViewTransform,
   frame: RenderState,
   layers: LayerOptions,
+  config: RenderConfig = DEFAULT_RENDER_CONFIG,
 ): ArrowSpec[] {
   const origin = view.toScreen(frame.position);
   const arrows: ArrowSpec[] = [];
+  const styles = config.arrowStyles;
 
   if (layers.velocity) {
     const arrow = makeArrow(
       origin,
       frame.velocity,
-      VELOCITY_SCALE,
-      "#3370ff",
-      "v",
+      styles.velocity,
+      config.maxArrowPx,
     );
     if (arrow) arrows.push(arrow);
   }
@@ -77,9 +73,8 @@ export function buildArrows(
     const arrow = makeArrow(
       origin,
       frame.acceleration,
-      ACCELERATION_SCALE,
-      "#ff8800",
-      "a",
+      styles.acceleration,
+      config.maxArrowPx,
     );
     if (arrow) arrows.push(arrow);
   }
@@ -88,9 +83,8 @@ export function buildArrows(
     const gravity = makeArrow(
       origin,
       frame.forces.gravity,
-      FORCE_SCALE,
-      "#f53f3f",
-      "mg",
+      styles.gravity,
+      config.maxArrowPx,
     );
     if (gravity) arrows.push(gravity);
 
@@ -98,9 +92,8 @@ export function buildArrows(
       const normal = makeArrow(
         origin,
         frame.forces.normal,
-        FORCE_SCALE,
-        "#00b42a",
-        "N",
+        styles.normal,
+        config.maxArrowPx,
       );
       if (normal) arrows.push(normal);
     }
@@ -109,9 +102,8 @@ export function buildArrows(
       const friction = makeArrow(
         origin,
         frame.forces.friction,
-        FORCE_SCALE,
-        "#86909c",
-        "f",
+        styles.friction,
+        config.maxArrowPx,
       );
       if (friction) arrows.push(friction);
     }
@@ -170,6 +162,7 @@ export function drawDynamicScene(
   frame: RenderState,
   frameIndex: number,
   layers: LayerOptions,
+  config: RenderConfig = DEFAULT_RENDER_CONFIG,
 ): void {
   if (layers.trail) {
     const trail = buildTrail(view, result, frameIndex);
@@ -179,7 +172,7 @@ export function drawDynamicScene(
       for (let i = 1; i < trail.length; i += 1) {
         ctx.lineTo(trail[i].x, trail[i].y);
       }
-      ctx.strokeStyle = "#94a3b8";
+      ctx.strokeStyle = config.colors.trail;
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -188,10 +181,10 @@ export function drawDynamicScene(
   const object = view.toScreen(frame.position);
   ctx.beginPath();
   ctx.arc(object.x, object.y, 8, 0, Math.PI * 2);
-  ctx.fillStyle = "#3370ff";
+  ctx.fillStyle = config.colors.object;
   ctx.fill();
 
-  for (const arrow of buildArrows(view, frame, layers)) {
+  for (const arrow of buildArrows(view, frame, layers, config)) {
     drawArrow(ctx, arrow);
   }
 }

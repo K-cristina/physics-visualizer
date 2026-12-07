@@ -1,0 +1,216 @@
+import type { PhysicsScene } from "../scene/types.js";
+
+export interface ModelVec2 {
+  x: number;
+  y: number;
+}
+
+export type ModelUnitSystem = "SI";
+
+export interface ModelFrame {
+  id: "world-xy-y-up";
+  origin: ModelVec2;
+  basis: { x: ModelVec2; y: ModelVec2 };
+  gravityDirection: ModelVec2;
+  units: {
+    length: "m";
+    mass: "kg";
+    time: "s";
+    angle: "rad";
+    force: "N";
+    energy: "J";
+  };
+  anchorReason: string;
+  ambiguous: boolean;
+  candidates?: ModelFrame[];
+}
+
+export interface ModelBody {
+  id: string;
+  mass: number;
+  position: ModelVec2;
+  velocity: ModelVec2;
+  acceleration: ModelVec2;
+}
+
+export interface ModelPhysicsState {
+  time: number;
+  body: ModelBody;
+  stageId: string;
+  q: Record<string, number>;
+  activeConstraints: string[];
+  forces: Record<string, ModelVec2>;
+  scalars: Record<string, number>;
+}
+
+export type ModelGeometryDef =
+  | {
+      kind: "line";
+      id: string;
+      from: ModelVec2;
+      to: ModelVec2;
+      tangent: ModelVec2;
+      normal: ModelVec2;
+    }
+  | {
+      kind: "circle";
+      id: string;
+      center: ModelVec2;
+      radius: number;
+      startAngle: number;
+      endAngle?: number;
+      direction: 1 | -1;
+    }
+  | {
+      kind: "ground";
+      id: string;
+      y: number;
+    };
+
+export interface ModelForceDef {
+  id: string;
+  kind: "gravity" | "normal" | "friction" | "spring" | "tension" | "drag";
+  dependsOn: string[];
+  coefficient?: number;
+  description?: string;
+}
+
+export interface ModelConstraintDef {
+  id: string;
+  kind: "line" | "circle" | "ground" | "implicit";
+  side: "unilateral-inner" | "unilateral-outer" | "bilateral";
+  geometryId: string;
+  description?: string;
+}
+
+export interface ModelStageDef {
+  id: string;
+  motionId: string;
+  forceIds: string[];
+  constraintIds: string[];
+  eventIds: string[];
+}
+
+export interface ModelEventDef {
+  id: string;
+  type: string;
+  priority: number;
+  fromStages: string[];
+  description?: string;
+}
+
+export interface ModelSceneConfig {
+  id: string;
+  units: ModelUnitSystem;
+  frame: ModelFrame;
+  environment: { gravity: number; airResistance: boolean; groundY: number };
+  bodies: ModelBody[];
+  geometry: ModelGeometryDef[];
+  forces: ModelForceDef[];
+  constraints: ModelConstraintDef[];
+  initial: {
+    stageId: string;
+    body: ModelBody;
+    q: Record<string, number>;
+    activeConstraints: string[];
+  };
+  stageGraph: ModelStageDef[];
+  events: ModelEventDef[];
+  legacyScene?: PhysicsScene;
+}
+
+export interface ModelPreviousContext {
+  state: ModelPhysicsState;
+  q: Record<string, number>;
+}
+
+export interface ModelContext {
+  time: number;
+  state: ModelPhysicsState;
+  scene: ModelSceneConfig;
+  q: Record<string, number>;
+  geometry: Record<string, ModelGeometryDef>;
+  previous?: ModelPreviousContext;
+}
+
+export interface ModelStepResult {
+  q: Record<string, number>;
+  state: ModelPhysicsState;
+}
+
+export interface ModelForceModel {
+  id: string;
+  kind: ModelForceDef["kind"];
+  dependsOn: string[];
+  evaluate(ctx: ModelContext): ModelVec2;
+  potentialEnergy?(ctx: ModelContext): number;
+}
+
+export interface ModelConstraintModel {
+  id: string;
+  kind: ModelConstraintDef["kind"];
+  side: ModelConstraintDef["side"];
+  toWorld(q: Record<string, number>, ctx: ModelContext): ModelVec2;
+  tangentAt(q: Record<string, number>, ctx: ModelContext): ModelVec2;
+  normalAt(q: Record<string, number>, ctx: ModelContext): ModelVec2;
+  reaction(ctx: ModelContext): ModelVec2;
+  residual(ctx: ModelContext): number;
+  isWithinDomain(point: ModelVec2, ctx: ModelContext): boolean;
+}
+
+export interface ModelMotionModel {
+  id: string;
+  coords: string[];
+  initialize(state: ModelPhysicsState, scene: ModelSceneConfig): Record<string, number>;
+  derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number>;
+  integrate(q: Record<string, number>, ctx: ModelContext, h: number): ModelStepResult;
+  toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState;
+}
+
+export interface ModelEventProbe {
+  integrate(h: number): ModelStepResult;
+  hasEvent(result: ModelStepResult): boolean;
+}
+
+export interface ModelStatePatch {
+  position?: ModelVec2;
+  velocity?: ModelVec2;
+  activeConstraints?: { activate?: string[]; deactivate?: string[] };
+  stageId?: string;
+  scalars?: Record<string, number>;
+  forces?: Record<string, ModelVec2>;
+  terminate?: boolean;
+}
+
+export interface ModelEventModel {
+  id: string;
+  type: string;
+  priority: number;
+  fromStages: string[];
+  guard(ctx: ModelContext): boolean;
+  condition(ctx: ModelContext): boolean;
+  locate(probe: ModelEventProbe, h: number, iterations?: number): number;
+  action(ctx: ModelContext): ModelStatePatch;
+  estimateTime?(ctx: ModelContext): number;
+}
+
+export interface ModelSimulationEvent {
+  id: string;
+  type: string;
+  time: number;
+  position: ModelVec2;
+  velocity: ModelVec2;
+  previousStage: string;
+  nextStage: string;
+}
+
+export interface ModelSimulationResult {
+  frames: ModelPhysicsState[];
+  events: ModelSimulationEvent[];
+  meta: {
+    dt: number;
+    duration: number;
+    solver: string;
+    tolerance: Record<string, number>;
+  };
+}

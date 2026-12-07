@@ -1,0 +1,289 @@
+import type { PhysicsScene } from "../scene/types.js";
+import type {
+  EventType,
+  SimulationOptions,
+  SimulationResult,
+  StageName,
+} from "../physics/types.js";
+import {
+  legacySceneToModelConfig,
+  legacyStateToModelState,
+  modelStateToLegacyState,
+} from "./adapters.js";
+import { buildEvent, createEventProbe, estimateEventTime, eventShouldTrigger, locateEventTime } from "./eventSystem.js";
+import { createEventRegistry } from "./events.js";
+import { createMotionRegistry } from "./motions.js";
+import { circleResidual } from "./constraints.js";
+import { circularNormalScalar } from "./forces.js";
+import type {
+  ModelContext,
+  ModelEventModel,
+  ModelGeometryDef,
+  ModelPhysicsState,
+  ModelSceneConfig,
+  ModelSimulationEvent,
+  ModelSimulationResult,
+  ModelStatePatch,
+} from "./types.js";
+
+const SOLVER_NAME = "RK4 + bisection + recontact";
+const TERMINAL_STAGES = new Set(["landed", "settled"]);
+
+function cloneState(state: ModelPhysicsState): ModelPhysicsState {
+  return {
+    time: state.time,
+    body: {
+      ...state.body,
+      position: { ...state.body.position },
+      velocity: { ...state.body.velocity },
+      acceleration: { ...state.body.acceleration },
+    },
+    stageId: state.stageId,
+    q: { ...state.q },
+    activeConstraints: [...state.activeConstraints],
+    forces: Object.fromEntries(
+      Object.entries(state.forces).map(([key, value]) => [key, { ...value }]),
+    ),
+    scalars: { ...state.scalars },
+  };
+}
+
+function applyPatch(
+  state: ModelPhysicsState,
+  patch: ModelStatePatch,
+): ModelPhysicsState {
+  const next = cloneState(state);
+  if (patch.position) next.body.position = { ...patch.position };
+  if (patch.velocity) next.body.velocity = { ...patch.velocity };
+  if (patch.stageId) next.stageId = patch.stageId;
+  if (patch.scalars) next.scalars = { ...next.scalars, ...patch.scalars };
+  if (patch.forces) {
+    next.forces = { ...next.forces, ...patch.forces };
+  }
+  if (patch.activeConstraints) {
+    for (const id of patch.activeConstraints.deactivate ?? []) {
+      next.activeConstraints = next.activeConstraints.filter((item) => item !== id);
+    }
+    for (const id of patch.activeConstraints.activate ?? []) {
+      if (!next.activeConstraints.includes(id)) next.activeConstraints.push(id);
+    }
+  }
+  return next;
+}
+
+function makeContext(
+  state: ModelPhysicsState,
+  scene: ModelSceneConfig,
+  geometry: Record<string, ModelGeometryDef>,
+  previous?: { state: ModelPhysicsState; q: Record<string, number> },
+): ModelContext {
+  return {
+    time: state.time,
+    state,
+    scene,
+    q: state.q,
+    geometry,
+    previous,
+  };
+}
+
+function initialModelState(scene: ModelSceneConfig): ModelPhysicsState {
+  const body = scene.initial.body;
+  const line = scene.geometry.find((g) => g.kind === "line");
+  if (!line || line.kind !== "line") throw new Error("场景缺少斜面几何");
+
+  const speed =
+    body.velocity.x * line.tangent.x + body.velocity.y * line.tangent.y;
+  const mass = body.mass;
+  const gravity = scene.environment.gravity;
+  const normalMagnitude = mass * gravity * line.tangent.x;
+
+  return {
+    time: 0,
+    body: {
+      ...body,
+      position: { ...body.position },
+      velocity: { ...body.velocity },
+      acceleration: { x: 0, y: 0 },
+    },
+    stageId: scene.initial.stageId,
+    q: { ...scene.initial.q, v: speed },
+    activeConstraints: [...scene.initial.activeConstraints],
+    forces: {
+      gravity: { x: 0, y: -mass * gravity },
+      normal: {
+        x: line.normal.x * normalMagnitude,
+        y: line.normal.y * normalMagnitude,
+      },
+      friction: { x: 0, y: 0 },
+    },
+    scalars: {},
+  };
+}
+
+function prioritize(events: ModelEventModel[]): ModelEventModel {
+  return events.reduce((best, event) =>
+    event.priority > best.priority ? event : best,
+  );
+}
+
+export function runModelSimulation(
+  scene: PhysicsScene,
+  options: SimulationOptions = {},
+): ModelSimulationResult {
+  const dt = options.dt ?? 0.001;
+  const maxDuration = options.maxDuration ?? 20;
+  const config = legacySceneToModelConfig(scene);
+  const geometry = Object.fromEntries(
+    config.geometry.map((item) => [item.id, item]),
+  ) as Record<string, (typeof config.geometry)[number]>;
+  const motions = createMotionRegistry(config);
+  const events = createEventRegistry();
+
+  let state = initialModelState(config);
+  const frames: ModelPhysicsState[] = [cloneState(state)];
+  const modelEvents: ModelSimulationEvent[] = [];
+  let t = 0;
+  let iterations = 0;
+
+  while (
+    t < maxDuration &&
+    !TERMINAL_STAGES.has(state.stageId)
+  ) {
+    iterations += 1;
+    if (iterations > 1_000_000) {
+      throw new Error("模拟迭代次数超限，请检查场景参数");
+    }
+
+    const motion = motions.forStage(state.stageId);
+    const ctx = makeContext(state, config, geometry);
+    const stageEvents = events.forStage(state.stageId);
+    const safeTime = stageEvents.reduce(
+      (value, event) => Math.min(value, estimateEventTime(event, ctx)),
+      Number.POSITIVE_INFINITY,
+    );
+    const h = Math.max(0, Math.min(dt, safeTime));
+    if (!Number.isFinite(h)) throw new Error("事件时间为无穷大，无法推进");
+
+    const previous = { state: cloneState(state), q: { ...state.q } };
+    const candidate = motion.integrate(state.q, ctx, h);
+    const candidateCtx = makeContext(candidate.state, config, geometry, previous);
+    const detected = stageEvents.filter((event) =>
+      eventShouldTrigger(event, candidateCtx),
+    );
+
+    if (detected.length === 0) {
+      state = cloneState({ ...candidate.state, time: t + h });
+      frames.push(cloneState(state));
+      t += h;
+      continue;
+    }
+
+    const event = prioritize(detected);
+    let eventStep = h;
+    if (
+      event.type === "DETACH_TRACK" ||
+      event.type === "RECONTACT_TRACK"
+    ) {
+      const probe = createEventProbe(
+        (step) => motion.integrate(state.q, ctx, step),
+        (result) => {
+          const resultCtx = makeContext(result.state, config, geometry, previous);
+          if (event.type === "DETACH_TRACK") {
+            return (
+              (result.q.N ?? 0) <= 0 && circularNormalScalar(resultCtx) <= 0
+            );
+          }
+          const circle = geometry["geometry.circularTrack"];
+          if (!circle || circle.kind !== "circle") {
+            throw new Error("缺少圆弧几何，无法定位撞回事件");
+          }
+          return (
+            circleResidual(result.state.body.position, circle.center, circle.radius) >= 0
+          );
+        },
+      );
+      eventStep = locateEventTime(probe, h);
+    }
+
+    const at = motion.integrate(state.q, ctx, eventStep);
+    const atCtx = makeContext(at.state, config, geometry, previous);
+    const patch = event.action(atCtx);
+    let eventState = applyPatch(at.state, patch);
+    let nextQ = at.q;
+
+    if (
+      event.type === "ENTER_CIRCULAR_TRACK" ||
+      event.type === "DETACH_TRACK" ||
+      event.type === "RECONTACT_TRACK"
+    ) {
+      const nextMotion = motions.forStage(eventState.stageId);
+      const transitionQ = nextMotion.initialize(eventState, config);
+      const nextCtx = makeContext(eventState, config, geometry);
+      const rebuilt = nextMotion.integrate(transitionQ, nextCtx, 0).state;
+      eventState = {
+        ...rebuilt,
+        time: t + eventStep,
+        stageId: eventState.stageId,
+      };
+      if (event.type === "DETACH_TRACK") {
+        eventState.forces = {
+          ...eventState.forces,
+          normal: { x: 0, y: 0 },
+        };
+      }
+      nextQ = nextMotion.initialize(eventState, config);
+    }
+
+    eventState = cloneState({ ...eventState, time: t + eventStep });
+    frames.push(cloneState(eventState));
+    modelEvents.push(buildEvent(event, state, eventState, modelEvents.length));
+    t += eventStep;
+    state = eventState;
+    state.q = nextQ;
+
+    if (patch.terminate || TERMINAL_STAGES.has(state.stageId)) break;
+  }
+
+  if (!TERMINAL_STAGES.has(state.stageId)) {
+    throw new Error(`模拟在 ${maxDuration}s 内未结束`);
+  }
+
+  return {
+    frames,
+    events: modelEvents,
+    meta: {
+      dt,
+      duration: t,
+      solver: SOLVER_NAME,
+      tolerance: { frameTime: 1e-12, eventDomain: 1e-9 },
+    },
+  };
+}
+
+function toLegacyResult(result: ModelSimulationResult): SimulationResult {
+  return {
+    frames: result.frames.map(modelStateToLegacyState),
+    events: result.events.map((event) => ({
+      id: event.id,
+      type: event.type as EventType,
+      time: event.time,
+      position: { ...event.position },
+      velocity: { ...event.velocity },
+      previousStage: event.previousStage as StageName,
+      nextStage: event.nextStage as StageName,
+    })),
+    meta: {
+      dt: result.meta.dt,
+      duration: result.meta.duration,
+      solver: result.meta.solver,
+    },
+  };
+}
+
+export function simulateModel(
+  scene: PhysicsScene,
+  options: SimulationOptions = {},
+): SimulationResult {
+  return toLegacyResult(runModelSimulation(scene, options));
+}

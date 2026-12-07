@@ -6,6 +6,7 @@ import type {
   StepResult,
 } from "../types.js";
 import { vec } from "../integrator.js";
+import { circleResidual } from "../../model/constraints.js";
 
 export function landingTime(scene: PhysicsScene, vars: ProjectileVars): number {
   const { gravity, environment } = scene;
@@ -33,7 +34,7 @@ export function radialDelta(
 ): number {
   const point = projectilePosition(scene, vars, t);
   const { center, radius } = scene.circularTrack;
-  return Math.hypot(point.x - center.x, point.y - center.y) - radius;
+  return circleResidual(point, center, radius);
 }
 
 export function projectileTheta(

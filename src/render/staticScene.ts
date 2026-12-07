@@ -1,4 +1,5 @@
 import type { PhysicsScene, StaticDrawPlan, Vector2, ViewTransform } from "../scene/types.js";
+import { DEFAULT_RENDER_CONFIG, type RenderConfig } from "./renderConfig.js";
 
 interface CanvasSize {
   width: number;
@@ -71,6 +72,7 @@ export function buildStaticDrawPlan(
   scene: PhysicsScene,
   canvas: CanvasSize,
   padding = 48,
+  config: RenderConfig = DEFAULT_RENDER_CONFIG,
 ): StaticDrawPlan {
   const view = buildViewTransform(scene, canvas, padding);
   const { derived, circularTrack, environment } = scene;
@@ -100,9 +102,18 @@ export function buildStaticDrawPlan(
       yEnd: toScreen({ x: 0, y: 1 }),
     },
     labels: [
-      { point: toScreen(derived.inclineStart), text: "Pi (-3.464, 2)" },
-      { point: toScreen(derived.inclineEnd), text: "P0 (0, 0)" },
-      { point: toScreen(circularTrack.center), text: "C (1, 1.732)" },
+      {
+        point: toScreen(derived.inclineStart),
+        text: config.labels.initial(derived.inclineStart),
+      },
+      {
+        point: toScreen(derived.inclineEnd),
+        text: config.labels.entry(derived.inclineEnd),
+      },
+      {
+        point: toScreen(circularTrack.center),
+        text: config.labels.center(circularTrack.center),
+      },
     ],
   };
 }
