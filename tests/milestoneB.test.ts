@@ -3,13 +3,17 @@ import test from "node:test";
 import { buildScene, deg2rad } from "../src/scene/sceneConfig.js";
 import type { PhysicsScene, Vector2 } from "../src/scene/types.js";
 import { add, length, scale } from "../src/physics/integrator.js";
+import { initialState, simulate } from "../src/physics/simulator.js";
+import {
+  legacySceneToModelConfig,
+  legacyStateToModelState,
+} from "../src/model/adapters.js";
+import { circularNormalForce } from "../src/model/forces.js";
 import {
   inclineAcceleration,
-  initializeIncline,
-  integrateIncline,
-} from "../src/physics/stages/incline.js";
-import { normalForce } from "../src/physics/stages/circular.js";
-import { initialState, simulate } from "../src/physics/simulator.js";
+  inclineMotionModel,
+} from "../src/model/motions.js";
+import type { ModelContext, ModelPhysicsState } from "../src/model/types.js";
 import type {
   EventType,
   PhysicsState,
@@ -19,6 +23,19 @@ import type {
 
 const scene = buildScene();
 const result = simulate(scene, { dt: 0.001 });
+const modelConfig = legacySceneToModelConfig(scene);
+
+function modelContext(state: ModelPhysicsState): ModelContext {
+  return {
+    time: state.time,
+    state,
+    scene: modelConfig,
+    q: state.q,
+    geometry: Object.fromEntries(
+      modelConfig.geometry.map((item) => [item.id, item]),
+    ) as ModelContext["geometry"],
+  };
+}
 
 const g = 9.8;
 const R = 2;
@@ -76,31 +93,36 @@ function energy(state: PhysicsState): number {
 }
 
 test("B1 斜面运动与解析解一致", () => {
-  let state = initialState(scene);
-  let vars = initializeIncline(scene, state);
+  let state = legacyStateToModelState(
+    initialState(scene),
+    undefined,
+    scene.object.id,
+    scene.object.mass,
+  );
+  let q = inclineMotionModel.initialize(state, modelConfig);
   const duration = 0.5;
   const h = 0.001;
   const steps = Math.round(duration / h);
-  const a = inclineAcceleration(scene);
+  const a = inclineAcceleration(modelConfig);
 
   for (let i = 0; i < steps; i += 1) {
-    const next = integrateIncline(scene, vars, state, h);
+    const next = inclineMotionModel.integrate(q, modelContext(state), h);
     state = { ...next.state, time: (i + 1) * h };
-    vars = next.vars as typeof vars;
+    q = next.q;
   }
 
   const expectedS = 0.5 * a * duration * duration;
   const expectedV = a * duration;
-  close(vars.s, expectedS, 1e-9, "斜面位移");
-  close(vars.v, expectedV, 1e-9, "斜面速度");
+  close(q.s, expectedS, 1e-9, "斜面位移");
+  close(q.v, expectedV, 1e-9, "斜面速度");
   closePoint(
-    state.position,
+    state.body.position,
     add(scene.derived.inclineStart, scale(scene.derived.entryTangent, expectedS)),
     1e-9,
     "斜面位置",
   );
   console.log(
-    `  [B1] a = ${a.toFixed(9)} m/s², t = ${duration}s → s = ${vars.s.toFixed(9)} m, v = ${vars.v.toFixed(9)} m/s`,
+    `  [B1] a = ${a.toFixed(9)} m/s², t = ${duration}s → s = ${q.s.toFixed(9)} m, v = ${q.v.toFixed(9)} m/s`,
   );
 });
 
@@ -149,7 +171,11 @@ test("B4 支持力与径向动力学一致", () => {
   for (const frame of result.frames) {
     if (frame.stage !== "circular" || !frame.forces.normal) continue;
     const theta = thetaFromPosition(frame.position);
-    const expectedN = normalForce(scene, length(frame.velocity), theta);
+    const expectedN = circularNormalForce(
+      modelConfig,
+      length(frame.velocity),
+      theta,
+    );
     const inward = { x: -Math.cos(theta), y: -Math.sin(theta) };
     const expectedVector = scale(inward, expectedN);
     maxError = Math.max(

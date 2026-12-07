@@ -2,11 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildScene } from "../src/scene/sceneConfig.js";
 import { initialState } from "../src/physics/simulator.js";
-import {
-  initializeProjectile,
-  projectilePosition,
-  radialDelta,
-} from "../src/physics/stages/projectile.js";
 import type { PhysicsState } from "../src/physics/types.js";
 import {
   legacySceneToModelConfig,
@@ -18,26 +13,26 @@ import {
   createConstraintRegistry,
   lineConstraintModel,
 } from "../src/model/constraints.js";
-import type { ModelContext, ModelVec2 } from "../src/model/types.js";
+import { projectileMotionModel } from "../src/model/motions.js";
+import type {
+  ModelContext,
+  ModelPhysicsState,
+  ModelSceneConfig,
+  ModelVec2,
+} from "../src/model/types.js";
 
 function contextFrom(
-  scene: ReturnType<typeof buildScene>,
-  legacyState: PhysicsState,
-  vars: never,
+  config: ModelSceneConfig,
+  state: ModelPhysicsState,
 ): ModelContext {
-  const config = legacySceneToModelConfig(scene);
-  const state = legacyStateToModelState(
-    legacyState,
-    vars,
-    scene.object.id,
-    scene.object.mass,
-  );
   return {
     time: state.time,
     state,
     scene: config,
     q: state.q,
-    geometry: Object.fromEntries(config.geometry.map((g) => [g.id, g])),
+    geometry: Object.fromEntries(
+      config.geometry.map((item) => [item.id, item]),
+    ) as ModelContext["geometry"],
   };
 }
 
@@ -55,11 +50,17 @@ function close(actual: number, expected: number, epsilon: number, label: string)
   assert.ok(Math.abs(actual - expected) <= epsilon, `${label} 偏差 ${Math.abs(actual - expected)}`);
 }
 
-test("E5-1 直线约束与旧几何派生一致", () => {
+test("E5-1 直线约束与场景几何派生一致", () => {
   const scene = buildScene();
-  const vars = { s: 1, v: 0 } as never;
-  const ctx = contextFrom(scene, initialState(scene), vars);
-  const registry = createConstraintRegistry(legacySceneToModelConfig(scene).constraints);
+  const config = legacySceneToModelConfig(scene);
+  const state = legacyStateToModelState(
+    initialState(scene),
+    { s: 1, v: 0 },
+    scene.object.id,
+    scene.object.mass,
+  );
+  const ctx = contextFrom(config, state);
+  const registry = createConstraintRegistry(config.constraints);
 
   const world = registry.toWorld("constraint.incline", { s: 1 }, ctx);
   const expected = {
@@ -81,10 +82,16 @@ test("E5-1 直线约束与旧几何派生一致", () => {
 
 test("E5-2 圆弧约束与圆方程一致", () => {
   const scene = buildScene();
+  const config = legacySceneToModelConfig(scene);
   const theta = -Math.PI / 4;
-  const vars = { theta, v: 2, dir: 1, N: 10 } as never;
-  const ctx = contextFrom(scene, initialState(scene), vars);
-  const registry = createConstraintRegistry(legacySceneToModelConfig(scene).constraints);
+  const state = legacyStateToModelState(
+    initialState(scene),
+    { theta, v: 2, dir: 1, N: 10 },
+    scene.object.id,
+    scene.object.mass,
+  );
+  const ctx = contextFrom(config, state);
+  const registry = createConstraintRegistry(config.constraints);
 
   const world = registry.toWorld("constraint.circular", { theta }, ctx);
   const { center, radius } = scene.circularTrack;
@@ -112,8 +119,9 @@ test("E5-2 圆弧约束与圆方程一致", () => {
   console.log(`  [E5-2] θ=${theta.toFixed(6)} rad, P=(${world.x.toFixed(6)}, ${world.y.toFixed(6)})`);
 });
 
-test("E5-3 radialDelta 公式已由模型层提供", () => {
+test("E5-3 抛体运动位置由模型层圆残差一致描述", () => {
   const scene = buildScene();
+  const config = legacySceneToModelConfig(scene);
   const legacyState: PhysicsState = {
     time: 0,
     position: { x: 2.9, y: 1.2 },
@@ -122,28 +130,31 @@ test("E5-3 radialDelta 公式已由模型层提供", () => {
     stage: "projectile",
     forces: { gravity: { x: 0, y: -scene.object.mass * scene.gravity } },
   };
-  const vars = initializeProjectile(legacyState);
+  const initial = legacyStateToModelState(
+    legacyState,
+    undefined,
+    scene.object.id,
+    scene.object.mass,
+  );
+  const q = projectileMotionModel.initialize(initial, config);
+  const initialCtx = contextFrom(config, initial);
 
   for (const t of [0, 0.1, 0.5]) {
-    const legacy = radialDelta(scene, vars, t);
-    const point = projectilePosition(scene, vars, t);
+    const result = projectileMotionModel.integrate(q, initialCtx, t);
+    const point = result.state.body.position;
     const direct = circleResidual(
       point,
       scene.circularTrack.center,
       scene.circularTrack.radius,
     );
-    close(legacy, direct, 1e-15, `radialDelta t=${t}`);
+    const pointCtx = contextFrom(config, result.state);
+    close(
+      circleConstraintModel.residual(pointCtx),
+      direct,
+      1e-15,
+      `模型抛体 t=${t}`,
+    );
   }
 
-  const point = projectilePosition(scene, vars, 0.5);
-  const ctx = contextFrom(scene, legacyState, vars as never);
-  ctx.state.body.position = point;
-  close(
-    circleConstraintModel.residual(ctx),
-    radialDelta(scene, vars, 0.5),
-    1e-15,
-    "约束模型残差",
-  );
-
-  console.log("  [E5-3] projectile.ts 的 radialDelta 与模型层圆残差完全一致");
+  console.log("  [E5-3] 抛体积分位置与模型层圆残差完全一致");
 });

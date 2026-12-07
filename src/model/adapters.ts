@@ -73,6 +73,7 @@ function buildGeometry(scene: PhysicsScene): ModelGeometryDef[] {
       to: toModelVec(scene.derived.inclineEnd),
       tangent: toModelVec(scene.derived.entryTangent),
       normal: toModelVec(scene.derived.slopeNormal),
+      slopeAngle: scene.incline.angle,
     },
     {
       kind: "circle",
@@ -252,7 +253,6 @@ export function legacySceneToModelConfig(scene: PhysicsScene): ModelSceneConfig 
     },
     stageGraph: buildStageGraph(),
     events: buildEvents(),
-    legacyScene: scene,
   };
 }
 

@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { locateEventTime as legacyLocateEventTime } from "../src/physics/eventSystem.js";
-import type { InclineVars, StepResult } from "../src/physics/types.js";
 import {
   buildEvent,
   createEventProbe,
@@ -33,6 +31,22 @@ function stateAt(time: number, stageId: string): ModelPhysicsState {
   };
 }
 
+function referenceLocateEventTime(
+  hasEvent: (h: number) => boolean,
+  h: number,
+  iterations = 48,
+): number {
+  let lo = 0;
+  let hi = h;
+  if (!hasEvent(h)) return h;
+  for (let i = 0; i < iterations; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (hasEvent(mid)) hi = mid;
+    else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
 function eventDefinition(
   overrides: Partial<ModelEventModel> = {},
 ): ModelEventModel {
@@ -49,7 +63,7 @@ function eventDefinition(
   };
 }
 
-test("E3-1 参数化二分定位与旧实现结果一致", () => {
+test("E3-1 参数化二分定位与独立参考实现一致", () => {
   const threshold = 0.37;
 
   const modelProbe = createEventProbe(
@@ -57,26 +71,13 @@ test("E3-1 参数化二分定位与旧实现结果一致", () => {
     (result) => result.q.t >= threshold,
   );
 
-  const legacyProbe = {
-    integrate: (h: number) => ({
-      vars: { s: h, v: 0 },
-      state: {
-        time: h,
-        position: { x: 0, y: 0 },
-        velocity: { x: 0, y: 0 },
-        acceleration: { x: 0, y: 0 },
-        stage: "circular" as const,
-        forces: { gravity: { x: 0, y: -9.8 } },
-      },
-    }),
-    hasEvent: (result: StepResult) =>
-      (result.vars as InclineVars).s >= threshold,
-  };
-
-  const legacyResult = legacyLocateEventTime(legacyProbe, 1);
+  const referenceResult = referenceLocateEventTime(
+    (h) => h >= threshold,
+    1,
+  );
   const modelResult = locateEventTime(modelProbe, 1);
 
-  assert.equal(modelResult, legacyResult);
+  assert.equal(modelResult, referenceResult);
   assert.ok(Math.abs(modelResult - threshold) < 1e-14);
 
   const noEventProbe = createEventProbe(
@@ -86,7 +87,7 @@ test("E3-1 参数化二分定位与旧实现结果一致", () => {
   assert.equal(locateEventTime(noEventProbe, 1), 1);
 
   console.log(
-    `  [E3-1] legacy=${legacyResult.toFixed(15)} model=${modelResult.toFixed(15)} threshold=${threshold}`,
+    `  [E3-1] reference=${referenceResult.toFixed(15)} model=${modelResult.toFixed(15)} threshold=${threshold}`,
   );
 });
 

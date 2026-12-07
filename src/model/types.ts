@@ -1,5 +1,3 @@
-import type { PhysicsScene } from "../scene/types.js";
-
 export interface ModelVec2 {
   x: number;
   y: number;
@@ -51,6 +49,7 @@ export type ModelGeometryDef =
       to: ModelVec2;
       tangent: ModelVec2;
       normal: ModelVec2;
+      slopeAngle?: number;
     }
   | {
       kind: "circle";
@@ -116,7 +115,6 @@ export interface ModelSceneConfig {
   };
   stageGraph: ModelStageDef[];
   events: ModelEventDef[];
-  legacyScene?: PhysicsScene;
 }
 
 export interface ModelPreviousContext {

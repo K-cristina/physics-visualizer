@@ -1,113 +1,161 @@
-import type { PhysicsScene } from "../scene/types.js";
-import type { StageVars } from "../physics/types.js";
-import {
-  inclineAcceleration,
-  initializeIncline,
-  integrateIncline,
-} from "../physics/stages/incline.js";
-import {
-  initializeCircular,
-  integrateCircular,
-} from "../physics/stages/circular.js";
-import {
-  initializeProjectile,
-  integrateProjectile,
-} from "../physics/stages/projectile.js";
-import {
-  legacyStateToModelState,
-  modelStateToLegacyState,
-} from "./adapters.js";
+import { circularNormalForce } from "./forces.js";
 import type {
   ModelContext,
+  ModelGeometryDef,
   ModelMotionModel,
   ModelPhysicsState,
   ModelSceneConfig,
+  ModelVec2,
 } from "./types.js";
 
-function requireLegacyScene(scene: ModelSceneConfig): PhysicsScene {
-  if (!scene.legacyScene) throw new Error("模型场景缺少 legacyScene，无法复用现有积分器");
-  return scene.legacyScene;
+type LineGeometry = Extract<ModelGeometryDef, { kind: "line" }>;
+type CircleGeometry = Extract<ModelGeometryDef, { kind: "circle" }>;
+
+function dot(a: ModelVec2, b: ModelVec2): number {
+  return a.x * b.x + a.y * b.y;
 }
 
-function qFromVars(vars: StageVars): Record<string, number> {
-  switch ("s" in vars ? "incline" : "theta" in vars ? "circular" : "projectile") {
-    case "incline": {
-      const v = vars as { s: number; v: number };
-      return { s: v.s, v: v.v };
-    }
-    case "circular": {
-      const v = vars as { theta: number; v: number; dir: 1 | -1; N: number };
-      return { theta: v.theta, v: v.v, dir: v.dir, N: v.N };
-    }
-    default: {
-      const v = vars as {
-        t: number;
-        x0: number;
-        y0: number;
-        vx0: number;
-        vy0: number;
-      };
-      return { t: v.t, x0: v.x0, y0: v.y0, vx0: v.vx0, vy0: v.vy0 };
-    }
-  }
+function add(a: ModelVec2, b: ModelVec2): ModelVec2 {
+  return { x: a.x + b.x, y: a.y + b.y };
 }
 
-function varsFromQ(stageId: string, q: Record<string, number>): StageVars {
-  if (stageId === "incline") {
-    return { s: q.s ?? 0, v: q.v ?? 0 };
-  }
-  if (stageId === "circular") {
-    return {
-      theta: q.theta ?? 0,
-      v: q.v ?? 0,
-      dir: q.dir === -1 ? -1 : 1,
-      N: q.N ?? 0,
-    };
-  }
-  return {
-    t: q.t ?? 0,
-    x0: q.x0 ?? 0,
-    y0: q.y0 ?? 0,
-    vx0: q.vx0 ?? 0,
-    vy0: q.vy0 ?? 0,
-  };
+function scale(v: ModelVec2, factor: number): ModelVec2 {
+  return { x: v.x * factor, y: v.y * factor };
 }
 
-function integrateWith(
-  ctx: ModelContext,
-  q: Record<string, number>,
+function vec(x: number, y: number): ModelVec2 {
+  return { x, y };
+}
+
+function rk4Step(
+  y: [number, number],
   h: number,
-  integrate: (scene: PhysicsScene, vars: never, state: ReturnType<typeof modelStateToLegacyState>, step: number) => { vars: StageVars; state: ReturnType<typeof modelStateToLegacyState> },
-): { q: Record<string, number>; state: ModelPhysicsState } {
-  const legacyScene = requireLegacyScene(ctx.scene);
-  const legacyState = modelStateToLegacyState(ctx.state);
-  const vars = varsFromQ(ctx.state.stageId, q);
-  const result = integrate(legacyScene, vars as never, legacyState, h);
-  const state = legacyStateToModelState(
-    result.state,
-    result.vars,
-    ctx.state.body.id,
-    legacyScene.object.mass,
+  derivative: (value: [number, number]) => [number, number],
+): [number, number] {
+  const k1 = derivative(y);
+  const k2 = derivative([y[0] + (h / 2) * k1[0], y[1] + (h / 2) * k1[1]]);
+  const k3 = derivative([y[0] + (h / 2) * k2[0], y[1] + (h / 2) * k2[1]]);
+  const k4 = derivative([y[0] + h * k3[0], y[1] + h * k3[1]]);
+
+  return [
+    y[0] + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]),
+    y[1] + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]),
+  ];
+}
+
+function lineGeometry(scene: ModelSceneConfig): LineGeometry {
+  const geometry = scene.geometry.find(
+    (item): item is LineGeometry =>
+      item.id === "geometry.incline" && item.kind === "line",
   );
-  return { q: qFromVars(result.vars), state };
+  if (!geometry) throw new Error("场景缺少斜面几何");
+  return geometry;
+}
+
+function circleGeometry(scene: ModelSceneConfig): CircleGeometry {
+  const geometry = scene.geometry.find(
+    (item): item is CircleGeometry =>
+      item.id === "geometry.circularTrack" && item.kind === "circle",
+  );
+  if (!geometry) throw new Error("场景缺少圆弧几何");
+  return geometry;
+}
+
+function slopeAngleOf(line: LineGeometry): number {
+  return line.slopeAngle ?? Math.atan2(-line.tangent.y, line.tangent.x);
+}
+
+function massOf(ctx: ModelContext): number {
+  if (ctx.state.body.mass > 0) return ctx.state.body.mass;
+  const body = ctx.scene.bodies[0];
+  if (!body) throw new Error("场景中没有可积分的物体");
+  return body.mass;
+}
+
+function frictionCoefficient(scene: ModelSceneConfig): number {
+  const def = scene.forces.find((item) => item.id === "force.friction.incline");
+  return def?.coefficient ?? 0;
+}
+
+export function inclineAcceleration(
+  scene: ModelSceneConfig,
+  direction = 1,
+): number {
+  const line = lineGeometry(scene);
+  const angle = slopeAngleOf(line);
+  const friction = frictionCoefficient(scene);
+  return (
+    scene.environment.gravity *
+    (Math.sin(angle) - friction * Math.cos(angle) * direction)
+  );
+}
+
+function modelState(
+  ctx: ModelContext,
+  stageId: string,
+  q: Record<string, number>,
+  position: ModelVec2,
+  velocity: ModelVec2,
+  acceleration: ModelVec2,
+  forces: ModelPhysicsState["forces"],
+): ModelPhysicsState {
+  return {
+    time: ctx.state.time,
+    body: {
+      ...ctx.state.body,
+      position,
+      velocity,
+      acceleration,
+    },
+    stageId,
+    q,
+    activeConstraints: [...ctx.state.activeConstraints],
+    forces,
+    scalars: { ...ctx.state.scalars },
+  };
 }
 
 export const inclineMotionModel: ModelMotionModel = {
   id: "motion.incline",
   coords: ["s", "v"],
   initialize(state: ModelPhysicsState, scene: ModelSceneConfig): Record<string, number> {
-    const legacyScene = requireLegacyScene(scene);
-    const vars = initializeIncline(legacyScene, modelStateToLegacyState(state));
-    return qFromVars(vars);
+    const line = lineGeometry(scene);
+    return {
+      s: 0,
+      v: dot(state.body.velocity, line.tangent),
+    };
   },
   derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
-    const legacyScene = requireLegacyScene(ctx.scene);
-    return { s: q.v ?? 0, v: inclineAcceleration(legacyScene, (q.v ?? 0) >= 0 ? 1 : -1) };
+    const direction = (q.v ?? 0) >= 0 ? 1 : -1;
+    return { s: q.v ?? 0, v: inclineAcceleration(ctx.scene, direction) };
   },
   integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
-    return integrateWith(ctx, q, h, (scene, vars, state, step) =>
-      integrateIncline(scene, vars, state, step),
-    );
+    const line = lineGeometry(ctx.scene);
+    const mass = massOf(ctx);
+    const gravity = ctx.scene.environment.gravity;
+    const friction = frictionCoefficient(ctx.scene);
+    const direction = (q.v ?? 0) >= 0 ? 1 : -1;
+    const a = inclineAcceleration(ctx.scene, direction);
+    const [s, v] = rk4Step([q.s ?? 0, q.v ?? 0], h, (value) => [value[1], a]);
+
+    const position = add(line.from, scale(line.tangent, s));
+    const velocity = scale(line.tangent, v);
+    const acceleration = scale(line.tangent, a);
+    const cosSlope = Math.cos(slopeAngleOf(line));
+    const normal = scale(line.normal, mass * gravity * cosSlope);
+    const frictionForce =
+      friction > 0
+        ? scale(line.tangent, -friction * mass * gravity * cosSlope * direction)
+        : vec(0, 0);
+
+    return {
+      q: { s, v },
+      state: modelState(ctx, "incline", { s, v }, position, velocity, acceleration, {
+        gravity: vec(0, -mass * gravity),
+        normal,
+        friction: frictionForce,
+      }),
+    };
   },
   toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState {
     return this.integrate(q, ctx, 0).state;
@@ -118,22 +166,74 @@ export const circularMotionModel: ModelMotionModel = {
   id: "motion.circular",
   coords: ["theta", "v", "dir", "N"],
   initialize(state: ModelPhysicsState, scene: ModelSceneConfig): Record<string, number> {
-    const legacyScene = requireLegacyScene(scene);
-    const vars = initializeCircular(legacyScene, modelStateToLegacyState(state));
-    return qFromVars(vars);
+    const circle = circleGeometry(scene);
+    const theta = Math.atan2(
+      state.body.position.y - circle.center.y,
+      state.body.position.x - circle.center.x,
+    );
+    const baseTangent = vec(-Math.sin(theta), Math.cos(theta));
+    const projected = dot(state.body.velocity, baseTangent);
+    const dir: 1 | -1 = projected >= 0 ? 1 : -1;
+    const v = Math.abs(projected);
+    return {
+      theta,
+      v,
+      dir,
+      N: circularNormalForce(
+        scene,
+        v,
+        theta,
+        state.body.mass > 0 ? state.body.mass : (scene.bodies[0]?.mass ?? 1),
+      ),
+    };
   },
   derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
-    const legacyScene = requireLegacyScene(ctx.scene);
+    const circle = circleGeometry(ctx.scene);
     const dir = q.dir === -1 ? -1 : 1;
     return {
-      theta: (dir * (q.v ?? 0)) / legacyScene.circularTrack.radius,
-      v: -dir * legacyScene.gravity * Math.cos(q.theta ?? 0),
+      theta: (dir * (q.v ?? 0)) / circle.radius,
+      v: -dir * ctx.scene.environment.gravity * Math.cos(q.theta ?? 0),
     };
   },
   integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
-    return integrateWith(ctx, q, h, (scene, vars, state, step) =>
-      integrateCircular(scene, vars, state, step),
+    const circle = circleGeometry(ctx.scene);
+    const mass = massOf(ctx);
+    const gravity = ctx.scene.environment.gravity;
+    const dir = q.dir === -1 ? -1 : 1;
+    const radius = circle.radius;
+    const [theta, v] = rk4Step(
+      [q.theta ?? 0, q.v ?? 0],
+      h,
+      (value) => [
+        (dir * value[1]) / radius,
+        dir * (-gravity * Math.cos(value[0])),
+      ],
     );
+
+    const cos = Math.cos(theta);
+    const sin = Math.sin(theta);
+    const position = add(
+      circle.center,
+      vec(radius * cos, radius * sin),
+    );
+    const tangent = scale(vec(-sin, cos), dir);
+    const inward = vec(-cos, -sin);
+    const velocity = scale(tangent, v);
+    const tangentialAcceleration = dir * (-gravity * cos);
+    const acceleration = add(
+      scale(tangent, tangentialAcceleration),
+      scale(inward, (v * v) / radius),
+    );
+    const N = circularNormalForce(ctx.scene, v, theta, mass);
+    const nextQ = { theta, v, dir, N };
+
+    return {
+      q: nextQ,
+      state: modelState(ctx, "circular", nextQ, position, velocity, acceleration, {
+        gravity: vec(0, -mass * gravity),
+        normal: scale(inward, N),
+      }),
+    };
   },
   toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState {
     return this.integrate(q, ctx, 0).state;
@@ -144,7 +244,13 @@ export const projectileMotionModel: ModelMotionModel = {
   id: "motion.projectile",
   coords: ["t", "x0", "y0", "vx0", "vy0"],
   initialize(state: ModelPhysicsState): Record<string, number> {
-    return qFromVars(initializeProjectile(modelStateToLegacyState(state)));
+    return {
+      t: 0,
+      x0: state.body.position.x,
+      y0: state.body.position.y,
+      vx0: state.body.velocity.x,
+      vy0: state.body.velocity.y,
+    };
   },
   derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
     return {
@@ -156,9 +262,27 @@ export const projectileMotionModel: ModelMotionModel = {
     };
   },
   integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
-    return integrateWith(ctx, q, h, (scene, vars, state, step) =>
-      integrateProjectile(scene, vars, state, step),
-    );
+    const t = (q.t ?? 0) + h;
+    const gravity = ctx.scene.environment.gravity;
+    const mass = massOf(ctx);
+    const vx0 = q.vx0 ?? 0;
+    const vy0 = q.vy0 ?? 0;
+    const x = (q.x0 ?? 0) + vx0 * t;
+    const y = (q.y0 ?? 0) + vy0 * t - 0.5 * gravity * t * t;
+    const nextQ = { ...q, t };
+
+    return {
+      q: nextQ,
+      state: modelState(
+        ctx,
+        "projectile",
+        nextQ,
+        vec(x, y),
+        vec(vx0, vy0 - gravity * t),
+        vec(0, -gravity),
+        { gravity: vec(0, -mass * gravity) },
+      ),
+    };
   },
   toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState {
     return this.integrate(q, ctx, 0).state;

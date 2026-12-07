@@ -3,6 +3,7 @@ import type {
   ModelForceDef,
   ModelForceModel,
   ModelGeometryDef,
+  ModelSceneConfig,
   ModelVec2,
 } from "./types.js";
 
@@ -37,6 +38,12 @@ function circleGeometry(ctx: ModelContext, id: string) {
   return geometry;
 }
 
+function slopeAngleOf(
+  line: Extract<ModelGeometryDef, { kind: "line" }>,
+): number {
+  return line.slopeAngle ?? Math.atan2(-line.tangent.y, line.tangent.x);
+}
+
 export const gravityForceModel: ModelForceModel = {
   id: "force.gravity",
   kind: "gravity",
@@ -52,7 +59,7 @@ export const inclineNormalForceModel: ModelForceModel = {
   dependsOn: ["geometry.incline", "constraint.incline"],
   evaluate(ctx: ModelContext): ModelVec2 {
     const line = lineGeometry(ctx, "geometry.incline");
-    const cosSlope = line.tangent.x;
+    const cosSlope = Math.cos(slopeAngleOf(line));
     const magnitude = massOf(ctx) * ctx.scene.environment.gravity * cosSlope;
     return scale(line.normal, magnitude);
   },
@@ -70,7 +77,10 @@ export function createInclineFrictionForceModel(
       const line = lineGeometry(ctx, "geometry.incline");
       const direction = (ctx.q.v ?? 0) >= 0 ? 1 : -1;
       const magnitude =
-        coefficient * massOf(ctx) * ctx.scene.environment.gravity * line.tangent.x;
+        coefficient *
+        massOf(ctx) *
+        ctx.scene.environment.gravity *
+        Math.cos(slopeAngleOf(line));
       return scale(line.tangent, -magnitude * direction);
     },
   };
@@ -85,14 +95,28 @@ function thetaFromContext(ctx: ModelContext, geometry: Extract<ModelGeometryDef,
   );
 }
 
+export function circularNormalForce(
+  scene: ModelSceneConfig,
+  v: number,
+  theta: number,
+  mass = scene.bodies[0]?.mass ?? 1,
+): number {
+  const circle = scene.geometry.find(
+    (item): item is Extract<ModelGeometryDef, { kind: "circle" }> =>
+      item.id === "geometry.circularTrack" && item.kind === "circle",
+  );
+  if (!circle) throw new Error("场景缺少圆弧几何");
+  return (
+    mass *
+    ((v * v) / circle.radius - scene.environment.gravity * Math.sin(theta))
+  );
+}
+
 export function circularNormalScalar(ctx: ModelContext): number {
   const circle = circleGeometry(ctx, "geometry.circularTrack");
   const v = ctx.q.v ?? 0;
   const theta = thetaFromContext(ctx, circle);
-  return (
-    massOf(ctx) *
-    ((v * v) / circle.radius - ctx.scene.environment.gravity * Math.sin(theta))
-  );
+  return circularNormalForce(ctx.scene, v, theta, massOf(ctx));
 }
 
 export const circularNormalForceModel: ModelForceModel = {
