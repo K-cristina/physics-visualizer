@@ -48,7 +48,7 @@ test("C1 时间轴起点与终点帧", () => {
   const lastFrame = result.frames[result.frames.length - 1];
   const last = frameAt(result, controller.duration);
   closePoint(last.position, lastFrame.position, 1e-12, "末帧位置");
-  assert.equal(last.stage, "landed");
+  assert.equal(last.stage, "settled");
   console.log(
     `  [C1] t=0 → stage=${first.stage}; t=${controller.duration.toFixed(6)} → stage=${last.stage}`,
   );
@@ -204,6 +204,8 @@ test("C9 事件标记落在时间轴范围内", () => {
       `${event.type} 缺少对应帧`,
     );
   }
+  controller.seekToEvent("EXIT_TRACK_END");
+  assert.equal(controller.snapshot().frame.stage, "settled");
   console.log(
     `  [C9] 时间轴事件：${result.events.map((e) => `${e.type}@${e.time.toFixed(3)}s`).join(" → ")}`,
   );

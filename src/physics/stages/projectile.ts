@@ -15,6 +15,37 @@ export function landingTime(scene: PhysicsScene, vars: ProjectileVars): number {
   return (vars.vy0 + Math.sqrt(discriminant)) / gravity;
 }
 
+export function projectilePosition(
+  scene: PhysicsScene,
+  vars: ProjectileVars,
+  t: number,
+) {
+  return {
+    x: vars.x0 + vars.vx0 * t,
+    y: vars.y0 + vars.vy0 * t - 0.5 * scene.gravity * t * t,
+  };
+}
+
+export function radialDelta(
+  scene: PhysicsScene,
+  vars: ProjectileVars,
+  t: number,
+): number {
+  const point = projectilePosition(scene, vars, t);
+  const { center, radius } = scene.circularTrack;
+  return Math.hypot(point.x - center.x, point.y - center.y) - radius;
+}
+
+export function projectileTheta(
+  scene: PhysicsScene,
+  vars: ProjectileVars,
+  t: number,
+): number {
+  const point = projectilePosition(scene, vars, t);
+  const { center } = scene.circularTrack;
+  return Math.atan2(point.y - center.y, point.x - center.x);
+}
+
 export function initializeProjectile(
   state: PhysicsState,
 ): ProjectileVars {
@@ -62,10 +93,32 @@ export function projectileTimeToEvent(
 
 export function projectileCheckEvents(
   scene: PhysicsScene,
-  vars: ProjectileVars,
+  previous: ProjectileVars,
+  candidate: ProjectileVars,
 ): EventType[] {
-  const tLand = landingTime(scene, vars);
-  return Number.isFinite(tLand) && vars.t >= tLand - 1e-12
-    ? ["LANDING"]
-    : [];
+  const events: EventType[] = [];
+  const tLand = landingTime(scene, candidate);
+
+  if (Number.isFinite(tLand) && candidate.t >= tLand - 1e-12) {
+    events.push("LANDING");
+  }
+
+  const previousDelta = radialDelta(scene, previous, previous.t);
+  const candidateDelta = radialDelta(scene, candidate, candidate.t);
+  const theta = projectileTheta(scene, candidate, candidate.t);
+  const { startAngle, endAngle } = scene.circularTrack;
+  const withinTrack =
+    theta >= startAngle - 1e-9 &&
+    (endAngle === undefined || theta <= endAngle + 1e-9);
+
+  if (
+    previous.t > 1e-9 &&
+    previousDelta < 0 &&
+    candidateDelta >= 0 &&
+    withinTrack
+  ) {
+    events.push("RECONTACT_TRACK");
+  }
+
+  return events;
 }

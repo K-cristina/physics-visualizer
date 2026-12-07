@@ -1,10 +1,16 @@
 import type { Vector2 } from "../scene/types.js";
 
-export type StageName = "incline" | "circular" | "projectile" | "landed";
+export type StageName =
+  | "incline"
+  | "circular"
+  | "projectile"
+  | "landed"
+  | "settled";
 
 export type EventType =
   | "ENTER_CIRCULAR_TRACK"
   | "DETACH_TRACK"
+  | "RECONTACT_TRACK"
   | "EXIT_TRACK_END"
   | "LANDING";
 
@@ -49,8 +55,9 @@ export interface InclineVars {
 }
 
 export interface CircularVars {
-  psi: number;
+  theta: number;
   v: number;
+  dir: 1 | -1;
   N: number;
 }
 

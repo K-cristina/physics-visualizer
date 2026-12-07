@@ -42,13 +42,15 @@ const STAGE_LABELS: Record<StageName, string> = {
   circular: "圆弧运动",
   projectile: "抛体运动",
   landed: "已落地",
+  settled: "已沿轨道滑回",
 };
 
 const EVENT_LABELS: Record<string, string> = {
   ENTER_CIRCULAR_TRACK: "入弧",
   DETACH_TRACK: "脱离",
   LANDING: "落地",
-  EXIT_TRACK_END: "轨道末端",
+  RECONTACT_TRACK: "撞回",
+  EXIT_TRACK_END: "滑回终点",
 };
 
 function drawLine(a: Vector2, b: Vector2, color: string, width: number): void {
@@ -181,8 +183,12 @@ must<HTMLButtonElement>("#seekDetach").addEventListener("click", () => {
   controller.seekToEvent("DETACH_TRACK");
   render();
 });
-must<HTMLButtonElement>("#seekLanding").addEventListener("click", () => {
-  controller.seekToEvent("LANDING");
+must<HTMLButtonElement>("#seekRecontact").addEventListener("click", () => {
+  controller.seekToEvent("RECONTACT_TRACK");
+  render();
+});
+must<HTMLButtonElement>("#seekExit").addEventListener("click", () => {
+  controller.seekToEvent("EXIT_TRACK_END");
   render();
 });
 

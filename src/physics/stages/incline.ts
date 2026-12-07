@@ -19,7 +19,11 @@ export function initializeIncline(
   scene: PhysicsScene,
   state: PhysicsState,
 ): InclineVars {
-  return { s: 0, v: Math.hypot(state.velocity.x, state.velocity.y) };
+  const { entryTangent } = scene.derived;
+  return {
+    s: 0,
+    v: state.velocity.x * entryTangent.x + state.velocity.y * entryTangent.y,
+  };
 }
 
 export function integrateIncline(

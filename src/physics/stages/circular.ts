@@ -7,10 +7,6 @@ import type {
 } from "../types.js";
 import { add, rk4Step, scale, vec } from "../integrator.js";
 
-export function thetaFromPsi(scene: PhysicsScene, psi: number): number {
-  return scene.circularTrack.startAngle + scene.circularTrack.direction * psi;
-}
-
 export function normalForce(scene: PhysicsScene, v: number, theta: number): number {
   const { radius } = scene.circularTrack;
   return scene.object.mass * ((v * v) / radius - scene.gravity * Math.sin(theta));
@@ -19,13 +15,19 @@ export function normalForce(scene: PhysicsScene, v: number, theta: number): numb
 export function initializeCircular(
   scene: PhysicsScene,
   state: PhysicsState,
+  forcedDirection?: 1 | -1,
 ): CircularVars {
-  const v = Math.hypot(state.velocity.x, state.velocity.y);
-  return {
-    psi: 0,
-    v,
-    N: normalForce(scene, v, thetaFromPsi(scene, 0)),
-  };
+  const { center, radius } = scene.circularTrack;
+  const theta = Math.atan2(
+    state.position.y - center.y,
+    state.position.x - center.x,
+  );
+  const baseTangent = vec(-Math.sin(theta), Math.cos(theta));
+  const dot =
+    state.velocity.x * baseTangent.x + state.velocity.y * baseTangent.y;
+  const dir: 1 | -1 = forcedDirection ?? (dot >= 0 ? 1 : -1);
+  const v = Math.abs(dot);
+  return { theta, v, dir, N: normalForce(scene, v, theta) };
 }
 
 export function integrateCircular(
@@ -34,25 +36,24 @@ export function integrateCircular(
   state: PhysicsState,
   h: number,
 ): StepResult {
-  const { radius, direction } = scene.circularTrack;
+  const { radius } = scene.circularTrack;
   const { gravity, object } = scene;
 
-  const [psi, v] = rk4Step([vars.psi, vars.v], h, (value) => {
-    const theta = thetaFromPsi(scene, value[0]);
-    return [value[1] / radius, direction * (-gravity * Math.cos(theta))];
-  });
+  const [theta, v] = rk4Step([vars.theta, vars.v], h, (value) => [
+    (vars.dir * value[1]) / radius,
+    vars.dir * (-gravity * Math.cos(value[0])),
+  ]);
 
-  const theta = thetaFromPsi(scene, psi);
   const cos = Math.cos(theta);
   const sin = Math.sin(theta);
   const position = add(
     scene.circularTrack.center,
     vec(radius * cos, radius * sin),
   );
-  const tangent = scale(vec(-sin, cos), direction);
+  const tangent = scale(vec(-sin, cos), vars.dir);
   const inward = vec(-cos, -sin);
   const velocity = scale(tangent, v);
-  const tangentialAcceleration = direction * (-gravity * cos);
+  const tangentialAcceleration = vars.dir * (-gravity * cos);
   const acceleration = add(
     scale(tangent, tangentialAcceleration),
     scale(inward, (v * v) / radius),
@@ -60,7 +61,7 @@ export function integrateCircular(
   const N = normalForce(scene, v, theta);
 
   return {
-    vars: { psi, v, N },
+    vars: { theta, v, dir: vars.dir, N },
     state: {
       ...state,
       position,
@@ -79,15 +80,17 @@ export function circularTimeToEvent(
   scene: PhysicsScene,
   vars: CircularVars,
 ): number {
-  const endAngle = scene.circularTrack.endAngle;
-  if (endAngle === undefined || vars.v <= 1e-12) {
-    return Number.POSITIVE_INFINITY;
+  const { startAngle, endAngle, radius } = scene.circularTrack;
+  if (vars.v <= 1e-12) return Number.POSITIVE_INFINITY;
+
+  if (vars.dir === 1) {
+    if (endAngle === undefined) return Number.POSITIVE_INFINITY;
+    const remaining = endAngle - vars.theta;
+    return remaining <= 0 ? 0 : (remaining * radius) / vars.v;
   }
-  const theta = thetaFromPsi(scene, vars.psi);
-  const remainingPsi =
-    (endAngle - theta) / scene.circularTrack.direction;
-  if (remainingPsi <= 0) return 0;
-  return (remainingPsi * scene.circularTrack.radius) / vars.v;
+
+  const remaining = vars.theta - startAngle;
+  return remaining <= 0 ? 0 : (remaining * radius) / vars.v;
 }
 
 export function circularCheckEvents(
@@ -96,21 +99,22 @@ export function circularCheckEvents(
   candidate: CircularVars,
 ): EventType[] {
   const events: EventType[] = [];
-  const endAngle = scene.circularTrack.endAngle;
+  const { startAngle, endAngle } = scene.circularTrack;
 
   if (
+    previous.dir === 1 &&
     previous.N > 0 &&
     candidate.N <= 0 &&
-    Math.sin(thetaFromPsi(scene, candidate.psi)) > 0
+    Math.sin(candidate.theta) > 0
   ) {
     events.push("DETACH_TRACK");
   }
 
   if (
-    endAngle !== undefined &&
-    (endAngle - thetaFromPsi(scene, candidate.psi)) /
-      scene.circularTrack.direction <=
-      1e-12
+    (candidate.dir === 1 &&
+      endAngle !== undefined &&
+      candidate.theta >= endAngle - 1e-12) ||
+    (candidate.dir === -1 && candidate.theta <= startAngle + 1e-12)
   ) {
     events.push("EXIT_TRACK_END");
   }

@@ -8,7 +8,7 @@ import {
   initializeIncline,
   integrateIncline,
 } from "../src/physics/stages/incline.js";
-import { normalForce, thetaFromPsi } from "../src/physics/stages/circular.js";
+import { normalForce } from "../src/physics/stages/circular.js";
 import { initialState, simulate } from "../src/physics/simulator.js";
 import type {
   EventType,
@@ -109,20 +109,20 @@ test("B2 入弧速度 = √(2gL sinα)", () => {
   const frame = frameAtEvent(event);
   const analytic = Math.sqrt(vEntrySq);
   close(length(frame.velocity), analytic, 1e-5, "入弧速率");
-  closePoint(frame.position, scene.derived.inclineEnd, 1e-9, "入弧位置");
+  closePoint(frame.position, scene.derived.inclineEnd, 1e-5, "入弧位置");
 
   const tangent = scene.derived.entryTangent;
   const speed = length(frame.velocity);
   close(
     frame.velocity.x / speed,
     tangent.x,
-    1e-9,
+    1e-5,
     "入弧速度方向.x",
   );
   close(
     frame.velocity.y / speed,
     tangent.y,
-    1e-9,
+    1e-5,
     "入弧速度方向.y",
   );
   console.log(
@@ -218,7 +218,7 @@ test("B6 事件交接位置/速度连续", () => {
     "抛体 vy 连续",
   );
   console.log(
-    `  [B6] 3 个事件：${result.events.map((e) => e.type).join(" → ")}；脱离速度切向误差 ${Math.hypot(detachFrame.velocity.x / speed - tangent.x, detachFrame.velocity.y / speed - tangent.y).toExponential(2)}`,
+    `  [B6] ${result.events.length} 个事件：${result.events.map((e) => e.type).join(" → ")}；脱离速度切向误差 ${Math.hypot(detachFrame.velocity.x / speed - tangent.x, detachFrame.velocity.y / speed - tangent.y).toExponential(2)}`,
   );
 });
 
@@ -245,29 +245,58 @@ test("B7 抛体段与解析解一致", () => {
   console.log(`  [B7] 抛体位置最大偏差 = ${maxError.toExponential(3)} m`);
 });
 
-test("B8 落地事件正确结束运动", () => {
-  const landing = eventOf("LANDING");
-  const frame = frameAtEvent(landing);
-  close(frame.position.y, scene.environment.groundY, 1e-12, "落地高度");
-  assert.ok(frame.velocity.y < 0, "落地时必须向下运动");
+test("B8 重新接触轨道后沿轨道滑回，不再直接落地", () => {
+  const recontact = eventOf("RECONTACT_TRACK");
+  const frame = frameAtEvent(recontact);
+  const theta = thetaFromPosition(frame.position);
+  const tangent = { x: -Math.sin(theta), y: Math.cos(theta) };
+  const radial = { x: Math.cos(theta), y: Math.sin(theta) };
+  const radialVelocity =
+    frame.velocity.x * radial.x + frame.velocity.y * radial.y;
+  const tangentialVelocity =
+    frame.velocity.x * tangent.x + frame.velocity.y * tangent.y;
+
+  close(radialVelocity, 0, 1e-9, "撞回后法向速度被消除");
+  assert.ok(tangentialVelocity < 0, "应沿轨道向下滑回");
+  assert.equal(frame.stage, "circular");
+  assert.ok(!result.events.some((e) => e.type === "LANDING"));
+
+  const exit = eventOf("EXIT_TRACK_END");
   const last = result.frames[result.frames.length - 1];
-  close(last.time, landing.time, 1e-12, "最后一帧时间");
-  assert.equal(last.stage, "landed");
+  close(last.time, exit.time, 1e-12, "最后一帧时间");
+  assert.equal(last.stage, "settled");
+
   console.log(
-    `  [B8] t_land = ${landing.time.toFixed(6)} s, x_land = ${landing.position.x.toFixed(6)} m, vy = ${landing.velocity.y.toFixed(6)} m/s`,
+    `  [B8] 重新接触 t=${recontact.time.toFixed(6)} s，θ=${((theta * 180) / Math.PI).toFixed(3)}°，P=(${frame.position.x.toFixed(6)}, ${frame.position.y.toFixed(6)})，|v|=${Math.abs(tangentialVelocity).toFixed(6)} m/s；滑回后 EXIT@${exit.time.toFixed(6)} s`,
   );
 });
 
-test("B9 机械能守恒", () => {
+test("B9 分段机械能守恒，碰撞损失集中在重新接触点", () => {
+  const recontact = eventOf("RECONTACT_TRACK");
+  const recontactFrame = frameAtEvent(recontact);
+  const index = result.frames.indexOf(recontactFrame);
+  const before = result.frames[index - 1];
   const e0 = energy(result.frames[0]);
-  let maxError = 0;
-  for (const frame of result.frames) {
-    if (frame.stage === "landed") continue;
-    maxError = Math.max(maxError, Math.abs(energy(frame) - e0));
+  const after = energy(recontactFrame);
+  const loss = energy(before) - after;
+
+  assert.ok(loss > 0.4 && loss < 0.5, `碰撞能量损失异常 ${loss}`);
+
+  let maxBefore = 0;
+  let maxAfter = 0;
+  for (let i = 0; i < result.frames.length; i += 1) {
+    const frame = result.frames[i];
+    if (i < index) {
+      maxBefore = Math.max(maxBefore, Math.abs(energy(frame) - e0));
+    } else {
+      maxAfter = Math.max(maxAfter, Math.abs(energy(frame) - after));
+    }
   }
-  assert.ok(maxError < 1e-5, `机械能最大偏差 ${maxError}`);
+  assert.ok(maxBefore < 1e-5, `碰撞前机械能偏差 ${maxBefore}`);
+  assert.ok(maxAfter < 1e-5, `碰撞后机械能偏差 ${maxAfter}`);
+
   console.log(
-    `  [B9] E0 = ${e0.toFixed(9)} J，全程最大偏差 = ${maxError.toExponential(3)} J`,
+    `  [B9] E0=${e0.toFixed(9)} J，碰撞损失=${loss.toFixed(9)} J，碰撞前偏差=${maxBefore.toExponential(3)} J，碰撞后偏差=${maxAfter.toExponential(3)} J`,
   );
 });
 

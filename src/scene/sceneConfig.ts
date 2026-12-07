@@ -11,6 +11,7 @@ export const DEFAULT_PARAMETERS = {
   centerX: 1,
   centerY: Math.sqrt(3),
   startAngleDeg: -120,
+  endAngleDeg: 30,
   direction: 1 as 1 | -1,
   airResistance: false,
   groundY: 0,
@@ -62,6 +63,7 @@ export function buildScene(
       radius: p.radius,
       center,
       startAngle: theta0,
+      endAngle: deg2rad(p.endAngleDeg),
       direction: p.direction,
     },
     environment: {

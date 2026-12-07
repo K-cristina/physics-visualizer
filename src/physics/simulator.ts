@@ -7,7 +7,6 @@ import {
   initializeCircular,
   integrateCircular,
   normalForce,
-  thetaFromPsi,
 } from "./stages/circular.js";
 import {
   inclineCheckEvents,
@@ -20,10 +19,13 @@ import {
   integrateProjectile,
   projectileCheckEvents,
   projectileTimeToEvent,
+  radialDelta,
 } from "./stages/projectile.js";
 import type {
+  CircularVars,
   EventType,
   PhysicsState,
+  ProjectileVars,
   SimulationOptions,
   SimulationResult,
   StageName,
@@ -83,7 +85,7 @@ function moduleFor(scene: PhysicsScene, stage: StageName): StageModule {
         integrate: (vars, state, h) =>
           integrateIncline(scene, vars as never, state, h),
         timeToEvent: (vars) => inclineTimeToEvent(scene, vars as never),
-        checkEvents: (previousVars, candidateVars) =>
+        checkEvents: (_previousVars, candidateVars) =>
           inclineCheckEvents(scene, candidateVars as never),
       };
     case "circular":
@@ -101,8 +103,12 @@ function moduleFor(scene: PhysicsScene, stage: StageName): StageModule {
         integrate: (vars, state, h) =>
           integrateProjectile(scene, vars as never, state, h),
         timeToEvent: (vars) => projectileTimeToEvent(scene, vars as never),
-        checkEvents: (_previousVars, candidateVars) =>
-          projectileCheckEvents(scene, candidateVars as never),
+        checkEvents: (previousVars, candidateVars) =>
+          projectileCheckEvents(
+            scene,
+            previousVars as ProjectileVars,
+            candidateVars as ProjectileVars,
+          ),
       };
     default:
       throw new Error(`阶段 ${stage} 没有可用模块`);
@@ -112,16 +118,19 @@ function moduleFor(scene: PhysicsScene, stage: StageName): StageModule {
 function nextStageFor(event: EventType): StageName {
   switch (event) {
     case "ENTER_CIRCULAR_TRACK":
+    case "RECONTACT_TRACK":
       return "circular";
     case "DETACH_TRACK":
-    case "EXIT_TRACK_END":
       return "projectile";
+    case "EXIT_TRACK_END":
+      return "settled";
     case "LANDING":
       return "landed";
   }
 }
 
 function prioritize(events: EventType[]): EventType {
+  if (events.includes("RECONTACT_TRACK")) return "RECONTACT_TRACK";
   if (events.includes("DETACH_TRACK")) return "DETACH_TRACK";
   if (events.includes("LANDING")) return "LANDING";
   return events[0];
@@ -142,7 +151,11 @@ export function simulate(
   frames.push(cloneState(state));
 
   let iterations = 0;
-  while (t < maxDuration && state.stage !== "landed") {
+  while (
+    t < maxDuration &&
+    state.stage !== "landed" &&
+    state.stage !== "settled"
+  ) {
     iterations += 1;
     if (iterations > 1_000_000) {
       throw new Error("模拟迭代次数超限，请检查场景参数");
@@ -168,24 +181,17 @@ export function simulate(
 
     const eventType = prioritize(detected);
     let eventStep = h;
+    let recontactDir: 1 | -1 = 1;
 
     if (eventType === "DETACH_TRACK") {
       eventStep = locateEventTime(
         {
           integrate: (step) => module.integrate(vars, state, step),
           hasEvent: (result) => {
-            const circularVars = result.vars as {
-              psi: number;
-              v: number;
-              N: number;
-            };
+            const circularVars = result.vars as CircularVars;
             return (
               circularVars.N <= 0 &&
-              normalForce(
-                scene,
-                circularVars.v,
-                thetaFromPsi(scene, circularVars.psi),
-              ) <= 0
+              normalForce(scene, circularVars.v, circularVars.theta) <= 0
             );
           },
         },
@@ -193,9 +199,24 @@ export function simulate(
       );
     }
 
+    if (eventType === "RECONTACT_TRACK") {
+      eventStep = locateEventTime(
+        {
+          integrate: (step) => module.integrate(vars, state, step),
+          hasEvent: (result) =>
+            radialDelta(scene, result.vars as ProjectileVars, (result.vars as ProjectileVars).t) >= 0,
+        },
+        h,
+      );
+    }
+
     const at = module.integrate(vars, state, eventStep);
     const nextStage = nextStageFor(eventType);
-    let eventState: PhysicsState = { ...at.state, time: t + eventStep, stage: nextStage };
+    let eventState: PhysicsState = {
+      ...at.state,
+      time: t + eventStep,
+      stage: nextStage,
+    };
 
     if (eventType === "ENTER_CIRCULAR_TRACK") {
       const circularVars = initializeCircular(scene, eventState);
@@ -206,18 +227,48 @@ export function simulate(
       };
     }
 
-    if (eventType === "DETACH_TRACK" || eventType === "EXIT_TRACK_END") {
+    if (eventType === "DETACH_TRACK") {
       const projectileVars = initializeProjectile(eventState);
       eventState = {
         ...integrateProjectile(scene, projectileVars, eventState, 0).state,
         time: t + eventStep,
-        stage: nextStage,
+        stage: "projectile",
         forces: {
           gravity: vec(0, -scene.object.mass * scene.gravity),
           normal: vec(0, 0),
         },
       };
     }
+
+    if (eventType === "RECONTACT_TRACK") {
+      const { center } = scene.circularTrack;
+      const theta = Math.atan2(
+        eventState.position.y - center.y,
+        eventState.position.x - center.x,
+      );
+      const tangent = vec(-Math.sin(theta), Math.cos(theta));
+      const tangentialVelocity =
+        eventState.velocity.x * tangent.x + eventState.velocity.y * tangent.y;
+      recontactDir = tangentialVelocity >= 0 ? 1 : -1;
+
+      eventState = {
+        ...eventState,
+        velocity: scale(tangent, tangentialVelocity),
+        acceleration: vec(0, 0),
+        stage: "circular",
+      };
+      const circularVars = initializeCircular(scene, eventState, recontactDir);
+      eventState = {
+        ...integrateCircular(scene, circularVars, eventState, 0).state,
+        time: t + eventStep,
+        stage: "circular",
+      };
+    }
+
+    if (eventType === "EXIT_TRACK_END") {
+      eventState = { ...eventState, stage: "settled" };
+    }
+
     if (eventType === "LANDING") {
       eventState = {
         ...eventState,
@@ -232,21 +283,23 @@ export function simulate(
     state = cloneState(eventState);
 
     if (eventType === "ENTER_CIRCULAR_TRACK") {
-      vars = initializeCircular(scene, state);
-    } else if (eventType === "LANDING") {
-      break;
-    } else {
+      vars = initializeCircular(scene, state, 1);
+    } else if (eventType === "RECONTACT_TRACK") {
+      vars = initializeCircular(scene, state, recontactDir);
+    } else if (eventType === "DETACH_TRACK") {
       vars = initializeProjectile(state);
+    } else {
+      break;
     }
   }
 
-  if (state.stage !== "landed") {
-    throw new Error(`模拟在 ${maxDuration}s 内未落地`);
+  if (state.stage !== "landed" && state.stage !== "settled") {
+    throw new Error(`模拟在 ${maxDuration}s 内未结束`);
   }
 
   return {
     frames,
     events,
-    meta: { dt, duration: t, solver: "RK4 + bisection" },
+    meta: { dt, duration: t, solver: "RK4 + bisection + recontact" },
   };
 }
