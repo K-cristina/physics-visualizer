@@ -1,0 +1,150 @@
+
+> physics-visualizer-phase1@0.1.0 test
+> node --import tsx --test tests/*.test.ts
+
+TAP version 13
+#   [A1] P0 = (0.000000000000, -0.000000000000)
+#   [A2] Pi = (-3.464101615, 2.000000000)
+#   [A3] t0 = (0.866025404, -0.500000000), 叉积 = -1.11e-16
+#   [A4] L = 4.000000000 m, n = (0.500000000, 0.866025404)
+#   [A5] C = (1.000000000, 1.732050808), R = 2.000000000 m
+#   [A6] √3 = 1.732050807569, 1.732 偏差 = -5.081e-5
+#   [A7] 4 组非法参数均被拒绝
+#   [A8] scale = 133.661 px/m, 画弧 119.99999999999999° → -29.999999999999996°, anticlockwise = true
+#   [A9] 物体像素起点 = (48.00, 145.85)
+# Subtest: A1 圆弧入口 P0 为 (0, 0)
+ok 1 - A1 圆弧入口 P0 为 (0, 0)
+  ---
+  duration_ms: 0.676333
+  type: 'test'
+  ...
+# Subtest: A2 物体初始位置 Pi = (-4cos30°, 4sin30°)
+ok 2 - A2 物体初始位置 Pi = (-4cos30°, 4sin30°)
+  ---
+  duration_ms: 0.316875
+  type: 'test'
+  ...
+# Subtest: A3 连接处切线完全匹配斜面方向
+ok 3 - A3 连接处切线完全匹配斜面方向
+  ---
+  duration_ms: 0.210875
+  type: 'test'
+  ...
+# Subtest: A4 斜面长度与法向正确
+ok 4 - A4 斜面长度与法向正确
+  ---
+  duration_ms: 0.137709
+  type: 'test'
+  ...
+# Subtest: A5 P0 到圆心距离等于半径
+ok 5 - A5 P0 到圆心距离等于半径
+  ---
+  duration_ms: 0.173
+  type: 'test'
+  ...
+# Subtest: A6 圆心内部使用 √3 而非 1.732
+ok 6 - A6 圆心内部使用 √3 而非 1.732
+  ---
+  duration_ms: 0.076167
+  type: 'test'
+  ...
+# Subtest: A7 非法参数被拒绝
+ok 7 - A7 非法参数被拒绝
+  ---
+  duration_ms: 0.342709
+  type: 'test'
+  ...
+# Subtest: A8 静态绘制计划：坐标变换与圆弧角度
+ok 8 - A8 静态绘制计划：坐标变换与圆弧角度
+  ---
+  duration_ms: 0.262209
+  type: 'test'
+  ...
+# Subtest: A9 界面初始位置与静态图层数据一致
+ok 9 - A9 界面初始位置与静态图层数据一致
+  ---
+  duration_ms: 0.493542
+  type: 'test'
+  ...
+#   [B1] a = 4.900000000 m/s², t = 0.5s → s = 0.612500000 m, v = 2.450000000 m/s
+#   [B2] v_entry = 6.260991425 m/s（解析 6.260990337），t = 1.277753 s
+#   [B3] 圆弧半径最大偏差 = 4.441e-16 m
+#   [B4] 支持力与解析式最大偏差 = 1.518e-14 N
+#   [B5] θ = 5.124295°, P = (2.992007, 1.910684), v = 1.323105 m/s, N = 0
+#   [B6] 3 个事件：ENTER_CIRCULAR_TRACK → DETACH_TRACK → LANDING；脱离速度切向误差 1.24e-16
+#   [B7] 抛体位置最大偏差 = 5.366e-13 m
+#   [B8] t_land = 2.940659 s, x_land = 2.900629 m, vy = -6.259876 m/s
+#   [B9] E0 = 19.600000000 J，全程最大偏差 = 6.813e-6 J
+#   [B10] dt=0.01: Δθ=2.479e-5 rad, ΔP=4.959e-5 m, Δt=9.880e-6 s
+#   [B10] dt=0.005: Δθ=3.114e-6 rad, ΔP=6.228e-6 m, Δt=1.241e-6 s
+#   [B10] dt=0.0025: Δθ=2.627e-8 rad, ΔP=5.254e-8 m, Δt=1.047e-8 s
+#   [B10] dt=0.001: Δθ=2.327e-7 rad, ΔP=4.653e-7 m, Δt=9.269e-8 s
+# Subtest: B1 斜面运动与解析解一致
+ok 10 - B1 斜面运动与解析解一致
+  ---
+  duration_ms: 1.054917
+  type: 'test'
+  ...
+# Subtest: B2 入弧速度 = √(2gL sinα)
+ok 11 - B2 入弧速度 = √(2gL sinα)
+  ---
+  duration_ms: 0.174083
+  type: 'test'
+  ...
+# Subtest: B3 圆弧帧始终满足几何约束
+ok 12 - B3 圆弧帧始终满足几何约束
+  ---
+  duration_ms: 0.301125
+  type: 'test'
+  ...
+# Subtest: B4 支持力与径向动力学一致
+ok 13 - B4 支持力与径向动力学一致
+  ---
+  duration_ms: 0.739375
+  type: 'test'
+  ...
+# Subtest: B5 脱离点与规格书黄金数据对照
+ok 14 - B5 脱离点与规格书黄金数据对照
+  ---
+  duration_ms: 0.1875
+  type: 'test'
+  ...
+# Subtest: B6 事件交接位置/速度连续
+ok 15 - B6 事件交接位置/速度连续
+  ---
+  duration_ms: 0.162042
+  type: 'test'
+  ...
+# Subtest: B7 抛体段与解析解一致
+ok 16 - B7 抛体段与解析解一致
+  ---
+  duration_ms: 0.734208
+  type: 'test'
+  ...
+# Subtest: B8 落地事件正确结束运动
+ok 17 - B8 落地事件正确结束运动
+  ---
+  duration_ms: 0.16375
+  type: 'test'
+  ...
+# Subtest: B9 机械能守恒
+ok 18 - B9 机械能守恒
+  ---
+  duration_ms: 0.903916
+  type: 'test'
+  ...
+# Subtest: B10 事件时间与脱离点随 dt 收敛
+ok 19 - B10 事件时间与脱离点随 dt 收敛
+  ---
+  duration_ms: 104.349959
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 222.72725
