@@ -1,0 +1,77 @@
+
+> physics-visualizer-phase1@0.1.0 test
+> node --import tsx --test tests/*.test.ts
+
+TAP version 13
+#   [A1] P0 = (0.000000000000, -0.000000000000)
+#   [A2] Pi = (-3.464101615, 2.000000000)
+#   [A3] t0 = (0.866025404, -0.500000000), 叉积 = -1.11e-16
+#   [A4] L = 4.000000000 m, n = (0.500000000, 0.866025404)
+#   [A5] C = (1.000000000, 1.732050808), R = 2.000000000 m
+#   [A6] √3 = 1.732050807569, 1.732 偏差 = -5.081e-5
+#   [A7] 4 组非法参数均被拒绝
+#   [A8] scale = 133.661 px/m, 画弧 119.99999999999999° → -29.999999999999996°, anticlockwise = true
+#   [A9] 物体像素起点 = (48.00, 145.85)
+# Subtest: A1 圆弧入口 P0 为 (0, 0)
+ok 1 - A1 圆弧入口 P0 为 (0, 0)
+  ---
+  duration_ms: 0.747166
+  type: 'test'
+  ...
+# Subtest: A2 物体初始位置 Pi = (-4cos30°, 4sin30°)
+ok 2 - A2 物体初始位置 Pi = (-4cos30°, 4sin30°)
+  ---
+  duration_ms: 0.088791
+  type: 'test'
+  ...
+# Subtest: A3 连接处切线完全匹配斜面方向
+ok 3 - A3 连接处切线完全匹配斜面方向
+  ---
+  duration_ms: 0.077
+  type: 'test'
+  ...
+# Subtest: A4 斜面长度与法向正确
+ok 4 - A4 斜面长度与法向正确
+  ---
+  duration_ms: 0.071041
+  type: 'test'
+  ...
+# Subtest: A5 P0 到圆心距离等于半径
+ok 5 - A5 P0 到圆心距离等于半径
+  ---
+  duration_ms: 0.062083
+  type: 'test'
+  ...
+# Subtest: A6 圆心内部使用 √3 而非 1.732
+ok 6 - A6 圆心内部使用 √3 而非 1.732
+  ---
+  duration_ms: 0.060291
+  type: 'test'
+  ...
+# Subtest: A7 非法参数被拒绝
+ok 7 - A7 非法参数被拒绝
+  ---
+  duration_ms: 0.312792
+  type: 'test'
+  ...
+# Subtest: A8 静态绘制计划：坐标变换与圆弧角度
+ok 8 - A8 静态绘制计划：坐标变换与圆弧角度
+  ---
+  duration_ms: 0.2485
+  type: 'test'
+  ...
+# Subtest: A9 界面初始位置与静态图层数据一致
+ok 9 - A9 界面初始位置与静态图层数据一致
+  ---
+  duration_ms: 0.535709
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 167.048708

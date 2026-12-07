@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PHYS-001 里程碑 A · 静态几何</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+        background: #f7f8fa;
+        color: #1f2329;
+      }
+      h1 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
+      p { margin: 0 0 16px; font-size: 13px; color: #646a73; }
+      canvas {
+        background: #fff;
+        border: 1px solid #dfe2e6;
+        border-radius: 8px;
+        display: block;
+      }
+      ul { font-size: 13px; line-height: 1.7; margin-top: 16px; }
+      code { font-family: ui-monospace, monospace; }
+    </style>
+  </head>
+  <body>
+    <h1>里程碑 A · 静态几何</h1>
+    <p>斜面 → 圆弧 → 圆心 → 坐标系 → 物体初始位置（无物理计算）</p>
+    <canvas id="scene" width="960" height="560"></canvas>
+    <ul>
+      <li><code>P0 = (0, 0)</code>　斜面末端 = 圆弧入口</li>
+      <li><code>Pi = (-3.464, 2)</code>　物体初始位置</li>
+      <li><code>C = (1, 1.732)</code>　内部使用 √3 保证连接点精确为 (0, 0)</li>
+      <li><code>R = 2 m</code>　<code>θ0 = -120°</code>　<code>L = 4 m</code>　<code>α = 30°</code></li>
+    </ul>
+    <script type="module" src="./dist/main.js"></script>
+  </body>
+</html>
