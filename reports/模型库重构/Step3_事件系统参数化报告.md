@@ -44,7 +44,7 @@ E3 测试实测：
 - `src/model/`（第 2、3 步）
 - `tests/milestoneE-step3.test.ts`
 - `tests/golden/`（第 1 步）
-- `reports/基线冻结报告.md`、`reports/Step2_类型外壳报告.md`、`reports/Step3_事件系统参数化报告.md`
+- `reports/模型库重构/基线冻结报告.md`、`reports/模型库重构/Step2_类型外壳报告.md`、`reports/模型库重构/Step3_事件系统参数化报告.md`
 - `tests/milestone-C-raw.log` 更新
 
 ## 5. 下一步

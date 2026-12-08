@@ -46,7 +46,7 @@
 
 - 新增：`src/model/`（未跟踪）
 - 新增：`tests/golden/`（未跟踪，第 1 步产物）
-- 新增：`reports/基线冻结报告.md`、`reports/Step2_类型外壳报告.md`（未跟踪）
+- 新增：`reports/模型库重构/基线冻结报告.md`、`reports/模型库重构/Step2_类型外壳报告.md`（未跟踪）
 - 更新：`tests/milestone-C-raw.log`（重跑测试刷新）
 - 未提交 Git
 
