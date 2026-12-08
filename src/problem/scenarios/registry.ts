@@ -119,4 +119,8 @@ export function allQuantityHints(): QuantityHint[] {
 
 // 内置场景在此一次性注册；recipe 对 registry 只有类型依赖，不构成运行期循环。
 import { projectileRecipe } from "./projectile.js";
+import { springRecipe } from "./spring.js";
+import { connectionRecipe } from "./connection.js";
 registerScenario(projectileRecipe);
+registerScenario(springRecipe);
+registerScenario(connectionRecipe);

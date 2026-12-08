@@ -26,7 +26,7 @@ import type {
 export const IR_GEOMETRY_KINDS: readonly GeometryIR["kind"][] = [
   "table_top", "ground", "incline", "circle", "point",
   "horizontal_plane", "vertical_plane", "circular_arc",
-  "straight_track", "projectile_region",
+  "straight_track", "projectile_region", "spring", "pulley", "wedge",
 ];
 export const IR_CONSTRAINT_KINDS: readonly ConstraintIR["type"][] = [
   "contact_constraint", "fixed_constraint", "rope_constraint",
@@ -95,6 +95,9 @@ export const GEOMETRY_KIND_MAP: Record<
   circular_arc: "circle",
   straight_track: "line",
   projectile_region: undefined,
+  spring: "spring",
+  pulley: "pulley",
+  wedge: "wedge",
 };
 
 export const CONSTRAINT_KIND_MAP: Record<

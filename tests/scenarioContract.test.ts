@@ -30,6 +30,9 @@ const SUPPORTED_OUTPUT_KINDS = new Set([
   "event_position",
   "event_speed",
   "event_acceleration_magnitude",
+  "state_q",
+  "scalar",
+  "body_state",
 ]);
 
 test("SC-1 目录与需求从注册表派生，不再保存第二份场景清单", () => {
@@ -62,7 +65,12 @@ test("SC-2 问项与答案取值逐一对齐，且取值词汇在可消费集合
 
   for (const id of supportedScenarioIds()) {
     const recipe = getScenarioRecipe(id)!;
-    const outputs = recipe.outputs(ir);
+    const targets = recipe.requiredTargets.map((targetId) => {
+      const spec = recipe.targetSpecs.find((item) => item.id === targetId)!;
+      return { id: targetId, label: spec.label, unit: spec.unit };
+    });
+    const scenarioIr = { ...ir, scenario: { ...ir.scenario, kind: id }, targets } as ProblemIR;
+    const outputs = recipe.outputs(scenarioIr);
     for (const targetId of recipe.requiredTargets) {
       const output = outputs.find((item) => item.id === targetId);
       assert.ok(output, `${id}/${targetId} 必须有输出映射`);

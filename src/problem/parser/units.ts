@@ -21,6 +21,8 @@ export const UNIT_RULES: Record<string, UnitRule> = {
   "m/s2": { unit: "m/s^2", factor: 1 },
   "cm/s^2": { unit: "m/s^2", factor: 0.01 },
   N: { unit: "N", factor: 1 },
+  "N/m": { unit: "N/m", factor: 1 },
+  "N·m⁻¹": { unit: "N/m", factor: 1 },
   J: { unit: "J", factor: 1 },
   rad: { unit: "rad", factor: 1 },
   degree: { unit: "rad", factor: Math.PI / 180 },

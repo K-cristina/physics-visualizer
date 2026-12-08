@@ -15,6 +15,7 @@ export type SIUnit =
   | "m/s"
   | "m/s^2"
   | "N"
+  | "N/m"
   | "J"
   | "rad";
 
@@ -94,7 +95,10 @@ export interface GeometryIR {
     | "vertical_plane"
     | "circular_arc"
     | "straight_track"
-    | "projectile_region";
+    | "projectile_region"
+    | "spring"
+    | "pulley"
+    | "wedge";
   params: Record<string, GeometryParam>;
   orientation?: string;
   sourceType: SourceType;

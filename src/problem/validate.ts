@@ -22,7 +22,7 @@ import {
 } from "./types.js";
 import { getScenarioRecipe } from "./scenarios/registry.js";
 
-const SI_UNITS = new Set<SIUnit>(["m", "s", "kg", "m/s", "m/s^2", "N", "J", "rad"]);
+const SI_UNITS = new Set<SIUnit>(["m", "s", "kg", "m/s", "m/s^2", "N", "N/m", "J", "rad"]);
 const SOURCE_TYPES = new Set<SourceType>([
   "explicit", "inferred", "default", "derived", "physical_model",
 ]);
@@ -39,7 +39,7 @@ const BODY_TYPES = new Set(["ball", "block", "particle"]);
 const GEOMETRY_KINDS = new Set([
   "table_top", "ground", "incline", "circle", "point",
   "horizontal_plane", "vertical_plane", "circular_arc",
-  "straight_track", "projectile_region",
+  "straight_track", "projectile_region", "spring", "pulley", "wedge",
 ]);
 const RELATION_KINDS = new Set([
   "contacts", "attached_to", "connected_by_rope", "connected_by_spring",
