@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>题目解析 · 水平抛体</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+        background: #f7f8fa;
+        color: #1f2329;
+      }
+      h1 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
+      h2 { font-size: 14px; margin: 16px 0 8px; font-weight: 600; color: #1f2329; }
+      p { margin: 0 0 12px; font-size: 13px; color: #646a73; }
+      a { color: #3370ff; font-size: 13px; }
+      canvas {
+        background: #fff;
+        border: 1px solid #dfe2e6;
+        border-radius: 8px;
+        display: block;
+      }
+      .panel {
+        max-width: 960px;
+        margin-top: 12px;
+        padding: 12px;
+        background: #fff;
+        border: 1px solid #dfe2e6;
+        border-radius: 8px;
+      }
+      .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+      textarea {
+        width: 100%;
+        min-height: 84px;
+        box-sizing: border-box;
+        padding: 8px 10px;
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        line-height: 1.6;
+        border: 1px solid #c9cdd4;
+        border-radius: 6px;
+        resize: vertical;
+      }
+      button {
+        padding: 6px 12px;
+        border: 1px solid #c9cdd4;
+        border-radius: 6px;
+        background: #fff;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      button:hover { background: #f2f3f5; }
+      button.primary { background: #3370ff; border-color: #3370ff; color: #fff; }
+      button.primary:hover { background: #245bdb; }
+      select { font-size: 13px; padding: 5px; }
+      label { font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+      .timeline-wrap { position: relative; padding: 16px 0 4px; }
+      input[type="range"] { width: 100%; }
+      .markers { position: absolute; top: 2px; left: 0; right: 0; height: 14px; }
+      .marker {
+        position: absolute;
+        width: 2px;
+        height: 12px;
+        background: #f53f3f;
+        cursor: pointer;
+      }
+      .marker::after {
+        content: attr(data-label);
+        position: absolute;
+        top: -2px;
+        left: 4px;
+        font-size: 11px;
+        color: #646a73;
+        white-space: nowrap;
+      }
+      .marker-end::after { left: auto; right: 4px; }
+      .readout {
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        line-height: 1.7;
+        background: #f7f8fa;
+        border-radius: 6px;
+        padding: 8px 12px;
+      }
+      .readout b { color: #3370ff; font-weight: 600; }
+      .status { font-size: 13px; line-height: 1.7; padding: 8px 12px; border-radius: 6px; }
+      .status-ok { background: #e8ffea; color: #0f7a24; }
+      .status-warn { background: #fff7e8; color: #8a5300; }
+      .status-error { background: #ffece8; color: #a8200a; }
+      table.grid { width: 100%; border-collapse: collapse; font-size: 13px; }
+      table.grid th, table.grid td {
+        text-align: left;
+        padding: 6px 8px;
+        border-bottom: 1px solid #eef0f3;
+      }
+      table.grid th { color: #646a73; font-weight: 500; }
+      table.grid b { color: #3370ff; font-weight: 600; }
+      .muted { color: #8f959e; font-family: ui-monospace, monospace; }
+      code { font-family: ui-monospace, monospace; }
+    </style>
+  </head>
+  <body>
+    <h1>题目解析 · 水平抛体</h1>
+    <p>
+      输入真实高考题文本，系统解析为 ProblemIR、构建场景、执行仿真，输出问项答案与事件坐标。
+      物理量全部来自引擎，不做页面侧估算。 <a href="./index.html">查看 PHYS-001 场景 →</a>
+    </p>
+
+    <div class="panel">
+      <textarea id="problem-text"></textarea>
+      <div class="row" style="margin-top: 10px">
+        <button id="solve" class="primary">解析并求解</button>
+        <span class="muted" style="font-size: 12px">支持 LaTeX 单位（\mathrm{m/s^2}）与纯文本单位（m/s2、cm/s）</span>
+      </div>
+      <div id="status" class="status status-warn">尚未解析</div>
+    </div>
+
+    <canvas id="scene" width="960" height="520"></canvas>
+
+    <div class="panel">
+      <div class="row">
+        <button id="toggle">播放</button>
+        <button id="reset">重置</button>
+        <button id="stepBack">上一帧</button>
+        <button id="stepForward">下一帧</button>
+        <select id="speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+        </select>
+        <button id="seekLanding">落地事件</button>
+      </div>
+      <div class="timeline-wrap">
+        <div class="markers" id="markers"></div>
+        <input type="range" id="timeline" min="0" max="1" step="0.001" value="0" />
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="layerTrail" checked />轨迹</label>
+        <label><input type="checkbox" id="layerVelocity" checked />速度 v</label>
+        <label><input type="checkbox" id="layerAcceleration" checked />加速度 a</label>
+        <label><input type="checkbox" id="layerForces" checked />受力 mg / N</label>
+      </div>
+      <div class="readout" id="readout"></div>
+    </div>
+
+    <div class="panel">
+      <h2>问项答案</h2>
+      <div id="answers"></div>
+      <h2>事件表（坐标与 |a|）</h2>
+      <div id="events"></div>
+    </div>
+
+    <script type="module" src="./dist/problemMain.js"></script>
+  </body>
+</html>
