@@ -1,34 +1,14 @@
-import {
-  assessProblemIR,
-  validateProblemIR,
-  type AssumptionIR,
-  type ProblemIR,
-  type Quantity,
-  type SIUnit,
-  type TargetIR,
+import type {
+  AssumptionIR,
+  ProblemIR,
+  Quantity,
+  SIUnit,
+  TargetIR,
 } from "../index.js";
+import { assembleProblemIR } from "./assemble.js";
+import { targetSpecsOf } from "./catalog.js";
 import { ProblemParseError, type ParseRequest, type ProblemParser } from "./types.js";
-
-type UnitRule = { unit: SIUnit; factor: number };
-
-/** 确定性单位换算表（§5.2）：原始值/单位与标准值/单位同时保留 */
-const UNIT_RULES: Record<string, UnitRule> = {
-  m: { unit: "m", factor: 1 },
-  cm: { unit: "m", factor: 0.01 },
-  mm: { unit: "m", factor: 0.001 },
-  km: { unit: "m", factor: 1000 },
-  s: { unit: "s", factor: 1 },
-  "m/s": { unit: "m/s", factor: 1 },
-  "cm/s": { unit: "m/s", factor: 0.01 },
-  "m/s^2": { unit: "m/s^2", factor: 1 },
-  "m/s²": { unit: "m/s^2", factor: 1 },
-  "m/s2": { unit: "m/s^2", factor: 1 },
-  "cm/s^2": { unit: "m/s^2", factor: 0.01 },
-  N: { unit: "N", factor: 1 },
-  J: { unit: "J", factor: 1 },
-  rad: { unit: "rad", factor: 1 },
-  degree: { unit: "rad", factor: Math.PI / 180 },
-};
+import { cleanUnit, normalizeUnit } from "./units.js";
 
 const UNIT_CAPTURE =
   "(\\\\mathrm\\{[^}]+\\}|m\\/s²|m\\/s\\^2|m\\/s2|cm\\/s|m\\/s|[A-Za-z]+)?";
@@ -40,44 +20,6 @@ function makePattern(prefix: string, symbol: string): RegExp {
 const H_PATTERN = makePattern("(?:桌面离地高度|离地高度|高度)?", "h");
 const V0_PATTERN = makePattern("(?:小球初速度|初速度|速度)?", "v_?0");
 const G_PATTERN = makePattern("(?:重力加速度)?", "g");
-
-const TARGET_PATTERNS: Array<{ id: string; label: string; unit: SIUnit; pattern: RegExp }> = [
-  {
-    id: "flight_time",
-    label: "小球在空中运动的时间",
-    unit: "s",
-    pattern: /在空中(?:运动)?(?:的)?时间|空中运动时间|飞行时间|运动的时间/,
-  },
-  {
-    id: "horizontal_range",
-    label: "落地点到抛出点的水平距离",
-    unit: "m",
-    pattern: /水平距离|落地点到抛出点/,
-  },
-  {
-    id: "impact_speed",
-    label: "落地瞬间的速度大小",
-    unit: "m/s",
-    pattern: /落地(?:瞬间)?(?:的)?速度|落地时(?:的)?速度/,
-  },
-];
-
-function cleanUnit(raw?: string): string | undefined {
-  if (!raw) return undefined;
-  let unit = raw.trim();
-  if (unit.startsWith("\\mathrm{") && unit.endsWith("}")) {
-    unit = unit.slice("\\mathrm{".length, -1);
-  }
-  return unit.replace(/\s+/g, "") || undefined;
-}
-
-function normalizeUnit(rawValue: number, rawUnit: string | undefined, fallback: SIUnit) {
-  const unit = cleanUnit(rawUnit);
-  if (!unit) return { value: rawValue, unit: fallback };
-  const rule = UNIT_RULES[unit];
-  if (!rule) return { value: rawValue, unit: fallback };
-  return { value: rawValue * rule.factor, unit: rule.unit };
-}
 
 function matchQuantity(
   text: string,
@@ -112,9 +54,9 @@ function matchQuantity(
 }
 
 function findTargets(text: string): TargetIR[] {
-  return TARGET_PATTERNS.filter((item) => item.pattern.test(text)).map(
-    ({ id, label, unit }) => ({ id, label, unit }),
-  );
+  return targetSpecsOf("projectile.horizontal_launch")
+    .filter((item) => item.pattern.test(text))
+    .map(({ id, label, unit }) => ({ id, label, unit }));
 }
 
 const CN_DIGITS: Record<string, number> = {
@@ -217,162 +159,16 @@ export class RuleProblemParser implements ProblemParser {
     if (!g) warnings.push("未识别重力加速度 g");
     if (targets.length < 3) warnings.push("求解目标识别不完整");
 
-    const draft: ProblemIR = {
-      schemaVersion: "1.0",
-      sceneId: `scene_${request.questionId}`,
-      questionId: request.questionId,
-      status: "parsing",
-      source: { kind: "gaokao_text", text: request.text },
-      scenario: {
-        kind: "projectile.horizontal_launch",
-        confidence: givens.length === 3 ? 1 : 0.85,
-        evidence: text.match(/[^，。；\s]*(?:水平抛出|平抛)[^，。；\s]*/g) ?? [],
-      },
-      frame: {
-        units: "SI",
-        originAnchor: "launch_point",
-        origin: { x: 0, y: 0 },
-        xAxis: "initial_velocity",
-        yAxis: "up",
-        gravityDirection: { x: 0, y: -1 },
-        groundYExpr: "-h",
-      },
+    return assembleProblemIR(request, {
+      scenarioKind: "projectile.horizontal_launch",
       givens,
-      assumptions,
-      bodies: [
-        {
-          id: "ball_001",
-          type: "ball",
-          mass: null,
-          initial: {
-            position: { x: 0, y: 0 },
-            velocity: v0 ? { x: v0.value, y: 0 } : null,
-            motionState: "launched",
-          },
-          sourceType: "inferred",
-          confidence: 0.95,
-        },
-      ],
-      geometry: [
-        {
-          id: "table",
-          kind: "table_top",
-          params: { edgeAt: "origin" },
-          sourceType: "inferred",
-        },
-        {
-          id: "ground",
-          kind: "ground",
-          params: { y: h ? -h.value : null },
-          sourceType: h ? "explicit" : "inferred",
-        },
-      ],
-      relations: [
-        {
-          id: "rel_ball_table",
-          type: "lies_on",
-          sourceId: "ball_001",
-          targetId: "table",
-          contactSide: "unilateral-outer",
-          sourceType: "inferred",
-          verification: "pending_physics",
-        },
-        {
-          id: "rel_table_ground",
-          type: "connected_geometry",
-          sourceId: "table",
-          targetId: "ground",
-          sourceType: "inferred",
-        },
-      ],
-      constraints: [
-        {
-          id: "constraint.ground",
-          type: "surface_constraint",
-          objectId: "ball_001",
-          geometryId: "ground",
-          sourceType: "physical_model",
-        },
-      ],
-      forces: [
-        {
-          id: "force.gravity",
-          type: "gravity",
-          targetObject: "ball_001",
-          sourceType: "physical_model",
-        },
-      ],
-      initialConditions: [
-        {
-          objectId: "ball_001",
-          position: { x: 0, y: 0 },
-          velocity: v0 ? { x: v0.value, y: 0 } : null,
-          sourceType: "inferred",
-        },
-      ],
-      motionStages: [
-        {
-          id: "stage.flight",
-          objectId: "ball_001",
-          motionType: "projectile_motion",
-          regionId: "ground",
-          sourceType: "inferred",
-        },
-      ],
-      candidateEvents: [
-        {
-          id: "event.landing",
-          type: "landing",
-          objectId: "ball_001",
-          sourceType: "inferred",
-          verification: "pending_physics",
-        },
-      ],
-      unknowns: [],
       targets,
-      outputSpec: {
-        showEventCoordinates: true,
-        accelerationMode: "magnitude",
-        showVectorArrows: true,
-        precision: 6,
-        ...(answerFormat
-          ? { answerFormat: { ...answerFormat, source: "explicit" as const } }
-          : {}),
-      },
-      validation: {
-        schemaValid: true,
-        parametersComplete: false,
-        geometryValid: h !== null,
-        constraintsValid: true,
-        issues: [],
-      },
-      parseMeta: {
-        parser: "rule",
-        confidence: givens.length === 3 ? 1 : 0.85,
-        unresolved: [],
-        warnings,
-      },
-    };
-
-    const assessment = assessProblemIR(draft);
-    const result: ProblemIR = {
-      ...draft,
-      status: assessment.status,
-      unknowns: assessment.unknowns,
-      validation: {
-        schemaValid: true,
-        parametersComplete: assessment.status === "ready_for_simulation",
-        geometryValid: h !== null,
-        constraintsValid: true,
-        issues: assessment.issues,
-      },
-      parseMeta: {
-        ...draft.parseMeta,
-        unresolved: assessment.issues,
-      },
-    };
-
-    validateProblemIR(result);
-    return result;
+      assumptions,
+      answerFormat: answerFormat ?? undefined,
+      confidence: givens.length === 3 ? 1 : 0.85,
+      evidence: text.match(/[^，。；\s]*(?:水平抛出|平抛)[^，。；\s]*/g) ?? [],
+      warnings,
+      parser: "rule",
+    });
   }
 }

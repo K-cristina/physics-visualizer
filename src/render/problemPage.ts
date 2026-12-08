@@ -9,15 +9,23 @@ import { legacySceneToModelConfig } from "../model/adapters.js";
 import { buildScene } from "../scene/sceneConfig.js";
 import type { ModelSimulationResult } from "../model/types.js";
 import {
+  LlmProblemParser,
+  ParserChain,
   ProblemBuildError,
   ProblemParseError,
   RuleProblemParser,
+  applyUserCorrections,
   buildSceneConfig,
+  buildUnknownFields,
+  createFetchTransport,
   formatAnswers,
   formatValue,
+  parseUnknownInputs,
   resolveAnswerFormat,
   solveTargets,
+  type ParseRequest,
   type ProblemIR,
+  type ProblemParser,
   type TargetAnswer,
 } from "../problem/index.js";
 import {
@@ -75,6 +83,7 @@ export function mountProblemPage(): ProblemPageHandle {
   const textarea = must<HTMLTextAreaElement>("#problem-text");
   const solveButton = must<HTMLButtonElement>("#solve");
   const statusBox = must<HTMLDivElement>("#status");
+  const correctionsBox = must<HTMLDivElement>("#corrections");
   const answersBox = must<HTMLDivElement>("#answers");
   const eventsBox = must<HTMLDivElement>("#events");
   const readout = must<HTMLDivElement>("#readout");
@@ -83,10 +92,16 @@ export function mountProblemPage(): ProblemPageHandle {
   const timeline = must<HTMLInputElement>("#timeline");
   const toggleButton = must<HTMLButtonElement>("#toggle");
   const speedSelect = must<HTMLSelectElement>("#speed");
+  const parserSelect = must<HTMLSelectElement>("#parserKind");
+  const llmSettingsBox = must<HTMLDivElement>("#llmSettings");
+  const llmStatus = must<HTMLSpanElement>("#llmStatus");
+  const llmEndpoint = must<HTMLInputElement>("#llmEndpoint");
+  const llmKey = must<HTMLInputElement>("#llmKey");
+  const llmModel = must<HTMLInputElement>("#llmModel");
 
   textarea.value = DEFAULT_TEXT;
 
-  const parser = new RuleProblemParser();
+  const ruleParser = new RuleProblemParser();
   const layers: ModelLayerOptions = { ...DEFAULT_MODEL_LAYERS };
 
   let ir: ProblemIR | null = null;
@@ -95,6 +110,68 @@ export function mountProblemPage(): ProblemPageHandle {
   let currentConfig: ReturnType<typeof buildSceneConfig> | null = null;
   let view: ReturnType<typeof buildModelViewTransform> | null = null;
   let answers: TargetAnswer[] = [];
+
+  /* ---------- AI 解析设置（只存本机 localStorage） ---------- */
+
+  const LLM_STORAGE_KEY = "physics-visualizer.llm";
+
+  interface LlmSettings {
+    endpoint: string;
+    apiKey: string;
+    model: string;
+  }
+
+  function loadLlmSettings(): LlmSettings {
+    const empty: LlmSettings = { endpoint: "", apiKey: "", model: "" };
+    try {
+      const raw = window.localStorage.getItem(LLM_STORAGE_KEY);
+      if (!raw) return empty;
+      const parsed = JSON.parse(raw) as Partial<LlmSettings>;
+      return {
+        endpoint: typeof parsed.endpoint === "string" ? parsed.endpoint : "",
+        apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : "",
+        model: typeof parsed.model === "string" ? parsed.model : "",
+      };
+    } catch {
+      return empty;
+    }
+  }
+
+  function saveLlmSettings(settings: LlmSettings): void {
+    try {
+      window.localStorage.setItem(LLM_STORAGE_KEY, JSON.stringify(settings));
+    } catch {
+      // 隐私模式下 localStorage 可能不可写，忽略即可
+    }
+  }
+
+  function refreshLlmStatus(): void {
+    const settings = loadLlmSettings();
+    llmStatus.textContent =
+      settings.endpoint && settings.model
+        ? `已配置：${settings.model}`
+        : "未配置接口，AI 解析不可用（将直接用规则解析）";
+  }
+
+  /**
+   * 按当前选择构造解析器。
+   * AI 模式一律挂上规则版兜底：模型失败时不能让页面直接不可用。
+   */
+  function buildParser(): ProblemParser {
+    if (parserSelect.value !== "llm") return ruleParser;
+
+    const settings = loadLlmSettings();
+    if (!settings.endpoint || !settings.model) return ruleParser;
+
+    const llm = new LlmProblemParser({
+      transport: createFetchTransport({
+        endpoint: settings.endpoint,
+        apiKey: settings.apiKey || undefined,
+        model: settings.model,
+      }),
+    });
+    return new ParserChain([llm, ruleParser]);
+  }
 
   function clearCanvas(): void {
     ctx!.clearRect(0, 0, canvas.width, canvas.height);
@@ -292,6 +369,7 @@ export function mountProblemPage(): ProblemPageHandle {
     answersBox.innerHTML = "";
     eventsBox.innerHTML = "";
     markers.innerHTML = "";
+    correctionsBox.innerHTML = "";
     ir = null;
     result = null;
     controller = null;
@@ -331,58 +409,153 @@ export function mountProblemPage(): ProblemPageHandle {
   function solve(): void {
     resetView();
 
-    const text = textarea.value;
-    parser
-      .parse({ questionId: "PHYS-002", text })
-      .then((parsed) => {
-        ir = parsed;
+    const request: ParseRequest = { questionId: "PHYS-002", text: textarea.value };
+    const activeParser = buildParser();
 
-        if (parsed.status !== "ready_for_simulation") {
-          const required = parsed.unknowns.filter((u) => u.importance === "required");
-          showStatus(
-            "warn",
-            `<b>信息不完整，暂不能求解</b>（status = ${parsed.status}）<br>` +
-              required
-                .map((u) => `· ${u.field}：${u.questionToUser ?? u.reason}`)
-                .join("<br>"),
-          );
-          render();
+    const run = async (): Promise<void> => {
+      if (activeParser instanceof ParserChain) {
+        const outcome = await activeParser.parseWithReport(request);
+        applyParsed(outcome.ir, outcome.used === "llm" ? "AI 解析" : "规则解析");
+
+        const failed = outcome.attempts.filter((attempt) => !attempt.ok);
+        if (failed.length > 0) {
+          statusBox.innerHTML +=
+            `<div class="muted" style="font-size:12px">AI 解析失败（${failed[0].reason}：` +
+            `${failed[0].message ?? ""}），已回落到规则解析</div>`;
+        }
+        return;
+      }
+
+      applyParsed(await activeParser.parse(request), "解析");
+    };
+
+    run().catch((error: unknown) => {
+      if (error instanceof ProblemParseError) {
+        showStatus("error", `<b>题面解析失败</b>（${error.reason}）<br>${error.message}`);
+      } else {
+        showStatus(
+          "error",
+          `<b>未预期错误</b><br>${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+      render();
+    });
+  }
+
+  /**
+   * 解析结果的统一分发：能算就直接算，缺参就出补参表单。
+   * 补参后重新走一遍这里，因此两条路径共用同一段构建逻辑。
+   */
+  function applyParsed(parsed: ProblemIR, action: string): void {
+    ir = parsed;
+
+    if (parsed.status !== "ready_for_simulation") {
+      showStatus(
+        "warn",
+        `<b>信息不完整，暂不能求解</b>（status = ${parsed.status}）<br>` +
+          (parsed.unknowns.length > 0
+            ? parsed.unknowns
+                .map(
+                  (u) =>
+                    `· ${u.field}：${u.questionToUser ?? u.reason}` +
+                    (u.importance === "required" ? "" : "（可选）"),
+                )
+                .join("<br>")
+            : "未识别到可补充的参数"),
+      );
+      renderCorrections(parsed);
+      render();
+      return;
+    }
+
+    correctionsBox.innerHTML = "";
+
+    try {
+      const config = buildSceneConfig(parsed);
+      const answersOfScene = solveTargets(
+        parsed,
+        config.outputs ?? [],
+        runModelConfigSimulation(config, { dt: 0.001 }),
+      );
+      applyConfig(config, { ir: parsed, answers: answersOfScene });
+
+      const revised =
+        parsed.revisions && parsed.revisions.length > 0
+          ? `　补参 ${parsed.revisions.length} 处`
+          : "";
+      showStatus(
+        "ok",
+        `${action}成功：<b>${parsed.scenario.kind}</b>　参数 ${parsed.givens.length} 个　` +
+          `问项 ${parsed.targets.length} 个${revised}　` +
+          `仿真 ${result!.frames.length} 帧 / ${result!.events.length} 事件`,
+      );
+    } catch (error) {
+      const message =
+        error instanceof ProblemBuildError || error instanceof Error
+          ? error.message
+          : String(error);
+      showStatus("error", `<b>构建或仿真失败</b><br>${message}`);
+      render();
+    }
+  }
+
+  /**
+   * 补参表单：把 unknowns 渲染成输入框，提交后调用 applyUserCorrections 重算。
+   * 缺的参数一律显式询问，不替用户猜默认值。
+   */
+  function renderCorrections(source: ProblemIR): void {
+    const fields = buildUnknownFields(source);
+    if (fields.length === 0) {
+      correctionsBox.innerHTML = "";
+      return;
+    }
+
+    correctionsBox.innerHTML = `
+      <div class="corrections">
+        <h3>补齐参数</h3>
+        <div class="hint">题面未给出以下参数，请按题目实际取值填入（SI 单位）。</div>
+        ${fields
+          .map(
+            (field) => `
+          <div class="field">
+            <label for="fix-${field.id}">${field.label}${field.required ? "" : "（可选）"}</label>
+            <input id="fix-${field.id}" data-field="${field.field}" type="text"
+                   inputmode="decimal" placeholder="${field.question}" />
+            <span class="unit">${field.unit ?? "（需注明单位）"}</span>
+          </div>`,
+          )
+          .join("")}
+        <div class="row">
+          <button id="applyCorrections" class="primary">应用并求解</button>
+        </div>
+        <div class="error" id="correctionsError"></div>
+      </div>`;
+
+    const applyButton = correctionsBox.querySelector<HTMLButtonElement>("#applyCorrections");
+    const errorBox = correctionsBox.querySelector<HTMLDivElement>("#correctionsError");
+    const inputs = Array.from(
+      correctionsBox.querySelectorAll<HTMLInputElement>("input[data-field]"),
+    );
+
+    applyButton?.addEventListener("click", () => {
+      const values: Record<string, string> = {};
+      for (const input of inputs) values[input.dataset.field!] = input.value;
+
+      try {
+        const corrections = parseUnknownInputs(fields, values);
+        if (corrections.length === 0) {
+          if (errorBox) errorBox.textContent = "请至少填写一个参数";
           return;
         }
-
-        try {
-          const config = buildSceneConfig(parsed);
-          const answersOfScene = solveTargets(
-            parsed,
-            config.outputs ?? [],
-            runModelConfigSimulation(config, { dt: 0.001 }),
-          );
-          applyConfig(config, { ir: parsed, answers: answersOfScene });
-          showStatus(
-            "ok",
-            `解析成功：<b>${parsed.scenario.kind}</b>　参数 ${parsed.givens.length} 个　问项 ${parsed.targets.length} 个　` +
-              `仿真 ${result!.frames.length} 帧 / ${result!.events.length} 事件`,
-          );
-        } catch (error) {
-          const message =
-            error instanceof ProblemBuildError || error instanceof Error
-              ? error.message
-              : String(error);
-          showStatus("error", `<b>构建或仿真失败</b><br>${message}`);
-          render();
+        const updated = applyUserCorrections(source, corrections);
+        applyParsed(updated, "补参后求解");
+      } catch (error) {
+        if (errorBox) {
+          errorBox.textContent =
+            error instanceof Error ? error.message : String(error);
         }
-      })
-      .catch((error: unknown) => {
-        if (error instanceof ProblemParseError) {
-          showStatus("error", `<b>题面解析失败</b>（${error.reason}）<br>${error.message}`);
-        } else {
-          showStatus(
-            "error",
-            `<b>未预期错误</b><br>${error instanceof Error ? error.message : String(error)}`,
-          );
-        }
-        render();
-      });
+      }
+    });
   }
 
   /**
@@ -449,6 +622,36 @@ export function mountProblemPage(): ProblemPageHandle {
   bindLayer("#layerAcceleration", "acceleration");
   bindLayer("#layerForces", "forces");
 
+  /* ---------- AI 设置面板 ---------- */
+
+  const settings = loadLlmSettings();
+  llmEndpoint.value = settings.endpoint;
+  llmKey.value = settings.apiKey;
+  llmModel.value = settings.model;
+  refreshLlmStatus();
+
+  must<HTMLButtonElement>("#toggleLlmSettings").addEventListener("click", () => {
+    llmSettingsBox.hidden = !llmSettingsBox.hidden;
+  });
+
+  must<HTMLButtonElement>("#saveLlmSettings").addEventListener("click", () => {
+    saveLlmSettings({
+      endpoint: llmEndpoint.value.trim(),
+      apiKey: llmKey.value.trim(),
+      model: llmModel.value.trim(),
+    });
+    refreshLlmStatus();
+    llmSettingsBox.hidden = true;
+  });
+
+  parserSelect.addEventListener("change", () => {
+    const current = loadLlmSettings();
+    if (parserSelect.value === "llm" && (!current.endpoint || !current.model)) {
+      llmSettingsBox.hidden = false;
+    }
+    refreshLlmStatus();
+  });
+
   let last = performance.now();
   function loop(now: number): void {
     const delta = Math.min(0.1, (now - last) / 1000);
@@ -458,11 +661,14 @@ export function mountProblemPage(): ProblemPageHandle {
     requestAnimationFrame(loop);
   }
 
+  const pageParams = new URLSearchParams(window.location.search);
+  const sharedText = pageParams.get("q");
+  if (sharedText) textarea.value = sharedText;
+
   render();
   requestAnimationFrame(loop);
   // 默认题面预填，打开即可看到完整链路；?scene=phys001 直接看 PHYS-001 新管线渲染
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("scene") === "phys001") loadPhys001();
+  if (pageParams.get("scene") === "phys001") loadPhys001();
   else solve();
 
   return {

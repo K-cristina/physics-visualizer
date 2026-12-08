@@ -111,6 +111,17 @@
       }
       .muted { color: #8f959e; font-family: ui-monospace, monospace; }
       code { font-family: ui-monospace, monospace; }
+      .corrections { margin-top: 10px; padding: 10px 12px; background: #fff; border: 1px solid #dfe2e6; border-radius: 6px; }
+      .corrections h3 { font-size: 13px; margin: 0 0 8px; font-weight: 600; }
+      .corrections .field { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+      .corrections .field label { min-width: 128px; color: #1f2329; }
+      .corrections .field input {
+        width: 120px; padding: 4px 8px; font-size: 13px;
+        border: 1px solid #dfe2e6; border-radius: 4px;
+      }
+      .corrections .field .unit { color: #8f959e; font-family: ui-monospace, monospace; font-size: 12px; }
+      .corrections .hint { font-size: 12px; color: #646a73; margin-bottom: 8px; }
+      .corrections .error { font-size: 12px; color: #a8200a; margin-top: 6px; }
     </style>
   </head>
   <body>
@@ -127,7 +138,35 @@
         <button id="loadPhys001">查看 PHYS-001（新管线）</button>
         <span class="muted" style="font-size: 12px">支持 LaTeX 单位（\mathrm{m/s^2}）与纯文本单位（m/s2、cm/s）</span>
       </div>
+      <div class="row" style="margin-top: 8px">
+        <label style="font-size: 13px">解析器
+          <select id="parserKind">
+            <option value="rule" selected>规则解析（离线，仅水平抛体）</option>
+            <option value="llm">AI 解析（失败自动回落规则）</option>
+          </select>
+        </label>
+        <button id="toggleLlmSettings">AI 设置</button>
+        <span class="muted" style="font-size: 12px" id="llmStatus"></span>
+      </div>
+      <div id="llmSettings" class="corrections" hidden>
+        <h3>AI 解析设置</h3>
+        <div class="hint">OpenAI Chat Completions 兼容接口。密钥只保存在本机 localStorage，不经任何第三方。</div>
+        <div class="field">
+          <label for="llmEndpoint">接口地址</label>
+          <input id="llmEndpoint" type="text" style="width: 320px" placeholder="https://api.openai.com/v1/chat/completions" />
+        </div>
+        <div class="field">
+          <label for="llmKey">API Key</label>
+          <input id="llmKey" type="password" style="width: 320px" placeholder="sk-..." />
+        </div>
+        <div class="field">
+          <label for="llmModel">模型</label>
+          <input id="llmModel" type="text" placeholder="gpt-4o-mini" />
+        </div>
+        <div class="row"><button id="saveLlmSettings" class="primary">保存设置</button></div>
+      </div>
       <div id="status" class="status status-warn">尚未解析</div>
+      <div id="corrections"></div>
     </div>
 
     <canvas id="scene" width="960" height="520"></canvas>

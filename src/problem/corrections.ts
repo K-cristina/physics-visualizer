@@ -21,8 +21,20 @@ const LABELS: Record<string, string> = {
   g: "重力加速度",
 };
 
-function normalizeField(field: string): string {
+/** 去掉 givens. 前缀，得到参数 id */
+export function normalizeField(field: string): string {
   return field.startsWith("givens.") ? field.slice("givens.".length) : field;
+}
+
+/** 参数的默认单位；无约定时返回 undefined，此时补参必须显式给 unit */
+export function defaultUnitFor(field: string): SIUnit | undefined {
+  return DEFAULT_UNITS[normalizeField(field)];
+}
+
+/** 参数的中文标签，用于补参表单 */
+export function labelFor(field: string): string {
+  const id = normalizeField(field);
+  return LABELS[id] ?? id;
 }
 
 /**

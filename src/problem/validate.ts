@@ -690,7 +690,11 @@ export interface ProblemAssessment {
   issues: string[];
 }
 
-const SCENARIO_REQUIREMENTS: Record<
+/**
+ * 各场景必须齐备的信息。导出给解析器用：LLM 提示词必须告诉模型
+ * 这里要求的字段名，否则模型写的字段名对不上，评估永远是 missing_information。
+ */
+export const SCENARIO_REQUIREMENTS: Record<
   string,
   { givens: string[]; targets: string[]; assumptions: string[] }
 > = {
@@ -715,9 +719,18 @@ export function assessProblemIR(ir: ProblemIR): ProblemAssessment {
 
   const requirement = SCENARIO_REQUIREMENTS[ir.scenario.kind];
   if (requirement) {
+    // 已存在的未知量要按 field 去重：补参后会重新评估，
+    // 若不去重，targets/assumptions 这类会被重复追加一遍。
+    const known = new Set(unknowns.map((u) => u.field));
+    const add = (unknown: UnknownIR): void => {
+      if (known.has(unknown.field)) return;
+      known.add(unknown.field);
+      unknowns.push(unknown);
+    };
+
     for (const id of requirement.givens) {
-      if (!givenIds.has(id) && !unknowns.some((u) => u.field === `givens.${id}`)) {
-        unknowns.push({
+      if (!givenIds.has(id)) {
+        add({
           field: `givens.${id}`,
           reason: "missing_parameter",
           importance: "required",
@@ -727,12 +740,16 @@ export function assessProblemIR(ir: ProblemIR): ProblemAssessment {
     }
     for (const id of requirement.targets) {
       if (!targetIds.has(id)) {
-        unknowns.push({ field: `targets.${id}`, reason: "missing_target", importance: "required" });
+        add({ field: `targets.${id}`, reason: "missing_target", importance: "required" });
       }
     }
     for (const id of requirement.assumptions) {
       if (!assumptionKeys.has(id)) {
-        unknowns.push({ field: `assumptions.${id}`, reason: "missing_assumption", importance: "required" });
+        add({
+          field: `assumptions.${id}`,
+          reason: "missing_assumption",
+          importance: "required",
+        });
       }
     }
   }
