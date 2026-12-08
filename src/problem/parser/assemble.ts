@@ -62,7 +62,15 @@ export function assembleProblemIR(
     sceneId: `scene_${request.questionId}`,
     questionId: request.questionId,
     status: "parsing",
-    source: { kind: "gaokao_text", text: request.text },
+    source: {
+      kind: "gaokao_text",
+      // 纯图片输入时 text 为空，但契约要求非空；用占位符说明来源。
+      // images 是 source 的预留字段，模型与页面都按 data URL 传入。
+      text: request.text.trim() || "[题面截图]",
+      ...(request.images && request.images.length > 0
+        ? { images: [...request.images] }
+        : {}),
+    },
     scenario: {
       kind: extraction.scenarioKind,
       confidence: extraction.confidence,

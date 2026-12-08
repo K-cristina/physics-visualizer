@@ -20,6 +20,7 @@ import {
   createFetchTransport,
   formatAnswers,
   formatValue,
+  isImageDataUrl,
   parseUnknownInputs,
   resolveAnswerFormat,
   solveTargets,
@@ -98,6 +99,8 @@ export function mountProblemPage(): ProblemPageHandle {
   const llmEndpoint = must<HTMLInputElement>("#llmEndpoint");
   const llmKey = must<HTMLInputElement>("#llmKey");
   const llmModel = must<HTMLInputElement>("#llmModel");
+  const imageInput = must<HTMLInputElement>("#problemImages");
+  const imagePreview = must<HTMLDivElement>("#imagePreview");
 
   textarea.value = DEFAULT_TEXT;
 
@@ -110,6 +113,8 @@ export function mountProblemPage(): ProblemPageHandle {
   let currentConfig: ReturnType<typeof buildSceneConfig> | null = null;
   let view: ReturnType<typeof buildModelViewTransform> | null = null;
   let answers: TargetAnswer[] = [];
+  /** 题面截图（data URL）。文字与图片冲突时以文字为准，见提示词第 8 条 */
+  let selectedImages: string[] = [];
 
   /* ---------- AI 解析设置（只存本机 localStorage） ---------- */
 
@@ -409,7 +414,11 @@ export function mountProblemPage(): ProblemPageHandle {
   function solve(): void {
     resetView();
 
-    const request: ParseRequest = { questionId: "PHYS-002", text: textarea.value };
+    const request: ParseRequest = {
+      questionId: "PHYS-002",
+      text: textarea.value,
+      ...(selectedImages.length > 0 ? { images: selectedImages } : {}),
+    };
     const activeParser = buildParser();
 
     const run = async (): Promise<void> => {
@@ -650,6 +659,61 @@ export function mountProblemPage(): ProblemPageHandle {
       llmSettingsBox.hidden = false;
     }
     refreshLlmStatus();
+  });
+
+  /* ---------- 题面截图 ---------- */
+
+  function renderImagePreview(): void {
+    imagePreview.innerHTML = selectedImages
+      .map(
+        (url, index) =>
+          `<div class="thumb"><img src="${url}" alt="题面截图 ${index + 1}" />` +
+          `<button type="button" data-index="${index}" title="移除这张">×</button></div>`,
+      )
+      .join("");
+
+    for (const button of Array.from(
+      imagePreview.querySelectorAll<HTMLButtonElement>("button[data-index]"),
+    )) {
+      button.addEventListener("click", () => {
+        const index = Number(button.dataset.index);
+        selectedImages = selectedImages.filter((_, i) => i !== index);
+        renderImagePreview();
+      });
+    }
+  }
+
+  function readImageAsDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error ?? new Error("读取图片失败"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  imageInput.addEventListener("change", async () => {
+    const files = Array.from(imageInput.files ?? []).filter((file) =>
+      file.type.startsWith("image/"),
+    );
+    if (files.length === 0) return;
+
+    try {
+      const urls = await Promise.all(files.map(readImageAsDataUrl));
+      const valid = urls.filter(isImageDataUrl);
+      if (valid.length !== urls.length) {
+        showStatus("warn", "有图片格式不受支持，已跳过；支持 PNG / JPEG / WebP / GIF");
+      }
+      selectedImages = [...selectedImages, ...valid];
+      renderImagePreview();
+    } catch (error) {
+      showStatus(
+        "error",
+        `<b>读取图片失败</b><br>${error instanceof Error ? error.message : String(error)}`,
+      );
+    } finally {
+      imageInput.value = "";
+    }
   });
 
   let last = performance.now();

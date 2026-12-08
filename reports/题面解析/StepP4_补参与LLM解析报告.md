@@ -150,3 +150,48 @@ PHYS-001 golden 仍逐字节一致：SHA-256 `ceeea14e92ef353c0439421d97a8b04554
 2. **API Key 存在 localStorage**。这是纯静态页面的无奈之举：没有后端就没有安全的密钥托管。生产形态应改为后端代理，密钥不下发浏览器。
 3. **AI 模式的补参不会重新调用模型**。补参走 `applyUserCorrections` 在本地重算，不消耗 token，也不会因补参引入新的抽取错误。
 4. **没有做 30 题标注集与准确率评估**（`StepP05` 报告里列的验收项），需要真实模型与真实题面，留到有 API 可用时做。
+
+---
+
+# 补充一：P5-1 图片输入（多模态解析）
+
+P4 已知边界里提过"场景仍只有水平抛体"和"图片输入"没做。本次把 `ParseRequest.images`（从 v1 契约起就预留）真正接通。
+
+## A. 改动
+
+| 层 | 改动 |
+|---|---|
+| 传输契约 | `LlmRequest` 增加 `images?: readonly string[]`（data URL）；新增 `isImageDataUrl()` 与 `buildUserContent()` |
+| fetch transport | 有图片时把 user message 从字符串改为 OpenAI 兼容的 `content: [{type:"text"},{type:"image_url"},...]` |
+| LLM 解析器 | 透传 `request.images`；非法格式在发请求前拒绝；仅图片无文字时用兜底提示；提示词加第 8 条"文字与图片冲突时以文字为准" |
+| 装配器 | `ProblemIR.source.images` 本来就是预留字段，现在真正写入；纯图片时 `text` 用占位符 `[题面截图]`（契约要求非空） |
+| 页面 | 题面截图选择（多选）+ 缩略图预览 + 移除按钮；规则版忽略图片 |
+
+## B. 两个坑
+
+1. **`??` 挡不住空字符串**：仅图片输入时 `text = ""`，`text ?? "请从图片中抽取题面信息"` 仍得到 `""`，导致 `$.source.text 必须是非空字符串`。改用 `||`。
+2. **装配器没把 images 写进 source**：`source.images` 是契约预留字段但一直没被赋值，图片只到了模型、没进入 IR，追溯链断了。补上。
+
+## C. 测试
+
+新增 9 条（P5-1 ~ P5-9），合计 **149/149 通过**：
+
+| 编号 | 用例 |
+|---|---|
+| P5-1 | data URL 校验：png/jpeg/webp/gif 接受，路径与 http 链接拒绝 |
+| P5-2 | 无图片保持纯文本，有图片生成 text + image_url parts |
+| P5-3 | LLM 解析器透传图片，提示词含优先级规则 |
+| P5-4 | 仅图片无文字可用（兜底提示） |
+| P5-5 | 文字图片都空 → invalid_text |
+| P5-6 | 非法图片格式在发请求前拒绝 |
+| P5-7 | mock fetch 校验请求体与 Authorization 头 |
+| P5-8 | 规则版收到图片行为不变 |
+| P5-9 | ParserChain 透传图片 |
+
+全部离线，用 mock transport / mock fetch，不消耗 token。golden 仍为 `ceeea14e…f4bb1e3`。
+
+## D. 尚未做
+
+- **后端 API 代理**（P5-2）：让 API Key 不进浏览器。PRD 写的是 Python + FastAPI，与当前 TS-first 栈不同，需要先定架构再动手。
+- **30 题标注集与准确率验收**：需要真实模型 Key。
+- **更多场景**：LLM 能识别"这是斜面题"，但 `assembleProblemIR` 只支持水平抛体，引擎接不住。

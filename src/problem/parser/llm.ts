@@ -21,6 +21,11 @@ import { cleanUnit, normalizeUnit } from "./units.js";
 export interface LlmRequest {
   system: string;
   user: string;
+  /**
+   * 图片，元素为 data URL（data:image/png;base64,...）。
+   * 仅在模型支持视觉输入时有意义；没有图片时保持纯文本请求。
+   */
+  images?: readonly string[];
 }
 
 /** 可注入的传输层：输入提示词，返回模型原始文本 */
@@ -44,12 +49,28 @@ export interface FetchTransportOptions {
   fetchImpl?: typeof fetch;
 }
 
+const IMAGE_DATA_URL = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+
+/** 页面与测试共用：判断一个字符串是否是模型可接受的图片 data URL */
+export function isImageDataUrl(value: unknown): value is string {
+  return typeof value === "string" && IMAGE_DATA_URL.test(value);
+}
+
+/** 把图片 data URL 转成 OpenAI 兼容的 image_url content part */
+export function buildUserContent(user: string, images: readonly string[] | undefined) {
+  if (!images || images.length === 0) return user;
+  return [
+    { type: "text", text: user },
+    ...images.map((url) => ({ type: "image_url", image_url: { url } })),
+  ];
+}
+
 export function createFetchTransport(
   options: FetchTransportOptions,
 ): LlmTransport {
   const doFetch = options.fetchImpl ?? fetch;
 
-  return async ({ system, user }) => {
+  return async ({ system, user, images }) => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 30_000);
 
@@ -65,7 +86,7 @@ export function createFetchTransport(
           temperature: options.temperature ?? 0,
           messages: [
             { role: "system", content: system },
-            { role: "user", content: user },
+            { role: "user", content: buildUserContent(user, images) },
           ],
         }),
         signal: controller.signal,
@@ -143,6 +164,7 @@ export function buildSystemPrompt(): string {
     "   否则整个字段省略。",
     "6. confidence 为 0~1，表示你对本次抽取的把握；evidence 填判定依据的原文片段。",
     "7. 如果题目不是水平抛体，scenarioKind 填你判断的类型，givens 可以留空数组。",
+    "8. 若同时附上题面截图：文字与图片冲突时以文字为准，图片只用于补充几何关系与图示。",
   ].join("\n");
 }
 
@@ -381,12 +403,28 @@ export class LlmProblemParser implements ProblemParser {
 
   async parse(request: ParseRequest): Promise<ProblemIR> {
     const text = request.text?.trim();
-    if (!text) {
-      throw new ProblemParseError("题面文本为空", "invalid_text");
+    if (!text && !(request.images && request.images.length > 0)) {
+      throw new ProblemParseError("题面文本与图片均为空", "invalid_text");
+    }
+
+    // 图片一律校验，避免把任意字符串（如文件路径）发给模型
+    const images = request.images ?? [];
+    for (const image of images) {
+      if (!isImageDataUrl(image)) {
+        throw new ProblemParseError(
+          "图片必须是 data:image/...;base64,... 格式",
+          "invalid_text",
+        );
+      }
     }
 
     const system = this.options.systemPrompt ?? buildSystemPrompt();
-    const raw = await this.options.transport({ system, user: text });
+    const raw = await this.options.transport({
+      system,
+      // text 为空字符串时也要兜底（?? 只挡 undefined/null）
+      user: text || "请从图片中抽取题面信息",
+      ...(images.length > 0 ? { images } : {}),
+    });
     const payload = extractJsonObject(raw);
     const extraction = toExtraction(payload, text);
 
