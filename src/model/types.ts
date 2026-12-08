@@ -75,6 +75,13 @@ export type ModelGeometryDef =
       id: string;
       x: number;
       normal?: ModelVec2;
+    }
+  | {
+      kind: "spring";
+      id: string;
+      anchor: ModelVec2;
+      axis: ModelVec2;
+      restLength: number;
     };
 
 export interface ModelForceDef {
@@ -88,13 +95,15 @@ export interface ModelForceDef {
   directionMode?: "global" | "tangent" | "anti_tangent" | "angle_to_tangent";
   angle?: number;
   magnitude?: number;
+  springConstant?: number;
+  restLength?: number;
   anchor?: ModelVec2;
   description?: string;
 }
 
 export interface ModelConstraintDef {
   id: string;
-  kind: "line" | "circle" | "ground" | "implicit";
+  kind: "line" | "circle" | "ground" | "spring" | "implicit";
   side: "unilateral-inner" | "unilateral-outer" | "bilateral";
   geometryId: string;
   description?: string;

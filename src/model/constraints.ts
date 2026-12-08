@@ -5,7 +5,14 @@ import type {
   ModelGeometryDef,
   ModelVec2,
 } from "./types.js";
-import { circleNormalScalarFor } from "./forces.js";
+import {
+  circleNormalScalarFor,
+  springAxis,
+  springConstantFor,
+  springDeformation,
+  springForceActive,
+  type SpringGeometry,
+} from "./forces.js";
 
 const DOMAIN_EPS = 1e-9;
 
@@ -15,6 +22,10 @@ function add(a: ModelVec2, b: ModelVec2): ModelVec2 {
 
 function scale(v: ModelVec2, factor: number): ModelVec2 {
   return { x: v.x * factor, y: v.y * factor };
+}
+
+function vec(x: number, y: number): ModelVec2 {
+  return { x, y };
 }
 
 function dot(a: ModelVec2, b: ModelVec2): number {
@@ -49,6 +60,12 @@ function circleGeometry(ctx: ModelContext, id: string) {
 function groundGeometry(ctx: ModelContext, id: string) {
   const geometry = geometryOf(ctx, id);
   if (geometry.kind !== "ground") throw new Error(`几何 ${id} 不是地面`);
+  return geometry;
+}
+
+function springGeometry(ctx: ModelContext, id: string): SpringGeometry {
+  const geometry = geometryOf(ctx, id);
+  if (geometry.kind !== "spring") throw new Error(`几何 ${id} 不是弹簧`);
   return geometry;
 }
 
@@ -230,6 +247,49 @@ export const groundConstraintModel = createGroundConstraintModel({
   geometryId: "geometry.ground",
 });
 
+/** 弹簧约束：广义坐标 x 为轴向形变，可双向连接或仅受压接触。 */
+export function createSpringConstraintModel(
+  def: ModelConstraintDef,
+): ModelConstraintModel {
+  const geometryId = def.geometryId ?? "geometry.spring";
+  const side = def.side ?? "bilateral";
+  return {
+    id: def.id,
+    kind: "spring",
+    side,
+    toWorld(q: Record<string, number>, ctx: ModelContext): ModelVec2 {
+      const spring = springGeometry(ctx, geometryId);
+      const axis = springAxis(spring);
+      return add(
+        spring.anchor,
+        scale(axis, spring.restLength + (q.x ?? 0)),
+      );
+    },
+    tangentAt(_q: Record<string, number>, ctx: ModelContext): ModelVec2 {
+      return springAxis(springGeometry(ctx, geometryId));
+    },
+    normalAt(_q: Record<string, number>, ctx: ModelContext): ModelVec2 {
+      const axis = springAxis(springGeometry(ctx, geometryId));
+      return vec(-axis.y, axis.x);
+    },
+    reaction(ctx: ModelContext): ModelVec2 {
+      const spring = springGeometry(ctx, geometryId);
+      const deformation = springDeformation(ctx.state.body.position, spring);
+      if (!springForceActive(ctx, geometryId, deformation)) return vec(0, 0);
+      return scale(springAxis(spring), -springConstantFor(ctx, geometryId) * deformation);
+    },
+    residual(ctx: ModelContext): number {
+      return springDeformation(
+        ctx.state.body.position,
+        springGeometry(ctx, geometryId),
+      );
+    },
+    isWithinDomain(): boolean {
+      return true;
+    },
+  };
+}
+
 export interface ModelConstraintRegistry {
   get(id: string): ModelConstraintModel | undefined;
   residual(id: string, ctx: ModelContext): number;
@@ -250,7 +310,9 @@ export function createConstraintRegistry(
           ? createCircleConstraintModel(def)
           : def.kind === "ground"
             ? createGroundConstraintModel(def)
-            : undefined;
+            : def.kind === "spring"
+              ? createSpringConstraintModel(def)
+              : undefined;
     if (model) models.set(def.id, model);
   }
 

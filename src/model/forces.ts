@@ -15,6 +15,10 @@ function add(a: ModelVec2, b: ModelVec2): ModelVec2 {
   return { x: a.x + b.x, y: a.y + b.y };
 }
 
+function dot(a: ModelVec2, b: ModelVec2): number {
+  return a.x * b.x + a.y * b.y;
+}
+
 function massOf(ctx: ModelContext): number {
   if (ctx.state.body.mass > 0) return ctx.state.body.mass;
   const body = ctx.scene.bodies[0];
@@ -287,6 +291,113 @@ export function createAppliedForceModel(def: ModelForceDef): ModelForceModel {
   };
 }
 
+export type SpringGeometry = Extract<ModelGeometryDef, { kind: "spring" }>;
+
+export function springAxis(geometry: SpringGeometry): ModelVec2 {
+  const length = Math.hypot(geometry.axis.x, geometry.axis.y);
+  return length > 0
+    ? { x: geometry.axis.x / length, y: geometry.axis.y / length }
+    : { x: 1, y: 0 };
+}
+
+/** 沿弹簧轴向的形变量：正为伸长，负为压缩。 */
+export function springDeformation(
+  position: ModelVec2,
+  geometry: SpringGeometry,
+): number {
+  const axis = springAxis(geometry);
+  return (
+    dot(
+      { x: position.x - geometry.anchor.x, y: position.y - geometry.anchor.y },
+      axis,
+    ) - geometry.restLength
+  );
+}
+
+/**
+ * 弹簧是否施力。
+ * - bilateral：既拉又推（连接体）
+ * - unilateral-outer：仅受压接触（小球落到弹簧上，分离后无力）
+ * - unilateral-inner：仅受拉接触
+ */
+export function springForceActive(
+  ctx: ModelContext,
+  geometryId: string,
+  deformation: number,
+): boolean {
+  const side = ctx.scene.constraints.find(
+    (constraint) => constraint.geometryId === geometryId,
+  )?.side;
+  if (side === "unilateral-outer") return deformation <= 1e-12;
+  if (side === "unilateral-inner") return deformation >= -1e-12;
+  return true;
+}
+
+export function springForceVector(
+  position: ModelVec2,
+  geometry: SpringGeometry,
+  springConstant: number,
+): ModelVec2 {
+  return scale(
+    springAxis(geometry),
+    -springConstant * springDeformation(position, geometry),
+  );
+}
+
+export function springConstantFor(
+  ctx: ModelContext,
+  geometryId?: string,
+): number {
+  const def = ctx.scene.forces.find(
+    (force) =>
+      force.kind === "spring" &&
+      (geometryId === undefined ||
+        force.geometryId === undefined ||
+        force.geometryId === geometryId),
+  );
+  return def?.springConstant ?? def?.coefficient ?? 0;
+}
+
+export function springAngularFrequency(
+  springConstant: number,
+  mass: number,
+): number {
+  if (!(mass > 0) || !(springConstant > 0)) return 0;
+  return Math.sqrt(springConstant / mass);
+}
+
+export function springPeriod(springConstant: number, mass: number): number {
+  const omega = springAngularFrequency(springConstant, mass);
+  return omega > 0 ? (2 * Math.PI) / omega : 0;
+}
+
+export function createSpringForceModel(def: ModelForceDef): ModelForceModel {
+  const geometryId = def.geometryId ?? "geometry.spring";
+  return {
+    id: def.id,
+    kind: "spring",
+    dependsOn: def.dependsOn,
+    evaluate(ctx: ModelContext): ModelVec2 {
+      const geometry = geometryOf(ctx, geometryId);
+      if (geometry.kind !== "spring") {
+        throw new Error(`几何 ${geometryId} 不是弹簧`);
+      }
+      const deformation = springDeformation(ctx.state.body.position, geometry);
+      if (!springForceActive(ctx, geometryId, deformation)) return { x: 0, y: 0 };
+      const springConstant = def.springConstant ?? def.coefficient ?? 0;
+      return springForceVector(ctx.state.body.position, geometry, springConstant);
+    },
+    potentialEnergy(ctx: ModelContext): number {
+      const geometry = geometryOf(ctx, geometryId);
+      if (geometry.kind !== "spring") return 0;
+      const deformation = springDeformation(ctx.state.body.position, geometry);
+      if (!springForceActive(ctx, geometryId, deformation)) return 0;
+      const springConstant = def.springConstant ?? def.coefficient ?? 0;
+      return 0.5 * springConstant * deformation * deformation;
+    },
+  };
+}
+
 export const circularNormalForceModel: ModelForceModel = {
   id: "force.normal.circular",
   kind: "normal",
@@ -306,6 +417,8 @@ function modelForDef(def: ModelForceDef): ModelForceModel | undefined {
       return createFrictionForceModel(def);
     case "applied":
       return createAppliedForceModel(def);
+    case "spring":
+      return createSpringForceModel(def);
     default:
       return undefined;
   }

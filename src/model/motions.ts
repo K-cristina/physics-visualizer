@@ -1,4 +1,12 @@
-import { appliedForceVector, circleNormalForceFor } from "./forces.js";
+import {
+  appliedForceVector,
+  circleNormalForceFor,
+  springAxis,
+  springConstantFor,
+  springDeformation,
+  springForceActive,
+  type SpringGeometry,
+} from "./forces.js";
 import type {
   ModelContext,
   ModelGeometryDef,
@@ -10,6 +18,7 @@ import type {
 
 type LineGeometry = Extract<ModelGeometryDef, { kind: "line" }>;
 type CircleGeometry = Extract<ModelGeometryDef, { kind: "circle" }>;
+type SpringGeometryDef = SpringGeometry;
 
 function dot(a: ModelVec2, b: ModelVec2): number {
   return a.x * b.x + a.y * b.y;
@@ -73,6 +82,19 @@ function circleGeometry(scene: ModelSceneConfig, stageId = "circular"): CircleGe
 
 function circleGeometryId(scene: ModelSceneConfig, stageId = "circular"): string {
   return geometryIdForStage(scene, stageId, "geometry.circularTrack");
+}
+
+function springGeometry(
+  scene: ModelSceneConfig,
+  stageId = "spring",
+): SpringGeometryDef {
+  const geometryId = geometryIdForStage(scene, stageId, "geometry.spring");
+  const geometry = scene.geometry.find(
+    (item): item is SpringGeometryDef =>
+      item.id === geometryId && item.kind === "spring",
+  );
+  if (!geometry) throw new Error(`场景缺少弹簧几何 ${geometryId}`);
+  return geometry;
 }
 
 function sideForGeometry(
@@ -154,6 +176,7 @@ function modelState(
   velocity: ModelVec2,
   acceleration: ModelVec2,
   forces: ModelPhysicsState["forces"],
+  scalars?: ModelPhysicsState["scalars"],
 ): ModelPhysicsState {
   return {
     time: ctx.state.time,
@@ -167,7 +190,7 @@ function modelState(
     q,
     activeConstraints: [...ctx.state.activeConstraints],
     forces,
-    scalars: { ...ctx.state.scalars },
+    scalars: scalars ? { ...scalars } : { ...ctx.state.scalars },
   };
 }
 
@@ -224,7 +247,15 @@ export const inclineMotionModel: ModelMotionModel = {
 
     return {
       q: { s, v },
-      state: modelState(ctx, "incline", { s, v }, position, velocity, acceleration, forcesRecord),
+      state: modelState(
+        ctx,
+        ctx.state.stageId,
+        { s, v },
+        position,
+        velocity,
+        acceleration,
+        forcesRecord,
+      ),
     };
   },
   toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState {
@@ -306,7 +337,7 @@ export const circularMotionModel: ModelMotionModel = {
 
     return {
       q: nextQ,
-      state: modelState(ctx, "circular", nextQ, position, velocity, acceleration, {
+      state: modelState(ctx, ctx.state.stageId, nextQ, position, velocity, acceleration, {
         gravity: vec(0, -mass * gravity),
         normal: scale(normalDirection, N),
       }),
@@ -352,12 +383,217 @@ export const projectileMotionModel: ModelMotionModel = {
       q: nextQ,
       state: modelState(
         ctx,
-        "projectile",
+        ctx.state.stageId,
         nextQ,
         vec(x, y),
         vec(vx0, vy0 - gravity * t),
         vec(0, -gravity),
         { gravity: vec(0, -mass * gravity) },
+      ),
+    };
+  },
+  toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState {
+    return this.integrate(q, ctx, 0).state;
+  },
+};
+
+function springGravityAcceleration(
+  ctx: ModelContext,
+  geometry: SpringGeometryDef,
+): number {
+  return -ctx.scene.environment.gravity * springAxis(geometry).y;
+}
+
+function springAppliedAcceleration(
+  ctx: ModelContext,
+  geometry: SpringGeometryDef,
+): number {
+  const mass = massOf(ctx);
+  const axis = springAxis(geometry);
+  return ctx.scene.forces
+    .filter(
+      (def) =>
+        def.kind === "applied" &&
+        (def.geometryId === undefined || def.geometryId === geometry.id),
+    )
+    .reduce(
+      (sum, def) => sum + dot(appliedForceVector(def, geometry), axis) / mass,
+      0,
+    );
+}
+
+function springAcceleration(
+  ctx: ModelContext,
+  geometry: SpringGeometryDef,
+  deformation: number,
+): number {
+  const springForce = springForceActive(ctx, geometry.id, deformation)
+    ? -(springConstantFor(ctx, geometry.id) / massOf(ctx)) * deformation
+    : 0;
+  return (
+    springGravityAcceleration(ctx, geometry) +
+    springAppliedAcceleration(ctx, geometry) +
+    springForce
+  );
+}
+
+/** 弹簧合力为零处的形变；展示层与平衡事件共用。 */
+export function springEquilibriumDeformation(
+  ctx: ModelContext,
+  geometryId: string,
+): number {
+  const geometry = ctx.geometry[geometryId];
+  if (!geometry || geometry.kind !== "spring") {
+    throw new Error(`几何 ${geometryId} 不是弹簧`);
+  }
+  const springConstant = springConstantFor(ctx, geometryId);
+  if (!(springConstant > 0)) return 0;
+  return (
+    (massOf(ctx) *
+      (springGravityAcceleration(ctx, geometry) +
+        springAppliedAcceleration(ctx, geometry))) /
+    springConstant
+  );
+}
+
+/** 一维弹簧运动：q.x 为轴向形变，q.v 为沿轴向速度。 */
+export const springLinearMotionModel: ModelMotionModel = {
+  id: "motion.spring",
+  coords: ["x", "v"],
+  initialize(state: ModelPhysicsState, scene: ModelSceneConfig): Record<string, number> {
+    const geometry = springGeometry(scene, state.stageId);
+    return {
+      x: springDeformation(state.body.position, geometry),
+      v: dot(state.body.velocity, springAxis(geometry)),
+    };
+  },
+  derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
+    const geometry = springGeometry(ctx.scene, ctx.state.stageId);
+    return {
+      x: q.v ?? 0,
+      v: springAcceleration(ctx, geometry, q.x ?? 0),
+    };
+  },
+  integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
+    const geometry = springGeometry(ctx.scene, ctx.state.stageId);
+    const axis = springAxis(geometry);
+    const [x, v] = rk4Step(
+      [q.x ?? 0, q.v ?? 0],
+      h,
+      (value) => [value[1], springAcceleration(ctx, geometry, value[0])],
+    );
+    const accelerationValue = springAcceleration(ctx, geometry, x);
+    const mass = massOf(ctx);
+    const gravity = ctx.scene.environment.gravity;
+    const springConstant = springConstantFor(ctx, geometry.id);
+    const active = springForceActive(ctx, geometry.id, x);
+    const forcesRecord: Record<string, ModelVec2> = {
+      gravity: vec(0, -mass * gravity),
+      spring: active ? scale(axis, -springConstant * x) : vec(0, 0),
+    };
+    const appliedAcceleration = springAppliedAcceleration(ctx, geometry);
+    if (
+      ctx.scene.forces.some(
+        (def) =>
+          def.kind === "applied" &&
+          (def.geometryId === undefined || def.geometryId === geometry.id),
+      )
+    ) {
+      forcesRecord.applied = scale(axis, appliedAcceleration * mass);
+    }
+    const nextQ = { x, v };
+    const scalars = {
+      ...ctx.state.scalars,
+      springEnergy: active ? 0.5 * springConstant * x * x : 0,
+    };
+
+    return {
+      q: nextQ,
+      state: modelState(
+        ctx,
+        ctx.state.stageId,
+        nextQ,
+        add(geometry.anchor, scale(axis, geometry.restLength + x)),
+        scale(axis, v),
+        scale(axis, accelerationValue),
+        forcesRecord,
+        scalars,
+      ),
+    };
+  },
+  toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState {
+    return this.integrate(q, ctx, 0).state;
+  },
+};
+
+function axisFrame(
+  scene: ModelSceneConfig,
+  stageId: string,
+): { origin: ModelVec2; axis: ModelVec2 } {
+  const geometryId = geometryIdForStage(scene, stageId, "geometry.spring");
+  const geometry = scene.geometry.find((item) => item.id === geometryId);
+  if (!geometry) throw new Error(`场景缺少轴向几何 ${geometryId}`);
+  if (geometry.kind === "spring") {
+    const axis = springAxis(geometry);
+    return {
+      origin: add(geometry.anchor, scale(axis, geometry.restLength)),
+      axis,
+    };
+  }
+  if (geometry.kind === "line") {
+    return { origin: geometry.from, axis: geometry.tangent };
+  }
+  throw new Error(`几何 ${geometryId} 不支持轴向自由运动`);
+}
+
+/** 脱离弹簧后的自由运动（水平面为匀速，竖直方向保留重力分量）。 */
+export const freeAxisMotionModel: ModelMotionModel = {
+  id: "motion.free_axis",
+  coords: ["s", "v"],
+  initialize(state: ModelPhysicsState, scene: ModelSceneConfig): Record<string, number> {
+    const { origin, axis } = axisFrame(scene, state.stageId);
+    return {
+      s: dot(
+        {
+          x: state.body.position.x - origin.x,
+          y: state.body.position.y - origin.y,
+        },
+        axis,
+      ),
+      v: dot(state.body.velocity, axis),
+    };
+  },
+  derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
+    const { axis } = axisFrame(ctx.scene, ctx.state.stageId);
+    return {
+      s: q.v ?? 0,
+      v: -ctx.scene.environment.gravity * axis.y,
+    };
+  },
+  integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
+    const { origin, axis } = axisFrame(ctx.scene, ctx.state.stageId);
+    const accelerationValue = -ctx.scene.environment.gravity * axis.y;
+    const [s, v] = rk4Step(
+      [q.s ?? 0, q.v ?? 0],
+      h,
+      (value) => [value[1], accelerationValue],
+    );
+    const mass = massOf(ctx);
+    const gravity = vec(0, -mass * ctx.scene.environment.gravity);
+    const along = scale(axis, dot(gravity, axis));
+    const perpendicular = { x: gravity.x - along.x, y: gravity.y - along.y };
+    const nextQ = { s, v };
+
+    return {
+      q: nextQ,
+      state: modelState(
+        ctx,
+        ctx.state.stageId,
+        nextQ,
+        add(origin, scale(axis, s)),
+        scale(axis, v),
+        scale(axis, accelerationValue),
+        { gravity, normal: scale(perpendicular, -1) },
       ),
     };
   },
@@ -398,6 +634,8 @@ export function createMotionRegistry(scene: ModelSceneConfig): ModelMotionRegist
   const models = new Map<string, ModelMotionModel>([
     [inclineMotionModel.id, inclineMotionModel],
     [linearMotionModel.id, linearMotionModel],
+    [springLinearMotionModel.id, springLinearMotionModel],
+    [freeAxisMotionModel.id, freeAxisMotionModel],
     [circularMotionModel.id, circularMotionModel],
     [projectileMotionModel.id, projectileMotionModel],
     [settledMotionModel.id, settledMotionModel],

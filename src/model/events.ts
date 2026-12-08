@@ -5,7 +5,8 @@ import type {
   ModelVec2,
 } from "./types.js";
 import { circleResidual, lineResidual } from "./constraints.js";
-import { circleNormalScalarFor } from "./forces.js";
+import { circleNormalScalarFor, springDeformation } from "./forces.js";
+import { springEquilibriumDeformation } from "./motions.js";
 import { locateEventTime } from "./eventSystem.js";
 
 const TIME_EPS = 1e-12;
@@ -62,6 +63,9 @@ function surfaceResidual(
   }
   if (geometry.kind === "circle") {
     return circleResidual(point, geometry.center, geometry.radius);
+  }
+  if (geometry.kind === "spring") {
+    return springDeformation(point, geometry);
   }
   throw new Error(`几何 ${geometryId} 不支持到达面判定`);
 }
@@ -428,6 +432,168 @@ export const reachSurfaceEvent: ModelEventModel = {
   }),
 };
 
+function springGeometryId(
+  ctx: ModelContext,
+  eventId: string,
+  fallback = "geometry.spring",
+): string {
+  return geometryIdForEvent(ctx, eventId, fallback);
+}
+
+function isSpringGeometry(ctx: ModelContext, geometryId: string): boolean {
+  return ctx.geometry[geometryId]?.kind === "spring";
+}
+
+function isSpringStage(ctx: ModelContext): boolean {
+  return (
+    ctx.scene.stageGraph.find((stage) => stage.id === ctx.state.stageId)
+      ?.motionId === "motion.spring"
+  );
+}
+
+function springConstraintIds(ctx: ModelContext, geometryId: string): string[] {
+  return ctx.scene.constraints
+    .filter((constraint) => constraint.geometryId === geometryId)
+    .map((constraint) => constraint.id);
+}
+
+function deformationAt(
+  ctx: ModelContext,
+  state: ModelContext["state"],
+  geometryId: string,
+): number {
+  const geometry = ctx.geometry[geometryId];
+  if (!geometry || geometry.kind !== "spring") return Number.NaN;
+  return springDeformation(state.body.position, geometry);
+}
+
+/** 自由落体/平动中首次接触弹簧原长端。 */
+export const springContactEvent: ModelEventModel = {
+  id: "event.springContact",
+  type: "SPRING_CONTACT",
+  priority: 26,
+  fromStages: ["projectile", "free_fall"],
+  rebuildNextStage: true,
+  guard: (ctx) =>
+    isSpringGeometry(ctx, springGeometryId(ctx, "event.springContact")),
+  condition: (ctx) => {
+    const previous = ctx.previous;
+    if (!previous) return false;
+    return crossesSurface(
+      ctx,
+      previous,
+      springGeometryId(ctx, "event.springContact"),
+    );
+  },
+  locate: (probe, h) => locateEventTime(probe, h),
+  locateCondition: (ctx, previous) =>
+    crossesSurface(ctx, previous, springGeometryId(ctx, "event.springContact")),
+  action: (ctx) => {
+    const geometryId = springGeometryId(ctx, "event.springContact");
+    return {
+      stageId:
+        eventDef(ctx, "event.springContact")?.nextStageId ?? "spring_compression",
+      activeConstraints: { activate: springConstraintIds(ctx, geometryId) },
+    };
+  },
+};
+
+/** 压缩弹簧回弹到原长，接触约束失效，进入自由运动。 */
+export const springSeparationEvent: ModelEventModel = {
+  id: "event.springSeparation",
+  type: "SPRING_SEPARATION",
+  priority: 27,
+  fromStages: ["spring_compression", "accelerated_by_spring"],
+  rebuildNextStage: true,
+  guard: (ctx) =>
+    isSpringStage(ctx) &&
+    isSpringGeometry(ctx, springGeometryId(ctx, "event.springSeparation")),
+  condition: (ctx) => {
+    const previous = ctx.previous;
+    if (!previous) return false;
+    const geometryId = springGeometryId(ctx, "event.springSeparation");
+    return (
+      deformationAt(ctx, previous.state, geometryId) < -DOMAIN_EPS &&
+      deformationAt(ctx, ctx.state, geometryId) >= -DOMAIN_EPS
+    );
+  },
+  locate: (probe, h) => locateEventTime(probe, h),
+  locateCondition: (ctx, previous) => {
+    const geometryId = springGeometryId(ctx, "event.springSeparation");
+    return (
+      deformationAt(ctx, previous.state, geometryId) < -DOMAIN_EPS &&
+      deformationAt(ctx, ctx.state, geometryId) >= -DOMAIN_EPS
+    );
+  },
+  action: (ctx) => {
+    const geometryId = springGeometryId(ctx, "event.springSeparation");
+    return {
+      stageId: eventDef(ctx, "event.springSeparation")?.nextStageId ?? "free_motion",
+      activeConstraints: { deactivate: springConstraintIds(ctx, geometryId) },
+    };
+  },
+};
+
+/** 弹簧合力为零的位置（重力/外力与弹力平衡）。 */
+export const springEquilibriumEvent: ModelEventModel = {
+  id: "event.springEquilibrium",
+  type: "SPRING_EQUILIBRIUM",
+  priority: 28,
+  fromStages: ["spring_compression", "fall_and_compress", "oscillation"],
+  guard: (ctx) =>
+    isSpringStage(ctx) &&
+    isSpringGeometry(ctx, springGeometryId(ctx, "event.springEquilibrium")),
+  condition: (ctx) => {
+    const previous = ctx.previous;
+    if (!previous) return false;
+    const geometryId = springGeometryId(ctx, "event.springEquilibrium");
+    const equilibrium = springEquilibriumDeformation(ctx, geometryId);
+    const before = deformationAt(ctx, previous.state, geometryId) - equilibrium;
+    const now = deformationAt(ctx, ctx.state, geometryId) - equilibrium;
+    return Math.abs(before) > DOMAIN_EPS && before * now <= 0;
+  },
+  locate: (probe, h) => locateEventTime(probe, h),
+  locateCondition: (ctx, previous) => {
+    const geometryId = springGeometryId(ctx, "event.springEquilibrium");
+    const equilibrium = springEquilibriumDeformation(ctx, geometryId);
+    const before = deformationAt(ctx, previous.state, geometryId) - equilibrium;
+    const now = deformationAt(ctx, ctx.state, geometryId) - equilibrium;
+    return Math.abs(before) > DOMAIN_EPS && before * now <= 0;
+  },
+  action: (ctx) => ({
+    stageId: eventDef(ctx, "event.springEquilibrium")?.nextStageId ?? ctx.state.stageId,
+  }),
+};
+
+/** 弹簧运动转折点：轴向速度过零，可同时覆盖最大压缩与最大伸长。 */
+export const springTurningPointEvent: ModelEventModel = {
+  id: "event.springTurningPoint",
+  type: "TURNING_POINT",
+  priority: 36,
+  fromStages: ["spring_compression", "fall_and_compress", "oscillation"],
+  guard: (ctx) =>
+    isSpringStage(ctx) &&
+    isSpringGeometry(ctx, springGeometryId(ctx, "event.springTurningPoint")),
+  condition: (ctx) => {
+    const previous = ctx.previous;
+    if (!previous) return false;
+    const before = previous.q.v ?? 0;
+    const now = ctx.q.v ?? 0;
+    return Math.abs(before) > 1e-9 && before * now <= 0;
+  },
+  locate: (probe, h) => locateEventTime(probe, h),
+  locateCondition: (ctx, previous) => {
+    const before = previous.q.v ?? 0;
+    const now = ctx.q.v ?? 0;
+    return Math.abs(before) > 1e-9 && before * now <= 0;
+  },
+  action: (ctx) => ({
+    q: { v: 0 },
+    velocity: { x: 0, y: 0 },
+    stageId: eventDef(ctx, "event.springTurningPoint")?.nextStageId ?? ctx.state.stageId,
+  }),
+};
+
 export const MODEL_EVENTS: ModelEventModel[] = [
   enterCircularEvent,
   detachTrackEvent,
@@ -443,10 +609,15 @@ export interface ModelEventRegistry {
 }
 
 const MODEL_EVENT_BY_ID = new Map(
-  [...MODEL_EVENTS, turningPointEvent, reachSurfaceEvent].map((event) => [
-    event.id,
-    event,
-  ]),
+  [
+    ...MODEL_EVENTS,
+    turningPointEvent,
+    reachSurfaceEvent,
+    springContactEvent,
+    springSeparationEvent,
+    springEquilibriumEvent,
+    springTurningPointEvent,
+  ].map((event) => [event.id, event]),
 );
 
 function isEventModel(
