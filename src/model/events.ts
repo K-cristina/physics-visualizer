@@ -1,10 +1,12 @@
 import type {
   ModelContext,
   ModelEventDef,
+  ModelPhysicsState,
   ModelEventModel,
   ModelVec2,
 } from "./types.js";
 import { circleResidual, lineResidual } from "./constraints.js";
+import { contactBodyIds } from "./contact.js";
 import { circleNormalScalarFor, springDeformation } from "./forces.js";
 import { springEquilibriumDeformation } from "./motions.js";
 import { locateEventTime } from "./eventSystem.js";
@@ -614,6 +616,138 @@ export const ropeReleaseEvent: ModelEventModel = {
   }),
 };
 
+function contactDef(ctx: ModelContext) {
+  const def = ctx.scene.constraints.find(
+    (constraint) => constraint.kind === "contact",
+  );
+  if (!def) throw new Error("场景缺少 contact 约束");
+  return def;
+}
+
+function contactBodies(
+  ctx: ModelContext,
+  state: ModelPhysicsState = ctx.state,
+) {
+  const ids = contactBodyIds(ctx, contactDef(ctx));
+  return {
+    ids,
+    a:
+      state.bodies?.[ids.bodyId] ??
+      ctx.scene.bodies.find((body) => body.id === ids.bodyId) ??
+      state.body,
+    b:
+      state.bodies?.[ids.otherBodyId] ??
+      ctx.scene.bodies.find((body) => body.id === ids.otherBodyId) ??
+      state.body,
+  };
+}
+
+function relativeVelocity(ctx: ModelContext, state: ModelPhysicsState): number {
+  const { a, b } = contactBodies(ctx, state);
+  return a.velocity.x - b.velocity.x;
+}
+
+/** 相对滑动结束：按动量守恒把两物体速度归并为共同速度。 */
+export const relativeRestEvent: ModelEventModel = {
+  id: "event.relativeRest",
+  type: "RELATIVE_REST",
+  priority: 38,
+  fromStages: ["relative_slip", "contact"],
+  guard: (ctx) =>
+    ctx.scene.stageGraph.find((stage) => stage.id === ctx.state.stageId)
+      ?.motionId === "motion.contact_pair",
+  condition: (ctx) => {
+    const previous = ctx.previous;
+    if (!previous) return false;
+    const before = relativeVelocity(ctx, previous.state);
+    const now = relativeVelocity(ctx, ctx.state);
+    return (
+      (before > 1e-9 && now <= 1e-9) || (before < -1e-9 && now >= -1e-9)
+    );
+  },
+  locate: (probe, h) => locateEventTime(probe, h),
+  locateCondition: (ctx, previous) => {
+    const before = relativeVelocity(ctx, previous.state);
+    const now = relativeVelocity(ctx, ctx.state);
+    return (
+      (before > 1e-9 && now <= 1e-9) || (before < -1e-9 && now >= -1e-9)
+    );
+  },
+  action: (ctx) => {
+    const { ids, a, b } = contactBodies(ctx);
+    const common = (a.mass * a.velocity.x + b.mass * b.velocity.x) / (a.mass + b.mass);
+    const velocity = { x: common, y: 0 };
+    return {
+      q: { v: 0 },
+      bodyPatches: {
+        [ids.bodyId]: { velocity, acceleration: { x: 0, y: 0 } },
+        [ids.otherBodyId]: { velocity, acceleration: { x: 0, y: 0 } },
+      },
+      stageId: eventDef(ctx, "event.relativeRest")?.nextStageId ?? ctx.state.stageId,
+      scalars: { commonSpeed: common },
+    };
+  },
+};
+
+/** 一维碰撞冲量：恢复系数由事件声明给出，缺省完全非弹性。 */
+export const collisionEvent: ModelEventModel = {
+  id: "event.collision",
+  type: "COLLISION",
+  priority: 45,
+  fromStages: ["approach", "contact"],
+  guard: (ctx) => ctx.scene.constraints.some((def) => def.kind === "contact"),
+  condition: (ctx) => {
+    const previous = ctx.previous;
+    if (!previous) return false;
+    const { a: pa, b: pb } = contactBodies(ctx, previous.state);
+    const { a, b } = contactBodies(ctx, ctx.state);
+    const gapBefore = pb.position.x - pa.position.x;
+    const gapNow = b.position.x - a.position.x;
+    return (
+      gapBefore > DOMAIN_EPS &&
+      gapNow <= DOMAIN_EPS &&
+      pa.velocity.x - pb.velocity.x > 0
+    );
+  },
+  locate: (probe, h) => locateEventTime(probe, h),
+  locateCondition: (ctx, previous) => {
+    const { a: pa, b: pb } = contactBodies(ctx, previous.state);
+    const { a, b } = contactBodies(ctx, ctx.state);
+    return (
+      pb.position.x - pa.position.x > DOMAIN_EPS &&
+      b.position.x - a.position.x <= DOMAIN_EPS &&
+      pa.velocity.x - pb.velocity.x > 0
+    );
+  },
+  action: (ctx) => {
+    const { ids, a, b } = contactBodies(ctx);
+    const restitution = eventDef(ctx, "event.collision")?.restitution ?? 0;
+    const total = a.mass + b.mass;
+    const velocityA =
+      ((a.mass - restitution * b.mass) * a.velocity.x +
+        (1 + restitution) * b.mass * b.velocity.x) /
+      total;
+    const velocityB =
+      ((b.mass - restitution * a.mass) * b.velocity.x +
+        (1 + restitution) * a.mass * a.velocity.x) /
+      total;
+    return {
+      bodyPatches: {
+        [ids.bodyId]: {
+          velocity: { x: velocityA, y: 0 },
+          acceleration: { x: 0, y: 0 },
+        },
+        [ids.otherBodyId]: {
+          velocity: { x: velocityB, y: 0 },
+          acceleration: { x: 0, y: 0 },
+        },
+      },
+      stageId: eventDef(ctx, "event.collision")?.nextStageId ?? ctx.state.stageId,
+      scalars: { restitution },
+    };
+  },
+};
+
 export const MODEL_EVENTS: ModelEventModel[] = [
   enterCircularEvent,
   detachTrackEvent,
@@ -638,6 +772,8 @@ const MODEL_EVENT_BY_ID = new Map(
     springEquilibriumEvent,
     springTurningPointEvent,
     ropeReleaseEvent,
+    relativeRestEvent,
+    collisionEvent,
   ].map((event) => [event.id, event]),
 );
 

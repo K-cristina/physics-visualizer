@@ -7,6 +7,10 @@ import {
   springForceActive,
   type SpringGeometry,
 } from "./forces.js";
+import {
+  contactAccelerations,
+  contactBodyIds,
+} from "./contact.js";
 import { bodyInContext, ropeEndpoints, type RopeEndpoints } from "./constraints.js";
 import type {
   ModelBody,
@@ -748,6 +752,104 @@ export const ropeMotionModel: ModelMotionModel = {
   },
 };
 
+function contactConstraintDef(scene: ModelSceneConfig): ModelConstraintDef {
+  const def = scene.constraints.find((constraint) => constraint.kind === "contact");
+  if (!def) throw new Error("场景缺少 contact 约束");
+  return def;
+}
+
+/** 双体水平接触运动：记录相对位移 q.s 与相对速度 q.v。 */
+export const contactPairMotionModel: ModelMotionModel = {
+  id: "motion.contact_pair",
+  coords: ["s", "v"],
+  initialize(state: ModelPhysicsState, scene: ModelSceneConfig): Record<string, number> {
+    const ctx = ropeContext(state, scene);
+    const { bodyId, otherBodyId } = contactBodyIds(ctx, contactConstraintDef(scene));
+    const a = bodyInContext(ctx, bodyId);
+    const b = bodyInContext(ctx, otherBodyId);
+    return { s: 0, v: a.velocity.x - b.velocity.x };
+  },
+  derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
+    const { bodyId, otherBodyId } = contactBodyIds(ctx, contactConstraintDef(ctx.scene));
+    const dynamics = contactAccelerations(
+      ctx,
+      bodyInContext(ctx, bodyId),
+      bodyInContext(ctx, otherBodyId),
+    );
+    return { s: q.v ?? 0, v: dynamics.aA - dynamics.aB };
+  },
+  integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
+    const ids = contactBodyIds(ctx, contactConstraintDef(ctx.scene));
+    const bodyA = bodyInContext(ctx, ids.bodyId);
+    const bodyB = bodyInContext(ctx, ids.otherBodyId);
+    const dynamics = contactAccelerations(ctx, bodyA, bodyB);
+    const [xA, vA] = rk4Step(
+      [bodyA.position.x, bodyA.velocity.x],
+      h,
+      (value) => [value[1], dynamics.aA],
+    );
+    const [xB, vB] = rk4Step(
+      [bodyB.position.x, bodyB.velocity.x],
+      h,
+      (value) => [value[1], dynamics.aB],
+    );
+    const baseA = ctx.scene.bodies.find((body) => body.id === ids.bodyId)?.position ?? bodyA.position;
+    const baseB =
+      ctx.scene.bodies.find((body) => body.id === ids.otherBodyId)?.position ?? bodyB.position;
+    const nextQ = {
+      ...q,
+      s: xA - xB - (baseA.x - baseB.x),
+      v: vA - vB,
+    };
+    const bodies: Record<string, ModelBody> = {
+      [ids.bodyId]: {
+        ...bodyA,
+        position: { ...bodyA.position, x: xA },
+        velocity: { ...bodyA.velocity, x: vA },
+        acceleration: { ...bodyA.acceleration, x: dynamics.aA },
+      },
+      [ids.otherBodyId]: {
+        ...bodyB,
+        position: { ...bodyB.position, x: xB },
+        velocity: { ...bodyB.velocity, x: vB },
+        acceleration: { ...bodyB.acceleration, x: dynamics.aB },
+      },
+    };
+    const primaryId = ctx.scene.initial.body.id;
+    const primary = bodies[primaryId] ?? bodies[ids.bodyId];
+    const scalars = {
+      ...ctx.state.scalars,
+      staticOk: dynamics.staticOk ? 1 : 0,
+      requiredFriction: dynamics.requiredFriction,
+      maxFriction: dynamics.maxFriction,
+      commonAcceleration: dynamics.commonAcceleration,
+      aA: dynamics.aA,
+      aB: dynamics.aB,
+    };
+
+    return {
+      q: nextQ,
+      state: modelState(
+        ctx,
+        ctx.state.stageId,
+        nextQ,
+        primary.position,
+        primary.velocity,
+        primary.acceleration,
+        {
+          gravity: { x: 0, y: -primary.mass * ctx.scene.environment.gravity },
+          friction: { x: dynamics.frictionA, y: 0 },
+        },
+        scalars,
+        bodies,
+      ),
+    };
+  },
+  toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState {
+    return this.integrate(q, ctx, 0).state;
+  },
+};
+
 export const settledMotionModel: ModelMotionModel = {
   id: "motion.none",
   coords: [],
@@ -783,6 +885,7 @@ export function createMotionRegistry(scene: ModelSceneConfig): ModelMotionRegist
     [springLinearMotionModel.id, springLinearMotionModel],
     [freeAxisMotionModel.id, freeAxisMotionModel],
     [ropeMotionModel.id, ropeMotionModel],
+    [contactPairMotionModel.id, contactPairMotionModel],
     [circularMotionModel.id, circularMotionModel],
     [projectileMotionModel.id, projectileMotionModel],
     [settledMotionModel.id, settledMotionModel],

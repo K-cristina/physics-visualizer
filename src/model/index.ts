@@ -3,6 +3,7 @@ export * from "./adapters.js";
 export * from "./eventSystem.js";
 export * from "./forces.js";
 export * from "./constraints.js";
+export * from "./contact.js";
 export * from "./energy.js";
 export * from "./events.js";
 export * from "./motions.js";

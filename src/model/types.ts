@@ -106,12 +106,18 @@ export interface ModelForceDef {
   springConstant?: number;
   restLength?: number;
   anchor?: ModelVec2;
+  /** 静摩擦 / 动摩擦模式；默认按动摩擦处理 */
+  frictionMode?: "kinetic" | "static";
+  /** 摩擦作用的另一物体，用于双体接触 */
+  pairBodyId?: string;
+  /** 显式法向力；缺省取 m·g */
+  normalForce?: number;
   description?: string;
 }
 
 export interface ModelConstraintDef {
   id: string;
-  kind: "line" | "circle" | "ground" | "spring" | "rope" | "implicit";
+  kind: "line" | "circle" | "ground" | "spring" | "rope" | "contact" | "implicit";
   side: "unilateral-inner" | "unilateral-outer" | "bilateral";
   geometryId: string;
   /** rope 约束的两端物体 */
@@ -142,6 +148,8 @@ export interface ModelEventDef {
   fromStages: string[];
   geometryId?: string;
   nextStageId?: string;
+  /** 碰撞恢复系数；缺省 0（完全非弹性） */
+  restitution?: number;
   description?: string;
 }
 
@@ -238,6 +246,15 @@ export interface ModelEventProbe {
 
 export interface ModelStatePatch {
   bodyId?: string;
+  /** 同时更新多个物体（相对静止、碰撞冲量） */
+  bodyPatches?: Record<
+    string,
+    {
+      position?: ModelVec2;
+      velocity?: ModelVec2;
+      acceleration?: ModelVec2;
+    }
+  >;
   q?: Record<string, number>;
   position?: ModelVec2;
   velocity?: ModelVec2;

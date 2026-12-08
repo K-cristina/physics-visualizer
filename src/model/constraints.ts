@@ -6,6 +6,10 @@ import type {
   ModelVec2,
 } from "./types.js";
 import {
+  contactBodyIds,
+  contactConstraintModel,
+} from "./contact.js";
+import {
   circleNormalScalarFor,
   springAxis,
   springConstantFor,
@@ -380,6 +384,40 @@ export function createRopeConstraintModel(
   };
 }
 
+/** 双体水平接触约束：相对位移与摩擦力。 */
+export function createContactConstraintModel(
+  def: ModelConstraintDef,
+): ModelConstraintModel {
+  const helper = contactConstraintModel(def.id, def);
+  return {
+    id: def.id,
+    kind: "contact",
+    side: def.side,
+    toWorld(q: Record<string, number>, ctx: ModelContext): ModelVec2 {
+      const { bodyId } = contactBodyIds(ctx, def);
+      const base =
+        ctx.scene.bodies.find((item) => item.id === bodyId)?.position ??
+        ctx.state.body.position;
+      return { x: base.x + (q.s ?? 0), y: base.y };
+    },
+    tangentAt(): ModelVec2 {
+      return { x: 1, y: 0 };
+    },
+    normalAt(): ModelVec2 {
+      return { x: 0, y: 1 };
+    },
+    reaction(ctx: ModelContext): ModelVec2 {
+      return helper.reaction(ctx);
+    },
+    residual(ctx: ModelContext): number {
+      return helper.residual(ctx);
+    },
+    isWithinDomain(): boolean {
+      return true;
+    },
+  };
+}
+
 export interface ModelConstraintRegistry {
   get(id: string): ModelConstraintModel | undefined;
   residual(id: string, ctx: ModelContext): number;
@@ -404,7 +442,9 @@ export function createConstraintRegistry(
               ? createSpringConstraintModel(def)
               : def.kind === "rope"
                 ? createRopeConstraintModel(def)
-                : undefined;
+                : def.kind === "contact"
+                  ? createContactConstraintModel(def)
+                  : undefined;
     if (model) models.set(def.id, model);
   }
 

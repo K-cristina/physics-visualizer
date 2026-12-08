@@ -112,6 +112,23 @@ export function applyModelPatch(
       acceleration: { ...target.acceleration },
     };
   }
+  if (patch.bodyPatches && next.bodies) {
+    for (const [id, bodyPatch] of Object.entries(patch.bodyPatches)) {
+      const body = next.bodies[id];
+      if (!body) continue;
+      if (bodyPatch.position) body.position = { ...bodyPatch.position };
+      if (bodyPatch.velocity) body.velocity = { ...bodyPatch.velocity };
+      if (bodyPatch.acceleration) body.acceleration = { ...bodyPatch.acceleration };
+      if (body.id === next.body.id) {
+        next.body = {
+          ...body,
+          position: { ...body.position },
+          velocity: { ...body.velocity },
+          acceleration: { ...body.acceleration },
+        };
+      }
+    }
+  }
   if (patch.q) next.q = { ...next.q, ...patch.q };
   if (patch.stageId) next.stageId = patch.stageId;
   if (patch.scalars) next.scalars = { ...next.scalars, ...patch.scalars };
