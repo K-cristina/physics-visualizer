@@ -69,16 +69,25 @@ export type ModelGeometryDef =
       kind: "ground";
       id: string;
       y: number;
+    }
+  | {
+      kind: "vertical_plane";
+      id: string;
+      x: number;
+      normal?: ModelVec2;
     };
 
 export interface ModelForceDef {
   id: string;
-  kind: "gravity" | "normal" | "friction" | "spring" | "tension" | "drag";
+  kind: "gravity" | "normal" | "friction" | "applied" | "spring" | "tension" | "drag";
   dependsOn: string[];
   coefficient?: number;
   geometryId?: string;
   bodyId?: string;
   direction?: ModelVec2;
+  directionMode?: "global" | "tangent" | "anti_tangent" | "angle_to_tangent";
+  angle?: number;
+  magnitude?: number;
   anchor?: ModelVec2;
   description?: string;
 }
@@ -109,6 +118,7 @@ export interface ModelEventDef {
   priority: number;
   fromStages: string[];
   geometryId?: string;
+  nextStageId?: string;
   description?: string;
 }
 
@@ -205,6 +215,7 @@ export interface ModelEventProbe {
 
 export interface ModelStatePatch {
   bodyId?: string;
+  q?: Record<string, number>;
   position?: ModelVec2;
   velocity?: ModelVec2;
   activeConstraints?: { activate?: string[]; deactivate?: string[] };

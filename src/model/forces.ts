@@ -222,6 +222,71 @@ export function createFrictionForceModel(def: ModelForceDef): ModelForceModel {
 
 export const createInclineFrictionForceModel = createFrictionForceModel;
 
+/** 外加恒力的方向解析：全局向量、沿切线或与切线成固定角。 */
+export function appliedForceVector(
+  def: ModelForceDef,
+  geometry: ModelGeometryDef,
+  theta?: number,
+  dir: 1 | -1 = 1,
+): ModelVec2 {
+  const magnitude = def.magnitude ?? 0;
+  const mode = def.directionMode ?? (def.direction ? "global" : "tangent");
+  let base: ModelVec2;
+
+  if (mode === "global") {
+    const direction = def.direction ?? { x: 1, y: 0 };
+    const length = Math.hypot(direction.x, direction.y);
+    base =
+      length > 0
+        ? { x: direction.x / length, y: direction.y / length }
+        : { x: 1, y: 0 };
+  } else {
+    let tangent: ModelVec2;
+    if (geometry.kind === "line") {
+      tangent = geometry.tangent;
+    } else if (geometry.kind === "circle" && theta !== undefined) {
+      tangent = scale({ x: -Math.sin(theta), y: Math.cos(theta) }, dir);
+    } else {
+      tangent = { x: 1, y: 0 };
+    }
+    if (mode === "angle_to_tangent") {
+      const angle = def.angle ?? 0;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      base = {
+        x: tangent.x * cos - tangent.y * sin,
+        y: tangent.x * sin + tangent.y * cos,
+      };
+    } else if (mode === "anti_tangent") {
+      base = scale(tangent, -1);
+    } else {
+      base = tangent;
+    }
+  }
+
+  return scale(base, magnitude);
+}
+
+export function createAppliedForceModel(def: ModelForceDef): ModelForceModel {
+  const geometryId = def.geometryId ?? "geometry.incline";
+  return {
+    id: def.id,
+    kind: "applied",
+    dependsOn: def.dependsOn,
+    evaluate(ctx: ModelContext): ModelVec2 {
+      const geometry = geometryOf(ctx, geometryId);
+      const theta =
+        geometry.kind === "circle" ? thetaFromContext(ctx, geometry) : undefined;
+      return appliedForceVector(
+        def,
+        geometry,
+        theta,
+        ctx.q.dir === -1 ? -1 : 1,
+      );
+    },
+  };
+}
+
 export const circularNormalForceModel: ModelForceModel = {
   id: "force.normal.circular",
   kind: "normal",
@@ -239,6 +304,8 @@ function modelForDef(def: ModelForceDef): ModelForceModel | undefined {
       return createNormalForceModel(def);
     case "friction":
       return createFrictionForceModel(def);
+    case "applied":
+      return createAppliedForceModel(def);
     default:
       return undefined;
   }

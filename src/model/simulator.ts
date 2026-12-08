@@ -112,6 +112,7 @@ export function applyModelPatch(
       acceleration: { ...target.acceleration },
     };
   }
+  if (patch.q) next.q = { ...next.q, ...patch.q };
   if (patch.stageId) next.stageId = patch.stageId;
   if (patch.scalars) next.scalars = { ...next.scalars, ...patch.scalars };
   if (patch.forces) {
@@ -257,7 +258,7 @@ function simulateConfig(
     const atCtx = makeContext(at.state, config, geometry, previous);
     const patch = event.action(atCtx);
     let eventState = applyModelPatch(at.state, patch);
-    let nextQ = at.q;
+    let nextQ = { ...at.q, ...(patch.q ?? {}) };
 
     if (event.rebuildNextStage) {
       const nextMotion = motions.forStage(eventState.stageId);

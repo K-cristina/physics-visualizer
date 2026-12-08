@@ -4,7 +4,7 @@ import type {
   ModelEventModel,
   ModelVec2,
 } from "./types.js";
-import { circleResidual } from "./constraints.js";
+import { circleResidual, lineResidual } from "./constraints.js";
 import { circleNormalScalarFor } from "./forces.js";
 import { locateEventTime } from "./eventSystem.js";
 
@@ -19,6 +19,10 @@ function geometryIdForEvent(
   return (
     ctx.scene.events.find((event) => event.id === eventId)?.geometryId ?? fallback
   );
+}
+
+function eventDef(ctx: ModelContext, eventId: string) {
+  return ctx.scene.events.find((event) => event.id === eventId);
 }
 
 function stageGeometryId(
@@ -36,6 +40,43 @@ function sideForGeometry(ctx: ModelContext, geometryId: string): string {
   return (
     ctx.scene.constraints.find((constraint) => constraint.geometryId === geometryId)
       ?.side ?? "unilateral-inner"
+  );
+}
+
+function surfaceResidual(
+  ctx: ModelContext,
+  geometryId: string,
+  point: ModelVec2,
+): number {
+  const geometry = ctx.geometry[geometryId];
+  if (!geometry) throw new Error(`场景缺少几何 ${geometryId}`);
+  if (geometry.kind === "line") {
+    return lineResidual(point, geometry.from, geometry.normal);
+  }
+  if (geometry.kind === "ground") {
+    return point.y - geometry.y;
+  }
+  if (geometry.kind === "vertical_plane") {
+    const normal = geometry.normal ?? { x: 1, y: 0 };
+    return normal.x * (point.x - geometry.x) + normal.y * point.y;
+  }
+  if (geometry.kind === "circle") {
+    return circleResidual(point, geometry.center, geometry.radius);
+  }
+  throw new Error(`几何 ${geometryId} 不支持到达面判定`);
+}
+
+function crossesSurface(
+  ctx: ModelContext,
+  previous: { state: { body: { position: ModelVec2 } } },
+  geometryId: string,
+): boolean {
+  const before = surfaceResidual(ctx, geometryId, previous.state.body.position);
+  const now = surfaceResidual(ctx, geometryId, ctx.state.body.position);
+  if (Math.abs(before) <= DOMAIN_EPS) return false;
+  return (
+    (before > DOMAIN_EPS && now <= DOMAIN_EPS) ||
+    (before < -DOMAIN_EPS && now >= -DOMAIN_EPS)
   );
 }
 
@@ -152,7 +193,7 @@ export const detachTrackEvent: ModelEventModel = {
   },
   condition: (ctx) => {
     const previous = ctx.previous;
-    if (!previous || previous.q.dir !== 1 || !(previous.q.N > 0)) return false;
+    if (!previous || !(previous.q.N > 0)) return false;
     const geometryId = geometryIdForEvent(
       ctx,
       "event.detach",
@@ -176,9 +217,9 @@ export const detachTrackEvent: ModelEventModel = {
       circleNormalScalarFor(ctx, geometryId, sideForGeometry(ctx, geometryId)) <= 0
     );
   },
-  action: () => ({
+  action: (ctx) => ({
     activeConstraints: { deactivate: ["constraint.circular"] },
-    stageId: "projectile",
+    stageId: eventDef(ctx, "event.detach")?.nextStageId ?? "projectile",
     scalars: { N: 0 },
     forces: { normal: { x: 0, y: 0 } },
   }),
@@ -329,6 +370,64 @@ export const landingEvent: ModelEventModel = {
   }),
 };
 
+export const turningPointEvent: ModelEventModel = {
+  id: "event.turningPoint",
+  type: "TURNING_POINT",
+  priority: 35,
+  fromStages: ["circular", "incline"],
+  locate: (probe, h) => locateEventTime(probe, h),
+  guard: (ctx) => ctx.state.stageId === "circular" || ctx.state.stageId === "incline",
+  condition: (ctx) => {
+    const previous = ctx.previous;
+    if (!previous) return false;
+    const before = previous.q.v ?? 0;
+    const now = ctx.q.v ?? 0;
+    if (!(before > 1e-9) || now > 1e-9) return false;
+    return ctx.state.stageId !== "circular" || (ctx.q.N ?? 0) > 0;
+  },
+  locateCondition: (ctx, previous) => {
+    const before = previous.q.v ?? 0;
+    const now = ctx.q.v ?? 0;
+    return before > 1e-9 && now <= 1e-9;
+  },
+  action: (ctx) => {
+    const dir = ctx.q.dir === -1 ? -1 : 1;
+    return {
+      q: { v: 0, dir: -dir },
+      velocity: { x: -ctx.state.body.velocity.x, y: -ctx.state.body.velocity.y },
+      stageId: eventDef(ctx, "event.turningPoint")?.nextStageId ?? ctx.state.stageId,
+    };
+  },
+};
+
+export const reachSurfaceEvent: ModelEventModel = {
+  id: "event.reachSurface",
+  type: "REACH_SURFACE",
+  priority: 25,
+  fromStages: ["projectile"],
+  guard: (ctx) => {
+    const geometryId = eventDef(ctx, "event.reachSurface")?.geometryId;
+    return geometryId !== undefined && ctx.geometry[geometryId] !== undefined;
+  },
+  condition: (ctx) => {
+    const previous = ctx.previous;
+    const geometryId = eventDef(ctx, "event.reachSurface")?.geometryId;
+    if (!previous || !geometryId) return false;
+    return crossesSurface(ctx, previous, geometryId);
+  },
+  locate: (probe, h) => locateEventTime(probe, h),
+  locateCondition: (ctx, previous) => {
+    const geometryId = eventDef(ctx, "event.reachSurface")?.geometryId;
+    if (!geometryId) return false;
+    return crossesSurface(ctx, previous, geometryId);
+  },
+  action: (ctx) => ({
+    stageId:
+      eventDef(ctx, "event.reachSurface")?.nextStageId ?? "landed",
+    terminate: true,
+  }),
+};
+
 export const MODEL_EVENTS: ModelEventModel[] = [
   enterCircularEvent,
   detachTrackEvent,
@@ -343,7 +442,12 @@ export interface ModelEventRegistry {
   forStage(stageId: string): ModelEventModel[];
 }
 
-const MODEL_EVENT_BY_ID = new Map(MODEL_EVENTS.map((event) => [event.id, event]));
+const MODEL_EVENT_BY_ID = new Map(
+  [...MODEL_EVENTS, turningPointEvent, reachSurfaceEvent].map((event) => [
+    event.id,
+    event,
+  ]),
+);
 
 function isEventModel(
   value: ModelEventDef | ModelEventModel,

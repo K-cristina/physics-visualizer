@@ -1,4 +1,4 @@
-import { circleNormalForceFor } from "./forces.js";
+import { appliedForceVector, circleNormalForceFor } from "./forces.js";
 import type {
   ModelContext,
   ModelGeometryDef,
@@ -110,16 +110,39 @@ function frictionCoefficient(
   return def?.coefficient ?? 0;
 }
 
+function appliedTangentialAcceleration(
+  scene: ModelSceneConfig,
+  stageId = "incline",
+): number {
+  const geometryId = geometryIdForStage(scene, stageId, "geometry.incline");
+  const geometry = scene.geometry.find((item) => item.id === geometryId);
+  if (!geometry) return 0;
+  const mass = scene.bodies[0]?.mass ?? 1;
+  return scene.forces
+    .filter(
+      (def) =>
+        def.kind === "applied" &&
+        (def.geometryId === undefined || def.geometryId === geometryId),
+    )
+    .reduce((sum, def) => {
+      const force = appliedForceVector(def, geometry);
+      const tangent = geometry.kind === "line" ? geometry.tangent : { x: 1, y: 0 };
+      return sum + dot(force, tangent) / mass;
+    }, 0);
+}
+
 export function inclineAcceleration(
   scene: ModelSceneConfig,
   direction = 1,
+  stageId = "incline",
 ): number {
-  const line = lineGeometry(scene);
+  const line = lineGeometry(scene, stageId);
   const angle = slopeAngleOf(line);
-  const friction = frictionCoefficient(scene);
+  const friction = frictionCoefficient(scene, stageId);
   return (
     scene.environment.gravity *
-    (Math.sin(angle) - friction * Math.cos(angle) * direction)
+      (Math.sin(angle) - friction * Math.cos(angle) * direction) +
+    appliedTangentialAcceleration(scene, stageId)
   );
 }
 
@@ -160,7 +183,10 @@ export const inclineMotionModel: ModelMotionModel = {
   },
   derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
     const direction = (q.v ?? 0) >= 0 ? 1 : -1;
-    return { s: q.v ?? 0, v: inclineAcceleration(ctx.scene, direction) };
+    return {
+      s: q.v ?? 0,
+      v: inclineAcceleration(ctx.scene, direction, ctx.state.stageId),
+    };
   },
   integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
     const line = lineGeometry(ctx.scene, ctx.state.stageId);
@@ -168,7 +194,7 @@ export const inclineMotionModel: ModelMotionModel = {
     const gravity = ctx.scene.environment.gravity;
     const friction = frictionCoefficient(ctx.scene, ctx.state.stageId);
     const direction = (q.v ?? 0) >= 0 ? 1 : -1;
-    const a = inclineAcceleration(ctx.scene, direction);
+    const a = inclineAcceleration(ctx.scene, direction, ctx.state.stageId);
     const [s, v] = rk4Step([q.s ?? 0, q.v ?? 0], h, (value) => [value[1], a]);
 
     const position = add(line.from, scale(line.tangent, s));
@@ -180,14 +206,25 @@ export const inclineMotionModel: ModelMotionModel = {
       friction > 0
         ? scale(line.tangent, -friction * mass * gravity * cosSlope * direction)
         : vec(0, 0);
+    const appliedForce = ctx.scene.forces
+      .filter(
+        (def) =>
+          def.kind === "applied" &&
+          (def.geometryId === undefined || def.geometryId === line.id),
+      )
+      .reduce((sum, def) => add(sum, appliedForceVector(def, line)), vec(0, 0));
+    const forcesRecord: Record<string, ModelVec2> = {
+      gravity: vec(0, -mass * gravity),
+      normal,
+      friction: frictionForce,
+    };
+    if (ctx.scene.forces.some((def) => def.kind === "applied")) {
+      forcesRecord.applied = appliedForce;
+    }
 
     return {
       q: { s, v },
-      state: modelState(ctx, "incline", { s, v }, position, velocity, acceleration, {
-        gravity: vec(0, -mass * gravity),
-        normal,
-        friction: frictionForce,
-      }),
+      state: modelState(ctx, "incline", { s, v }, position, velocity, acceleration, forcesRecord),
     };
   },
   toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState {
@@ -346,6 +383,12 @@ export const settledMotionModel: ModelMotionModel = {
   },
 };
 
+/** 通用一维直线运动别名：行为与斜面运动一致，几何由 stageGraph.geometryId 指定。 */
+export const linearMotionModel: ModelMotionModel = {
+  ...inclineMotionModel,
+  id: "motion.linear",
+};
+
 export interface ModelMotionRegistry {
   get(id: string): ModelMotionModel | undefined;
   forStage(stageId: string): ModelMotionModel;
@@ -354,6 +397,7 @@ export interface ModelMotionRegistry {
 export function createMotionRegistry(scene: ModelSceneConfig): ModelMotionRegistry {
   const models = new Map<string, ModelMotionModel>([
     [inclineMotionModel.id, inclineMotionModel],
+    [linearMotionModel.id, linearMotionModel],
     [circularMotionModel.id, circularMotionModel],
     [projectileMotionModel.id, projectileMotionModel],
     [settledMotionModel.id, settledMotionModel],
