@@ -10,6 +10,8 @@ import {
 import { createEventRegistry } from "../src/model/events.js";
 import { createMotionRegistry } from "../src/model/motions.js";
 import { runModelConfigSimulation } from "../src/model/simulator.js";
+import { solveTargets } from "../src/problem/solve.js";
+import type { ProblemIR } from "../src/problem/types.js";
 import type {
   ModelBody,
   ModelConstraintDef,
@@ -206,6 +208,50 @@ test("P1b-7 CON-01 水平桌面+悬挂：a=10/3、T=20/3", () => {
   const displacementA = (a.x - ends.basePosition.x) * ends.direction.x;
   const displacementB = (b.y - ends.otherBasePosition.y) * ends.otherDirection.y;
   assert.ok(Math.abs(displacementA - displacementB) < 1e-9, "绳长应保持");
+
+  // 垂直切片：加速度/张力取末帧 scalars，落地速度取事件帧多体状态
+  const answers = solveTargets(
+    {
+      frame: { origin: { x: 0, y: 0 } },
+      targets: [
+        { id: "acceleration", label: "共同加速度", unit: "m/s^2" },
+        { id: "tension", label: "绳张力", unit: "N" },
+        { id: "impact_speed", label: "B 落地速度", unit: "m/s" },
+      ],
+    } as unknown as ProblemIR,
+    [
+      {
+        id: "acceleration",
+        label: "共同加速度",
+        unit: "m/s^2",
+        source: { kind: "scalar", key: "a" },
+      },
+      {
+        id: "tension",
+        label: "绳张力",
+        unit: "N",
+        source: { kind: "state_q", key: "T" },
+      },
+      {
+        id: "impact_speed",
+        label: "B 落地速度",
+        unit: "m/s",
+        source: {
+          kind: "body_state",
+          bodyId: "B",
+          field: "velocity",
+          eventType: "REACH_SURFACE",
+        },
+      },
+    ],
+    result,
+  );
+  assert.ok(Math.abs(answers[0].value - 10 / 3) < 1e-6, `a=${answers[0].value}`);
+  assert.ok(Math.abs(answers[1].value - 20 / 3) < 1e-6, `T=${answers[1].value}`);
+  assert.ok(Math.abs(answers[2].value - 10 / 3) < 1e-6, `vB=${answers[2].value}`);
+  console.log(
+    `  [CON-01 垂直切片] a=${answers[0].value} T=${answers[1].value} vB=${answers[2].value}`,
+  );
 });
 
 test("P1b-8 CON-02 斜面+悬挂：a=5、T=10", () => {

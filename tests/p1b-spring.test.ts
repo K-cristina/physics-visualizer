@@ -15,6 +15,8 @@ import {
   springEquilibriumDeformation,
 } from "../src/model/motions.js";
 import { runModelConfigSimulation } from "../src/model/simulator.js";
+import { solveTargets } from "../src/problem/solve.js";
+import type { ProblemIR } from "../src/problem/types.js";
 import type {
   ModelBody,
   ModelConstraintDef,
@@ -388,6 +390,29 @@ test("P1b-4 SPR-04 竖直下落：平衡位置 x=0.1、最低点 x=0.2", () => {
   );
   const energy = analyzeEnergy(result, config, 1e-3);
   assert.ok(energy.conserved, `能量漂移 ${energy.maxDrift}`);
+
+  // 垂直切片：最大伸长量直接从转折点的 q.x 取值，无需为问项改内核
+  const answers = solveTargets(
+    {
+      frame: { origin: { x: 0, y: 0 } },
+      targets: [{ id: "max_extension", label: "最大伸长量", unit: "m" }],
+    } as unknown as ProblemIR,
+    [
+      {
+        id: "max_extension",
+        label: "最大伸长量",
+        unit: "m",
+        source: { kind: "state_q", key: "x", eventType: "TURNING_POINT" },
+      },
+    ],
+    result,
+  );
+  assert.ok(
+    Math.abs(answers[0].value - 0.2) < 1e-3,
+    `答案层取到的最大伸长量 ${answers[0].value}`,
+  );
+  assert.match(answers[0].basis, /TURNING_POINT@t=.*q\.x/);
+  console.log(`  [SPR-01/04 垂直切片] 最大伸长量 = ${answers[0].value}`);
 });
 
 test("P1b-5 MUL-01 自由落体 0.8m 接弹簧：最大压缩 (1+√17)/10", () => {
