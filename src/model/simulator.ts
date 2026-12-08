@@ -10,11 +10,15 @@ import {
   legacyStateToModelState,
   modelStateToLegacyState,
 } from "./adapters.js";
-import { buildEvent, createEventProbe, estimateEventTime, eventShouldTrigger, locateEventTime } from "./eventSystem.js";
+import {
+  buildEvent,
+  createEventProbe,
+  estimateEventTime,
+  eventShouldTrigger,
+  locateEventTime,
+} from "./eventSystem.js";
 import { createEventRegistry } from "./events.js";
 import { createMotionRegistry } from "./motions.js";
-import { circleResidual } from "./constraints.js";
-import { circularNormalScalar } from "./forces.js";
 import type {
   ModelContext,
   ModelEventModel,
@@ -27,7 +31,12 @@ import type {
 } from "./types.js";
 
 const SOLVER_NAME = "RK4 + bisection + recontact";
-const TERMINAL_STAGES = new Set(["landed", "settled"]);
+
+function isTerminalStage(config: ModelSceneConfig, stageId: string): boolean {
+  return (
+    config.stageGraph.find((stage) => stage.id === stageId)?.terminal === true
+  );
+}
 
 /**
  * 按初始阶段的运动模型生成初始状态。
@@ -68,16 +77,41 @@ function cloneState(state: ModelPhysicsState): ModelPhysicsState {
       Object.entries(state.forces).map(([key, value]) => [key, { ...value }]),
     ),
     scalars: { ...state.scalars },
+    ...(state.bodies
+      ? {
+          bodies: Object.fromEntries(
+            Object.entries(state.bodies).map(([id, body]) => [
+              id,
+              {
+                ...body,
+                position: { ...body.position },
+                velocity: { ...body.velocity },
+                acceleration: { ...body.acceleration },
+              },
+            ]),
+          ),
+        }
+      : {}),
   };
 }
 
-function applyPatch(
+export function applyModelPatch(
   state: ModelPhysicsState,
   patch: ModelStatePatch,
 ): ModelPhysicsState {
   const next = cloneState(state);
-  if (patch.position) next.body.position = { ...patch.position };
-  if (patch.velocity) next.body.velocity = { ...patch.velocity };
+  const target =
+    (patch.bodyId ? next.bodies?.[patch.bodyId] : undefined) ?? next.body;
+  if (patch.position) target.position = { ...patch.position };
+  if (patch.velocity) target.velocity = { ...patch.velocity };
+  if (target !== next.body && target.id === next.body.id) {
+    next.body = {
+      ...target,
+      position: { ...target.position },
+      velocity: { ...target.velocity },
+      acceleration: { ...target.acceleration },
+    };
+  }
   if (patch.stageId) next.stageId = patch.stageId;
   if (patch.scalars) next.scalars = { ...next.scalars, ...patch.scalars };
   if (patch.forces) {
@@ -164,7 +198,7 @@ function simulateConfig(
     config.geometry.map((item) => [item.id, item]),
   ) as Record<string, (typeof config.geometry)[number]>;
   const motions = createMotionRegistry(config);
-  const events = createEventRegistry();
+  const events = createEventRegistry(config.events);
 
   let state = makeInitial(config, motions);
   const frames: ModelPhysicsState[] = [cloneState(state)];
@@ -174,7 +208,7 @@ function simulateConfig(
 
   while (
     t < maxDuration &&
-    !TERMINAL_STAGES.has(state.stageId)
+    !isTerminalStage(config, state.stageId)
   ) {
     iterations += 1;
     if (iterations > 1_000_000) {
@@ -207,26 +241,13 @@ function simulateConfig(
 
     const event = prioritize(detected);
     let eventStep = h;
-    if (
-      event.type === "DETACH_TRACK" ||
-      event.type === "RECONTACT_TRACK"
-    ) {
+    if (event.locateCondition) {
+      const locateCondition = event.locateCondition;
       const probe = createEventProbe(
         (step) => motion.integrate(state.q, ctx, step),
         (result) => {
           const resultCtx = makeContext(result.state, config, geometry, previous);
-          if (event.type === "DETACH_TRACK") {
-            return (
-              (result.q.N ?? 0) <= 0 && circularNormalScalar(resultCtx) <= 0
-            );
-          }
-          const circle = geometry["geometry.circularTrack"];
-          if (!circle || circle.kind !== "circle") {
-            throw new Error("缺少圆弧几何，无法定位撞回事件");
-          }
-          return (
-            circleResidual(result.state.body.position, circle.center, circle.radius) >= 0
-          );
+          return locateCondition(resultCtx, previous);
         },
       );
       eventStep = locateEventTime(probe, h);
@@ -235,14 +256,10 @@ function simulateConfig(
     const at = motion.integrate(state.q, ctx, eventStep);
     const atCtx = makeContext(at.state, config, geometry, previous);
     const patch = event.action(atCtx);
-    let eventState = applyPatch(at.state, patch);
+    let eventState = applyModelPatch(at.state, patch);
     let nextQ = at.q;
 
-    if (
-      event.type === "ENTER_CIRCULAR_TRACK" ||
-      event.type === "DETACH_TRACK" ||
-      event.type === "RECONTACT_TRACK"
-    ) {
+    if (event.rebuildNextStage) {
       const nextMotion = motions.forStage(eventState.stageId);
       const transitionQ = nextMotion.initialize(eventState, config);
       const nextCtx = makeContext(eventState, config, geometry);
@@ -252,11 +269,8 @@ function simulateConfig(
         time: t + eventStep,
         stageId: eventState.stageId,
       };
-      if (event.type === "DETACH_TRACK") {
-        eventState.forces = {
-          ...eventState.forces,
-          normal: { x: 0, y: 0 },
-        };
+      if (patch.forces) {
+        eventState.forces = { ...eventState.forces, ...patch.forces };
       }
       nextQ = nextMotion.initialize(eventState, config);
     }
@@ -268,10 +282,10 @@ function simulateConfig(
     state = eventState;
     state.q = nextQ;
 
-    if (patch.terminate || TERMINAL_STAGES.has(state.stageId)) break;
+    if (patch.terminate || isTerminalStage(config, state.stageId)) break;
   }
 
-  if (!TERMINAL_STAGES.has(state.stageId)) {
+  if (!isTerminalStage(config, state.stageId)) {
     throw new Error(`模拟在 ${maxDuration}s 内未结束`);
   }
 

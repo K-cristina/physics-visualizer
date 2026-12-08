@@ -10,6 +10,9 @@ export interface ModelFrame {
   origin: ModelVec2;
   basis: { x: ModelVec2; y: ModelVec2 };
   gravityDirection: ModelVec2;
+  /** 运动平面；水平平面时重力垂直于求解平面 */
+  plane?: "vertical" | "horizontal";
+  gravityInPlane?: boolean;
   units: {
     length: "m";
     mass: "kg";
@@ -39,6 +42,8 @@ export interface ModelPhysicsState {
   activeConstraints: string[];
   forces: Record<string, ModelVec2>;
   scalars: Record<string, number>;
+  /** 多物体扩展位；单物体场景可不填，body 仍是主物体快照 */
+  bodies?: Record<string, ModelBody>;
 }
 
 export type ModelGeometryDef =
@@ -71,6 +76,10 @@ export interface ModelForceDef {
   kind: "gravity" | "normal" | "friction" | "spring" | "tension" | "drag";
   dependsOn: string[];
   coefficient?: number;
+  geometryId?: string;
+  bodyId?: string;
+  direction?: ModelVec2;
+  anchor?: ModelVec2;
   description?: string;
 }
 
@@ -88,6 +97,10 @@ export interface ModelStageDef {
   forceIds: string[];
   constraintIds: string[];
   eventIds: string[];
+  /** 该阶段主几何；运动模型据此取 line/circle，不再依赖固定 id */
+  geometryId?: string;
+  /** 声明式终止阶段；替代主循环里的固定 TERMINAL_STAGES */
+  terminal?: boolean;
 }
 
 export interface ModelEventDef {
@@ -95,6 +108,7 @@ export interface ModelEventDef {
   type: string;
   priority: number;
   fromStages: string[];
+  geometryId?: string;
   description?: string;
 }
 
@@ -190,6 +204,7 @@ export interface ModelEventProbe {
 }
 
 export interface ModelStatePatch {
+  bodyId?: string;
   position?: ModelVec2;
   velocity?: ModelVec2;
   activeConstraints?: { activate?: string[]; deactivate?: string[] };
@@ -209,6 +224,10 @@ export interface ModelEventModel {
   locate(probe: ModelEventProbe, h: number, iterations?: number): number;
   action(ctx: ModelContext): ModelStatePatch;
   estimateTime?(ctx: ModelContext): number;
+  /** 二分定位谓词；未提供时按 estimateTime 给出的步长触发，不做二分 */
+  locateCondition?(ctx: ModelContext, previous: ModelPreviousContext): boolean;
+  /** 事件后是否需要按新阶段的运动模型重建 q */
+  rebuildNextStage?: boolean;
 }
 
 export interface ModelSimulationEvent {

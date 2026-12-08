@@ -22,19 +22,21 @@ function massOf(ctx: ModelContext): number {
   return body.mass;
 }
 
-function lineGeometry(ctx: ModelContext, id: string) {
+function geometryOf(ctx: ModelContext, id: string): ModelGeometryDef {
   const geometry = ctx.geometry[id];
-  if (!geometry || geometry.kind !== "line") {
-    throw new Error(`几何 ${id} 不是直线`);
-  }
+  if (!geometry) throw new Error(`场景缺少几何 ${id}`);
+  return geometry;
+}
+
+function lineGeometry(ctx: ModelContext, id: string) {
+  const geometry = geometryOf(ctx, id);
+  if (geometry.kind !== "line") throw new Error(`几何 ${id} 不是直线`);
   return geometry;
 }
 
 function circleGeometry(ctx: ModelContext, id: string) {
-  const geometry = ctx.geometry[id];
-  if (!geometry || geometry.kind !== "circle") {
-    throw new Error(`几何 ${id} 不是圆弧`);
-  }
+  const geometry = geometryOf(ctx, id);
+  if (geometry.kind !== "circle") throw new Error(`几何 ${id} 不是圆弧`);
   return geometry;
 }
 
@@ -42,6 +44,94 @@ function slopeAngleOf(
   line: Extract<ModelGeometryDef, { kind: "line" }>,
 ): number {
   return line.slopeAngle ?? Math.atan2(-line.tangent.y, line.tangent.x);
+}
+
+function sideForGeometry(ctx: ModelContext, geometryId: string): string {
+  const constraint = ctx.scene.constraints.find(
+    (item) => item.geometryId === geometryId,
+  );
+  return constraint?.side ?? "unilateral-inner";
+}
+
+function thetaFromContext(
+  ctx: ModelContext,
+  geometry: Extract<ModelGeometryDef, { kind: "circle" }>,
+): number {
+  const stored = ctx.q.theta;
+  if (stored !== undefined) return stored;
+  return Math.atan2(
+    ctx.state.body.position.y - geometry.center.y,
+    ctx.state.body.position.x - geometry.center.x,
+  );
+}
+
+function circleNormalMagnitude(
+  ctx: ModelContext,
+  geometryId: string,
+  side = sideForGeometry(ctx, geometryId),
+): number {
+  const circle = circleGeometry(ctx, geometryId);
+  const v = ctx.q.v ?? 0;
+  const theta = thetaFromContext(ctx, circle);
+  const mass = massOf(ctx);
+  const gravity = ctx.scene.environment.gravity;
+  const inwardMagnitude =
+    mass * ((v * v) / circle.radius - gravity * Math.sin(theta));
+  return side === "unilateral-outer" ? -inwardMagnitude : inwardMagnitude;
+}
+
+function circleNormalVector(
+  ctx: ModelContext,
+  geometryId: string,
+  side = sideForGeometry(ctx, geometryId),
+): ModelVec2 {
+  const circle = circleGeometry(ctx, geometryId);
+  const theta = thetaFromContext(ctx, circle);
+  const radial = { x: Math.cos(theta), y: Math.sin(theta) };
+  return scale(radial, -circleNormalMagnitude(ctx, geometryId, side));
+}
+
+/**
+ * 旧签名保留：默认读取 geometry.circularTrack 且按内侧接触计算。
+ * 新代码用 createNormalForceModel(def) 从 def.geometryId 取几何。
+ */
+export function circleNormalForceFor(
+  scene: ModelSceneConfig,
+  geometryId: string,
+  v: number,
+  theta: number,
+  mass = scene.bodies[0]?.mass ?? 1,
+  side = "unilateral-inner",
+): number {
+  const circle = scene.geometry.find(
+    (item): item is Extract<ModelGeometryDef, { kind: "circle" }> =>
+      item.id === geometryId && item.kind === "circle",
+  );
+  if (!circle) throw new Error(`场景缺少圆弧几何 ${geometryId}`);
+  const inward =
+    mass * ((v * v) / circle.radius - scene.environment.gravity * Math.sin(theta));
+  return side === "unilateral-outer" ? -inward : inward;
+}
+
+export function circularNormalForce(
+  scene: ModelSceneConfig,
+  v: number,
+  theta: number,
+  mass = scene.bodies[0]?.mass ?? 1,
+): number {
+  return circleNormalForceFor(scene, "geometry.circularTrack", v, theta, mass);
+}
+
+export function circularNormalScalar(ctx: ModelContext): number {
+  return circleNormalMagnitude(ctx, "geometry.circularTrack");
+}
+
+export function circleNormalScalarFor(
+  ctx: ModelContext,
+  geometryId: string,
+  side?: string,
+): number {
+  return circleNormalMagnitude(ctx, geometryId, side);
 }
 
 export const gravityForceModel: ModelForceModel = {
@@ -53,94 +143,102 @@ export const gravityForceModel: ModelForceModel = {
   },
 };
 
-export const inclineNormalForceModel: ModelForceModel = {
-  id: "force.normal.incline",
-  kind: "normal",
-  dependsOn: ["geometry.incline", "constraint.incline"],
-  evaluate(ctx: ModelContext): ModelVec2 {
-    const line = lineGeometry(ctx, "geometry.incline");
-    const cosSlope = Math.cos(slopeAngleOf(line));
-    const magnitude = massOf(ctx) * ctx.scene.environment.gravity * cosSlope;
-    return scale(line.normal, magnitude);
-  },
-};
-
-export function createInclineFrictionForceModel(
-  def: ModelForceDef,
-): ModelForceModel {
-  const coefficient = def.coefficient ?? 0;
+export function createNormalForceModel(def: ModelForceDef): ModelForceModel {
+  const geometryId = def.geometryId ?? "geometry.incline";
   return {
     id: def.id,
-    kind: "friction",
-    dependsOn: ["geometry.incline", "constraint.incline", "force.normal.incline"],
+    kind: "normal",
+    dependsOn: def.dependsOn,
     evaluate(ctx: ModelContext): ModelVec2 {
-      const line = lineGeometry(ctx, "geometry.incline");
-      const direction = (ctx.q.v ?? 0) >= 0 ? 1 : -1;
-      const magnitude =
-        coefficient *
-        massOf(ctx) *
-        ctx.scene.environment.gravity *
-        Math.cos(slopeAngleOf(line));
-      return scale(line.tangent, -magnitude * direction);
+      const geometry = geometryOf(ctx, geometryId);
+      if (geometry.kind === "line") {
+        const cosSlope = Math.cos(slopeAngleOf(geometry));
+        return scale(
+          geometry.normal,
+          massOf(ctx) * ctx.scene.environment.gravity * cosSlope,
+        );
+      }
+      if (geometry.kind === "circle") {
+        return circleNormalVector(ctx, geometryId);
+      }
+      if (geometry.kind === "ground") {
+        return { x: 0, y: massOf(ctx) * ctx.scene.environment.gravity };
+      }
+      throw new Error(`几何 ${geometryId} 不支持法向力模型`);
     },
   };
 }
 
-function thetaFromContext(ctx: ModelContext, geometry: Extract<ModelGeometryDef, { kind: "circle" }>): number {
-  const stored = ctx.q.theta;
-  if (stored !== undefined) return stored;
-  return Math.atan2(
-    ctx.state.body.position.y - geometry.center.y,
-    ctx.state.body.position.x - geometry.center.x,
-  );
+export const inclineNormalForceModel: ModelForceModel = {
+  id: "force.normal.incline",
+  kind: "normal",
+  dependsOn: ["geometry.incline", "constraint.incline"],
+  evaluate: createNormalForceModel({
+    id: "force.normal.incline",
+    kind: "normal",
+    dependsOn: ["geometry.incline", "constraint.incline"],
+    geometryId: "geometry.incline",
+  }).evaluate,
+};
+
+export function createFrictionForceModel(def: ModelForceDef): ModelForceModel {
+  const coefficient = def.coefficient ?? 0;
+  const geometryId = def.geometryId ?? "geometry.incline";
+  return {
+    id: def.id,
+    kind: "friction",
+    dependsOn: def.dependsOn,
+    evaluate(ctx: ModelContext): ModelVec2 {
+      const geometry = geometryOf(ctx, geometryId);
+      const mass = massOf(ctx);
+      const gravity = ctx.scene.environment.gravity;
+      if (geometry.kind === "line") {
+        const direction = (ctx.q.v ?? 0) >= 0 ? 1 : -1;
+        const magnitude =
+          coefficient * mass * gravity * Math.cos(slopeAngleOf(geometry));
+        return scale(geometry.tangent, -magnitude * direction);
+      }
+      if (geometry.kind === "ground") {
+        const direction = (ctx.state.body.velocity.x ?? 0) >= 0 ? 1 : -1;
+        return { x: -coefficient * mass * gravity * direction, y: 0 };
+      }
+      if (geometry.kind === "circle") {
+        const theta = thetaFromContext(ctx, geometry);
+        const dir = ctx.q.dir === -1 ? -1 : 1;
+        const tangent = scale(
+          { x: -Math.sin(theta), y: Math.cos(theta) },
+          dir,
+        );
+        const speed = ctx.q.v ?? 0;
+        if (speed === 0) return { x: 0, y: 0 };
+        const magnitude =
+          coefficient * Math.abs(circleNormalMagnitude(ctx, geometryId));
+        return scale(tangent, -magnitude * Math.sign(speed));
+      }
+      throw new Error(`几何 ${geometryId} 不支持摩擦力模型`);
+    },
+  };
 }
 
-export function circularNormalForce(
-  scene: ModelSceneConfig,
-  v: number,
-  theta: number,
-  mass = scene.bodies[0]?.mass ?? 1,
-): number {
-  const circle = scene.geometry.find(
-    (item): item is Extract<ModelGeometryDef, { kind: "circle" }> =>
-      item.id === "geometry.circularTrack" && item.kind === "circle",
-  );
-  if (!circle) throw new Error("场景缺少圆弧几何");
-  return (
-    mass *
-    ((v * v) / circle.radius - scene.environment.gravity * Math.sin(theta))
-  );
-}
-
-export function circularNormalScalar(ctx: ModelContext): number {
-  const circle = circleGeometry(ctx, "geometry.circularTrack");
-  const v = ctx.q.v ?? 0;
-  const theta = thetaFromContext(ctx, circle);
-  return circularNormalForce(ctx.scene, v, theta, massOf(ctx));
-}
+export const createInclineFrictionForceModel = createFrictionForceModel;
 
 export const circularNormalForceModel: ModelForceModel = {
   id: "force.normal.circular",
   kind: "normal",
   dependsOn: ["geometry.circularTrack", "constraint.circular"],
   evaluate(ctx: ModelContext): ModelVec2 {
-    const circle = circleGeometry(ctx, "geometry.circularTrack");
-    const theta = thetaFromContext(ctx, circle);
-    const inward = { x: -Math.cos(theta), y: -Math.sin(theta) };
-    return scale(inward, circularNormalScalar(ctx));
+    return circleNormalVector(ctx, "geometry.circularTrack");
   },
 };
 
 function modelForDef(def: ModelForceDef): ModelForceModel | undefined {
-  switch (def.id) {
-    case "force.gravity":
+  switch (def.kind) {
+    case "gravity":
       return gravityForceModel;
-    case "force.normal.incline":
-      return inclineNormalForceModel;
-    case "force.friction.incline":
-      return createInclineFrictionForceModel(def);
-    case "force.normal.circular":
-      return circularNormalForceModel;
+    case "normal":
+      return createNormalForceModel(def);
+    case "friction":
+      return createFrictionForceModel(def);
     default:
       return undefined;
   }

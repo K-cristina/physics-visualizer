@@ -51,6 +51,8 @@ function buildFrame(scene: PhysicsScene): ModelFrame {
       y: { x: 0, y: 1 },
     },
     gravityDirection: { x: 0, y: -1 },
+    plane: "vertical",
+    gravityInPlane: true,
     units: {
       length: "m",
       mass: "kg",
@@ -106,12 +108,16 @@ function buildForces(scene: PhysicsScene): ModelForceDef[] {
       id: "force.normal.incline",
       kind: "normal",
       dependsOn: ["geometry.incline", "constraint.incline"],
+      geometryId: "geometry.incline",
+      bodyId: scene.object.id,
       description: "斜面支持力，沿用当前 mg·cosθ·n̂ 符号约定",
     },
     {
       id: "force.friction.incline",
       kind: "friction",
       dependsOn: ["geometry.incline", "constraint.incline", "force.normal.incline"],
+      geometryId: "geometry.incline",
+      bodyId: scene.object.id,
       coefficient: scene.incline.friction,
       description: "斜面动摩擦力，方向与运动方向相反",
     },
@@ -119,7 +125,9 @@ function buildForces(scene: PhysicsScene): ModelForceDef[] {
       id: "force.normal.circular",
       kind: "normal",
       dependsOn: ["geometry.circularTrack", "constraint.circular"],
-      description: "圆弧支持力，沿用当前单侧内接触符号约定",
+      geometryId: "geometry.circularTrack",
+      bodyId: scene.object.id,
+      description: "圆弧支持力，由 constraint.circular.side 决定方向",
     },
   ];
 }
@@ -158,6 +166,7 @@ function buildStageGraph(): ModelStageDef[] {
       forceIds: ["force.gravity", "force.normal.incline", "force.friction.incline"],
       constraintIds: ["constraint.incline"],
       eventIds: ["event.enterCircular"],
+      geometryId: "geometry.incline",
     },
     {
       id: "circular",
@@ -165,6 +174,7 @@ function buildStageGraph(): ModelStageDef[] {
       forceIds: ["force.gravity", "force.normal.circular"],
       constraintIds: ["constraint.circular"],
       eventIds: ["event.detach", "event.exitTrackEnd"],
+      geometryId: "geometry.circularTrack",
     },
     {
       id: "projectile",
@@ -179,6 +189,8 @@ function buildStageGraph(): ModelStageDef[] {
       forceIds: [],
       constraintIds: ["constraint.ground"],
       eventIds: [],
+      geometryId: "geometry.ground",
+      terminal: true,
     },
     {
       id: "settled",
@@ -186,6 +198,8 @@ function buildStageGraph(): ModelStageDef[] {
       forceIds: [],
       constraintIds: ["constraint.circular"],
       eventIds: [],
+      geometryId: "geometry.circularTrack",
+      terminal: true,
     },
   ];
 }
@@ -197,6 +211,7 @@ function buildEvents(): ModelEventDef[] {
       type: "ENTER_CIRCULAR_TRACK",
       priority: 10,
       fromStages: ["incline"],
+      geometryId: "geometry.circularTrack",
       description: "到达斜面末端，建立圆弧约束",
     },
     {
@@ -204,6 +219,7 @@ function buildEvents(): ModelEventDef[] {
       type: "DETACH_TRACK",
       priority: 30,
       fromStages: ["circular"],
+      geometryId: "geometry.circularTrack",
       description: "单侧接触支持力降为零，解除圆弧约束",
     },
     {
@@ -211,6 +227,7 @@ function buildEvents(): ModelEventDef[] {
       type: "RECONTACT_TRACK",
       priority: 40,
       fromStages: ["projectile"],
+      geometryId: "geometry.circularTrack",
       description: "抛体再次接触圆弧，法向速度按完全非弹性消除",
     },
     {
@@ -218,6 +235,7 @@ function buildEvents(): ModelEventDef[] {
       type: "EXIT_TRACK_END",
       priority: 20,
       fromStages: ["circular"],
+      geometryId: "geometry.circularTrack",
       description: "滑回轨道合法端点，运动结束",
     },
     {
@@ -225,6 +243,7 @@ function buildEvents(): ModelEventDef[] {
       type: "LANDING",
       priority: 20,
       fromStages: ["projectile"],
+      geometryId: "geometry.ground",
       description: "到达地面高度，运动结束",
     },
   ];

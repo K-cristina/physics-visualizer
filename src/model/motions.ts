@@ -1,4 +1,4 @@
-import { circularNormalForce } from "./forces.js";
+import { circleNormalForceFor } from "./forces.js";
 import type {
   ModelContext,
   ModelGeometryDef,
@@ -43,22 +43,47 @@ function rk4Step(
   ];
 }
 
-function lineGeometry(scene: ModelSceneConfig): LineGeometry {
+function geometryIdForStage(
+  scene: ModelSceneConfig,
+  stageId: string,
+  fallback: string,
+): string {
+  return scene.stageGraph.find((stage) => stage.id === stageId)?.geometryId ?? fallback;
+}
+
+function lineGeometry(scene: ModelSceneConfig, stageId = "incline"): LineGeometry {
+  const geometryId = geometryIdForStage(scene, stageId, "geometry.incline");
   const geometry = scene.geometry.find(
     (item): item is LineGeometry =>
-      item.id === "geometry.incline" && item.kind === "line",
+      item.id === geometryId && item.kind === "line",
   );
-  if (!geometry) throw new Error("场景缺少斜面几何");
+  if (!geometry) throw new Error(`场景缺少直线几何 ${geometryId}`);
   return geometry;
 }
 
-function circleGeometry(scene: ModelSceneConfig): CircleGeometry {
+function circleGeometry(scene: ModelSceneConfig, stageId = "circular"): CircleGeometry {
+  const geometryId = geometryIdForStage(scene, stageId, "geometry.circularTrack");
   const geometry = scene.geometry.find(
     (item): item is CircleGeometry =>
-      item.id === "geometry.circularTrack" && item.kind === "circle",
+      item.id === geometryId && item.kind === "circle",
   );
-  if (!geometry) throw new Error("场景缺少圆弧几何");
+  if (!geometry) throw new Error(`场景缺少圆弧几何 ${geometryId}`);
   return geometry;
+}
+
+function circleGeometryId(scene: ModelSceneConfig, stageId = "circular"): string {
+  return geometryIdForStage(scene, stageId, "geometry.circularTrack");
+}
+
+function sideForGeometry(
+  scene: ModelSceneConfig,
+  geometryId: string,
+  fallback = "unilateral-inner",
+): string {
+  return (
+    scene.constraints.find((constraint) => constraint.geometryId === geometryId)
+      ?.side ?? fallback
+  );
 }
 
 function slopeAngleOf(line: LineGeometry): number {
@@ -72,8 +97,16 @@ function massOf(ctx: ModelContext): number {
   return body.mass;
 }
 
-function frictionCoefficient(scene: ModelSceneConfig): number {
-  const def = scene.forces.find((item) => item.id === "force.friction.incline");
+function frictionCoefficient(
+  scene: ModelSceneConfig,
+  stageId = "incline",
+): number {
+  const geometryId = geometryIdForStage(scene, stageId, "geometry.incline");
+  const def = scene.forces.find(
+    (item) =>
+      item.kind === "friction" &&
+      (item.geometryId === undefined || item.geometryId === geometryId),
+  );
   return def?.coefficient ?? 0;
 }
 
@@ -130,10 +163,10 @@ export const inclineMotionModel: ModelMotionModel = {
     return { s: q.v ?? 0, v: inclineAcceleration(ctx.scene, direction) };
   },
   integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
-    const line = lineGeometry(ctx.scene);
+    const line = lineGeometry(ctx.scene, ctx.state.stageId);
     const mass = massOf(ctx);
     const gravity = ctx.scene.environment.gravity;
-    const friction = frictionCoefficient(ctx.scene);
+    const friction = frictionCoefficient(ctx.scene, ctx.state.stageId);
     const direction = (q.v ?? 0) >= 0 ? 1 : -1;
     const a = inclineAcceleration(ctx.scene, direction);
     const [s, v] = rk4Step([q.s ?? 0, q.v ?? 0], h, (value) => [value[1], a]);
@@ -166,7 +199,8 @@ export const circularMotionModel: ModelMotionModel = {
   id: "motion.circular",
   coords: ["theta", "v", "dir", "N"],
   initialize(state: ModelPhysicsState, scene: ModelSceneConfig): Record<string, number> {
-    const circle = circleGeometry(scene);
+    const geometryId = circleGeometryId(scene, state.stageId);
+    const circle = circleGeometry(scene, state.stageId);
     const theta = Math.atan2(
       state.body.position.y - circle.center.y,
       state.body.position.x - circle.center.x,
@@ -179,16 +213,18 @@ export const circularMotionModel: ModelMotionModel = {
       theta,
       v,
       dir,
-      N: circularNormalForce(
+      N: circleNormalForceFor(
         scene,
+        geometryId,
         v,
         theta,
         state.body.mass > 0 ? state.body.mass : (scene.bodies[0]?.mass ?? 1),
+        sideForGeometry(scene, geometryId),
       ),
     };
   },
   derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
-    const circle = circleGeometry(ctx.scene);
+    const circle = circleGeometry(ctx.scene, ctx.state.stageId);
     const dir = q.dir === -1 ? -1 : 1;
     return {
       theta: (dir * (q.v ?? 0)) / circle.radius,
@@ -196,7 +232,9 @@ export const circularMotionModel: ModelMotionModel = {
     };
   },
   integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
-    const circle = circleGeometry(ctx.scene);
+    const geometryId = circleGeometryId(ctx.scene, ctx.state.stageId);
+    const side = sideForGeometry(ctx.scene, geometryId);
+    const circle = circleGeometry(ctx.scene, ctx.state.stageId);
     const mass = massOf(ctx);
     const gravity = ctx.scene.environment.gravity;
     const dir = q.dir === -1 ? -1 : 1;
@@ -218,20 +256,22 @@ export const circularMotionModel: ModelMotionModel = {
     );
     const tangent = scale(vec(-sin, cos), dir);
     const inward = vec(-cos, -sin);
+    const outward = vec(cos, sin);
+    const normalDirection = side === "unilateral-outer" ? outward : inward;
     const velocity = scale(tangent, v);
     const tangentialAcceleration = dir * (-gravity * cos);
     const acceleration = add(
       scale(tangent, tangentialAcceleration),
       scale(inward, (v * v) / radius),
     );
-    const N = circularNormalForce(ctx.scene, v, theta, mass);
+    const N = circleNormalForceFor(ctx.scene, geometryId, v, theta, mass, side);
     const nextQ = { theta, v, dir, N };
 
     return {
       q: nextQ,
       state: modelState(ctx, "circular", nextQ, position, velocity, acceleration, {
         gravity: vec(0, -mass * gravity),
-        normal: scale(inward, N),
+        normal: scale(normalDirection, N),
       }),
     };
   },

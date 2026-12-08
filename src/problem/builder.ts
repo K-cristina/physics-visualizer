@@ -69,6 +69,8 @@ function buildFrame(ir: ProblemIR, groundY: number): ModelFrame {
     origin: ir.frame.origin ?? ORIGIN,
     basis: { x: { x: 1, y: 0 }, y: { x: 0, y: 1 } },
     gravityDirection: ir.frame.gravityDirection,
+    plane: "vertical",
+    gravityInPlane: true,
     units: { length: "m", mass: "kg", time: "s", angle: "rad", force: "N", energy: "J" },
     anchorReason: `以${ir.frame.originAnchor}为原点，x 轴沿${ir.frame.xAxis}，y 轴沿${ir.frame.yAxis}`,
     ambiguous: false,
@@ -110,6 +112,8 @@ function buildStageGraph(): ModelStageDef[] {
       forceIds: [],
       constraintIds: ["constraint.ground"],
       eventIds: [],
+      geometryId: "geometry.ground",
+      terminal: true,
     },
   ];
 }
@@ -121,6 +125,7 @@ function buildEvents(): ModelEventDef[] {
       type: "LANDING",
       priority: 20,
       fromStages: ["projectile"],
+      geometryId: "geometry.ground",
       description: "到达地面高度，运动结束",
     },
   ];

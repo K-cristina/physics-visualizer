@@ -1,0 +1,206 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Physics Scene Parser Benchmark V1.0 item",
+  "type": "object",
+  "required": ["id", "category", "tags", "question", "gold", "checks", "status"],
+  "additionalProperties": true,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(INC|CIR|PRO|CON|SPR|MUL)-0[1-5]$|^XTRA-0[1-2]$"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["斜面运动", "圆周运动", "平抛运动", "连接体", "弹簧运动", "多阶段运动"]
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "inputMode": {
+      "type": "string",
+      "enum": ["text", "text+image", "image"],
+      "default": "text"
+    },
+    "imageNote": {
+      "type": "string",
+      "description": "图示信息说明；图片资源尚未随本数据文件交付时用文字描述图示内容与缺口"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 10
+    },
+    "gold": {
+      "type": "object",
+      "required": ["scenarioKind", "objects", "givens", "units", "geometry", "constraints", "unknowns", "answers"],
+      "additionalProperties": true,
+      "properties": {
+        "scenarioKind": { "type": "string" },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type"],
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "count": { "type": "integer", "minimum": 1 },
+              "properties": { "type": "object" }
+            }
+          }
+        },
+        "givens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "value", "unit"],
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string" },
+              "value": { "type": ["number", "string"] },
+              "unit": { "type": "string" },
+              "raw": { "type": "string" }
+            }
+          }
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "raw", "siValue", "siUnit"],
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string" },
+              "raw": { "type": "string" },
+              "siValue": { "type": ["number", "string"] },
+              "siUnit": { "type": "string" }
+            }
+          }
+        },
+        "geometry": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type"],
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "params": { "type": "object" }
+            }
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type"],
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "objectId": { "type": "string" },
+              "geometryId": { "type": "string" },
+              "side": { "type": "string" }
+            }
+          }
+        },
+        "forces": { "type": "array", "items": { "type": "object" } },
+        "stages": { "type": "array", "items": { "type": "object" } },
+        "events": { "type": "array", "items": { "type": "object" } },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "unit"],
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string" },
+              "unit": { "type": "string" }
+            }
+          }
+        },
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "value", "unit"],
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string" },
+              "value": { "type": ["number", "string", "null", "boolean"] },
+              "unit": { "type": "string" },
+              "exact": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "diagnosticAnswers": {
+          "type": "array",
+          "description": "题目未问但用于内部校验的量；不得映射为求解目标",
+          "items": {
+            "type": "object",
+            "required": ["id", "value", "unit"],
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string" },
+              "value": { "type": ["number", "string", "null", "boolean"] },
+              "unit": { "type": "string" },
+              "exact": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["field", "importance"],
+            "additionalProperties": true,
+            "properties": {
+              "field": { "type": "string" },
+              "importance": { "type": "string", "enum": ["required", "optional", "conditional"] },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["metric"],
+        "additionalProperties": true,
+        "properties": {
+          "metric": {
+            "type": "string",
+            "enum": [
+              "object_recognition",
+              "parameter_extraction",
+              "unit_conversion",
+              "geometry_recognition",
+              "constraint_recognition",
+              "missing_condition_recall",
+              "answer_match",
+              "event_sequence",
+              "forbidden_inference",
+              "stage_transition",
+              "schema_valid"
+            ]
+          },
+          "expected": {},
+          "event": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ready_for_simulation", "missing_information", "needs_confirmation"]
+    }
+  }
+}

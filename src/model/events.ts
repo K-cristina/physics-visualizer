@@ -1,14 +1,43 @@
 import type {
   ModelContext,
+  ModelEventDef,
   ModelEventModel,
   ModelVec2,
 } from "./types.js";
 import { circleResidual } from "./constraints.js";
-import { circularNormalScalar } from "./forces.js";
+import { circleNormalScalarFor } from "./forces.js";
 import { locateEventTime } from "./eventSystem.js";
 
 const TIME_EPS = 1e-12;
 const DOMAIN_EPS = 1e-9;
+
+function geometryIdForEvent(
+  ctx: ModelContext,
+  eventId: string,
+  fallback: string,
+): string {
+  return (
+    ctx.scene.events.find((event) => event.id === eventId)?.geometryId ?? fallback
+  );
+}
+
+function stageGeometryId(
+  ctx: ModelContext,
+  stageId: string,
+  fallback: string,
+): string {
+  return (
+    ctx.scene.stageGraph.find((stage) => stage.id === stageId)?.geometryId ??
+    fallback
+  );
+}
+
+function sideForGeometry(ctx: ModelContext, geometryId: string): string {
+  return (
+    ctx.scene.constraints.find((constraint) => constraint.geometryId === geometryId)
+      ?.side ?? "unilateral-inner"
+  );
+}
 
 function dot(a: ModelVec2, b: ModelVec2): number {
   return a.x * b.x + a.y * b.y;
@@ -34,16 +63,16 @@ function circleGeometry(ctx: ModelContext, id: string) {
   return geometry;
 }
 
-function thetaFromPosition(ctx: ModelContext): number {
-  const circle = circleGeometry(ctx, "geometry.circularTrack");
+function thetaFromPosition(ctx: ModelContext, geometryId: string): number {
+  const circle = circleGeometry(ctx, geometryId);
   return Math.atan2(
     ctx.state.body.position.y - circle.center.y,
     ctx.state.body.position.x - circle.center.x,
   );
 }
 
-function withinTrack(ctx: ModelContext, theta: number): boolean {
-  const circle = circleGeometry(ctx, "geometry.circularTrack");
+function withinTrack(ctx: ModelContext, geometryId: string, theta: number): boolean {
+  const circle = circleGeometry(ctx, geometryId);
   return (
     theta >= circle.startAngle - DOMAIN_EPS &&
     (circle.endAngle === undefined || theta <= circle.endAngle + DOMAIN_EPS)
@@ -71,16 +100,29 @@ export const enterCircularEvent: ModelEventModel = {
   type: "ENTER_CIRCULAR_TRACK",
   priority: 10,
   fromStages: ["incline"],
-  guard: (ctx) =>
-    ctx.state.stageId === "incline" && hasCircle(ctx, "geometry.circularTrack"),
+  rebuildNextStage: true,
+  guard: (ctx) => {
+    const geometryId = geometryIdForEvent(
+      ctx,
+      "event.enterCircular",
+      "geometry.circularTrack",
+    );
+    return ctx.state.stageId === "incline" && hasCircle(ctx, geometryId);
+  },
   condition: (ctx) => {
-    const line = lineGeometry(ctx, "geometry.incline");
+    const line = lineGeometry(
+      ctx,
+      stageGeometryId(ctx, "incline", "geometry.incline"),
+    );
     const length = Math.hypot(line.to.x - line.from.x, line.to.y - line.from.y);
     return (ctx.q.s ?? 0) >= length - DOMAIN_EPS;
   },
   locate: (probe, h) => locateEventTime(probe, h),
   estimateTime: (ctx) => {
-    const line = lineGeometry(ctx, "geometry.incline");
+    const line = lineGeometry(
+      ctx,
+      stageGeometryId(ctx, "incline", "geometry.incline"),
+    );
     const length = Math.hypot(line.to.x - line.from.x, line.to.y - line.from.y);
     const v = ctx.q.v ?? 0;
     return v > 1e-12 ? (length - (ctx.q.s ?? 0)) / v : Number.POSITIVE_INFINITY;
@@ -99,15 +141,41 @@ export const detachTrackEvent: ModelEventModel = {
   type: "DETACH_TRACK",
   priority: 30,
   fromStages: ["circular"],
-  guard: (ctx) =>
-    ctx.state.stageId === "circular" && hasCircle(ctx, "geometry.circularTrack"),
+  rebuildNextStage: true,
+  guard: (ctx) => {
+    const geometryId = geometryIdForEvent(
+      ctx,
+      "event.detach",
+      "geometry.circularTrack",
+    );
+    return ctx.state.stageId === "circular" && hasCircle(ctx, geometryId);
+  },
   condition: (ctx) => {
     const previous = ctx.previous;
     if (!previous || previous.q.dir !== 1 || !(previous.q.N > 0)) return false;
-    const theta = ctx.q.theta ?? thetaFromPosition(ctx);
-    return circularNormalScalar(ctx) <= 0 && Math.sin(theta) > 0;
+    const geometryId = geometryIdForEvent(
+      ctx,
+      "event.detach",
+      "geometry.circularTrack",
+    );
+    const theta = ctx.q.theta ?? thetaFromPosition(ctx, geometryId);
+    return (
+      circleNormalScalarFor(ctx, geometryId, sideForGeometry(ctx, geometryId)) <= 0 &&
+      Math.sin(theta) > 0
+    );
   },
   locate: (probe, h) => locateEventTime(probe, h),
+  locateCondition: (ctx) => {
+    const geometryId = geometryIdForEvent(
+      ctx,
+      "event.detach",
+      "geometry.circularTrack",
+    );
+    return (
+      (ctx.q.N ?? 0) <= 0 &&
+      circleNormalScalarFor(ctx, geometryId, sideForGeometry(ctx, geometryId)) <= 0
+    );
+  },
   action: () => ({
     activeConstraints: { deactivate: ["constraint.circular"] },
     stageId: "projectile",
@@ -121,13 +189,25 @@ export const recontactTrackEvent: ModelEventModel = {
   type: "RECONTACT_TRACK",
   priority: 40,
   fromStages: ["projectile"],
-  guard: (ctx) =>
-    ctx.state.stageId === "projectile" && hasCircle(ctx, "geometry.circularTrack"),
+  rebuildNextStage: true,
+  guard: (ctx) => {
+    const geometryId = geometryIdForEvent(
+      ctx,
+      "event.recontact",
+      "geometry.circularTrack",
+    );
+    return ctx.state.stageId === "projectile" && hasCircle(ctx, geometryId);
+  },
   condition: (ctx) => {
     const previous = ctx.previous;
     if (!previous || (previous.q.t ?? 0) <= 1e-9) return false;
 
-    const circle = circleGeometry(ctx, "geometry.circularTrack");
+    const geometryId = geometryIdForEvent(
+      ctx,
+      "event.recontact",
+      "geometry.circularTrack",
+    );
+    const circle = circleGeometry(ctx, geometryId);
     const previousResidual = circleResidual(
       previous.state.body.position,
       circle.center,
@@ -145,12 +225,32 @@ export const recontactTrackEvent: ModelEventModel = {
     return (
       previousResidual < -DOMAIN_EPS &&
       currentResidual >= -DOMAIN_EPS &&
-      withinTrack(ctx, theta)
+      withinTrack(ctx, geometryId, theta)
     );
   },
   locate: (probe, h) => locateEventTime(probe, h),
+  locateCondition: (ctx, previous) => {
+    const geometryId = geometryIdForEvent(
+      ctx,
+      "event.recontact",
+      "geometry.circularTrack",
+    );
+    const circle = circleGeometry(ctx, geometryId);
+    const wasInside =
+      circleResidual(previous.state.body.position, circle.center, circle.radius) <
+      0;
+    if (!wasInside) return false;
+    return (
+      circleResidual(ctx.state.body.position, circle.center, circle.radius) >= 0
+    );
+  },
   action: (ctx) => {
-    const theta = thetaFromPosition(ctx);
+    const geometryId = geometryIdForEvent(
+      ctx,
+      "event.recontact",
+      "geometry.circularTrack",
+    );
+    const theta = thetaFromPosition(ctx, geometryId);
     const tangent = { x: -Math.sin(theta), y: Math.cos(theta) };
     const tangential = dot(ctx.state.body.velocity, tangent);
     return {
@@ -169,8 +269,13 @@ export const exitTrackEndEvent: ModelEventModel = {
   fromStages: ["circular"],
   guard: (ctx) => ctx.state.stageId === "circular",
   condition: (ctx) => {
-    const circle = circleGeometry(ctx, "geometry.circularTrack");
-    const theta = ctx.q.theta ?? thetaFromPosition(ctx);
+    const geometryId = geometryIdForEvent(
+      ctx,
+      "event.exitTrackEnd",
+      "geometry.circularTrack",
+    );
+    const circle = circleGeometry(ctx, geometryId);
+    const theta = ctx.q.theta ?? thetaFromPosition(ctx, geometryId);
     const dir = ctx.q.dir ?? 1;
     if (dir === 1) {
       return (
@@ -181,9 +286,14 @@ export const exitTrackEndEvent: ModelEventModel = {
   },
   locate: (probe, h) => locateEventTime(probe, h),
   estimateTime: (ctx) => {
-    const circle = circleGeometry(ctx, "geometry.circularTrack");
+    const geometryId = geometryIdForEvent(
+      ctx,
+      "event.exitTrackEnd",
+      "geometry.circularTrack",
+    );
+    const circle = circleGeometry(ctx, geometryId);
     const v = ctx.q.v ?? 0;
-    const theta = ctx.q.theta ?? thetaFromPosition(ctx);
+    const theta = ctx.q.theta ?? thetaFromPosition(ctx, geometryId);
     const dir = ctx.q.dir ?? 1;
     if (v <= 1e-12) return Number.POSITIVE_INFINITY;
     if (dir === 1) {
@@ -233,9 +343,30 @@ export interface ModelEventRegistry {
   forStage(stageId: string): ModelEventModel[];
 }
 
+const MODEL_EVENT_BY_ID = new Map(MODEL_EVENTS.map((event) => [event.id, event]));
+
+function isEventModel(
+  value: ModelEventDef | ModelEventModel,
+): value is ModelEventModel {
+  return typeof (value as ModelEventModel).guard === "function";
+}
+
+function resolveEventModel(def: ModelEventDef): ModelEventModel | undefined {
+  const base = MODEL_EVENT_BY_ID.get(def.id);
+  if (!base) return undefined;
+  return {
+    ...base,
+    priority: def.priority ?? base.priority,
+    fromStages: def.fromStages ?? base.fromStages,
+  };
+}
+
 export function createEventRegistry(
-  events: ModelEventModel[] = MODEL_EVENTS,
+  source: ModelEventDef[] | ModelEventModel[] = MODEL_EVENTS,
 ): ModelEventRegistry {
+  const events = source
+    .map((item) => (isEventModel(item) ? item : resolveEventModel(item)))
+    .filter((event): event is ModelEventModel => event !== undefined);
   const byId = new Map(events.map((event) => [event.id, event]));
   return {
     get(id: string): ModelEventModel | undefined {
