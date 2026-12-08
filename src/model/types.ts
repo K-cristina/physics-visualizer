@@ -98,6 +98,23 @@ export interface ModelEventDef {
   description?: string;
 }
 
+/**
+ * 求解目标 → 引擎量的映射声明。
+ * Builder 依据题目问项填写，结果层据此从帧/事件中取值，不反向依赖 ProblemIR。
+ */
+export type ModelOutputSource =
+  | { kind: "event_time"; eventType: string; order?: "first" | "last" }
+  | { kind: "event_position"; eventType: string; component: "x" | "y" | "horizontal_from_origin" }
+  | { kind: "event_speed"; eventType: string }
+  | { kind: "event_acceleration_magnitude"; eventType: string };
+
+export interface ModelOutputDef {
+  id: string;
+  label: string;
+  unit: string;
+  source: ModelOutputSource;
+}
+
 export interface ModelSceneConfig {
   id: string;
   units: ModelUnitSystem;
@@ -115,6 +132,8 @@ export interface ModelSceneConfig {
   };
   stageGraph: ModelStageDef[];
   events: ModelEventDef[];
+  /** 可选：求解目标映射，物理内核不读取 */
+  outputs?: ModelOutputDef[];
 }
 
 export interface ModelPreviousContext {

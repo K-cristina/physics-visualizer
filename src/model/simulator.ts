@@ -29,6 +29,21 @@ import type {
 const SOLVER_NAME = "RK4 + bisection + recontact";
 const TERMINAL_STAGES = new Set(["landed", "settled"]);
 
+/**
+ * 按初始阶段的运动模型生成初始状态。
+ * 配置级入口走 `motion.initialize`，避免依赖斜面几何做特判；
+ * legacy 入口传入自定义构造器以保持 PHYS-001 的初始值逐字节不变。
+ */
+function buildInitialState(
+  config: ModelSceneConfig,
+  motions: ReturnType<typeof createMotionRegistry>,
+  build: (config: ModelSceneConfig) => ModelPhysicsState,
+): ModelPhysicsState {
+  const state = build(config);
+  const motion = motions.forStage(config.initial.stageId);
+  return { ...state, q: motion.initialize(state, config) };
+}
+
 function cloneState(state: ModelPhysicsState): ModelPhysicsState {
   return {
     time: state.time,
@@ -127,20 +142,23 @@ function prioritize(events: ModelEventModel[]): ModelEventModel {
   );
 }
 
-export function runModelSimulation(
-  scene: PhysicsScene,
-  options: SimulationOptions = {},
+function simulateConfig(
+  config: ModelSceneConfig,
+  options: SimulationOptions,
+  makeInitial: (
+    config: ModelSceneConfig,
+    motions: ReturnType<typeof createMotionRegistry>,
+  ) => ModelPhysicsState,
 ): ModelSimulationResult {
   const dt = options.dt ?? 0.001;
   const maxDuration = options.maxDuration ?? 20;
-  const config = legacySceneToModelConfig(scene);
   const geometry = Object.fromEntries(
     config.geometry.map((item) => [item.id, item]),
   ) as Record<string, (typeof config.geometry)[number]>;
   const motions = createMotionRegistry(config);
   const events = createEventRegistry();
 
-  let state = initialModelState(config);
+  let state = makeInitial(config, motions);
   const frames: ModelPhysicsState[] = [cloneState(state)];
   const modelEvents: ModelSimulationEvent[] = [];
   let t = 0;
@@ -259,6 +277,49 @@ export function runModelSimulation(
       tolerance: { frameTime: 1e-12, eventDomain: 1e-9 },
     },
   };
+}
+
+/** legacy 入口：保持 PHYS-001 的初始状态构造方式不变 */
+export function runModelSimulation(
+  scene: PhysicsScene,
+  options: SimulationOptions = {},
+): ModelSimulationResult {
+  const config = legacySceneToModelConfig(scene);
+  return simulateConfig(config, options, (cfg) => initialModelState(cfg));
+}
+
+/**
+ * 配置级入口：直接执行任意 ModelSceneConfig（如 Builder 产物）。
+ * 初始状态由初始阶段的运动模型初始化，不依赖斜面几何。
+ */
+export function runModelConfigSimulation(
+  config: ModelSceneConfig,
+  options: SimulationOptions = {},
+): ModelSimulationResult {
+  return simulateConfig(config, options, (cfg, motions) =>
+    buildInitialState(cfg, motions, (target) => {
+      const body = target.initial.body;
+      return {
+        time: 0,
+        body: {
+          ...body,
+          position: { ...body.position },
+          velocity: { ...body.velocity },
+          acceleration: { ...body.acceleration },
+        },
+        stageId: target.initial.stageId,
+        q: { ...target.initial.q },
+        activeConstraints: [...target.initial.activeConstraints],
+        forces: {
+          gravity: {
+            x: 0,
+            y: -body.mass * target.environment.gravity,
+          },
+        },
+        scalars: {},
+      };
+    }),
+  );
 }
 
 function toLegacyResult(result: ModelSimulationResult): SimulationResult {

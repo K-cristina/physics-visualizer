@@ -62,12 +62,17 @@ function landingTime(ctx: ModelContext): number {
   return (vy0 + Math.sqrt(discriminant)) / g;
 }
 
+function hasCircle(ctx: ModelContext, id: string): boolean {
+  return ctx.geometry[id]?.kind === "circle";
+}
+
 export const enterCircularEvent: ModelEventModel = {
   id: "event.enterCircular",
   type: "ENTER_CIRCULAR_TRACK",
   priority: 10,
   fromStages: ["incline"],
-  guard: (ctx) => ctx.state.stageId === "incline",
+  guard: (ctx) =>
+    ctx.state.stageId === "incline" && hasCircle(ctx, "geometry.circularTrack"),
   condition: (ctx) => {
     const line = lineGeometry(ctx, "geometry.incline");
     const length = Math.hypot(line.to.x - line.from.x, line.to.y - line.from.y);
@@ -94,7 +99,8 @@ export const detachTrackEvent: ModelEventModel = {
   type: "DETACH_TRACK",
   priority: 30,
   fromStages: ["circular"],
-  guard: (ctx) => ctx.state.stageId === "circular",
+  guard: (ctx) =>
+    ctx.state.stageId === "circular" && hasCircle(ctx, "geometry.circularTrack"),
   condition: (ctx) => {
     const previous = ctx.previous;
     if (!previous || previous.q.dir !== 1 || !(previous.q.N > 0)) return false;
@@ -115,7 +121,8 @@ export const recontactTrackEvent: ModelEventModel = {
   type: "RECONTACT_TRACK",
   priority: 40,
   fromStages: ["projectile"],
-  guard: (ctx) => ctx.state.stageId === "projectile",
+  guard: (ctx) =>
+    ctx.state.stageId === "projectile" && hasCircle(ctx, "geometry.circularTrack"),
   condition: (ctx) => {
     const previous = ctx.previous;
     if (!previous || (previous.q.t ?? 0) <= 1e-9) return false;
