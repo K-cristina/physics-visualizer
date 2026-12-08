@@ -7,7 +7,10 @@ import {
   springForceActive,
   type SpringGeometry,
 } from "./forces.js";
+import { bodyInContext, ropeEndpoints, type RopeEndpoints } from "./constraints.js";
 import type {
+  ModelBody,
+  ModelConstraintDef,
   ModelContext,
   ModelGeometryDef,
   ModelMotionModel,
@@ -177,6 +180,7 @@ function modelState(
   acceleration: ModelVec2,
   forces: ModelPhysicsState["forces"],
   scalars?: ModelPhysicsState["scalars"],
+  bodies?: ModelPhysicsState["bodies"],
 ): ModelPhysicsState {
   return {
     time: ctx.state.time,
@@ -191,6 +195,7 @@ function modelState(
     activeConstraints: [...ctx.state.activeConstraints],
     forces,
     scalars: scalars ? { ...scalars } : { ...ctx.state.scalars },
+    ...(bodies ? { bodies } : {}),
   };
 }
 
@@ -602,6 +607,147 @@ export const freeAxisMotionModel: ModelMotionModel = {
   },
 };
 
+function ropeConstraintDef(scene: ModelSceneConfig): ModelConstraintDef {
+  const def = scene.constraints.find((constraint) => constraint.kind === "rope");
+  if (!def) throw new Error("场景缺少 rope 约束");
+  return def;
+}
+
+function ropeContext(state: ModelPhysicsState, scene: ModelSceneConfig): ModelContext {
+  return {
+    time: state.time,
+    state,
+    scene,
+    q: state.q,
+    geometry: {},
+  };
+}
+
+/** 除张力外，沿该物体绳向的驱动力（重力分量 + 外加力分量）。 */
+function driveAlong(ctx: ModelContext, body: ModelBody, direction: ModelVec2): number {
+  const gravity = -body.mass * ctx.scene.environment.gravity * direction.y;
+  const proxy: LineGeometry = {
+    kind: "line",
+    id: `proxy.${body.id}`,
+    from: { x: 0, y: 0 },
+    to: { ...direction },
+    tangent: { ...direction },
+    normal: { x: -direction.y, y: direction.x },
+  };
+  const applied = ctx.scene.forces
+    .filter(
+      (def) =>
+        def.kind === "applied" &&
+        (def.bodyId === undefined || def.bodyId === body.id),
+    )
+    .reduce(
+      (sum, def) => sum + dot(appliedForceVector(def, proxy), direction),
+      0,
+    );
+  return gravity + applied;
+}
+
+function ropeDynamics(ctx: ModelContext, ends: RopeEndpoints) {
+  const bodyA = bodyInContext(ctx, ends.bodyId);
+  const bodyB = bodyInContext(ctx, ends.otherBodyId);
+  const massA = bodyA.mass > 0 ? bodyA.mass : (ctx.scene.bodies[0]?.mass ?? 1);
+  const massB = bodyB.mass > 0 ? bodyB.mass : (ctx.scene.bodies[1]?.mass ?? 1);
+  const driveA = driveAlong(ctx, { ...bodyA, mass: massA }, ends.direction);
+  const driveB = driveAlong(ctx, { ...bodyB, mass: massB }, ends.otherDirection);
+  const acceleration = (driveA + driveB) / (massA + massB);
+  const tension = (massA * driveB - massB * driveA) / (massA + massB);
+  return { acceleration, tension, massA, massB, bodyA, bodyB };
+}
+
+/** 定滑轮连接体：q.s 为绳位移，两端位移等大，q.T 为绳张力。 */
+export const ropeMotionModel: ModelMotionModel = {
+  id: "motion.rope_link",
+  coords: ["s", "v", "T"],
+  initialize(state: ModelPhysicsState, scene: ModelSceneConfig): Record<string, number> {
+    const ends = ropeEndpoints(
+      ropeContext(state, scene),
+      ropeConstraintDef(scene),
+    );
+    const { tension } = ropeDynamics(ropeContext(state, scene), ends);
+    const velocity = bodyInContext(ropeContext(state, scene), ends.bodyId).velocity;
+    return {
+      s: 0,
+      v: dot(velocity, ends.direction),
+      T: tension,
+    };
+  },
+  derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
+    const ends = ropeEndpoints(ctx, ropeConstraintDef(ctx.scene));
+    const { acceleration, tension } = ropeDynamics(ctx, ends);
+    return {
+      s: q.v ?? 0,
+      v: acceleration,
+      T: tension,
+    };
+  },
+  integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
+    const ends = ropeEndpoints(ctx, ropeConstraintDef(ctx.scene));
+    const dynamics = ropeDynamics(ctx, ends);
+    const { acceleration, tension, massA, massB } = dynamics;
+    const [s, v] = rk4Step(
+      [q.s ?? 0, q.v ?? 0],
+      h,
+      (value) => [value[1], acceleration],
+    );
+    const positionA = add(ends.basePosition, scale(ends.direction, s));
+    const positionB = add(ends.otherBasePosition, scale(ends.otherDirection, s));
+    const velocityA = scale(ends.direction, v);
+    const velocityB = scale(ends.otherDirection, v);
+    const accelerationA = scale(ends.direction, acceleration);
+    const accelerationB = scale(ends.otherDirection, acceleration);
+    const bodies: Record<string, ModelBody> = {
+      [ends.bodyId]: {
+        ...dynamics.bodyA,
+        mass: massA,
+        position: positionA,
+        velocity: velocityA,
+        acceleration: accelerationA,
+      },
+      [ends.otherBodyId]: {
+        ...dynamics.bodyB,
+        mass: massB,
+        position: positionB,
+        velocity: velocityB,
+        acceleration: accelerationB,
+      },
+    };
+    const primaryId = ctx.scene.initial.body.id;
+    const primaryIsA = primaryId === ends.bodyId;
+    const primary = primaryIsA ? bodies[ends.bodyId] : bodies[ends.otherBodyId];
+    const tensionDirection = primaryIsA
+      ? ends.direction
+      : scale(ends.otherDirection, -1);
+    const nextQ = { ...q, s, v, T: tension };
+    const scalars = { ...ctx.state.scalars, T: tension, a: acceleration };
+
+    return {
+      q: nextQ,
+      state: modelState(
+        ctx,
+        ctx.state.stageId,
+        nextQ,
+        primary.position,
+        primary.velocity,
+        primary.acceleration,
+        {
+          gravity: { x: 0, y: -primary.mass * ctx.scene.environment.gravity },
+          tension: scale(tensionDirection, tension),
+        },
+        scalars,
+        bodies,
+      ),
+    };
+  },
+  toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState {
+    return this.integrate(q, ctx, 0).state;
+  },
+};
+
 export const settledMotionModel: ModelMotionModel = {
   id: "motion.none",
   coords: [],
@@ -636,6 +782,7 @@ export function createMotionRegistry(scene: ModelSceneConfig): ModelMotionRegist
     [linearMotionModel.id, linearMotionModel],
     [springLinearMotionModel.id, springLinearMotionModel],
     [freeAxisMotionModel.id, freeAxisMotionModel],
+    [ropeMotionModel.id, ropeMotionModel],
     [circularMotionModel.id, circularMotionModel],
     [projectileMotionModel.id, projectileMotionModel],
     [settledMotionModel.id, settledMotionModel],

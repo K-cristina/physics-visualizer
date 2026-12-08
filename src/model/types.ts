@@ -82,6 +82,14 @@ export type ModelGeometryDef =
       anchor: ModelVec2;
       axis: ModelVec2;
       restLength: number;
+    }
+  | {
+      kind: "pulley";
+      id: string;
+      center: ModelVec2;
+      radius: number;
+      /** 当前仅支持定滑轮；动滑轮留待 P2 */
+      axle?: "fixed";
     };
 
 export interface ModelForceDef {
@@ -103,9 +111,15 @@ export interface ModelForceDef {
 
 export interface ModelConstraintDef {
   id: string;
-  kind: "line" | "circle" | "ground" | "spring" | "implicit";
+  kind: "line" | "circle" | "ground" | "spring" | "rope" | "implicit";
   side: "unilateral-inner" | "unilateral-outer" | "bilateral";
   geometryId: string;
+  /** rope 约束的两端物体 */
+  bodyId?: string;
+  otherBodyId?: string;
+  /** rope 两端各自沿绳运动方向（内核归一化） */
+  direction?: ModelVec2;
+  otherDirection?: ModelVec2;
   description?: string;
 }
 

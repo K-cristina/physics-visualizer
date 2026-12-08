@@ -69,6 +69,56 @@ function springGeometry(ctx: ModelContext, id: string): SpringGeometry {
   return geometry;
 }
 
+function pulleyGeometry(
+  ctx: ModelContext,
+  id: string,
+): Extract<ModelGeometryDef, { kind: "pulley" }> {
+  const geometry = geometryOf(ctx, id);
+  if (geometry.kind !== "pulley") throw new Error(`几何 ${id} 不是滑轮`);
+  return geometry;
+}
+
+function unit(v: ModelVec2): ModelVec2 {
+  const length = Math.hypot(v.x, v.y);
+  return length > 0 ? { x: v.x / length, y: v.y / length } : { x: 1, y: 0 };
+}
+
+export interface RopeEndpoints {
+  bodyId: string;
+  otherBodyId: string;
+  direction: ModelVec2;
+  otherDirection: ModelVec2;
+  basePosition: ModelVec2;
+  otherBasePosition: ModelVec2;
+}
+
+/** 从绳约束声明解析两端物体、运动方向与初始位置。 */
+export function ropeEndpoints(
+  ctx: ModelContext,
+  def: ModelConstraintDef,
+): RopeEndpoints {
+  const bodyId = def.bodyId ?? ctx.scene.bodies[0]?.id ?? ctx.state.body.id;
+  const otherBodyId = def.otherBodyId ?? ctx.scene.bodies[1]?.id;
+  if (!otherBodyId || otherBodyId === bodyId) {
+    throw new Error("绳约束需要两个不同的物体 bodyId / otherBodyId");
+  }
+  const body = ctx.scene.bodies.find((item) => item.id === bodyId);
+  const other = ctx.scene.bodies.find((item) => item.id === otherBodyId);
+  if (!body || !other) throw new Error("绳约束引用了场景中不存在的物体");
+  return {
+    bodyId,
+    otherBodyId,
+    direction: unit(def.direction ?? { x: 1, y: 0 }),
+    otherDirection: unit(def.otherDirection ?? { x: 0, y: -1 }),
+    basePosition: { ...body.position },
+    otherBasePosition: { ...other.position },
+  };
+}
+
+export function bodyInContext(ctx: ModelContext, id: string) {
+  return ctx.state.bodies?.[id] ?? ctx.scene.bodies.find((body) => body.id === id) ?? ctx.state.body;
+}
+
 export function circleResidual(
   point: ModelVec2,
   center: ModelVec2,
@@ -290,6 +340,46 @@ export function createSpringConstraintModel(
   };
 }
 
+/** 定滑轮轻绳约束：两端沿各自绳向的位移相等。 */
+export function createRopeConstraintModel(
+  def: ModelConstraintDef,
+): ModelConstraintModel {
+  return {
+    id: def.id,
+    kind: "rope",
+    side: def.side,
+    toWorld(q: Record<string, number>, ctx: ModelContext): ModelVec2 {
+      pulleyGeometry(ctx, def.geometryId);
+      const ends = ropeEndpoints(ctx, def);
+      return add(ends.basePosition, scale(ends.direction, q.s ?? 0));
+    },
+    tangentAt(_q: Record<string, number>, ctx: ModelContext): ModelVec2 {
+      pulleyGeometry(ctx, def.geometryId);
+      return ropeEndpoints(ctx, def).direction;
+    },
+    normalAt(_q: Record<string, number>, ctx: ModelContext): ModelVec2 {
+      const direction = ropeEndpoints(ctx, def).direction;
+      return vec(-direction.y, direction.x);
+    },
+    reaction(ctx: ModelContext): ModelVec2 {
+      const direction = ropeEndpoints(ctx, def).direction;
+      return scale(direction, ctx.q.T ?? 0);
+    },
+    residual(ctx: ModelContext): number {
+      const ends = ropeEndpoints(ctx, def);
+      const a = bodyInContext(ctx, ends.bodyId).position;
+      const b = bodyInContext(ctx, ends.otherBodyId).position;
+      return (
+        dot({ x: a.x - ends.basePosition.x, y: a.y - ends.basePosition.y }, ends.direction) -
+        dot({ x: b.x - ends.otherBasePosition.x, y: b.y - ends.otherBasePosition.y }, ends.otherDirection)
+      );
+    },
+    isWithinDomain(): boolean {
+      return true;
+    },
+  };
+}
+
 export interface ModelConstraintRegistry {
   get(id: string): ModelConstraintModel | undefined;
   residual(id: string, ctx: ModelContext): number;
@@ -312,7 +402,9 @@ export function createConstraintRegistry(
             ? createGroundConstraintModel(def)
             : def.kind === "spring"
               ? createSpringConstraintModel(def)
-              : undefined;
+              : def.kind === "rope"
+                ? createRopeConstraintModel(def)
+                : undefined;
     if (model) models.set(def.id, model);
   }
 

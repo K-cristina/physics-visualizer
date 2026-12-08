@@ -398,6 +398,23 @@ export function createSpringForceModel(def: ModelForceDef): ModelForceModel {
   };
 }
 
+/** 绳张力：大小由关联体运动模型写入 q.T，方向由力定义给出。 */
+export function createTensionForceModel(def: ModelForceDef): ModelForceModel {
+  const direction = def.direction ?? { x: 1, y: 0 };
+  const length = Math.hypot(direction.x, direction.y);
+  const unit = length > 0
+    ? { x: direction.x / length, y: direction.y / length }
+    : { x: 1, y: 0 };
+  return {
+    id: def.id,
+    kind: "tension",
+    dependsOn: def.dependsOn,
+    evaluate(ctx: ModelContext): ModelVec2 {
+      return scale(unit, ctx.q.T ?? 0);
+    },
+  };
+}
+
 export const circularNormalForceModel: ModelForceModel = {
   id: "force.normal.circular",
   kind: "normal",
@@ -419,6 +436,8 @@ function modelForDef(def: ModelForceDef): ModelForceModel | undefined {
       return createAppliedForceModel(def);
     case "spring":
       return createSpringForceModel(def);
+    case "tension":
+      return createTensionForceModel(def);
     default:
       return undefined;
   }

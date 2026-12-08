@@ -340,6 +340,21 @@ export function runModelConfigSimulation(
           },
         },
         scalars: {},
+        ...(target.bodies.length > 1
+          ? {
+              bodies: Object.fromEntries(
+                target.bodies.map((item) => [
+                  item.id,
+                  {
+                    ...item,
+                    position: { ...item.position },
+                    velocity: { ...item.velocity },
+                    acceleration: { ...item.acceleration },
+                  },
+                ]),
+              ),
+            }
+          : {}),
       };
     }),
   );

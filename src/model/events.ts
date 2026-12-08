@@ -594,6 +594,26 @@ export const springTurningPointEvent: ModelEventModel = {
   }),
 };
 
+/** 连接体释放：记录 t=0 的起点坐标，不改变阶段。 */
+export const ropeReleaseEvent: ModelEventModel = {
+  id: "event.ropeRelease",
+  type: "RELEASE",
+  priority: 5,
+  fromStages: ["joint_acceleration", "connected"],
+  guard: (ctx) =>
+    ctx.scene.stageGraph.find((stage) => stage.id === ctx.state.stageId)
+      ?.motionId === "motion.rope_link",
+  condition: (ctx) =>
+    ctx.previous !== undefined && ctx.previous.q.released === undefined,
+  locate: (probe, h) => locateEventTime(probe, h),
+  estimateTime: (ctx) =>
+    ctx.state.q.released === undefined ? 0 : Number.POSITIVE_INFINITY,
+  action: (ctx) => ({
+    stageId: ctx.state.stageId,
+    q: { released: 1 },
+  }),
+};
+
 export const MODEL_EVENTS: ModelEventModel[] = [
   enterCircularEvent,
   detachTrackEvent,
@@ -617,6 +637,7 @@ const MODEL_EVENT_BY_ID = new Map(
     springSeparationEvent,
     springEquilibriumEvent,
     springTurningPointEvent,
+    ropeReleaseEvent,
   ].map((event) => [event.id, event]),
 );
 
