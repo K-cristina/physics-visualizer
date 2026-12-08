@@ -170,6 +170,31 @@ function formatCoordinate(value: number): string {
   return Number(value.toFixed(3)).toString();
 }
 
+/**
+ * 标签绘制：越界时翻到另一侧并夹紧到画布内。
+ * 事件坐标必须完整可见，不能被画布边缘裁掉。
+ */
+function drawLabel(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  point: ModelVec2,
+  canvas: CanvasSize,
+  below = true,
+): void {
+  const width = ctx.measureText(text).width;
+  const margin = 4;
+
+  let x = point.x + 8;
+  if (x + width > canvas.width - margin) x = point.x - 8 - width;
+  if (x < margin) x = margin;
+
+  let y = below ? point.y + 16 : point.y - 8;
+  if (y > canvas.height - margin) y = point.y - 8;
+  if (y < 12) y = 12;
+
+  ctx.fillText(text, x, y);
+}
+
 function drawArrow(ctx: CanvasRenderingContext2D, arrow: ModelArrowSpec): void {
   const dx = arrow.to.x - arrow.from.x;
   const dy = arrow.to.y - arrow.from.y;
@@ -197,6 +222,83 @@ function drawArrow(ctx: CanvasRenderingContext2D, arrow: ModelArrowSpec): void {
   ctx.fillText(arrow.label, arrow.to.x + 5, arrow.to.y - 5);
 }
 
+/**
+ * 轨道几何绘制：直线、圆弧、地面
+ *
+ * 通用实现，不假设一定是斜面或圆弧。世界 y 向上、屏幕 y 向下，
+ * 所以圆弧角度取负，并把方向翻转为 anticlockwise。
+ */
+export function drawModelGeometry(
+  ctx: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
+  view: ModelViewTransform,
+  config: ModelSceneConfig,
+  events: readonly ModelSimulationEvent[] = [],
+): void {
+  ctx.font = "12px ui-monospace, monospace";
+
+  // 与事件点重合的几何端点不再重复标注，避免文字叠在一起
+  const occupied = events.map((event) => event.position);
+  const isOccupied = (point: ModelVec2): boolean =>
+    occupied.some(
+      (item) => Math.abs(item.x - point.x) < 1e-6 && Math.abs(item.y - point.y) < 1e-6,
+    );
+
+  for (const geometry of config.geometry) {
+    if (geometry.kind === "line") {
+      const from = view.toScreen(geometry.from);
+      const to = view.toScreen(geometry.to);
+      line(ctx, from, to, "#1f2329", 3);
+
+      ctx.fillStyle = "#4e5969";
+      for (const point of [geometry.from, geometry.to]) {
+        if (isOccupied(point)) continue;
+        drawLabel(
+          ctx,
+          `(${formatCoordinate(point.x)}, ${formatCoordinate(point.y)})`,
+          view.toScreen(point),
+          canvas,
+          false,
+        );
+      }
+    } else if (geometry.kind === "circle") {
+      const center = view.toScreen(geometry.center);
+      const radiusPx = geometry.radius * view.scale;
+
+      ctx.beginPath();
+      if (geometry.endAngle === undefined) {
+        ctx.arc(center.x, center.y, radiusPx, 0, Math.PI * 2);
+      } else {
+        ctx.arc(
+          center.x,
+          center.y,
+          radiusPx,
+          -geometry.startAngle,
+          -geometry.endAngle,
+          true,
+        );
+      }
+      ctx.strokeStyle = "#1f2329";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#86909c";
+      ctx.fill();
+
+      ctx.fillStyle = "#4e5969";
+      drawLabel(
+        ctx,
+        `(${formatCoordinate(geometry.center.x)}, ${formatCoordinate(geometry.center.y)})`,
+        center,
+        canvas,
+        false,
+      );
+    }
+  }
+}
+
 /** 地面线与坐标轴，原点固定在世界 (0,0) */
 export function drawModelFrame(
   ctx: CanvasRenderingContext2D,
@@ -221,6 +323,7 @@ export function drawModelFrame(
 /** 事件位置标注：起止坐标必须可见（outputSpec.showEventCoordinates） */
 export function drawModelEvents(
   ctx: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
   view: ModelViewTransform,
   events: readonly ModelSimulationEvent[],
 ): void {
@@ -234,12 +337,13 @@ export function drawModelEvents(
 
     const text = `(${formatCoordinate(event.position.x)}, ${formatCoordinate(event.position.y)})`;
     ctx.fillStyle = "#1f2329";
-    ctx.fillText(text, point.x + 8, point.y + 16);
+    drawLabel(ctx, text, point, canvas, true);
   }
 }
 
 export function drawModelScene(
   ctx: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
   view: ModelViewTransform,
   result: ModelSimulationResult,
   frame: ModelRenderState,
@@ -272,7 +376,7 @@ export function drawModelScene(
     }
   }
 
-  drawModelEvents(ctx, view, events);
+  drawModelEvents(ctx, canvas, view, events);
 
   const object = view.toScreen(frame.position);
   ctx.beginPath();

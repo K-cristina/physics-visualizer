@@ -612,6 +612,22 @@ function collectIssues(value: unknown): string[] {
       issue(issues, "$.outputSpec.showVectorArrows", "必须是布尔值");
     }
     expectPositiveInt(outputSpec, "precision", "$.outputSpec", issues);
+    if (outputSpec.answerFormat !== undefined) {
+      const format = expectObject(outputSpec.answerFormat, "$.outputSpec.answerFormat", issues);
+      if (format) {
+        expectPositiveInt(format, "significantDigits", "$.outputSpec.answerFormat", issues);
+        const decimals = format.decimalPlaces;
+        if (
+          decimals !== undefined &&
+          (typeof decimals !== "number" || !Number.isInteger(decimals) || decimals < 0)
+        ) {
+          issue(issues, "$.outputSpec.answerFormat.decimalPlaces", "必须是非负整数");
+        }
+        if (format.source !== "explicit" && format.source !== "inferred") {
+          issue(issues, "$.outputSpec.answerFormat.source", "必须是 explicit 或 inferred");
+        }
+      }
+    }
   }
 
   expectValidation(root.validation, "$.validation", issues);

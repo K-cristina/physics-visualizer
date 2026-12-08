@@ -76,6 +76,8 @@
         white-space: nowrap;
       }
       .marker-end::after { left: auto; right: 4px; }
+      .seek-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+      .seek-buttons:empty { display: none; }
       .readout {
         font-family: ui-monospace, monospace;
         font-size: 13px;
@@ -97,6 +99,16 @@
       }
       table.grid th { color: #646a73; font-weight: 500; }
       table.grid b { color: #3370ff; font-weight: 600; }
+      table.grid td.answer { font-size: 14px; }
+      table.grid td.answer b { font-size: 15px; }
+      .format-note {
+        font-size: 12px;
+        color: #646a73;
+        background: #f7f8fa;
+        border-radius: 6px;
+        padding: 6px 10px;
+        margin-bottom: 8px;
+      }
       .muted { color: #8f959e; font-family: ui-monospace, monospace; }
       code { font-family: ui-monospace, monospace; }
     </style>
@@ -112,6 +124,7 @@
       <textarea id="problem-text"></textarea>
       <div class="row" style="margin-top: 10px">
         <button id="solve" class="primary">解析并求解</button>
+        <button id="loadPhys001">查看 PHYS-001（新管线）</button>
         <span class="muted" style="font-size: 12px">支持 LaTeX 单位（\mathrm{m/s^2}）与纯文本单位（m/s2、cm/s）</span>
       </div>
       <div id="status" class="status status-warn">尚未解析</div>
@@ -130,7 +143,7 @@
           <option value="1" selected>1×</option>
           <option value="2">2×</option>
         </select>
-        <button id="seekLanding">落地事件</button>
+        <div id="seekButtons" class="seek-buttons"></div>
       </div>
       <div class="timeline-wrap">
         <div class="markers" id="markers"></div>
@@ -146,7 +159,7 @@
     </div>
 
     <div class="panel">
-      <h2>问项答案</h2>
+      <h2 id="answersHeading">问项答案</h2>
       <div id="answers"></div>
       <h2>事件表（坐标与 |a|）</h2>
       <div id="events"></div>

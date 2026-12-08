@@ -33,15 +33,23 @@ const TERMINAL_STAGES = new Set(["landed", "settled"]);
  * 按初始阶段的运动模型生成初始状态。
  * 配置级入口走 `motion.initialize`，避免依赖斜面几何做特判；
  * legacy 入口传入自定义构造器以保持 PHYS-001 的初始值逐字节不变。
+ *
+ * 初始化后再用运动模型以 h=0 走一步，让初始帧带上与后续帧一致的受力记录
+ * （斜面阶段因此包含 N 与 f），否则 t=0 时受力箭头会缺项。
  */
 function buildInitialState(
   config: ModelSceneConfig,
   motions: ReturnType<typeof createMotionRegistry>,
   build: (config: ModelSceneConfig) => ModelPhysicsState,
 ): ModelPhysicsState {
-  const state = build(config);
+  const base = build(config);
   const motion = motions.forStage(config.initial.stageId);
-  return { ...state, q: motion.initialize(state, config) };
+  const q = motion.initialize(base, config);
+  const geometry = Object.fromEntries(
+    config.geometry.map((item) => [item.id, item]),
+  ) as Record<string, ModelGeometryDef>;
+  const ctx = makeContext({ ...base, q }, config, geometry);
+  return { ...motion.integrate(q, ctx, 0).state, time: 0 };
 }
 
 function cloneState(state: ModelPhysicsState): ModelPhysicsState {

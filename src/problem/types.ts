@@ -287,6 +287,15 @@ export interface ProblemIR {
     accelerationMode: "magnitude";
     showVectorArrows?: boolean;
     precision?: number;
+    /**
+     * §5.4 答案呈现格式，按高考阅卷要求：
+     * 有效数字位数与题目给定数据一致，题目明确要求时按要求。
+     */
+    answerFormat?: {
+      significantDigits?: number;
+      decimalPlaces?: number;
+      source: "explicit" | "inferred";
+    };
   };
   validation: ValidationIR;
   parseMeta: {

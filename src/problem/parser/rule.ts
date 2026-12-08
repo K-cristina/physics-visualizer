@@ -117,6 +117,48 @@ function findTargets(text: string): TargetIR[] {
   );
 }
 
+const CN_DIGITS: Record<string, number> = {
+  一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6,
+};
+
+/** 题目显式规定的答案位数，如"保留两位有效数字""取3位有效数字""保留两位小数" */
+const SIGNIFICANT_PATTERNS: RegExp[] = [
+  /保留\s*([0-9一二两三四五六])\s*位有效数字/,
+  /取\s*([0-9一二两三四五六])\s*位有效数字/,
+  /有效数字\s*([0-9一二两三四五六])\s*位/,
+];
+const DECIMAL_PATTERNS: RegExp[] = [
+  /保留\s*([0-9一二两三四五六])\s*位小数/,
+  /保留\s*小数点后\s*([0-9一二两三四五六])\s*位/,
+];
+
+function digitOf(token: string): number | null {
+  const numeric = Number(token);
+  if (Number.isInteger(numeric) && numeric > 0 && numeric <= 6) return numeric;
+  return CN_DIGITS[token] ?? null;
+}
+
+function findAnswerFormat(text: string): {
+  significantDigits?: number;
+  decimalPlaces?: number;
+} | null {
+  for (const pattern of SIGNIFICANT_PATTERNS) {
+    const match = pattern.exec(text);
+    if (match) {
+      const digits = digitOf(match[1]);
+      if (digits) return { significantDigits: digits };
+    }
+  }
+  for (const pattern of DECIMAL_PATTERNS) {
+    const match = pattern.exec(text);
+    if (match) {
+      const digits = digitOf(match[1]);
+      if (digits !== null) return { decimalPlaces: digits };
+    }
+  }
+  return null;
+}
+
 function findAssumptions(text: string): AssumptionIR[] {
   const assumptions: AssumptionIR[] = [];
   if (/不计空气阻力|忽略空气阻力|空气阻力不计/.test(text)) {
@@ -168,6 +210,7 @@ export class RuleProblemParser implements ProblemParser {
 
     const targets = findTargets(text);
     const assumptions = findAssumptions(text);
+    const answerFormat = findAnswerFormat(text);
     const warnings: string[] = [];
     if (!h) warnings.push("未识别桌面离地高度 h");
     if (!v0) warnings.push("未识别初速度 v0");
@@ -292,6 +335,9 @@ export class RuleProblemParser implements ProblemParser {
         accelerationMode: "magnitude",
         showVectorArrows: true,
         precision: 6,
+        ...(answerFormat
+          ? { answerFormat: { ...answerFormat, source: "explicit" as const } }
+          : {}),
       },
       validation: {
         schemaValid: true,
