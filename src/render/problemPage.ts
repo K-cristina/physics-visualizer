@@ -151,6 +151,10 @@ export function mountProblemPage(): ProblemPageHandle {
   }
 
   function refreshLlmStatus(): void {
+    if (parserSelect.value === "proxy") {
+      llmStatus.textContent = "后端代理：密钥由服务端保管";
+      return;
+    }
     const settings = loadLlmSettings();
     llmStatus.textContent =
       settings.endpoint && settings.model
@@ -163,7 +167,20 @@ export function mountProblemPage(): ProblemPageHandle {
    * AI 模式一律挂上规则版兜底：模型失败时不能让页面直接不可用。
    */
   function buildParser(): ProblemParser {
-    if (parserSelect.value !== "llm") return ruleParser;
+    if (parserSelect.value === "rule") return ruleParser;
+
+    // 后端代理：浏览器只发 /api/chat，密钥与模型由服务端环境变量决定
+    if (parserSelect.value === "proxy") {
+      return new ParserChain([
+        new LlmProblemParser({
+          transport: createFetchTransport({
+            endpoint: "/api/chat",
+            model: "server",
+          }),
+        }),
+        ruleParser,
+      ]);
+    }
 
     const settings = loadLlmSettings();
     if (!settings.endpoint || !settings.model) return ruleParser;
@@ -654,9 +671,9 @@ export function mountProblemPage(): ProblemPageHandle {
   });
 
   parserSelect.addEventListener("change", () => {
-    const current = loadLlmSettings();
-    if (parserSelect.value === "llm" && (!current.endpoint || !current.model)) {
-      llmSettingsBox.hidden = false;
+    if (parserSelect.value === "llm") {
+      const current = loadLlmSettings();
+      if (!current.endpoint || !current.model) llmSettingsBox.hidden = false;
     }
     refreshLlmStatus();
   });

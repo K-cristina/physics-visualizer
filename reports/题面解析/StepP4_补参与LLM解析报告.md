@@ -192,6 +192,61 @@ P4 已知边界里提过"场景仍只有水平抛体"和"图片输入"没做。�
 
 ## D. 尚未做
 
-- **后端 API 代理**（P5-2）：让 API Key 不进浏览器。PRD 写的是 Python + FastAPI，与当前 TS-first 栈不同，需要先定架构再动手。
+- **后端 API 代理**（P5-2）：让 API Key 不进浏览器。PRD 写的是 Python + FastAPI，与当前 TS-first 栈不同，需要先定架构再动手。→ 已在补充二完成，选 Node/TS 方案。
 - **30 题标注集与准确率验收**：需要真实模型 Key。
 - **更多场景**：LLM 能识别"这是斜面题"，但 `assembleProblemIR` 只支持水平抛体，引擎接不住。
+
+---
+
+# 补充二：P5-2 后端 API 代理（Node/TS）
+
+PRD 原本写 Python + FastAPI，但当前栈是 TS-first（解析器、装配器、引擎、测试全是 TS），用户选择 Node/TS 代理。目标：**API Key 永不进浏览器**，同时一条命令把页面和代理一起跑起来。
+
+## A. 架构决定
+
+| 层 | 改动 |
+|---|---|
+| 服务端 | 新增 `src/server/api.ts`，零新依赖，只用 `node:http` / `node:fs/promises` / Node 内建 `fetch` |
+| 配置 | `LLM_ENDPOINT` / `LLM_MODEL` / `LLM_API_KEY` / `PORT` 从环境变量读；`.env.example` 给样例，`.gitignore` 忽略 `.env` / `.env.local` |
+| 前端 | 解析器下拉新增 `proxy` 模式；`createFetchTransport({ endpoint: "/api/chat", model: "server" })` + 规则版兜底 |
+| 解析链 | 解析、校验、回退、补参全留在浏览器；服务端**只做鉴权转发**，响应保持 OpenAI 原形状 |
+| 静态托管 | 同一进程托管项目根目录，防路径穿越；`npm run serve` 启动 |
+| 构建 | `tsconfig.build.json` 排除 `src/server/**/*.ts`（Node `process` 不进浏览器 bundle）；服务端用 `node --import tsx` 直接运行 |
+
+契约上 `/api/chat` 接收 `{system, user, images?}`，服务端拼成 OpenAI `messages`，`images` 复用 `buildUserContent()` 生成 text + image_url parts。Key 只出现在上游请求的 `Authorization` 头。
+
+## B. 关键实现点
+
+1. **错误分层**：非法 JSON → 400；缺 endpoint/model → 503；上游失败 → 502；成功原样透传上游状态码与响应体。
+2. **静态文件安全**：`normalize(decodeURIComponent(pathname))` 后 `resolve(root, "." + path)`，必须落在 root 内，否则 403。
+3. **代理与直连共存**：`llm` 模式仍可在浏览器直连（调试用），`proxy` 模式是生产形态；两种模式都挂 `ParserChain`，AI 失败自动回规则版。
+
+## C. 测试与验证
+
+新增 6 条（P5-10 ~ P5-15），合计 **155/155 通过**：
+
+| 编号 | 用例 |
+|---|---|
+| P5-10 | Key 只在 Authorization 头，模型与消息体正确 |
+| P5-11 | 缺配置返回 503 |
+| P5-12 | 非法 JSON 返回 400 |
+| P5-13 | 上游抛错返回 502 |
+| P5-14 | 真实 HTTP 端到端：代理透传图片与 Key，响应原样回传 |
+| P5-15 | 静态托管 200，路径穿越 403 |
+
+另外：
+
+```bash
+npx tsc --noEmit   # OK
+npm run build      # OK
+PORT=8936 npm run serve
+curl /problem.html              # 200
+curl /dist/problemMain.js       # 200
+curl -X POST /api/chat          # 503 {"error":"服务端未配置 LLM_ENDPOINT / LLM_MODEL"}
+```
+
+PHYS-001 golden 仍逐字节一致：SHA-256 `ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3`。
+
+## D. 下一步
+
+用真实 Key 配 `.env` 后跑一次真实 AI 解析验收，再做 30 题标注集准确率评估。

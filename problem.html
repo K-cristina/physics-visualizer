@@ -160,7 +160,8 @@
         <label style="font-size: 13px">解析器
           <select id="parserKind">
             <option value="rule" selected>规则解析（离线，仅水平抛体）</option>
-            <option value="llm">AI 解析（失败自动回落规则）</option>
+            <option value="proxy">后端代理（推荐，密钥不进浏览器）</option>
+            <option value="llm">浏览器直连模型（密钥存本机）</option>
           </select>
         </label>
         <button id="toggleLlmSettings">AI 设置</button>
