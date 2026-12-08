@@ -15,6 +15,7 @@
 import type { AssumptionIR, ProblemIR, Quantity, SIUnit, TargetIR } from "../types.js";
 import { assembleProblemIR, type ProblemExtraction } from "./assemble.js";
 import { requirementOf, SUPPORTED_SCENARIOS, targetSpecsOf } from "./catalog.js";
+import { allQuantityHints, getScenarioRecipe } from "../scenarios/registry.js";
 import { ProblemParseError, type ParseRequest, type ProblemParser } from "./types.js";
 import { cleanUnit, normalizeUnit } from "./units.js";
 
@@ -125,13 +126,28 @@ export function createFetchTransport(
 
 /** 构造系统提示词：把契约、词表、单位规则一次讲清 */
 export function buildSystemPrompt(): string {
-  const scenario = SUPPORTED_SCENARIOS[0];
-  const requirement = requirementOf(scenario);
-  const targets = targetSpecsOf(scenario)
+  const ids = [...SUPPORTED_SCENARIOS];
+  const primaryId = ids[0];
+  const primary = primaryId ? getScenarioRecipe(primaryId) : undefined;
+  const requirement = primaryId ? requirementOf(primaryId) : { givens: [], targets: [], assumptions: [] };
+  const targetSpecs = primaryId ? targetSpecsOf(primaryId) : [];
+
+  const scenarioLines = ids
+    .map((id) => {
+      const recipe = getScenarioRecipe(id);
+      return recipe
+        ? `    - ${id}（${recipe.description}；必抽已知量：${recipe.requiredGivens.join(" / ")}；问项：${recipe.requiredTargets.join(" / ")}）`
+        : `    - ${id}`;
+    })
+    .join("\n");
+  const targets = targetSpecs
     .map((t) => `    - ${t.id}（${t.label}，单位 ${t.unit}）`)
     .join("\n");
   const givens = requirement.givens.join(" / ");
   const assumptions = requirement.assumptions.join(" / ");
+  const exampleHint = primary?.ruleHints.quantities[0];
+  const exampleTarget = targetSpecs[0]?.id ?? "";
+  const exampleAssumption = requirement.assumptions[0] ?? "";
 
   return [
     "你是高中物理题目的结构化抽取器。只做抽取，不做解题，不编造题目里没有的数据。",
@@ -139,12 +155,12 @@ export function buildSystemPrompt(): string {
     "输出必须是单个 JSON 对象，不要 Markdown 代码块，不要任何解释文字。",
     "JSON 结构：",
     "{",
-    `  "scenarioKind": "${SUPPORTED_SCENARIOS.join('" | "')}",`,
-    '  "givens": [{ "id": "h", "label": "桌面离地高度", "value": 0.8, "unit": "m",',
-    '               "rawValue": 80, "rawUnit": "cm", "sourceText": "h=0.8m" }],',
-    '  "targets": [{ "id": "flight_time" }],',
-    '  "assumptions": [{ "field": "no_air_resistance", "value": true,',
-    '                    "reason": "题面称不计空气阻力" }],',
+    `  "scenarioKind": "${ids.join('" | "')}",`,
+    `  "givens": [{ "id": "${exampleHint?.id ?? ""}", "label": "${exampleHint?.label ?? ""}", "value": 0.8, "unit": "${exampleHint?.fallbackUnit ?? "m"}",`,
+    '               "rawValue": 80, "rawUnit": "cm", "sourceText": "题面原文片段" }],',
+    `  "targets": [{ "id": "${exampleTarget}" }],`,
+    `  "assumptions": [{ "field": "${exampleAssumption}", "value": true,`,
+    '                    "reason": "题面中的依据" }],',
     '  "answerFormat": { "significantDigits": 2 },',
     '  "confidence": 0.0,',
     '  "evidence": ["原文片段"],',
@@ -152,19 +168,20 @@ export function buildSystemPrompt(): string {
     "}",
     "",
     "规则：",
-    `1. 本场景为水平抛体，必须抽取的已知量：${givens}。`,
+    "1. 已支持的场景如下，scenarioKind 必须逐字照抄，不要自造：",
+    scenarioLines,
+    `2. 以 ${primary?.description ?? "首个场景"} 为例，必须抽取的已知量：${givens}；假设字段：${assumptions}。`,
     "   题面没给的量不要出现在 givens 里，交给下游提问，不要猜默认值。",
-    "2. value/unit 用国际单位（m、m/s、m/s^2）。若原文是 cm 等非 SI 单位，",
+    "3. value/unit 用国际单位（m、m/s、m/s^2）。若原文是 cm 等非 SI 单位，",
     "   value 填换算后的 SI 数值，rawValue/rawUnit 保留原文数值与单位。",
-    "3. targets 只能从下面的词表里选，id 必须完全一致，不要自造：",
+    "4. targets 只能从下面的词表里选，id 必须完全一致，不要自造：",
     targets,
-    "4. assumptions 的 field 只能用下列字段名，value 用 true/false：",
-    `    - ${assumptions}（题面声明不计空气阻力时为 true）`,
-    "5. answerFormat 只在题目明确写了“保留 N 位有效数字”“保留 N 位小数”时才给，",
+    "5. assumptions 的 field 只能用场景列出的字段名，value 用 true/false。",
+    "6. answerFormat 只在题目明确写了“保留 N 位有效数字”“保留 N 位小数”时才给，",
     "   否则整个字段省略。",
-    "6. confidence 为 0~1，表示你对本次抽取的把握；evidence 填判定依据的原文片段。",
-    "7. 如果题目不是水平抛体，scenarioKind 填你判断的类型，givens 可以留空数组。",
-    "8. 若同时附上题面截图：文字与图片冲突时以文字为准，图片只用于补充几何关系与图示。",
+    "7. confidence 为 0~1，表示你对本次抽取的把握；evidence 填判定依据的原文片段。",
+    "8. 若题目不属于上述场景，scenarioKind 填你判断的类型，givens 可以留空数组；下游会报不支持。",
+    "9. 若同时附上题面截图：文字与图片冲突时以文字为准，图片只用于补充几何关系与图示。",
   ].join("\n");
 }
 
@@ -240,12 +257,10 @@ function asStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === "string");
 }
 
-/** 已知量的单位默认值：模型没给 unit 时按参数语义兜底 */
-const GIVEN_FALLBACK_UNITS: Record<string, SIUnit> = {
-  h: "m",
-  v0: "m/s",
-  g: "m/s^2",
-};
+/** 已知量的单位默认值：从注册表派生，模型没给 unit 时按参数语义兜底 */
+const GIVEN_FALLBACK_UNITS: Record<string, SIUnit> = Object.fromEntries(
+  allQuantityHints().map((hint) => [hint.id, hint.fallbackUnit]),
+);
 
 function parseGiven(raw: unknown, index: number): Quantity {
   const where = `givens[${index}]`;

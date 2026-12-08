@@ -20,6 +20,7 @@ import {
   type Vec2,
   type Verification,
 } from "./types.js";
+import { getScenarioRecipe } from "./scenarios/registry.js";
 
 const SI_UNITS = new Set<SIUnit>(["m", "s", "kg", "m/s", "m/s^2", "N", "J", "rad"]);
 const SOURCE_TYPES = new Set<SourceType>([
@@ -691,21 +692,6 @@ export interface ProblemAssessment {
 }
 
 /**
- * 各场景必须齐备的信息。导出给解析器用：LLM 提示词必须告诉模型
- * 这里要求的字段名，否则模型写的字段名对不上，评估永远是 missing_information。
- */
-export const SCENARIO_REQUIREMENTS: Record<
-  string,
-  { givens: string[]; targets: string[]; assumptions: string[] }
-> = {
-  "projectile.horizontal_launch": {
-    givens: ["h", "v0", "g"],
-    targets: ["flight_time", "horizontal_range", "impact_speed"],
-    assumptions: ["no_air_resistance"],
-  },
-};
-
-/**
  * 完整性评估：把缺失信息转成 unknowns + status，而不是抛异常。
  * 这是文档 §6 的"不确定性管理"入口，ready_for_simulation 才能交给引擎。
  */
@@ -717,8 +703,8 @@ export function assessProblemIR(ir: ProblemIR): ProblemAssessment {
     ir.assumptions.flatMap((a) => [a.field, String(a.value)]),
   );
 
-  const requirement = SCENARIO_REQUIREMENTS[ir.scenario.kind];
-  if (requirement) {
+  const recipe = getScenarioRecipe(ir.scenario.kind);
+  if (recipe) {
     // 已存在的未知量要按 field 去重：补参后会重新评估，
     // 若不去重，targets/assumptions 这类会被重复追加一遍。
     const known = new Set(unknowns.map((u) => u.field));
@@ -728,7 +714,7 @@ export function assessProblemIR(ir: ProblemIR): ProblemAssessment {
       unknowns.push(unknown);
     };
 
-    for (const id of requirement.givens) {
+    for (const id of recipe.requiredGivens) {
       if (!givenIds.has(id)) {
         add({
           field: `givens.${id}`,
@@ -738,12 +724,12 @@ export function assessProblemIR(ir: ProblemIR): ProblemAssessment {
         });
       }
     }
-    for (const id of requirement.targets) {
+    for (const id of recipe.requiredTargets) {
       if (!targetIds.has(id)) {
         add({ field: `targets.${id}`, reason: "missing_target", importance: "required" });
       }
     }
-    for (const id of requirement.assumptions) {
+    for (const id of recipe.requiredAssumptions) {
       if (!assumptionKeys.has(id)) {
         add({
           field: `assumptions.${id}`,

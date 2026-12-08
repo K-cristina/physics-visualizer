@@ -7,19 +7,13 @@ import type {
 } from "../index.js";
 import { assembleProblemIR } from "./assemble.js";
 import { targetSpecsOf } from "./catalog.js";
+import {
+  getScenarioRecipe,
+  supportedScenarioIds,
+  type QuantityHint,
+} from "../scenarios/registry.js";
 import { ProblemParseError, type ParseRequest, type ProblemParser } from "./types.js";
 import { cleanUnit, normalizeUnit } from "./units.js";
-
-const UNIT_CAPTURE =
-  "(\\\\mathrm\\{[^}]+\\}|m\\/s²|m\\/s\\^2|m\\/s2|cm\\/s|m\\/s|[A-Za-z]+)?";
-
-function makePattern(prefix: string, symbol: string): RegExp {
-  return new RegExp(`${prefix}\\s*${symbol}\\s*=\\s*(-?\\d+(?:\\.\\d+)?)\\s*${UNIT_CAPTURE}`);
-}
-
-const H_PATTERN = makePattern("(?:桌面离地高度|离地高度|高度)?", "h");
-const V0_PATTERN = makePattern("(?:小球初速度|初速度|速度)?", "v_?0");
-const G_PATTERN = makePattern("(?:重力加速度)?", "g");
 
 function matchQuantity(
   text: string,
@@ -53,8 +47,8 @@ function matchQuantity(
   };
 }
 
-function findTargets(text: string): TargetIR[] {
-  return targetSpecsOf("projectile.horizontal_launch")
+function findTargets(text: string, scenarioKind: string): TargetIR[] {
+  return targetSpecsOf(scenarioKind)
     .filter((item) => item.pattern.test(text))
     .map(({ id, label, unit }) => ({ id, label, unit }));
 }
@@ -134,39 +128,56 @@ export class RuleProblemParser implements ProblemParser {
     if (!text) {
       throw new ProblemParseError("题面文本为空", "invalid_text");
     }
-    if (!/水平抛出|平抛/.test(text)) {
+    const recipe = supportedScenarioIds()
+      .map((id) => getScenarioRecipe(id))
+      .find((item) => item?.ruleHints.scenario.test(text));
+    if (!recipe) {
       throw new ProblemParseError(
-        "当前规则解析器仅支持水平抛体题，未识别到水平抛出条件",
+        `当前规则解析器未识别到已支持的场景（已支持：${supportedScenarioIds().join("、")}）`,
         "unsupported_scenario",
       );
     }
 
-    const h = matchQuantity(text, "h", "桌面离地高度", "h", H_PATTERN, "m");
-    const v0 = matchQuantity(text, "v0", "小球初速度", "v₀", V0_PATTERN, "m/s");
-    const g = matchQuantity(text, "g", "重力加速度", "g", G_PATTERN, "m/s^2");
-    const givens = [h, v0, g].filter((item): item is Quantity => item !== null);
+    const extracted = recipe.ruleHints.quantities.map((hint: QuantityHint) =>
+      matchQuantity(
+        text,
+        hint.id,
+        hint.label,
+        hint.symbol,
+        hint.pattern,
+        hint.fallbackUnit,
+      ),
+    );
+    const givens = extracted.filter((item): item is Quantity => item !== null);
 
     if (givens.length === 0) {
       throw new ProblemParseError("未从题面识别出任何物理量", "no_parameters");
     }
 
-    const targets = findTargets(text);
+    const targets = findTargets(text, recipe.id);
     const assumptions = findAssumptions(text);
     const answerFormat = findAnswerFormat(text);
     const warnings: string[] = [];
-    if (!h) warnings.push("未识别桌面离地高度 h");
-    if (!v0) warnings.push("未识别初速度 v0");
-    if (!g) warnings.push("未识别重力加速度 g");
-    if (targets.length < 3) warnings.push("求解目标识别不完整");
+    recipe.ruleHints.quantities.forEach((hint, index) => {
+      if (!extracted[index]) warnings.push(`未识别${hint.label} ${hint.id}`);
+    });
+    if (targets.length < recipe.requiredTargets.length) {
+      warnings.push("求解目标识别不完整");
+    }
+
+    const evidencePattern = new RegExp(
+      `[^，。；\\s]*(?:${recipe.ruleHints.scenario.source})[^，。；\\s]*`,
+      "g",
+    );
 
     return assembleProblemIR(request, {
-      scenarioKind: "projectile.horizontal_launch",
+      scenarioKind: recipe.id,
       givens,
       targets,
       assumptions,
       answerFormat: answerFormat ?? undefined,
-      confidence: givens.length === 3 ? 1 : 0.85,
-      evidence: text.match(/[^，。；\s]*(?:水平抛出|平抛)[^，。；\s]*/g) ?? [],
+      confidence: givens.length === recipe.requiredGivens.length ? 1 : 0.85,
+      evidence: text.match(evidencePattern) ?? [],
       warnings,
       parser: "rule",
     });

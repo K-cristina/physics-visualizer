@@ -2,60 +2,32 @@
  * ProblemIR 装配
  *
  * 规则解析器与 LLM 解析器只负责"从文本里抽出什么"，
- * 场景骨架（坐标系、物体、几何、约束、受力、阶段、候选事件）在这里统一拼装。
+ * 场景骨架（坐标系、物体、几何、约束、受力、阶段、候选事件）由 ScenarioRecipe 提供。
  *
  * 这样做的原因：
  *  1. 解析器可替换（规则版 / LLM 版 / 手工版），但产出的 ProblemIR 结构恒定；
- *  2. 骨架只有一处定义，新增场景时只改这里，不重复写两遍；
+ *  2. 骨架只在注册的 recipe 里定义一次，新增场景不在这里加 if-else；
  *  3. 装配完统一走 assessProblemIR + validateProblemIR，两条路径的校验口径一致。
  */
-import type {
-  AssumptionIR,
-  ParserKind,
-  ProblemIR,
-  Quantity,
-  TargetIR,
-} from "../types.js";
+import { requireScenarioRecipe, type ScenarioExtractionFacts } from "../scenarios/registry.js";
 import { assessProblemIR, validateProblemIR } from "../validate.js";
+import type { ProblemIR } from "../types.js";
 import type { ParseRequest } from "./types.js";
 
 /** 解析器抽出的"事实"，不含场景骨架 */
-export interface ProblemExtraction {
-  /** 场景类型，如 "projectile.horizontal_launch" */
-  scenarioKind: string;
-  givens: Quantity[];
-  targets: TargetIR[];
-  assumptions: AssumptionIR[];
-  /** 题目显式要求的答案格式 */
-  answerFormat?: { significantDigits?: number; decimalPlaces?: number };
-  /** 场景判定的把握程度 */
-  confidence: number;
-  /** 判定依据的原题片段 */
-  evidence: string[];
-  warnings: string[];
-  parser: ParserKind;
-}
-
-function valueOf(givens: readonly Quantity[], id: string): number | undefined {
-  return givens.find((given) => given.id === id)?.value;
-}
+export interface ProblemExtraction extends ScenarioExtractionFacts {}
 
 /**
  * 把解析结果装配成完整的 ProblemIR。
- * 目前只实现 projectile.horizontal_launch 的骨架，其他场景抛错（由上层映射成
- * ProblemParseError 的 unsupported_scenario）。
+ * 场景骨架由注册表按 scenarioKind 分派；未注册的场景直接抛错。
  */
 export function assembleProblemIR(
   request: ParseRequest,
   extraction: ProblemExtraction,
 ): ProblemIR {
-  if (extraction.scenarioKind !== "projectile.horizontal_launch") {
-    throw new Error(`尚未支持的场景类型：${extraction.scenarioKind}`);
-  }
-
+  const recipe = requireScenarioRecipe(extraction.scenarioKind);
+  const { geometryValid, ...skeleton } = recipe.assemble({ request, extraction });
   const { givens, targets, assumptions } = extraction;
-  const h = valueOf(givens, "h");
-  const v0 = valueOf(givens, "v0");
 
   const draft: ProblemIR = {
     schemaVersion: "1.0",
@@ -76,108 +48,11 @@ export function assembleProblemIR(
       confidence: extraction.confidence,
       evidence: extraction.evidence,
     },
-    frame: {
-      units: "SI",
-      originAnchor: "launch_point",
-      origin: { x: 0, y: 0 },
-      xAxis: "initial_velocity",
-      yAxis: "up",
-      gravityDirection: { x: 0, y: -1 },
-      groundYExpr: "-h",
-    },
+    ...skeleton,
     givens,
     assumptions,
-    bodies: [
-      {
-        id: "ball_001",
-        type: "ball",
-        mass: null,
-        initial: {
-          position: { x: 0, y: 0 },
-          velocity: v0 !== undefined ? { x: v0, y: 0 } : null,
-          motionState: "launched",
-        },
-        sourceType: "inferred",
-        confidence: 0.95,
-      },
-    ],
-    geometry: [
-      {
-        id: "table",
-        kind: "table_top",
-        params: { edgeAt: "origin" },
-        sourceType: "inferred",
-      },
-      {
-        id: "ground",
-        kind: "ground",
-        params: { y: h !== undefined ? -h : null },
-        sourceType: h !== undefined ? "explicit" : "inferred",
-      },
-    ],
-    relations: [
-      {
-        id: "rel_ball_table",
-        type: "lies_on",
-        sourceId: "ball_001",
-        targetId: "table",
-        contactSide: "unilateral-outer",
-        sourceType: "inferred",
-        verification: "pending_physics",
-      },
-      {
-        id: "rel_table_ground",
-        type: "connected_geometry",
-        sourceId: "table",
-        targetId: "ground",
-        sourceType: "inferred",
-      },
-    ],
-    constraints: [
-      {
-        id: "constraint.ground",
-        type: "surface_constraint",
-        objectId: "ball_001",
-        geometryId: "ground",
-        sourceType: "physical_model",
-      },
-    ],
-    forces: [
-      {
-        id: "force.gravity",
-        type: "gravity",
-        targetObject: "ball_001",
-        sourceType: "physical_model",
-      },
-    ],
-    initialConditions: [
-      {
-        objectId: "ball_001",
-        position: { x: 0, y: 0 },
-        velocity: v0 !== undefined ? { x: v0, y: 0 } : null,
-        sourceType: "inferred",
-      },
-    ],
-    motionStages: [
-      {
-        id: "stage.flight",
-        objectId: "ball_001",
-        motionType: "projectile_motion",
-        regionId: "ground",
-        sourceType: "inferred",
-      },
-    ],
-    candidateEvents: [
-      {
-        id: "event.landing",
-        type: "landing",
-        objectId: "ball_001",
-        sourceType: "inferred",
-        verification: "pending_physics",
-      },
-    ],
-    unknowns: [],
     targets,
+    unknowns: [],
     outputSpec: {
       showEventCoordinates: true,
       accelerationMode: "magnitude",
@@ -190,7 +65,7 @@ export function assembleProblemIR(
     validation: {
       schemaValid: true,
       parametersComplete: false,
-      geometryValid: h !== undefined,
+      geometryValid,
       constraintsValid: true,
       issues: [],
     },
@@ -210,7 +85,7 @@ export function assembleProblemIR(
     validation: {
       schemaValid: true,
       parametersComplete: assessment.status === "ready_for_simulation",
-      geometryValid: h !== undefined,
+      geometryValid,
       constraintsValid: true,
       issues: assessment.issues,
     },
