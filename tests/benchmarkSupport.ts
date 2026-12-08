@@ -1,4 +1,16 @@
 import { readFileSync } from "node:fs";
+import {
+  BENCHMARK_ANSWER_UNIT_MAP,
+  BENCHMARK_EVENT_TYPE_MAP,
+  BENCHMARK_FORCE_TYPE_MAP,
+  BENCHMARK_SIDE_MAP,
+} from "../src/problem/bridge.js";
+
+/** benchmark 词汇映射现在由正式桥提供，这里保留旧导出名给现有测试 */
+export const SIDE_MAP = BENCHMARK_SIDE_MAP;
+export const FORCE_TYPE_MAP = BENCHMARK_FORCE_TYPE_MAP;
+export const EVENT_TYPE_MAP = BENCHMARK_EVENT_TYPE_MAP;
+export const ANSWER_UNIT_MAP = BENCHMARK_ANSWER_UNIT_MAP;
 
 export interface BenchmarkAnswer {
   id: string;
@@ -111,56 +123,6 @@ export function assertGoldConsistency(items: readonly BenchmarkItem[]): void {
     throw new Error(`Benchmark 一致性检查失败：\n${problems.join("\n")}`);
   }
 }
-
-export const SIDE_MAP: Record<string, string> = {
-  above: "unilateral-outer",
-  below: "unilateral-outer",
-  inner: "unilateral-inner",
-  outer: "unilateral-outer",
-};
-
-export const FORCE_TYPE_MAP: Record<string, string> = {
-  gravity: "gravity",
-  normal: "normal_force",
-  normal_force: "normal_force",
-  friction: "friction",
-  tension: "tension",
-  applied_force: "external_force",
-  spring_force: "spring_force",
-  air_resistance: "air_resistance",
-  centripetal: "centripetal",
-};
-
-export const EVENT_TYPE_MAP: Record<string, string | undefined> = {
-  release: "release",
-  reach_position: "reach_position",
-  landing: "landing",
-  turning_point: "turning_point",
-  detach: "detachment",
-  collision: "collision",
-  enter_track: "enter_track",
-  steady_state: undefined,
-  critical_condition: undefined,
-  equilibrium_crossing: undefined,
-  relative_rest: undefined,
-  contact: undefined,
-};
-
-export const ANSWER_UNIT_MAP: Record<string, string> = {
-  m: "m",
-  s: "s",
-  kg: "kg",
-  "m/s": "m/s",
-  "m/s^2": "m/s^2",
-  N: "N",
-  J: "J",
-  rad: "rad",
-  "rad/s": "rad/s",
-  degree: "degree",
-  dimensionless: "dimensionless",
-  boolean: "boolean",
-  "N/m": "N/m",
-};
 
 export function assertVocabularyCoverage(items: readonly BenchmarkItem[]): void {
   const missing: string[] = [];

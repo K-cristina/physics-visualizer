@@ -5,6 +5,15 @@
  * 行为与此前 catalog/validate/assemble/builder 中的平抛实现保持一致。
  */
 import { ProblemBuildError } from "../buildError.js";
+import {
+  inspectBridge,
+  toModelConstraintKind,
+  toModelEventType,
+  toModelForceKind,
+  toModelGeometryKind,
+  toModelId,
+  toModelSide,
+} from "../bridge.js";
 import type {
   ModelConstraintDef,
   ModelEventDef,
@@ -207,9 +216,16 @@ function unitOf(ir: ProblemIR, id: string): SIUnit | undefined {
   return ir.givens.find((item) => item.id === id)?.unit;
 }
 
+function groundGeometryOf(ir: ProblemIR) {
+  const ground = ir.geometry.find((item) => item.kind === "ground");
+  if (!ground) {
+    throw new ProblemBuildError("IR 缺少 kind=ground 的几何声明", "invalid_geometry");
+  }
+  return ground;
+}
+
 function groundYOf(ir: ProblemIR, h: number): number {
-  const ground = ir.geometry.find((item) => item.id === "ground");
-  const raw = ground?.params.y;
+  const raw = groundGeometryOf(ir).params.y;
   if (typeof raw === "number" && Number.isFinite(raw)) return raw;
   return -h;
 }
@@ -235,71 +251,129 @@ function buildFrame(ir: ProblemIR, groundY: number): ModelFrame {
   };
 }
 
-function buildGeometry(groundY: number): ModelGeometryDef[] {
-  return [{ kind: "ground", id: "geometry.ground", y: groundY }];
+/** 从 IR 声明经 bridge 得到的模型层绑定；recipe 不再手写这些 id/kind 字符串 */
+interface ProjectileBindings {
+  groundId: string;
+  groundKind: ModelGeometryDef["kind"];
+  forceId: string;
+  forceKind: ModelForceDef["kind"];
+  constraintId: string;
+  constraintKind: ModelConstraintDef["kind"];
+  constraintSide: ModelConstraintDef["side"];
+  eventId: string;
+  eventType: string;
 }
 
-function buildForces(): ModelForceDef[] {
-  return [{ id: "force.gravity", kind: "gravity", dependsOn: [], description: "重力 (0, -mg)" }];
+function bindingsOf(ir: ProblemIR): ProjectileBindings {
+  const ground = groundGeometryOf(ir);
+  const constraint = ir.constraints.find((item) => item.geometryId === ground.id);
+  const force = ir.forces.find((item) => item.type === "gravity");
+  const event = ir.candidateEvents.find((item) => item.type === "landing");
+  const groundKind = toModelGeometryKind(ground.kind);
+  const forceKind = force && toModelForceKind(force.type);
+  const constraintKind = constraint && toModelConstraintKind(constraint.type);
+  const eventType = event && toModelEventType(event.type);
+  if (!constraint || !force || !event || !groundKind || !forceKind || !constraintKind || !eventType) {
+    throw new ProblemBuildError(
+      "IR 声明不足以构建平抛场景：需要 ground 几何、surface 约束、gravity 受力与 landing 事件",
+      "invalid_geometry",
+    );
+  }
+  return {
+    groundId: toModelId("geometry", ground.id),
+    groundKind,
+    forceId: toModelId("force", force.id),
+    forceKind,
+    constraintId: toModelId("constraint", constraint.id),
+    constraintKind,
+    constraintSide: toModelSide(constraint.contactSide),
+    eventId: toModelId("event", event.id),
+    eventType,
+  };
 }
 
-function buildConstraints(): ModelConstraintDef[] {
+function buildGeometry(bindings: ProjectileBindings, groundY: number): ModelGeometryDef[] {
+  return [{ kind: bindings.groundKind, id: bindings.groundId, y: groundY } as ModelGeometryDef];
+}
+
+function buildForces(bindings: ProjectileBindings): ModelForceDef[] {
   return [
     {
-      id: "constraint.ground",
-      kind: "ground",
-      side: "unilateral-outer",
-      geometryId: "geometry.ground",
-      description: "地面高度约束，仅用于落地事件判定",
-    },
+      id: bindings.forceId,
+      kind: bindings.forceKind,
+      dependsOn: [],
+      description: "重力 (0, -mg)",
+    } as ModelForceDef,
   ];
 }
 
-function buildStageGraph(): ModelStageDef[] {
+function buildConstraints(bindings: ProjectileBindings): ModelConstraintDef[] {
+  return [
+    {
+      id: bindings.constraintId,
+      kind: bindings.constraintKind,
+      side: bindings.constraintSide,
+      geometryId: bindings.groundId,
+      description: "地面高度约束，仅用于落地事件判定",
+    } as ModelConstraintDef,
+  ];
+}
+
+function buildStageGraph(bindings: ProjectileBindings): ModelStageDef[] {
   return [
     {
       id: "projectile",
       motionId: "motion.projectile",
-      forceIds: ["force.gravity"],
+      forceIds: [bindings.forceId],
       constraintIds: [],
-      eventIds: ["event.landing"],
+      eventIds: [bindings.eventId],
     },
     {
       id: "landed",
       motionId: "motion.none",
       forceIds: [],
-      constraintIds: ["constraint.ground"],
+      constraintIds: [bindings.constraintId],
       eventIds: [],
-      geometryId: "geometry.ground",
+      geometryId: bindings.groundId,
       terminal: true,
     },
   ];
 }
 
-function buildEvents(): ModelEventDef[] {
+function buildEvents(bindings: ProjectileBindings): ModelEventDef[] {
   return [
     {
-      id: "event.landing",
-      type: "LANDING",
+      id: bindings.eventId,
+      type: bindings.eventType,
       priority: 20,
       fromStages: ["projectile"],
-      geometryId: "geometry.ground",
+      geometryId: bindings.groundId,
       description: "到达地面高度，运动结束",
     },
   ];
 }
 
-const OUTPUT_SOURCES: Record<string, ModelOutputDef["source"]> = {
-  flight_time: { kind: "event_time", eventType: "LANDING" },
-  horizontal_range: {
-    kind: "event_position",
-    eventType: "LANDING",
-    component: "horizontal_from_origin",
-  },
-  impact_speed: { kind: "event_speed", eventType: "LANDING" },
-};
+function outputSources(eventType: string): Record<string, ModelOutputDef["source"]> {
+  return {
+    flight_time: { kind: "event_time", eventType },
+    horizontal_range: {
+      kind: "event_position",
+      eventType,
+      component: "horizontal_from_origin",
+    },
+    impact_speed: { kind: "event_speed", eventType },
+  };
+}
 
 function buildConfig(ir: ProblemIR): ModelSceneConfig {
+  const bridge = inspectBridge(ir);
+  if (!bridge.ok) {
+    throw new ProblemBuildError(
+      `IR 声明无法翻译：${bridge.issues.join("；")}`,
+      "invalid_geometry",
+    );
+  }
+
   const h = givenValue(ir, "h");
   const v0 = givenValue(ir, "v0");
   const g = givenValue(ir, "g");
@@ -314,6 +388,7 @@ function buildConfig(ir: ProblemIR): ModelSceneConfig {
     throw new ProblemBuildError("h 与 g 必须为 SI 单位 m 与 m/s^2", "missing_parameter");
   }
 
+  const bindings = bindingsOf(ir);
   const groundY = groundYOf(ir, h);
   const velocity = launchVelocity(ir, v0);
   const massGiven = ir.bodies[0]?.mass;
@@ -333,24 +408,25 @@ function buildConfig(ir: ProblemIR): ModelSceneConfig {
     frame: buildFrame(ir, groundY),
     environment: { gravity: g, airResistance: false, groundY },
     bodies: [body],
-    geometry: buildGeometry(groundY),
-    forces: buildForces(),
-    constraints: buildConstraints(),
+    geometry: buildGeometry(bindings, groundY),
+    forces: buildForces(bindings),
+    constraints: buildConstraints(bindings),
     initial: {
       stageId: "projectile",
       body: { ...body, position: { ...body.position }, velocity: { ...body.velocity } },
       q: { t: 0 },
       activeConstraints: [],
     },
-    stageGraph: buildStageGraph(),
-    events: buildEvents(),
-    outputs: buildOutputs(ir),
+    stageGraph: buildStageGraph(bindings),
+    events: buildEvents(bindings),
+    outputs: outputsOf(ir),
   };
 }
 
-function buildOutputs(ir: ProblemIR): ModelOutputDef[] {
+function outputsOf(ir: ProblemIR): ModelOutputDef[] {
+  const sources = outputSources(bindingsOf(ir).eventType);
   return ir.targets.flatMap((target) => {
-    const source = OUTPUT_SOURCES[target.id];
+    const source = sources[target.id];
     return source ? [{ id: target.id, label: target.label, unit: target.unit, source }] : [];
   });
 }
@@ -368,5 +444,5 @@ export const projectileRecipe: ScenarioRecipe = {
   targetSpecs: TARGETS,
   assemble,
   build: buildConfig,
-  outputs: buildOutputs,
+  outputs: outputsOf,
 };

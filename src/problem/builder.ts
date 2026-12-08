@@ -6,6 +6,7 @@
  */
 import type { ModelSceneConfig } from "../model/types.js";
 import { ProblemBuildError } from "./buildError.js";
+import { inspectBridge } from "./bridge.js";
 import { getScenarioRecipe, supportedScenarioIds } from "./scenarios/registry.js";
 import type { ProblemIR } from "./types.js";
 
@@ -21,6 +22,13 @@ export function buildSceneConfig(ir: ProblemIR): ModelSceneConfig {
     throw new ProblemBuildError(
       `当前 Builder 不支持场景 ${ir.scenario.kind}，已注册：${supportedScenarioIds().join("、")}`,
       "unsupported_scenario",
+    );
+  }
+  const bridge = inspectBridge(ir);
+  if (!bridge.ok) {
+    throw new ProblemBuildError(
+      `IR 声明无法翻译：${bridge.issues.join("；")}`,
+      "invalid_geometry",
     );
   }
   return recipe.build(ir);
