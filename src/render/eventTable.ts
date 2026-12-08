@@ -8,6 +8,7 @@
  * 单独成模块，便于脱离 DOM 直接测试。
  */
 import {
+  NUMERIC_EXACT_OPTIONS,
   formatExactAnswer,
   type AnswerFormat,
   type FormattedValue,
@@ -51,8 +52,14 @@ export function formatEventRow(
   input: EventRowInput,
   format: AnswerFormat,
 ): FormattedEventRow {
-  const scalar = { zeroTolerance: SCALAR_ZERO_TOLERANCE };
-  const coord = { zeroTolerance: COORD_ZERO_TOLERANCE };
+  const scalar = {
+    zeroTolerance: SCALAR_ZERO_TOLERANCE,
+    exactForm: NUMERIC_EXACT_OPTIONS,
+  };
+  const coord = {
+    zeroTolerance: COORD_ZERO_TOLERANCE,
+    exactForm: NUMERIC_EXACT_OPTIONS,
+  };
 
   const x = formatExactAnswer(input.position.x, format, "", coord);
   const y = formatExactAnswer(input.position.y, format, "", coord);

@@ -13,7 +13,7 @@
  */
 import type { ProblemIR, Quantity } from "./types.js";
 import type { TargetAnswer } from "./solve.js";
-import { toExactForm, type ExactKind } from "./exactForm.js";
+import { NUMERIC_EXACT_OPTIONS, toExactForm, type ExactKind, type ExactFormOptions } from "./exactForm.js";
 
 export interface AnswerFormat {
   /** 有效数字位数 */
@@ -48,6 +48,8 @@ export interface ExactFormatOptions {
    * 若不吸附就会在事件表里冒出 "1.2×10^-6" 这种非物理的坐标。
    */
   zeroTolerance?: number;
+  /** 精确形式识别的容差与整齐度；数值积分产物应传 NUMERIC_EXACT_OPTIONS */
+  exactForm?: ExactFormOptions;
 }
 
 const MIN_DIGITS = 2;
@@ -218,7 +220,7 @@ export function formatExactAnswer(
 
   const approximate = roundFor(snapped, format).text;
   const suffix = unit ? ` ${unit}` : "";
-  const exact = toExactForm(snapped);
+  const exact = toExactForm(snapped, options.exactForm);
 
   if (exact) {
     return {
@@ -248,12 +250,17 @@ export interface FormattedAnswer extends TargetAnswer {
   formatted: FormattedValue;
 }
 
+/**
+ * 问项答案。数值来自引擎（数值积分 + 事件定位），
+ * 因此精确形式识别使用 NUMERIC_EXACT_OPTIONS，容差与引擎精度对齐。
+ */
 export function formatAnswers(
   answers: readonly TargetAnswer[],
   format: AnswerFormat,
+  options: ExactFormatOptions = { exactForm: NUMERIC_EXACT_OPTIONS },
 ): FormattedAnswer[] {
   return answers.map((answer) => ({
     ...answer,
-    formatted: formatExactAnswer(answer.value, format, answer.unit),
+    formatted: formatExactAnswer(answer.value, format, answer.unit, options),
   }));
 }

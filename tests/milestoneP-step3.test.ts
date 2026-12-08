@@ -846,26 +846,35 @@ function phys001EventRows() {
   });
 }
 
-test("P3-36 事件表按精确形式规则显示：除得尽用小数，除不尽用 ≈", () => {
+test("P3-36 事件表按精确形式规则显示：能精确表达的给精确形式", () => {
   const rows = phys001EventRows();
   assert.equal(rows.length, 4);
 
   const byLabel = new Map(rows.map((row) => [row.label, row]));
 
-  // 脱离圆弧后只受重力，|a| = g = 9.8 是有限小数，必须给 "=" 而非 "≈"
+  // 斜面长 4 m、倾角 30°、g=9.8 → t = √(2L/g sin30°) = √(80/49) = 4√5/7
+  const enter = byLabel.get("入弧")!;
+  assert.equal(enter.time.relation, "=");
+  assert.equal(enter.time.value, "4√5/7");
+  assert.equal(enter.time.exactKind, "radical");
+
+  // v² = 2gL sin30° = 39.2 = 196/5 → v = 14√5/5
+  assert.equal(enter.speed.relation, "=");
+  assert.equal(enter.speed.value, "14√5/5");
+
+  // 脱离圆弧后只受重力，|a| = g = 9.8 是有限小数
   const detach = byLabel.get("脱离");
   assert.ok(detach, "应存在「脱离」事件");
   assert.equal(detach!.acceleration?.relation, "=");
   assert.equal(detach!.acceleration?.value, "9.8");
 
-  // 弧上向心加速度是 √ 量级，除不尽，只能给 ≈ 小数
-  const enter = byLabel.get("入弧");
-  assert.equal(enter!.acceleration?.relation, "≈");
+  // 脱离点坐标 = 1 + (2/3)√(2+4√3)，是嵌套根式，写不成最简根式 → 只能 ≈
+  assert.equal(detach!.position.relation, "≈");
 
-  // 事件时刻由数值积分得到，一律是近似值
-  for (const row of rows) {
-    assert.equal(row.time.relation, "≈", `${row.label} 的时刻应为近似值`);
-  }
+  // 确实无法精确表达的量必须老实给 ≈，不能编造分式
+  const exit = byLabel.get("滑回终点")!;
+  assert.equal(exit.time.relation, "≈");
+  assert.equal(exit.speed.relation, "≈");
 
   console.log(
     `  [P3-36] ${rows
@@ -916,19 +925,20 @@ test("P3-38 事件表 HTML 不出现非物理残差与长串小数", () => {
 
 test("P3-39 事件表比最终答案多保留一位有效数字", () => {
   const base = { source: "inferred" as const, note: "" };
-  const value = 1.2777533520847302; // 入弧时刻
+  // 脱离时刻没有整齐的精确形式，正好用来比较两种口径的小数位数
+  const value = 2.1674248525240825;
 
   const answerStyle = formatEventRow(
-    { type: "ENTER", label: "入弧", time: value, position: { x: 0, y: 0 }, speed: 1, acceleration: 1 },
+    { type: "DETACH", label: "脱离", time: value, position: { x: 0, y: 0 }, speed: 1, acceleration: 1 },
     { ...base, significantDigits: 2 },
   );
   const eventStyle = formatEventRow(
-    { type: "ENTER", label: "入弧", time: value, position: { x: 0, y: 0 }, speed: 1, acceleration: 1 },
+    { type: "DETACH", label: "脱离", time: value, position: { x: 0, y: 0 }, speed: 1, acceleration: 1 },
     { ...base, significantDigits: 3 },
   );
 
-  assert.equal(answerStyle.time.value, "1.3");
-  assert.equal(eventStyle.time.value, "1.28");
+  assert.equal(answerStyle.time.value, "2.2");
+  assert.equal(eventStyle.time.value, "2.17");
 
   console.log(
     `  [P3-39] 答案口径 ${answerStyle.time.text}；事件表口径 ${eventStyle.time.text}`,

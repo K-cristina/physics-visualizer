@@ -183,8 +183,9 @@ export function mountProblemPage(): ProblemPageHandle {
 
     eventsBox.innerHTML = renderEventTableHtml(
       rows,
-      `事件表：${format.note}（中间过程，比最终答案多保留一位）；` +
-        `数值按同一套精确形式规则显示，除不尽才用 <b>≈</b> 小数。`,
+      `事件表：${format.note}（中间过程，比最终答案多保留一位）。` +
+        `能写成最简分式/根式的给 <b>=</b>（如 4√5/7）；` +
+        `数值积分得不到整齐解析式的量用 <b>≈</b>。`,
     );
   }
 
