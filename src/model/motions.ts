@@ -10,6 +10,7 @@ import {
 import {
   contactAccelerations,
   contactBodyIds,
+  unitAxis,
 } from "./contact.js";
 import { bodyInContext, ropeEndpoints, type RopeEndpoints } from "./constraints.js";
 import type {
@@ -758,61 +759,77 @@ function contactConstraintDef(scene: ModelSceneConfig): ModelConstraintDef {
   return def;
 }
 
-/** 双体水平接触运动：记录相对位移 q.s 与相对速度 q.v。 */
+/** 双体接触运动：沿配置轴向记录相对位移 q.s 与相对速度 q.v。 */
 export const contactPairMotionModel: ModelMotionModel = {
   id: "motion.contact_pair",
   coords: ["s", "v"],
   initialize(state: ModelPhysicsState, scene: ModelSceneConfig): Record<string, number> {
     const ctx = ropeContext(state, scene);
-    const { bodyId, otherBodyId } = contactBodyIds(ctx, contactConstraintDef(scene));
+    const def = contactConstraintDef(scene);
+    const { bodyId, otherBodyId } = contactBodyIds(ctx, def);
+    const axis = unitAxis(def.direction);
     const a = bodyInContext(ctx, bodyId);
     const b = bodyInContext(ctx, otherBodyId);
-    return { s: 0, v: a.velocity.x - b.velocity.x };
+    return { s: 0, v: dot(a.velocity, axis) - dot(b.velocity, axis) };
   },
   derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
-    const { bodyId, otherBodyId } = contactBodyIds(ctx, contactConstraintDef(ctx.scene));
+    const def = contactConstraintDef(ctx.scene);
+    const ids = contactBodyIds(ctx, def);
+    const axis = unitAxis(def.direction);
     const dynamics = contactAccelerations(
       ctx,
-      bodyInContext(ctx, bodyId),
-      bodyInContext(ctx, otherBodyId),
+      bodyInContext(ctx, ids.bodyId),
+      bodyInContext(ctx, ids.otherBodyId),
+      axis,
     );
     return { s: q.v ?? 0, v: dynamics.aA - dynamics.aB };
   },
   integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
-    const ids = contactBodyIds(ctx, contactConstraintDef(ctx.scene));
+    const def = contactConstraintDef(ctx.scene);
+    const ids = contactBodyIds(ctx, def);
+    const axis = unitAxis(def.direction);
+    const baseA = ctx.scene.bodies.find((body) => body.id === ids.bodyId)?.position ?? ctx.state.body.position;
+    const baseB =
+      ctx.scene.bodies.find((body) => body.id === ids.otherBodyId)?.position ?? baseA;
     const bodyA = bodyInContext(ctx, ids.bodyId);
     const bodyB = bodyInContext(ctx, ids.otherBodyId);
-    const dynamics = contactAccelerations(ctx, bodyA, bodyB);
-    const [xA, vA] = rk4Step(
-      [bodyA.position.x, bodyA.velocity.x],
+    const dynamics = contactAccelerations(ctx, bodyA, bodyB, axis);
+    const scalarA = (body: ModelBody, base: ModelVec2) => ({
+      u: dot({ x: body.position.x - base.x, y: body.position.y - base.y }, axis),
+      v: dot(body.velocity, axis),
+    });
+    const startA = scalarA(bodyA, baseA);
+    const startB = scalarA(bodyB, baseB);
+    const [uA, vA] = rk4Step(
+      [startA.u, startA.v],
       h,
       (value) => [value[1], dynamics.aA],
     );
-    const [xB, vB] = rk4Step(
-      [bodyB.position.x, bodyB.velocity.x],
+    const [uB, vB] = rk4Step(
+      [startB.u, startB.v],
       h,
       (value) => [value[1], dynamics.aB],
     );
-    const baseA = ctx.scene.bodies.find((body) => body.id === ids.bodyId)?.position ?? bodyA.position;
-    const baseB =
-      ctx.scene.bodies.find((body) => body.id === ids.otherBodyId)?.position ?? bodyB.position;
-    const nextQ = {
-      ...q,
-      s: xA - xB - (baseA.x - baseB.x),
-      v: vA - vB,
+    const alongVelocity = (body: ModelBody, value: number): ModelVec2 => {
+      const normal = {
+        x: body.velocity.x - axis.x * dot(body.velocity, axis),
+        y: body.velocity.y - axis.y * dot(body.velocity, axis),
+      };
+      return add(scale(axis, value), normal);
     };
+    const nextQ = { ...q, s: uA - uB, v: vA - vB };
     const bodies: Record<string, ModelBody> = {
       [ids.bodyId]: {
         ...bodyA,
-        position: { ...bodyA.position, x: xA },
-        velocity: { ...bodyA.velocity, x: vA },
-        acceleration: { ...bodyA.acceleration, x: dynamics.aA },
+        position: add(baseA, scale(axis, uA)),
+        velocity: alongVelocity(bodyA, vA),
+        acceleration: scale(axis, dynamics.aA),
       },
       [ids.otherBodyId]: {
         ...bodyB,
-        position: { ...bodyB.position, x: xB },
-        velocity: { ...bodyB.velocity, x: vB },
-        acceleration: { ...bodyB.acceleration, x: dynamics.aB },
+        position: add(baseB, scale(axis, uB)),
+        velocity: alongVelocity(bodyB, vB),
+        acceleration: scale(axis, dynamics.aB),
       },
     };
     const primaryId = ctx.scene.initial.body.id;
@@ -838,8 +855,145 @@ export const contactPairMotionModel: ModelMotionModel = {
         primary.acceleration,
         {
           gravity: { x: 0, y: -primary.mass * ctx.scene.environment.gravity },
-          friction: { x: dynamics.frictionA, y: 0 },
+          friction: scale(axis, dynamics.frictionA),
         },
+        scalars,
+        bodies,
+      ),
+    };
+  },
+  toWorld(q: Record<string, number>, ctx: ModelContext): ModelPhysicsState {
+    return this.integrate(q, ctx, 0).state;
+  },
+};
+
+type WedgeGeometry = Extract<ModelGeometryDef, { kind: "wedge" }>;
+
+function wedgeGeometry(scene: ModelSceneConfig, stageId = "relative_slide"): WedgeGeometry {
+  const geometryId = geometryIdForStage(scene, stageId, "geometry.wedge");
+  const geometry = scene.geometry.find(
+    (item): item is WedgeGeometry => item.id === geometryId && item.kind === "wedge",
+  );
+  if (!geometry) throw new Error(`场景缺少劈几何 ${geometryId}`);
+  return geometry;
+}
+
+/** 光滑斜面上自由活动劈：滑块相对劈的加速度与劈的水平加速度。 */
+export function wedgeAccelerations(
+  mass: number,
+  wedgeMass: number,
+  angle: number,
+  gravity: number,
+): { relative: number; wedge: number } {
+  const sin = Math.sin(angle);
+  const cos = Math.cos(angle);
+  const denominator = wedgeMass + mass * sin * sin;
+  return {
+    relative: (gravity * sin * (wedgeMass + mass)) / denominator,
+    wedge: -(mass * gravity * sin * cos) / denominator,
+  };
+}
+
+/** 活动劈上的滑块：q.s 为相对斜面位移，q.X 为劈的水平位移。 */
+export const wedgeMotionModel: ModelMotionModel = {
+  id: "motion.wedge_pair",
+  coords: ["s", "v", "X", "V"],
+  initialize(state: ModelPhysicsState, scene: ModelSceneConfig): Record<string, number> {
+    const geometry = wedgeGeometry(scene, state.stageId);
+    const wedge = scene.bodies.find((body) => body.id === geometry.bodyId);
+    if (!wedge) throw new Error("劈几何引用了不存在的物体");
+    const relativeVelocity = dot(
+      {
+        x: state.body.velocity.x - wedge.velocity.x,
+        y: state.body.velocity.y - wedge.velocity.y,
+      },
+      geometry.tangent,
+    );
+    return { s: 0, v: relativeVelocity, X: 0, V: wedge.velocity.x };
+  },
+  derivative(q: Record<string, number>, ctx: ModelContext): Record<string, number> {
+    const geometry = wedgeGeometry(ctx.scene, ctx.state.stageId);
+    const wedge = ctx.scene.bodies.find((body) => body.id === geometry.bodyId);
+    const mass = ctx.state.body.mass;
+    const wedgeMass = wedge?.mass ?? 1;
+    const accelerations = wedgeAccelerations(
+      mass,
+      wedgeMass,
+      geometry.angle,
+      ctx.scene.environment.gravity,
+    );
+    return {
+      s: q.v ?? 0,
+      v: accelerations.relative,
+      X: q.V ?? 0,
+      V: accelerations.wedge,
+    };
+  },
+  integrate(q: Record<string, number>, ctx: ModelContext, h: number) {
+    const geometry = wedgeGeometry(ctx.scene, ctx.state.stageId);
+    const wedgeInitial = ctx.scene.bodies.find((body) => body.id === geometry.bodyId);
+    if (!wedgeInitial) throw new Error("劈几何引用了不存在的物体");
+    const blockInitial = ctx.scene.bodies.find((body) => body.id === ctx.scene.initial.body.id);
+    if (!blockInitial) throw new Error("场景缺少滑块物体");
+    const accelerations = wedgeAccelerations(
+      blockInitial.mass,
+      wedgeInitial.mass,
+      geometry.angle,
+      ctx.scene.environment.gravity,
+    );
+    const [s, v] = rk4Step(
+      [q.s ?? 0, q.v ?? 0],
+      h,
+      (value) => [value[1], accelerations.relative],
+    );
+    const [X, V] = rk4Step(
+      [q.X ?? 0, q.V ?? 0],
+      h,
+      (value) => [value[1], accelerations.wedge],
+    );
+    const wedgePosition = { x: wedgeInitial.position.x + X, y: wedgeInitial.position.y };
+    const blockPosition = {
+      x: geometry.origin.x + X + geometry.tangent.x * s,
+      y: geometry.origin.y + geometry.tangent.y * s,
+    };
+    const bodies: Record<string, ModelBody> = {
+      [geometry.bodyId]: {
+        ...wedgeInitial,
+        position: wedgePosition,
+        velocity: { x: V, y: 0 },
+        acceleration: { x: accelerations.wedge, y: 0 },
+      },
+      [blockInitial.id]: {
+        ...blockInitial,
+        position: blockPosition,
+        velocity: {
+          x: V + geometry.tangent.x * v,
+          y: geometry.tangent.y * v,
+        },
+        acceleration: {
+          x: accelerations.wedge + geometry.tangent.x * accelerations.relative,
+          y: geometry.tangent.y * accelerations.relative,
+        },
+      },
+    };
+    const primary = bodies[ctx.scene.initial.body.id] ?? bodies[blockInitial.id];
+    const nextQ = { ...q, s, v, X, V };
+    const scalars = {
+      ...ctx.state.scalars,
+      relativeAcceleration: accelerations.relative,
+      wedgeAcceleration: accelerations.wedge,
+    };
+
+    return {
+      q: nextQ,
+      state: modelState(
+        ctx,
+        ctx.state.stageId,
+        nextQ,
+        primary.position,
+        primary.velocity,
+        primary.acceleration,
+        { gravity: { x: 0, y: -primary.mass * ctx.scene.environment.gravity } },
         scalars,
         bodies,
       ),
@@ -886,6 +1040,7 @@ export function createMotionRegistry(scene: ModelSceneConfig): ModelMotionRegist
     [freeAxisMotionModel.id, freeAxisMotionModel],
     [ropeMotionModel.id, ropeMotionModel],
     [contactPairMotionModel.id, contactPairMotionModel],
+    [wedgeMotionModel.id, wedgeMotionModel],
     [circularMotionModel.id, circularMotionModel],
     [projectileMotionModel.id, projectileMotionModel],
     [settledMotionModel.id, settledMotionModel],

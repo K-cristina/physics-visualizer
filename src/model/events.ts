@@ -1,4 +1,5 @@
 import type {
+  ModelBody,
   ModelContext,
   ModelEventDef,
   ModelPhysicsState,
@@ -6,7 +7,7 @@ import type {
   ModelVec2,
 } from "./types.js";
 import { circleResidual, lineResidual } from "./constraints.js";
-import { contactBodyIds } from "./contact.js";
+import { contactBodyIds, unitAxis } from "./contact.js";
 import { circleNormalScalarFor, springDeformation } from "./forces.js";
 import { springEquilibriumDeformation } from "./motions.js";
 import { locateEventTime } from "./eventSystem.js";
@@ -92,6 +93,10 @@ function dot(a: ModelVec2, b: ModelVec2): number {
 
 function scale(v: ModelVec2, factor: number): ModelVec2 {
   return { x: v.x * factor, y: v.y * factor };
+}
+
+function add(a: ModelVec2, b: ModelVec2): ModelVec2 {
+  return { x: a.x + b.x, y: a.y + b.y };
 }
 
 function lineGeometry(ctx: ModelContext, id: string) {
@@ -628,9 +633,12 @@ function contactBodies(
   ctx: ModelContext,
   state: ModelPhysicsState = ctx.state,
 ) {
-  const ids = contactBodyIds(ctx, contactDef(ctx));
+  const def = contactDef(ctx);
+  const ids = contactBodyIds(ctx, def);
+  const axis = unitAxis(def.direction);
   return {
     ids,
+    axis,
     a:
       state.bodies?.[ids.bodyId] ??
       ctx.scene.bodies.find((body) => body.id === ids.bodyId) ??
@@ -642,9 +650,17 @@ function contactBodies(
   };
 }
 
+function collisionGap(pair: ReturnType<typeof contactBodies>): number {
+  const { a, b, axis } = pair;
+  return dot(
+    { x: b.position.x - a.position.x, y: b.position.y - a.position.y },
+    axis,
+  );
+}
+
 function relativeVelocity(ctx: ModelContext, state: ModelPhysicsState): number {
-  const { a, b } = contactBodies(ctx, state);
-  return a.velocity.x - b.velocity.x;
+  const { a, b, axis } = contactBodies(ctx, state);
+  return dot(a.velocity, axis) - dot(b.velocity, axis);
 }
 
 /** 相对滑动结束：按动量守恒把两物体速度归并为共同速度。 */
@@ -699,53 +715,73 @@ export const collisionEvent: ModelEventModel = {
   condition: (ctx) => {
     const previous = ctx.previous;
     if (!previous) return false;
-    const { a: pa, b: pb } = contactBodies(ctx, previous.state);
-    const { a, b } = contactBodies(ctx, ctx.state);
-    const gapBefore = pb.position.x - pa.position.x;
-    const gapNow = b.position.x - a.position.x;
+    const before = contactBodies(ctx, previous.state);
+    const now = contactBodies(ctx, ctx.state);
     return (
-      gapBefore > DOMAIN_EPS &&
-      gapNow <= DOMAIN_EPS &&
-      pa.velocity.x - pb.velocity.x > 0
+      collisionGap(before) > DOMAIN_EPS &&
+      collisionGap(now) <= DOMAIN_EPS &&
+      relativeVelocity(ctx, previous.state) > 0
     );
   },
   locate: (probe, h) => locateEventTime(probe, h),
-  locateCondition: (ctx, previous) => {
-    const { a: pa, b: pb } = contactBodies(ctx, previous.state);
-    const { a, b } = contactBodies(ctx, ctx.state);
-    return (
-      pb.position.x - pa.position.x > DOMAIN_EPS &&
-      b.position.x - a.position.x <= DOMAIN_EPS &&
-      pa.velocity.x - pb.velocity.x > 0
-    );
-  },
+  locateCondition: (ctx, previous) =>
+    collisionGap(contactBodies(ctx, previous.state)) > DOMAIN_EPS &&
+    collisionGap(contactBodies(ctx, ctx.state)) <= DOMAIN_EPS &&
+    relativeVelocity(ctx, previous.state) > 0,
   action: (ctx) => {
-    const { ids, a, b } = contactBodies(ctx);
+    const { ids, a, b, axis } = contactBodies(ctx);
     const restitution = eventDef(ctx, "event.collision")?.restitution ?? 0;
     const total = a.mass + b.mass;
+    const uA = dot(a.velocity, axis);
+    const uB = dot(b.velocity, axis);
     const velocityA =
-      ((a.mass - restitution * b.mass) * a.velocity.x +
-        (1 + restitution) * b.mass * b.velocity.x) /
+      ((a.mass - restitution * b.mass) * uA + (1 + restitution) * b.mass * uB) /
       total;
     const velocityB =
-      ((b.mass - restitution * a.mass) * b.velocity.x +
-        (1 + restitution) * a.mass * a.velocity.x) /
+      ((b.mass - restitution * a.mass) * uB + (1 + restitution) * a.mass * uA) /
       total;
+    const patchVelocity = (body: ModelBody, value: number): ModelVec2 => {
+      const perpendicular = {
+        x: body.velocity.x - axis.x * dot(body.velocity, axis),
+        y: body.velocity.y - axis.y * dot(body.velocity, axis),
+      };
+      return add(scale(axis, value), perpendicular);
+    };
     return {
       bodyPatches: {
         [ids.bodyId]: {
-          velocity: { x: velocityA, y: 0 },
+          velocity: patchVelocity(a, velocityA),
           acceleration: { x: 0, y: 0 },
         },
         [ids.otherBodyId]: {
-          velocity: { x: velocityB, y: 0 },
+          velocity: patchVelocity(b, velocityB),
           acceleration: { x: 0, y: 0 },
         },
       },
       stageId: eventDef(ctx, "event.collision")?.nextStageId ?? ctx.state.stageId,
-      scalars: { restitution },
+      scalars: {
+        restitution,
+        vABefore: a.velocity.y,
+        vBBefore: b.velocity.y,
+        speedABefore: uA,
+        speedBBefore: uB,
+      },
     };
   },
+};
+
+/** 通用释放事件：记录 t=0 起点，不依赖具体运动模型。 */
+export const launchEvent: ModelEventModel = {
+  id: "event.launch",
+  type: "RELEASE",
+  priority: 5,
+  fromStages: ["relative_slide", "approach", "A_fall", "relative_slip"],
+  guard: () => true,
+  condition: (ctx) => ctx.state.q.released === undefined,
+  locate: (probe, h) => locateEventTime(probe, h),
+  estimateTime: (ctx) =>
+    ctx.state.q.released === undefined ? 0 : Number.POSITIVE_INFINITY,
+  action: () => ({ q: { released: 1 } }),
 };
 
 export const MODEL_EVENTS: ModelEventModel[] = [
@@ -774,6 +810,7 @@ const MODEL_EVENT_BY_ID = new Map(
     ropeReleaseEvent,
     relativeRestEvent,
     collisionEvent,
+    launchEvent,
   ].map((event) => [event.id, event]),
 );
 

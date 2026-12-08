@@ -90,6 +90,17 @@ export type ModelGeometryDef =
       radius: number;
       /** 当前仅支持定滑轮；动滑轮留待 P2 */
       axle?: "fixed";
+    }
+  | {
+      kind: "wedge";
+      id: string;
+      /** 随劈一起水平运动的物体 id */
+      bodyId: string;
+      angle: number;
+      /** 斜面上物体的初始位置 */
+      origin: ModelVec2;
+      /** 沿斜面向下的单位方向 */
+      tangent: ModelVec2;
     };
 
 export interface ModelForceDef {

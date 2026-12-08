@@ -8,6 +8,7 @@ import type {
 import {
   contactBodyIds,
   contactConstraintModel,
+  unitAxis,
 } from "./contact.js";
 import {
   circleNormalScalarFor,
@@ -398,13 +399,14 @@ export function createContactConstraintModel(
       const base =
         ctx.scene.bodies.find((item) => item.id === bodyId)?.position ??
         ctx.state.body.position;
-      return { x: base.x + (q.s ?? 0), y: base.y };
+      return add(base, scale(unitAxis(def.direction), q.s ?? 0));
     },
     tangentAt(): ModelVec2 {
-      return { x: 1, y: 0 };
+      return unitAxis(def.direction);
     },
     normalAt(): ModelVec2 {
-      return { x: 0, y: 1 };
+      const axis = unitAxis(def.direction);
+      return { x: -axis.y, y: axis.x };
     },
     reaction(ctx: ModelContext): ModelVec2 {
       return helper.reaction(ctx);
