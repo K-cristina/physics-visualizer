@@ -120,7 +120,7 @@ test("P4-15 不支持的场景报 unsupported_scenario", async () => {
     () =>
       parserReturning({
         ...GOOD_PAYLOAD,
-        scenarioKind: "incline.block_slide",
+        scenarioKind: "incline.not_registered",
       }).parse({ questionId: "P4-15", text: TEXT }),
     (e: unknown) => e instanceof ProblemParseError && e.reason === "unsupported_scenario",
   );

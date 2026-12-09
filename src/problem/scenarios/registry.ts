@@ -123,6 +123,10 @@ export function allQuantityHints(): QuantityHint[] {
 import { projectileRecipe } from "./projectile.js";
 import { springRecipe } from "./spring.js";
 import { connectionRecipe } from "./connection.js";
+import { smoothInclineRecipe, frictionInclineRecipe, appliedInclineRecipe } from "./incline.js";
 registerScenario(projectileRecipe);
 registerScenario(springRecipe);
 registerScenario(connectionRecipe);
+registerScenario(smoothInclineRecipe);
+registerScenario(frictionInclineRecipe);
+registerScenario(appliedInclineRecipe);
