@@ -5,6 +5,7 @@
  * a = m_B·g/(m_A+m_B)，T = m_A·a；答案层分别取 scalars.a 与 q.T。
  */
 import { ProblemBuildError } from "../buildError.js";
+import { defineCapability } from "../capability.js";
 import {
   toModelConstraintKind,
   toModelForceKind,
@@ -21,13 +22,12 @@ import type {
   ModelSceneConfig,
   ModelStageDef,
 } from "../../model/types.js";
+import type { QuantityHint, TargetSpec } from "../capability.js";
 import type { ProblemIR, SIUnit } from "../types.js";
 import type {
-  QuantityHint,
   ScenarioAssemblyInput,
   ScenarioRecipe,
   ScenarioSkeleton,
-  TargetSpec,
 } from "./registry.js";
 
 const SCENARIO_ID = "connection.fixed_pulley_horizontal_hanging";
@@ -324,15 +324,27 @@ function outputsOf(ir: ProblemIR): ModelOutputDef[] {
 
 export const connectionRecipe: ScenarioRecipe = {
   id: SCENARIO_ID,
-  description: "水平桌面与定滑轮连接体",
-  requiredGivens: ["m_A", "m_B", "g"],
-  requiredTargets: TARGETS.map((target) => target.id),
-  requiredAssumptions: [],
-  ruleHints: {
-    scenario: /定滑轮|轻绳跨过|悬挂物块B/,
-    quantities: QUANTITIES,
-  },
-  targetSpecs: TARGETS,
+  capability: defineCapability({
+    id: SCENARIO_ID,
+    description: "水平桌面与定滑轮连接体",
+    requiredGivens: ["m_A", "m_B", "g"],
+    requiredTargets: TARGETS.map((target) => target.id),
+    requiredAssumptions: [],
+    ruleHints: {
+      scenario: /定滑轮|轻绳跨过|悬挂物块B/,
+      quantities: QUANTITIES,
+    },
+    targetSpecs: TARGETS,
+    primitives: {
+      geometries: ["pulley", "ground"],
+      constraints: ["rope"],
+      forces: ["gravity", "tension"],
+      motions: ["motion.rope_link"],
+      events: ["RELEASE"],
+    },
+    outputSources: ["scalar", "state_q"],
+    rendererKinds: ["pulley", "ground"],
+  }),
   assemble,
   build: buildConfig,
   outputs: outputsOf,

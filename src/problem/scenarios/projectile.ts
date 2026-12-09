@@ -5,6 +5,7 @@
  * 行为与此前 catalog/validate/assemble/builder 中的平抛实现保持一致。
  */
 import { ProblemBuildError } from "../buildError.js";
+import { defineCapability } from "../capability.js";
 import {
   inspectBridge,
   toModelConstraintKind,
@@ -24,13 +25,12 @@ import type {
   ModelSceneConfig,
   ModelStageDef,
 } from "../../model/types.js";
+import type { QuantityHint, TargetSpec } from "../capability.js";
 import type { ProblemIR, SIUnit } from "../types.js";
 import type {
-  QuantityHint,
   ScenarioAssemblyInput,
   ScenarioRecipe,
   ScenarioSkeleton,
-  TargetSpec,
 } from "./registry.js";
 
 const SCENARIO_ID = "projectile.horizontal_launch";
@@ -433,15 +433,27 @@ function outputsOf(ir: ProblemIR): ModelOutputDef[] {
 
 export const projectileRecipe: ScenarioRecipe = {
   id: SCENARIO_ID,
-  description: "水平抛体",
-  requiredGivens: ["h", "v0", "g"],
-  requiredTargets: TARGETS.map((target) => target.id),
-  requiredAssumptions: ["no_air_resistance"],
-  ruleHints: {
-    scenario: /水平抛出|平抛/,
-    quantities: QUANTITIES,
-  },
-  targetSpecs: TARGETS,
+  capability: defineCapability({
+    id: SCENARIO_ID,
+    description: "水平抛体",
+    requiredGivens: ["h", "v0", "g"],
+    requiredTargets: TARGETS.map((target) => target.id),
+    requiredAssumptions: ["no_air_resistance"],
+    ruleHints: {
+      scenario: /水平抛出|平抛/,
+      quantities: QUANTITIES,
+    },
+    targetSpecs: TARGETS,
+    primitives: {
+      geometries: ["ground"],
+      constraints: ["ground"],
+      forces: ["gravity"],
+      motions: ["motion.projectile", "motion.none"],
+      events: ["LANDING"],
+    },
+    outputSources: ["event_time", "event_position", "event_speed"],
+    rendererKinds: ["ground"],
+  }),
   assemble,
   build: buildConfig,
   outputs: outputsOf,

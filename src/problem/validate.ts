@@ -20,9 +20,19 @@ import {
   type Vec2,
   type Verification,
 } from "./types.js";
-import { getScenarioRecipe } from "./scenarios/registry.js";
+import { capabilityExtensions, getScenarioRecipe } from "./scenarios/registry.js";
 
-const SI_UNITS = new Set<SIUnit>(["m", "s", "kg", "m/s", "m/s^2", "N", "N/m", "J", "rad"]);
+/**
+ * 运行时词表 = TS 已验证核心 + 各场景 capability 显式声明的扩展。
+ * 必须在校验时动态派生：注册表支持运行期注册，import 时冻结会漏掉后加入的场景。
+ */
+function withExtensions(core: readonly string[], extra: readonly string[]): Set<string> {
+  return new Set([...core, ...extra]);
+}
+
+const CORE_SI_UNITS = [
+  "m", "s", "kg", "m/s", "m/s^2", "N", "N/m", "J", "rad",
+] as const;
 const SOURCE_TYPES = new Set<SourceType>([
   "explicit", "inferred", "default", "derived", "physical_model",
 ]);
@@ -35,29 +45,29 @@ const VERIFICATIONS = new Set<Verification>(["pending_physics", "confirmed", "no
 const CONTACT_SIDES = new Set<ContactSide>([
   "unilateral-inner", "unilateral-outer", "bilateral",
 ]);
-const BODY_TYPES = new Set(["ball", "block", "particle"]);
-const GEOMETRY_KINDS = new Set([
+const CORE_BODY_TYPES = ["ball", "block", "particle"] as const;
+const CORE_GEOMETRY_KINDS = [
   "table_top", "ground", "incline", "circle", "point",
   "horizontal_plane", "vertical_plane", "circular_arc",
   "straight_track", "projectile_region", "spring", "pulley", "wedge",
-]);
+] as const;
 const RELATION_KINDS = new Set([
   "contacts", "attached_to", "connected_by_rope", "connected_by_spring",
   "lies_on", "inside", "above", "below", "adjacent_to", "fixed_to",
   "connected_geometry",
 ]);
-const CONSTRAINT_TYPES = new Set([
+const CORE_CONSTRAINT_TYPES = [
   "contact_constraint", "fixed_constraint", "rope_constraint",
   "spring_constraint", "track_constraint", "surface_constraint",
-]);
-const FORCE_TYPES = new Set([
+] as const;
+const CORE_FORCE_TYPES = [
   "gravity", "normal_force", "friction", "tension",
   "spring_force", "external_force", "air_resistance",
-]);
-const EVENT_TYPES = new Set([
+] as const;
+const CORE_EVENT_TYPES = [
   "release", "enter_track", "reach_position", "turning_point",
   "collision", "detachment", "landing", "rope_slack", "stop",
-]);
+] as const;
 const PARSERS = new Set(["rule", "llm", "manual"]);
 
 type Obj = Record<string, unknown>;
@@ -115,8 +125,9 @@ function expectNumberField(obj: Obj, key: string, path: string, issues: string[]
 
 function expectUnit(obj: Obj, key: string, path: string, issues: string[]): SIUnit | null {
   const value = obj[key];
-  if (typeof value !== "string" || !SI_UNITS.has(value as SIUnit)) {
-    issue(issues, `${path}.${key}`, `必须是受支持的 SI 单位：${[...SI_UNITS].join(", ")}`);
+  const allowed = withExtensions(CORE_SI_UNITS, capabilityExtensions().units);
+  if (typeof value !== "string" || !allowed.has(value)) {
+    issue(issues, `${path}.${key}`, `必须是受支持的 SI 单位：${[...allowed].join(", ")}`);
     return null;
   }
   return value as SIUnit;
@@ -285,7 +296,7 @@ function expectConstraint(value: unknown, path: string, issues: string[]): Const
   const obj = expectObject(value, path, issues);
   if (!obj) return null;
   const id = expectString(obj, "id", path, issues);
-  const type = expectEnum(obj, "type", path, CONSTRAINT_TYPES, issues);
+  const type = expectEnum(obj, "type", path, withExtensions(CORE_CONSTRAINT_TYPES, capabilityExtensions().constraintTypes), issues);
   const objectId = expectString(obj, "objectId", path, issues);
   const geometryId = expectString(obj, "geometryId", path, issues);
   const sourceType = expectEnum(obj, "sourceType", path, SOURCE_TYPES, issues);
@@ -301,7 +312,7 @@ function expectForce(value: unknown, path: string, issues: string[]): ForceIR | 
   const obj = expectObject(value, path, issues);
   if (!obj) return null;
   const id = expectString(obj, "id", path, issues);
-  const type = expectEnum(obj, "type", path, FORCE_TYPES, issues);
+  const type = expectEnum(obj, "type", path, withExtensions(CORE_FORCE_TYPES, capabilityExtensions().forceTypes), issues);
   const targetObject = expectString(obj, "targetObject", path, issues);
   const sourceType = expectEnum(obj, "sourceType", path, SOURCE_TYPES, issues);
   if (obj.magnitude !== undefined && obj.magnitude !== null) {
@@ -345,7 +356,7 @@ function expectCandidateEvent(value: unknown, path: string, issues: string[]): C
   const obj = expectObject(value, path, issues);
   if (!obj) return null;
   const id = expectString(obj, "id", path, issues);
-  const type = expectEnum(obj, "type", path, EVENT_TYPES, issues);
+  const type = expectEnum(obj, "type", path, withExtensions(CORE_EVENT_TYPES, capabilityExtensions().eventTypes), issues);
   const objectId = expectString(obj, "objectId", path, issues);
   const sourceType = expectEnum(obj, "sourceType", path, SOURCE_TYPES, issues);
   if (obj.verification !== "pending_physics") {
@@ -457,7 +468,7 @@ function collectIssues(value: unknown): string[] {
         if (bodyIds.has(id)) issue(issues, `${path}.id`, "重复");
         bodyIds.add(id);
       }
-      expectEnum(obj, "type", path, BODY_TYPES, issues);
+      expectEnum(obj, "type", path, withExtensions(CORE_BODY_TYPES, capabilityExtensions().bodyTypes), issues);
       if (obj.mass !== undefined && obj.mass !== null) expectQuantity(obj.mass, `${path}.mass`, issues);
       if (obj.initial !== undefined) {
         const initial = expectObject(obj.initial, `${path}.initial`, issues);
@@ -482,7 +493,7 @@ function collectIssues(value: unknown): string[] {
         if (geometryIds.has(id)) issue(issues, `${path}.id`, "重复");
         geometryIds.add(id);
       }
-      expectEnum(obj, "kind", path, GEOMETRY_KINDS, issues);
+      expectEnum(obj, "kind", path, withExtensions(CORE_GEOMETRY_KINDS, capabilityExtensions().geometryKinds), issues);
       if (obj.params !== undefined) expectParamMap(obj.params, `${path}.params`, issues);
       expectOptionalString(obj, "orientation", path, issues);
     });
@@ -703,8 +714,8 @@ export function assessProblemIR(ir: ProblemIR): ProblemAssessment {
     ir.assumptions.flatMap((a) => [a.field, String(a.value)]),
   );
 
-  const recipe = getScenarioRecipe(ir.scenario.kind);
-  if (recipe) {
+  const capability = getScenarioRecipe(ir.scenario.kind)?.capability;
+  if (capability) {
     // 已存在的未知量要按 field 去重：补参后会重新评估，
     // 若不去重，targets/assumptions 这类会被重复追加一遍。
     const known = new Set(unknowns.map((u) => u.field));
@@ -714,7 +725,7 @@ export function assessProblemIR(ir: ProblemIR): ProblemAssessment {
       unknowns.push(unknown);
     };
 
-    for (const id of recipe.requiredGivens) {
+    for (const id of capability.requiredGivens) {
       if (!givenIds.has(id)) {
         add({
           field: `givens.${id}`,
@@ -724,12 +735,12 @@ export function assessProblemIR(ir: ProblemIR): ProblemAssessment {
         });
       }
     }
-    for (const id of recipe.requiredTargets) {
+    for (const id of capability.requiredTargets) {
       if (!targetIds.has(id)) {
         add({ field: `targets.${id}`, reason: "missing_target", importance: "required" });
       }
     }
-    for (const id of recipe.requiredAssumptions) {
+    for (const id of capability.requiredAssumptions) {
       if (!assumptionKeys.has(id)) {
         add({
           field: `assumptions.${id}`,

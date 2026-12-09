@@ -134,9 +134,9 @@ export function buildSystemPrompt(): string {
 
   const scenarioLines = ids
     .map((id) => {
-      const recipe = getScenarioRecipe(id);
-      return recipe
-        ? `    - ${id}（${recipe.description}；必抽已知量：${recipe.requiredGivens.join(" / ")}；问项：${recipe.requiredTargets.join(" / ")}）`
+      const capability = getScenarioRecipe(id)?.capability;
+      return capability
+        ? `    - ${id}（${capability.description}；必抽已知量：${capability.requiredGivens.join(" / ")}；问项：${capability.requiredTargets.join(" / ")}）`
         : `    - ${id}`;
     })
     .join("\n");
@@ -145,7 +145,7 @@ export function buildSystemPrompt(): string {
     .join("\n");
   const givens = requirement.givens.join(" / ");
   const assumptions = requirement.assumptions.join(" / ");
-  const exampleHint = primary?.ruleHints.quantities[0];
+  const exampleHint = primary?.capability.ruleHints.quantities[0];
   const exampleTarget = targetSpecs[0]?.id ?? "";
   const exampleAssumption = requirement.assumptions[0] ?? "";
 
@@ -170,7 +170,7 @@ export function buildSystemPrompt(): string {
     "规则：",
     "1. 已支持的场景如下，scenarioKind 必须逐字照抄，不要自造：",
     scenarioLines,
-    `2. 以 ${primary?.description ?? "首个场景"} 为例，必须抽取的已知量：${givens}；假设字段：${assumptions}。`,
+    `2. 以 ${primary?.capability.description ?? "首个场景"} 为例，必须抽取的已知量：${givens}；假设字段：${assumptions}。`,
     "   题面没给的量不要出现在 givens 里，交给下游提问，不要猜默认值。",
     "3. value/unit 用国际单位（m、m/s、m/s^2）。若原文是 cm 等非 SI 单位，",
     "   value 填换算后的 SI 数值，rawValue/rawUnit 保留原文数值与单位。",

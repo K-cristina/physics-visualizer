@@ -130,7 +130,7 @@ export class RuleProblemParser implements ProblemParser {
     }
     const recipe = supportedScenarioIds()
       .map((id) => getScenarioRecipe(id))
-      .find((item) => item?.ruleHints.scenario.test(text));
+      .find((item) => item?.capability.ruleHints.scenario.test(text));
     if (!recipe) {
       throw new ProblemParseError(
         `当前规则解析器未识别到已支持的场景（已支持：${supportedScenarioIds().join("、")}）`,
@@ -138,7 +138,8 @@ export class RuleProblemParser implements ProblemParser {
       );
     }
 
-    const extracted = recipe.ruleHints.quantities.map((hint: QuantityHint) =>
+    const capability = recipe.capability;
+    const extracted = capability.ruleHints.quantities.map((hint: QuantityHint) =>
       matchQuantity(
         text,
         hint.id,
@@ -158,15 +159,15 @@ export class RuleProblemParser implements ProblemParser {
     const assumptions = findAssumptions(text);
     const answerFormat = findAnswerFormat(text);
     const warnings: string[] = [];
-    recipe.ruleHints.quantities.forEach((hint, index) => {
+    capability.ruleHints.quantities.forEach((hint, index) => {
       if (!extracted[index]) warnings.push(`未识别${hint.label} ${hint.id}`);
     });
-    if (targets.length < recipe.requiredTargets.length) {
+    if (targets.length < capability.requiredTargets.length) {
       warnings.push("求解目标识别不完整");
     }
 
     const evidencePattern = new RegExp(
-      `[^，。；\\s]*(?:${recipe.ruleHints.scenario.source})[^，。；\\s]*`,
+      `[^，。；\\s]*(?:${capability.ruleHints.scenario.source})[^，。；\\s]*`,
       "g",
     );
 
@@ -176,7 +177,7 @@ export class RuleProblemParser implements ProblemParser {
       targets,
       assumptions,
       answerFormat: answerFormat ?? undefined,
-      confidence: givens.length === recipe.requiredGivens.length ? 1 : 0.85,
+      confidence: givens.length === capability.requiredGivens.length ? 1 : 0.85,
       evidence: text.match(evidencePattern) ?? [],
       warnings,
       parser: "rule",

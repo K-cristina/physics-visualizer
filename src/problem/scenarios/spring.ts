@@ -5,6 +5,7 @@
  * 模型层用 motion.spring 表达，答案层从末帧 q.x 取值。
  */
 import { ProblemBuildError } from "../buildError.js";
+import { defineCapability } from "../capability.js";
 import {
   toModelConstraintKind,
   toModelForceKind,
@@ -20,13 +21,12 @@ import type {
   ModelSceneConfig,
   ModelStageDef,
 } from "../../model/types.js";
+import type { QuantityHint, TargetSpec } from "../capability.js";
 import type { ProblemIR, SIUnit } from "../types.js";
 import type {
-  QuantityHint,
   ScenarioAssemblyInput,
   ScenarioRecipe,
   ScenarioSkeleton,
-  TargetSpec,
 } from "./registry.js";
 
 const SCENARIO_ID = "spring.vertical_static_equilibrium";
@@ -295,15 +295,27 @@ function outputsOf(ir: ProblemIR): ModelOutputDef[] {
 
 export const springRecipe: ScenarioRecipe = {
   id: SCENARIO_ID,
-  description: "竖直弹簧静平衡",
-  requiredGivens: ["k", "m", "g"],
-  requiredTargets: TARGETS.map((target) => target.id),
-  requiredAssumptions: [],
-  ruleHints: {
-    scenario: /竖直轻弹簧|竖直弹簧|劲度系数/,
-    quantities: QUANTITIES,
-  },
-  targetSpecs: TARGETS,
+  capability: defineCapability({
+    id: SCENARIO_ID,
+    description: "竖直弹簧静平衡",
+    requiredGivens: ["k", "m", "g"],
+    requiredTargets: TARGETS.map((target) => target.id),
+    requiredAssumptions: [],
+    ruleHints: {
+      scenario: /竖直轻弹簧|竖直弹簧|劲度系数/,
+      quantities: QUANTITIES,
+    },
+    targetSpecs: TARGETS,
+    primitives: {
+      geometries: ["spring"],
+      constraints: ["spring"],
+      forces: ["gravity", "spring"],
+      motions: ["motion.spring"],
+      events: [],
+    },
+    outputSources: ["state_q"],
+    rendererKinds: ["spring"],
+  }),
   assemble,
   build: buildConfig,
   outputs: outputsOf,
