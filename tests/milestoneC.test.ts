@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildScene } from "../src/scene/sceneConfig.js";
-import { simulate } from "../src/physics/simulator.js";
+import { simulate } from "../src/legacy/simulator.js";
 import { buildViewTransform } from "../src/render/staticScene.js";
 import {
   frameAt,

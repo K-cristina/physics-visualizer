@@ -5,7 +5,7 @@
  * 物理量全部来自引擎，页面只负责格式化与绘制，不再写死 PHYS-001。
  */
 import { runModelConfigSimulation } from "../model/simulator.js";
-import { legacySceneToModelConfig } from "../model/adapters.js";
+import { legacySceneToModelConfig } from "../legacy/adapters.js";
 import { buildScene } from "../scene/sceneConfig.js";
 import type { ModelSimulationResult } from "../model/types.js";
 import {

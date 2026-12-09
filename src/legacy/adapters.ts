@@ -5,7 +5,7 @@ import type {
   PhysicsState,
   ProjectileVars,
   StageVars,
-} from "../physics/types.js";
+} from "./types.js";
 import type {
   ModelBody,
   ModelConstraintDef,
@@ -17,7 +17,7 @@ import type {
   ModelSceneConfig,
   ModelStageDef,
   ModelVec2,
-} from "./types.js";
+} from "../model/types.js";
 
 const DEFAULT_BODY_ID = "block_001";
 

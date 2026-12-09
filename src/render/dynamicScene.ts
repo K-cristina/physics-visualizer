@@ -1,5 +1,5 @@
 import type { Vector2 } from "../scene/types.js";
-import type { SimulationResult } from "../physics/types.js";
+import type { SimulationResult } from "../legacy/types.js";
 import type { ViewTransform } from "../scene/types.js";
 import type { RenderState } from "./frameInterpolation.js";
 import { DEFAULT_RENDER_CONFIG, type ArrowStyle, type RenderConfig } from "./renderConfig.js";

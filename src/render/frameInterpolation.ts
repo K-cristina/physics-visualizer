@@ -4,7 +4,7 @@ import type {
   SimulationFrame,
   SimulationResult,
   StageName,
-} from "../physics/types.js";
+} from "../legacy/types.js";
 
 export interface RenderState {
   time: number;

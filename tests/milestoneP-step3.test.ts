@@ -255,8 +255,8 @@ test("P3-10 空结果场景不抛错（视图最小跨度保护）", () => {
 /* ---------- P3-11 起：新渲染管线对 PHYS-001 的回归比对 ---------- */
 
 import { buildScene } from "../src/scene/sceneConfig.js";
-import { simulate } from "../src/physics/simulator.js";
-import { legacySceneToModelConfig } from "../src/model/adapters.js";
+import { simulate } from "../src/legacy/simulator.js";
+import { legacySceneToModelConfig } from "../src/legacy/adapters.js";
 
 const phys001Scene = buildScene();
 const phys001Legacy = simulate(phys001Scene, { dt: 0.001 });

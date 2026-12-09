@@ -1,4 +1,4 @@
-import type { SimulationEvent, SimulationResult } from "../physics/types.js";
+import type { SimulationEvent, SimulationResult } from "../legacy/types.js";
 import { frameAt, frameIndexAt, type RenderState } from "./frameInterpolation.js";
 import { DEFAULT_RENDER_CONFIG } from "./renderConfig.js";
 

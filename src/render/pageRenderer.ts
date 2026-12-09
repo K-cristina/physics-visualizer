@@ -1,5 +1,5 @@
 import { buildScene } from "../scene/sceneConfig.js";
-import { simulate } from "../physics/simulator.js";
+import { simulate } from "../legacy/simulator.js";
 import { buildStaticDrawPlan } from "./staticScene.js";
 import { PlaybackController } from "./playback.js";
 import {
@@ -8,7 +8,7 @@ import {
   type LayerOptions,
 } from "./dynamicScene.js";
 import { DEFAULT_RENDER_CONFIG, type RenderConfig } from "./renderConfig.js";
-import type { SimulationEvent } from "../physics/types.js";
+import type { SimulationEvent } from "../legacy/types.js";
 import type { StaticDrawPlan, Vector2 } from "../scene/types.js";
 
 function must<T extends HTMLElement>(selector: string): T {

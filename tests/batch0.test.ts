@@ -3,7 +3,7 @@ import test from "node:test";
 import { buildScene } from "../src/scene/sceneConfig.js";
 import {
   legacySceneToModelConfig,
-} from "../src/model/adapters.js";
+} from "../src/legacy/adapters.js";
 import {
   createConstraintRegistry,
 } from "../src/model/constraints.js";

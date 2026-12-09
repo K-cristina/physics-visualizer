@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { runModelConfigSimulation } from "../src/model/simulator.js";
-import { simulate } from "../src/physics/simulator.js";
+import { simulate } from "../src/legacy/simulator.js";
 import { buildScene } from "../src/scene/sceneConfig.js";
 import { buildSceneConfig, solveTargets } from "../src/problem/index.js";
 import { RuleProblemParser } from "../src/problem/parser/rule.js";

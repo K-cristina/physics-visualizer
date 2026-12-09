@@ -3,13 +3,15 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { buildScene } from "../src/scene/sceneConfig.js";
-import { simulate } from "../src/physics/simulator.js";
+import {
+  runModelSimulation,
+  simulate,
+} from "../src/legacy/simulator.js";
 import {
   legacySceneToModelConfig,
   modelStateToLegacyState,
-} from "../src/model/adapters.js";
+} from "../src/legacy/adapters.js";
 import { createMotionRegistry } from "../src/model/motions.js";
-import { runModelSimulation } from "../src/model/simulator.js";
 
 const baselinePath = new URL(
   "./golden/PHYS-001-baseline.json",

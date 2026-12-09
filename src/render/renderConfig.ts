@@ -1,4 +1,4 @@
-import type { StageName } from "../physics/types.js";
+import type { StageName } from "../legacy/types.js";
 import type { PhysicsScene, Vector2 } from "../scene/types.js";
 
 export interface ArrowStyle {

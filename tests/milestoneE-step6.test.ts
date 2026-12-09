@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildScene } from "../src/scene/sceneConfig.js";
-import { simulate } from "../src/physics/simulator.js";
+import { simulate } from "../src/legacy/simulator.js";
 import {
   legacySceneToModelConfig,
   legacyStateToModelState,
-} from "../src/model/adapters.js";
+} from "../src/legacy/adapters.js";
 import {
   exitTrackEndEvent,
   createEventRegistry,
@@ -16,7 +16,7 @@ import {
 } from "../src/model/events.js";
 import { eventShouldTrigger } from "../src/model/eventSystem.js";
 import { circleResidual } from "../src/model/constraints.js";
-import type { SimulationFrame } from "../src/physics/types.js";
+import type { SimulationFrame } from "../src/legacy/types.js";
 import type { ModelContext, ModelVec2 } from "../src/model/types.js";
 
 function dot(a: ModelVec2, b: ModelVec2): number {

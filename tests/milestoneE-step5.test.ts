@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildScene } from "../src/scene/sceneConfig.js";
-import { initialState } from "../src/physics/simulator.js";
-import type { PhysicsState } from "../src/physics/types.js";
+import { initialState } from "../src/legacy/simulator.js";
+import type { PhysicsState } from "../src/legacy/types.js";
 import {
   legacySceneToModelConfig,
   legacyStateToModelState,
-} from "../src/model/adapters.js";
+} from "../src/legacy/adapters.js";
 import {
   circleConstraintModel,
   circleResidual,

@@ -1,15 +1,3 @@
-import type { PhysicsScene } from "../scene/types.js";
-import type {
-  EventType,
-  SimulationOptions,
-  SimulationResult,
-  StageName,
-} from "../physics/types.js";
-import {
-  legacySceneToModelConfig,
-  legacyStateToModelState,
-  modelStateToLegacyState,
-} from "./adapters.js";
 import {
   buildEvent,
   createEventProbe,
@@ -26,6 +14,7 @@ import type {
   ModelPhysicsState,
   ModelSceneConfig,
   ModelSimulationEvent,
+  ModelSimulationOptions,
   ModelSimulationResult,
   ModelStatePatch,
 } from "./types.js";
@@ -162,49 +151,15 @@ function makeContext(
   };
 }
 
-function initialModelState(scene: ModelSceneConfig): ModelPhysicsState {
-  const body = scene.initial.body;
-  const line = scene.geometry.find((g) => g.kind === "line");
-  if (!line || line.kind !== "line") throw new Error("场景缺少斜面几何");
-
-  const speed =
-    body.velocity.x * line.tangent.x + body.velocity.y * line.tangent.y;
-  const mass = body.mass;
-  const gravity = scene.environment.gravity;
-  const normalMagnitude = mass * gravity * line.tangent.x;
-
-  return {
-    time: 0,
-    body: {
-      ...body,
-      position: { ...body.position },
-      velocity: { ...body.velocity },
-      acceleration: { x: 0, y: 0 },
-    },
-    stageId: scene.initial.stageId,
-    q: { ...scene.initial.q, v: speed },
-    activeConstraints: [...scene.initial.activeConstraints],
-    forces: {
-      gravity: { x: 0, y: -mass * gravity },
-      normal: {
-        x: line.normal.x * normalMagnitude,
-        y: line.normal.y * normalMagnitude,
-      },
-      friction: { x: 0, y: 0 },
-    },
-    scalars: {},
-  };
-}
-
 function prioritize(events: ModelEventModel[]): ModelEventModel {
   return events.reduce((best, event) =>
     event.priority > best.priority ? event : best,
   );
 }
 
-function simulateConfig(
+export function simulateConfig(
   config: ModelSceneConfig,
-  options: SimulationOptions,
+  options: ModelSimulationOptions,
   makeInitial: (
     config: ModelSceneConfig,
     motions: ReturnType<typeof createMotionRegistry>,
@@ -319,22 +274,13 @@ function simulateConfig(
   };
 }
 
-/** legacy 入口：保持 PHYS-001 的初始状态构造方式不变 */
-export function runModelSimulation(
-  scene: PhysicsScene,
-  options: SimulationOptions = {},
-): ModelSimulationResult {
-  const config = legacySceneToModelConfig(scene);
-  return simulateConfig(config, options, (cfg) => initialModelState(cfg));
-}
-
 /**
  * 配置级入口：直接执行任意 ModelSceneConfig（如 Builder 产物）。
  * 初始状态由初始阶段的运动模型初始化，不依赖斜面几何。
  */
 export function runModelConfigSimulation(
   config: ModelSceneConfig,
-  options: SimulationOptions = {},
+  options: ModelSimulationOptions = {},
 ): ModelSimulationResult {
   return simulateConfig(config, options, (cfg, motions) =>
     buildInitialState(cfg, motions, (target) => {
@@ -375,31 +321,4 @@ export function runModelConfigSimulation(
       };
     }),
   );
-}
-
-function toLegacyResult(result: ModelSimulationResult): SimulationResult {
-  return {
-    frames: result.frames.map(modelStateToLegacyState),
-    events: result.events.map((event) => ({
-      id: event.id,
-      type: event.type as EventType,
-      time: event.time,
-      position: { ...event.position },
-      velocity: { ...event.velocity },
-      previousStage: event.previousStage as StageName,
-      nextStage: event.nextStage as StageName,
-    })),
-    meta: {
-      dt: result.meta.dt,
-      duration: result.meta.duration,
-      solver: result.meta.solver,
-    },
-  };
-}
-
-export function simulateModel(
-  scene: PhysicsScene,
-  options: SimulationOptions = {},
-): SimulationResult {
-  return toLegacyResult(runModelSimulation(scene, options));
 }

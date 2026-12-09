@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildScene, deg2rad } from "../src/scene/sceneConfig.js";
 import type { PhysicsScene, Vector2 } from "../src/scene/types.js";
-import { add, length, scale } from "../src/physics/integrator.js";
-import { initialState, simulate } from "../src/physics/simulator.js";
+import { add, length, scale } from "../src/legacy/integrator.js";
+import { initialState, simulate } from "../src/legacy/simulator.js";
 import {
   legacySceneToModelConfig,
   legacyStateToModelState,
-} from "../src/model/adapters.js";
+} from "../src/legacy/adapters.js";
 import { circularNormalForce } from "../src/model/forces.js";
 import {
   inclineAcceleration,
@@ -19,7 +19,7 @@ import type {
   PhysicsState,
   SimulationEvent,
   SimulationResult,
-} from "../src/physics/types.js";
+} from "../src/legacy/types.js";
 
 const scene = buildScene();
 const result = simulate(scene, { dt: 0.001 });

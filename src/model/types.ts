@@ -347,3 +347,9 @@ export interface ModelSimulationResult {
     tolerance: Record<string, number>;
   };
 }
+
+/** 内核仿真选项：模型层自给，不依赖 legacy 的 SimulationOptions。 */
+export interface ModelSimulationOptions {
+  dt?: number;
+  maxDuration?: number;
+}
