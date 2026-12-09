@@ -15,7 +15,11 @@
 import type { AssumptionIR, ProblemIR, Quantity, SIUnit, TargetIR } from "../types.js";
 import { assembleProblemIR, type ProblemExtraction } from "./assemble.js";
 import { requirementOf, SUPPORTED_SCENARIOS, targetSpecsOf } from "./catalog.js";
-import { allQuantityHints, getScenarioRecipe } from "../scenarios/registry.js";
+import {
+  allQuantityHints,
+  getScenarioRecipe,
+  supportedScenarioIds,
+} from "../scenarios/registry.js";
 import { ProblemParseError, type ParseRequest, type ProblemParser } from "./types.js";
 import { cleanUnit, normalizeUnit } from "./units.js";
 
@@ -34,8 +38,10 @@ export type LlmTransport = (request: LlmRequest) => Promise<string>;
 
 export interface LlmParserOptions {
   transport: LlmTransport;
-  /** 覆盖默认系统提示词（调试用） */
+  /** 覆盖默认系统提示词（调试用）；设置后走单阶段，完全按给出的提示词调用一次 */
   systemPrompt?: string;
+  /** 默认两阶段：先分类场景，再按该 recipe 定向抽取；false 保留旧的单阶段行为 */
+  twoStage?: boolean;
 }
 
 /** 与 OpenAI Chat Completions 兼容的最小请求体 */
@@ -124,11 +130,85 @@ export function createFetchTransport(
   };
 }
 
-/** 构造系统提示词：把契约、词表、单位规则一次讲清 */
+/**
+ * 阶段一提示词：只做场景分类，短小且不含任何参数/问项词表。
+ * 场景数量增长时，分类成本保持 O(描述长度)，不会把全部词表塞进上下文。
+ */
+export function buildClassificationPrompt(): string {
+  const scenarioLines = supportedScenarioIds()
+    .map((id) => {
+      const capability = getScenarioRecipe(id)?.capability;
+      return capability
+        ? `    - ${id}（${capability.description}）`
+        : `    - ${id}`;
+    })
+    .join("\n");
+  return [
+    "你是高中物理题场景分类器。只输出一个 JSON 对象，不要 Markdown，不要解释。",
+    '格式：{"scenarioKind":"<场景 id>"}',
+    "可选场景：",
+    scenarioLines,
+    "若题目不属于任何场景，选最接近的一个；场景 id 必须逐字照抄。",
+    "若同时附上题面截图：文字与图片冲突时以文字为准，图片只用于判断几何关系。",
+  ].join("\n");
+}
+
+/**
+ * 阶段二提示词：只加载目标场景的抽取契约与词表。
+ * 替代原先"一次枚举全部场景"的长提示，避免近百场景时分类不稳、提示词过长。
+ */
+export function buildExtractionPrompt(scenarioId: string): string {
+  const capability = getScenarioRecipe(scenarioId)?.capability;
+  const targetSpecs = capability?.targetSpecs ?? [];
+  const givens = capability?.requiredGivens.join(" / ") ?? "";
+  const assumptions = capability?.requiredAssumptions.join(" / ") ?? "";
+  const targets = targetSpecs
+    .map((t) => `    - ${t.id}（${t.label}，单位 ${t.unit}）`)
+    .join("\n");
+  const exampleHint = capability?.ruleHints.quantities[0];
+  const exampleTarget = targetSpecs[0]?.id ?? "";
+  const exampleAssumption = capability?.requiredAssumptions[0] ?? "";
+
+  return [
+    "你是高中物理题目的结构化抽取器。只做抽取，不做解题，不编造题目里没有的数据。",
+    "",
+    "输出必须是单个 JSON 对象，不要 Markdown 代码块，不要任何解释文字。",
+    "JSON 结构：",
+    "{",
+    `  "scenarioKind": "${scenarioId}",`,
+    `  "givens": [{ "id": "${exampleHint?.id ?? ""}", "label": "${exampleHint?.label ?? ""}", "value": 0.8, "unit": "${exampleHint?.fallbackUnit ?? "m"}",`,
+    '               "rawValue": 80, "rawUnit": "cm", "sourceText": "题面原文片段" }],',
+    `  "targets": [{ "id": "${exampleTarget}" }],`,
+    `  "assumptions": [{ "field": "${exampleAssumption}", "value": true,`,
+    '                    "reason": "题面中的依据" }],',
+    '  "answerFormat": { "significantDigits": 2 },',
+    '  "confidence": 0.0,',
+    '  "evidence": ["原文片段"],',
+    '  "warnings": []',
+    "}",
+    "",
+    "规则：",
+    `1. 本场景为 ${capability?.description ?? scenarioId}，必须抽取的已知量：${givens}；假设字段：${assumptions}。`,
+    "   题面没给的量不要出现在 givens 里，交给下游提问，不要猜默认值。",
+    "2. value/unit 用国际单位。若原文是 cm 等非 SI 单位，",
+    "   value 填换算后的 SI 数值，rawValue/rawUnit 保留原文数值与单位。",
+    "3. targets 只能从下面的词表里选，id 必须完全一致，不要自造：",
+    targets,
+    "4. assumptions 的 field 只能用本场景列出的字段名，value 用 true/false。",
+    "5. answerFormat 只在题目明确写了“保留 N 位有效数字”“保留 N 位小数”时才给，",
+    "   否则整个字段省略。",
+    "6. confidence 为 0~1，表示你对本次抽取的把握；evidence 填判定依据的原文片段。",
+    "7. 若同时附上题面截图：文字与图片冲突时以文字为准，图片只用于补充几何关系与图示。",
+  ].join("\n");
+}
+
+/**
+ * 单阶段完整提示词（调试/兼容入口）：枚举全部场景，词表来自首个场景。
+ * 产品默认走两阶段；此函数保留供既有测试与外部集成使用。
+ */
 export function buildSystemPrompt(): string {
   const ids = [...SUPPORTED_SCENARIOS];
   const primaryId = ids[0];
-  const primary = primaryId ? getScenarioRecipe(primaryId) : undefined;
   const requirement = primaryId ? requirementOf(primaryId) : { givens: [], targets: [], assumptions: [] };
   const targetSpecs = primaryId ? targetSpecsOf(primaryId) : [];
 
@@ -145,6 +225,7 @@ export function buildSystemPrompt(): string {
     .join("\n");
   const givens = requirement.givens.join(" / ");
   const assumptions = requirement.assumptions.join(" / ");
+  const primary = primaryId ? getScenarioRecipe(primaryId) : undefined;
   const exampleHint = primary?.capability.ruleHints.quantities[0];
   const exampleTarget = targetSpecs[0]?.id ?? "";
   const exampleAssumption = requirement.assumptions[0] ?? "";
@@ -183,6 +264,25 @@ export function buildSystemPrompt(): string {
     "8. 若题目不属于上述场景，scenarioKind 填你判断的类型，givens 可以留空数组；下游会报不支持。",
     "9. 若同时附上题面截图：文字与图片冲突时以文字为准，图片只用于补充几何关系与图示。",
   ].join("\n");
+}
+
+/** 分类阶段输出：兼容完整 extraction payload（旧 mock / 单阶段模型输出）。 */
+function scenarioKindOf(raw: string): string {
+  const payload = extractJsonObject(raw);
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    throw new ProblemParseError("场景分类结果不是 JSON 对象", "parse_failed");
+  }
+  const kind = (payload as Record<string, unknown>).scenarioKind;
+  if (typeof kind !== "string" || !kind.trim()) {
+    throw new ProblemParseError("场景分类结果缺少 scenarioKind", "parse_failed");
+  }
+  if (!(SUPPORTED_SCENARIOS as readonly string[]).includes(kind)) {
+    throw new ProblemParseError(
+      `当前不支持场景 ${kind}，已支持：${SUPPORTED_SCENARIOS.join("、")}`,
+      "unsupported_scenario",
+    );
+  }
+  return kind;
 }
 
 /** 从模型输出里抠出 JSON 对象：容忍 ```json 围栏与前后解释文字 */
@@ -433,15 +533,28 @@ export class LlmProblemParser implements ProblemParser {
       }
     }
 
-    const system = this.options.systemPrompt ?? buildSystemPrompt();
-    const raw = await this.options.transport({
+    // text 为空字符串时也要兜底（?? 只挡 undefined/null）
+    const requestOf = (system: string): LlmRequest => ({
       system,
-      // text 为空字符串时也要兜底（?? 只挡 undefined/null）
       user: text || "请从图片中抽取题面信息",
       ...(images.length > 0 ? { images } : {}),
     });
-    const payload = extractJsonObject(raw);
-    const extraction = toExtraction(payload, text);
+    const call = (system: string): Promise<string> =>
+      this.options.transport(requestOf(system));
+
+    let extraction: ProblemExtraction;
+    if (this.options.systemPrompt !== undefined) {
+      const raw = await call(this.options.systemPrompt);
+      extraction = toExtraction(extractJsonObject(raw), text);
+    } else if (this.options.twoStage === false) {
+      const raw = await call(buildSystemPrompt());
+      extraction = toExtraction(extractJsonObject(raw), text);
+    } else {
+      // 阶段一：短提示只判场景；阶段二：只加载该 recipe 的词表与契约。
+      const scenarioKind = scenarioKindOf(await call(buildClassificationPrompt()));
+      const raw = await call(buildExtractionPrompt(scenarioKind));
+      extraction = toExtraction(extractJsonObject(raw), text);
+    }
 
     try {
       return assembleProblemIR(request, extraction);
