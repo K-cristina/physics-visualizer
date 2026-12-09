@@ -36,7 +36,10 @@ import {
   drawModelGeometry,
   drawModelScene,
   type ModelLayerOptions,
-} from "./modelScene.js";import { ModelPlaybackController } from "./modelPlayback.js";
+} from "./modelScene.js";
+// 一次 import 完成内置几何 adapter 注册；新增几何不改渲染核心。
+import "./geometryAdapters.js";
+import { ModelPlaybackController } from "./modelPlayback.js";
 import { formatEventRow, renderEventTableHtml } from "./eventTable.js";
 import {
   eventLabel,

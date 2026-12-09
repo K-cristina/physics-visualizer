@@ -12,12 +12,13 @@ import type {
   ModelVec2,
 } from "../model/types.js";
 import type { ModelRenderState } from "./modelFrame.js";
+import {
+  drawGeometry,
+  type GeometryPaint,
+  type ModelViewTransform,
+} from "./geometryAdapter.js";
 
-export interface ModelViewTransform {
-  scale: number;
-  origin: ModelVec2;
-  toScreen(point: ModelVec2): ModelVec2;
-}
+export type { ModelViewTransform } from "./geometryAdapter.js";
 
 export interface ModelLayerOptions {
   trail: boolean;
@@ -222,12 +223,32 @@ function drawArrow(ctx: CanvasRenderingContext2D, arrow: ModelArrowSpec): void {
   ctx.fillText(arrow.label, arrow.to.x + 5, arrow.to.y - 5);
 }
 
-/**
- * 轨道几何绘制：直线、圆弧、地面
- *
- * 通用实现，不假设一定是斜面或圆弧。世界 y 向上、屏幕 y 向下，
- * 所以圆弧角度取负，并把方向翻转为 anticlockwise。
- */
+/** 把画布工具打包给 adapter，modelScene 只负责分派，不认识具体几何。 */
+function createGeometryPaint(
+  ctx: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
+  view: ModelViewTransform,
+  events: readonly ModelSimulationEvent[],
+): GeometryPaint {
+  const occupied = events.map((event) => event.position);
+  return {
+    ctx,
+    canvas,
+    view,
+    line: (a, b, color, width) => line(ctx, a, b, color, width),
+    label(text, point, below = false) {
+      drawLabel(ctx, text, point, canvas, below);
+    },
+    format: formatCoordinate,
+    isOccupied(point) {
+      return occupied.some(
+        (item) => Math.abs(item.x - point.x) < 1e-6 && Math.abs(item.y - point.y) < 1e-6,
+      );
+    },
+  };
+}
+
+/** 几何绘制统一入口：按 kind 查 adapter，未注册的几何跳过。 */
 export function drawModelGeometry(
   ctx: CanvasRenderingContext2D,
   canvas: HTMLCanvasElement,
@@ -236,67 +257,7 @@ export function drawModelGeometry(
   events: readonly ModelSimulationEvent[] = [],
 ): void {
   ctx.font = "12px ui-monospace, monospace";
-
-  // 与事件点重合的几何端点不再重复标注，避免文字叠在一起
-  const occupied = events.map((event) => event.position);
-  const isOccupied = (point: ModelVec2): boolean =>
-    occupied.some(
-      (item) => Math.abs(item.x - point.x) < 1e-6 && Math.abs(item.y - point.y) < 1e-6,
-    );
-
-  for (const geometry of config.geometry) {
-    if (geometry.kind === "line") {
-      const from = view.toScreen(geometry.from);
-      const to = view.toScreen(geometry.to);
-      line(ctx, from, to, "#1f2329", 3);
-
-      ctx.fillStyle = "#4e5969";
-      for (const point of [geometry.from, geometry.to]) {
-        if (isOccupied(point)) continue;
-        drawLabel(
-          ctx,
-          `(${formatCoordinate(point.x)}, ${formatCoordinate(point.y)})`,
-          view.toScreen(point),
-          canvas,
-          false,
-        );
-      }
-    } else if (geometry.kind === "circle") {
-      const center = view.toScreen(geometry.center);
-      const radiusPx = geometry.radius * view.scale;
-
-      ctx.beginPath();
-      if (geometry.endAngle === undefined) {
-        ctx.arc(center.x, center.y, radiusPx, 0, Math.PI * 2);
-      } else {
-        ctx.arc(
-          center.x,
-          center.y,
-          radiusPx,
-          -geometry.startAngle,
-          -geometry.endAngle,
-          true,
-        );
-      }
-      ctx.strokeStyle = "#1f2329";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(center.x, center.y, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#86909c";
-      ctx.fill();
-
-      ctx.fillStyle = "#4e5969";
-      drawLabel(
-        ctx,
-        `(${formatCoordinate(geometry.center.x)}, ${formatCoordinate(geometry.center.y)})`,
-        center,
-        canvas,
-        false,
-      );
-    }
-  }
+  drawGeometry(config, createGeometryPaint(ctx, canvas, view, events));
 }
 
 /** 地面线与坐标轴，原点固定在世界 (0,0) */
