@@ -88,6 +88,11 @@ export interface ScenarioCapability {
   /** 渲染层需要能画出的几何 kind（对应 ModelGeometryDef.kind） */
   readonly rendererKinds: readonly string[];
   readonly extensions: CapabilityExtensions;
+  /**
+   * 一条能被本场景规则解析、且达到 ready_for_simulation 的样例题面。
+   * 契约测试从它自动生成端到端检查；新增场景必须提供，测试代码零改动。
+   */
+  readonly sampleText: string;
 }
 
 type CapabilityInput = {
@@ -102,6 +107,7 @@ type CapabilityInput = {
   outputSources?: readonly ModelOutputDef["source"]["kind"][];
   rendererKinds?: readonly string[];
   extensions?: Partial<CapabilityExtensions>;
+  sampleText: string;
 };
 
 /** recipe 里声明能力用的构造函数：未写的维度补空，避免样板重复 */
@@ -137,6 +143,7 @@ export function defineCapability(input: CapabilityInput): ScenarioCapability {
       outputSourceKinds: [...(input.extensions?.outputSourceKinds ?? [])],
       rendererKinds: [...(input.extensions?.rendererKinds ?? [])],
     },
+    sampleText: input.sampleText,
   };
 }
 

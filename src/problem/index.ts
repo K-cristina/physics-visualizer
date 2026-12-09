@@ -7,5 +7,6 @@ export * from "./solve.js";
 export * from "./answerValue.js";
 export * from "./answerFormatters.js";
 export * from "./answerFormat.js";
+export * from "./contractCases.js";
 export * from "./exactForm.js";
 export * from "./parser/index.js";

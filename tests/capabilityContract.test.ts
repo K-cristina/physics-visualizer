@@ -34,6 +34,7 @@ const BASE = {
   requiredAssumptions: [],
   ruleHints: { scenario: /__never__/, quantities: [] },
   targetSpecs: [],
+  sampleText: "探针样例题面",
 };
 
 test("CAP-1 defineCapability 补齐所有维度且复制数组，防止清单被外部改动", () => {

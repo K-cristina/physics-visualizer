@@ -315,6 +315,8 @@ export const springRecipe: ScenarioRecipe = {
     },
     outputSources: ["state_q"],
     rendererKinds: ["spring"],
+    sampleText:
+      "劲度系数200 N/m的竖直轻弹簧下端挂质量2 kg的物体，物体静止时g取10 m/s²。求弹簧伸长量。",
   }),
   assemble,
   build: buildConfig,

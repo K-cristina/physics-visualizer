@@ -453,6 +453,8 @@ export const projectileRecipe: ScenarioRecipe = {
     },
     outputSources: ["event_time", "event_position", "event_speed"],
     rendererKinds: ["ground"],
+    sampleText:
+      "一小球从桌面边缘水平抛出，桌面离地高度 h=0.8m，小球初速度 v_0=2m/s，不计空气阻力，g=10m/s^2。求：（1）小球在空中运动的时间；（2）落地点到抛出点的水平距离；（3）落地瞬间的速度大小。",
   }),
   assemble,
   build: buildConfig,

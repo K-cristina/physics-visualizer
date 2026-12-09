@@ -344,6 +344,8 @@ export const connectionRecipe: ScenarioRecipe = {
     },
     outputSources: ["scalar", "state_q"],
     rendererKinds: ["pulley", "ground"],
+    sampleText:
+      "质量2 kg的物块A放在光滑水平桌面上，通过轻绳跨过定滑轮与质量1 kg的悬挂物块B相连，g取10 m/s²。求系统加速度和绳中张力。",
   }),
   assemble,
   build: buildConfig,

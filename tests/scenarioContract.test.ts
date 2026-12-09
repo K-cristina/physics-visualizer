@@ -25,27 +25,20 @@ import {
 } from "../src/problem/scenarios/registry.js";
 import type { ProblemIR } from "../src/problem/types.js";
 
-const TEXT =
-  "一小球从桌面边缘水平抛出，桌面离地高度 h=0.8m，小球初速度 v_0=2m/s，不计空气阻力，g=10m/s^2。求：（1）小球在空中运动的时间；（2）落地点到抛出点的水平距离；（3）落地瞬间的速度大小。";
+/**
+ * 全部样例题面从 capability 派生：测试文件不含任何场景 id 或题面字面量。
+ * 新增场景只需在 recipe 声明 sampleText，本文件零改动。
+ */
+function sampleTextOf(id: string): string | undefined {
+  return getScenarioRecipe(id)?.capability.sampleText;
+}
+
+const TEXT = sampleTextOf(supportedScenarioIds()[0])!;
 
 /** 输出取值词汇从能力清单汇总，不再手工维护第二份集合 */
 const SUPPORTED_OUTPUT_KINDS = new Set(
   allCapabilities().flatMap((capability) => [...capability.outputSources]),
 );
-
-const SAMPLE_TEXTS: Record<string, string> = {
-  "projectile.horizontal_launch": TEXT,
-  spring:
-    "劲度系数200 N/m的竖直轻弹簧下端挂质量2 kg的物体，物体静止时g取10 m/s²。求弹簧伸长量。",
-  connection:
-    "质量2 kg的物块A放在光滑水平桌面上，通过轻绳跨过定滑轮与质量1 kg的悬挂物块B相连，g取10 m/s²。求系统加速度和绳中张力。",
-};
-
-function sampleTextOf(id: string): string | undefined {
-  if (SAMPLE_TEXTS[id]) return SAMPLE_TEXTS[id];
-  const prefix = id.split(".")[0];
-  return SAMPLE_TEXTS[prefix];
-}
 
 function sorted(values: readonly string[]): string[] {
   return [...values].sort();
