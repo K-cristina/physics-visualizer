@@ -4,6 +4,8 @@ export * from "./corrections.js";
 export * from "./unknowns.js";
 export * from "./builder.js";
 export * from "./solve.js";
+export * from "./answerValue.js";
+export * from "./answerFormatters.js";
 export * from "./answerFormat.js";
 export * from "./exactForm.js";
 export * from "./parser/index.js";

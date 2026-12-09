@@ -14,6 +14,7 @@
 import type { ProblemIR, Quantity } from "./types.js";
 import type { TargetAnswer } from "./solve.js";
 import { NUMERIC_EXACT_OPTIONS, toExactForm, type ExactKind, type ExactFormOptions } from "./exactForm.js";
+import { formatTypedAnswer } from "./answerFormatters.js";
 
 export interface AnswerFormat {
   /** 有效数字位数 */
@@ -261,6 +262,6 @@ export function formatAnswers(
 ): FormattedAnswer[] {
   return answers.map((answer) => ({
     ...answer,
-    formatted: formatExactAnswer(answer.value, format, answer.unit, options),
+    formatted: formatTypedAnswer(answer, format, options),
   }));
 }

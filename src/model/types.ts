@@ -177,9 +177,25 @@ export type ModelOutputSource =
    * 从状态标量取值。不带 eventType 时取末帧；带 eventType 时取该事件所在帧，
    * 因此事件 action 写入的 scalars（如碰撞前速度、staticOk）也能被问项取到。
    */
-  | { kind: "scalar"; key: string; eventType?: string; order?: "first" | "last" }
+  | {
+      kind: "scalar";
+      key: string;
+      eventType?: string;
+      order?: "first" | "last";
+      /** 把仿真数值标注为布尔或符号答案；不填则按 number 处理 */
+      cast?: "boolean" | "symbolic";
+      /** cast=symbolic 时展示的精确文本，如 "√(2h/g)" */
+      symbolic?: string;
+    }
   /** 从广义坐标 q 取值，例如弹簧伸长量存在 q.x */
-  | { kind: "state_q"; key: string; eventType?: string; order?: "first" | "last" }
+  | {
+      kind: "state_q";
+      key: string;
+      eventType?: string;
+      order?: "first" | "last";
+      cast?: "boolean" | "symbolic";
+      symbolic?: string;
+    }
   /**
    * 从物体状态取值。多体场景用 bodyId 指定；单体场景 bodyId 与主物体 id 相同时
    * 回退到 state.body。component 省略时取矢量模长。

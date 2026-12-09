@@ -15,6 +15,7 @@ import type {
   ModelSimulationResult,
 } from "../model/types.js";
 import type { ProblemIR } from "./types.js";
+import { castAnswerValue, type AnswerValue } from "./answerValue.js";
 
 export interface TargetAnswer {
   id: string;
@@ -23,6 +24,8 @@ export interface TargetAnswer {
   unit: string;
   /** 取值依据，便于页面标注与复核 */
   basis: string;
+  /** 类型化答案值：数值、布尔、符号或矢量；缺省时按 value(number) 处理 */
+  typed?: AnswerValue;
 }
 
 export class ProblemSolveError extends Error {
@@ -74,6 +77,26 @@ function valueOf(map: Record<string, number>, key: string, where: string): numbe
   return value;
 }
 
+
+/** 统一构造答案：cast 只在输出声明里出现，不做隐式猜测。 */
+function makeAnswer(
+  output: ModelOutputDef,
+  value: number,
+  unit: string,
+  basis: string,
+  cast?: "boolean" | "symbolic",
+  symbolic?: string,
+): TargetAnswer {
+  return {
+    id: output.id,
+    label: output.label,
+    value,
+    unit,
+    basis,
+    typed: cast ? castAnswerValue(value, cast, symbolic) : value,
+  };
+}
+
 function answerOf(
   output: ModelOutputDef,
   result: ModelSimulationResult,
@@ -83,13 +106,7 @@ function answerOf(
   switch (source.kind) {
     case "event_time": {
       const event = eventOf(result, source.eventType, source.order);
-      return {
-        id: output.id,
-        label: output.label,
-        value: event.time,
-        unit: output.unit,
-        basis: `${source.eventType}@t=${event.time}`,
-      };
+      return makeAnswer(output, event.time, output.unit, `${source.eventType}@t=${event.time}`);
     }
     case "event_position": {
       const event = eventOf(result, source.eventType);
@@ -99,57 +116,51 @@ function answerOf(
           : source.component === "y"
             ? event.position.y
             : event.position.x - origin.x;
-      return {
-        id: output.id,
-        label: output.label,
+      return makeAnswer(
+        output,
         value,
-        unit: output.unit,
-        basis: `${source.eventType}@(${event.position.x}, ${event.position.y})`,
-      };
+        output.unit,
+        `${source.eventType}@(${event.position.x}, ${event.position.y})`,
+      );
     }
     case "event_speed": {
       const event = eventOf(result, source.eventType);
       const value = Math.hypot(event.velocity.x, event.velocity.y);
-      return {
-        id: output.id,
-        label: output.label,
+      return makeAnswer(
+        output,
         value,
-        unit: output.unit,
-        basis: `${source.eventType}@v=(${event.velocity.x}, ${event.velocity.y})`,
-      };
+        output.unit,
+        `${source.eventType}@v=(${event.velocity.x}, ${event.velocity.y})`,
+      );
     }
     case "event_acceleration_magnitude": {
       const { frame, basis } = frameOf(result, source.eventType);
       const acceleration = frame.body.acceleration;
-      return {
-        id: output.id,
-        label: output.label,
-        value: Math.hypot(acceleration.x, acceleration.y),
-        unit: output.unit,
-        basis: `|a| at ${basis}`,
-      };
+      return makeAnswer(output, Math.hypot(acceleration.x, acceleration.y), output.unit, `|a| at ${basis}`);
     }
     case "state_q": {
       const { frame, basis } = frameOf(result, source.eventType, source.order);
       const value = valueOf(frame.q, source.key, `${basis} q`);
-      return {
-        id: output.id,
-        label: output.label,
+      return makeAnswer(
+        output,
         value,
-        unit: output.unit,
-        basis: `${basis} q.${source.key}=${value}`,
-      };
+        output.unit,
+        `${basis} q.${source.key}=${value}`,
+        source.cast,
+        source.symbolic,
+      );
     }
     case "scalar": {
       const { frame, basis } = frameOf(result, source.eventType, source.order);
       const value = valueOf(frame.scalars, source.key, `${basis} scalars`);
-      return {
-        id: output.id,
-        label: output.label,
+      return makeAnswer(
+        output,
         value,
-        unit: output.unit,
-        basis: `${basis} scalars.${source.key}=${value}`,
-      };
+        output.unit,
+        `${basis} scalars.${source.key}=${value}`,
+        source.cast,
+        source.symbolic,
+      );
     }
     case "body_state": {
       const { frame, basis } = frameOf(result, source.eventType, source.order);
@@ -167,13 +178,12 @@ function answerOf(
           : component === "y"
             ? vector.y
             : Math.hypot(vector.x, vector.y);
-      return {
-        id: output.id,
-        label: output.label,
+      return makeAnswer(
+        output,
         value,
-        unit: output.unit,
-        basis: `${basis} ${source.bodyId}.${source.field}.${component}=${value}`,
-      };
+        output.unit,
+        `${basis} ${source.bodyId}.${source.field}.${component}=${value}`,
+      );
     }
   }
 }
