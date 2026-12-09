@@ -420,6 +420,34 @@ export function createContactConstraintModel(
   };
 }
 
+/** 约束模型工厂：按 ModelConstraintDef.kind 注册，新增约束类型不需要改本文件。 */
+export type ModelConstraintFactory = (
+  def: ModelConstraintDef,
+) => ModelConstraintModel | undefined;
+
+const CONSTRAINT_FACTORIES = new Map<string, ModelConstraintFactory>();
+
+export function registerConstraintFactory(
+  kind: string,
+  factory: ModelConstraintFactory,
+): void {
+  if (CONSTRAINT_FACTORIES.has(kind)) {
+    throw new Error(`约束工厂 ${kind} 已注册，不能重复注册`);
+  }
+  CONSTRAINT_FACTORIES.set(kind, factory);
+}
+
+export function registeredConstraintKinds(): string[] {
+  return [...CONSTRAINT_FACTORIES.keys()];
+}
+
+registerConstraintFactory("line", createLineConstraintModel);
+registerConstraintFactory("circle", createCircleConstraintModel);
+registerConstraintFactory("ground", createGroundConstraintModel);
+registerConstraintFactory("spring", createSpringConstraintModel);
+registerConstraintFactory("rope", createRopeConstraintModel);
+registerConstraintFactory("contact", createContactConstraintModel);
+
 export interface ModelConstraintRegistry {
   get(id: string): ModelConstraintModel | undefined;
   residual(id: string, ctx: ModelContext): number;
@@ -429,24 +457,16 @@ export interface ModelConstraintRegistry {
 
 export function createConstraintRegistry(
   defs: ModelConstraintDef[],
+  extraFactories: Record<string, ModelConstraintFactory> = {},
 ): ModelConstraintRegistry {
+  const factories = new Map<string, ModelConstraintFactory>([
+    ...CONSTRAINT_FACTORIES,
+    ...Object.entries(extraFactories),
+  ]);
   const models = new Map<string, ModelConstraintModel>();
 
   for (const def of defs) {
-    const model =
-      def.kind === "line"
-        ? createLineConstraintModel(def)
-        : def.kind === "circle"
-          ? createCircleConstraintModel(def)
-          : def.kind === "ground"
-            ? createGroundConstraintModel(def)
-            : def.kind === "spring"
-              ? createSpringConstraintModel(def)
-              : def.kind === "rope"
-                ? createRopeConstraintModel(def)
-                : def.kind === "contact"
-                  ? createContactConstraintModel(def)
-                  : undefined;
+    const model = factories.get(def.kind)?.(def);
     if (model) models.set(def.id, model);
   }
 

@@ -7,4 +7,5 @@ export * from "./contact.js";
 export * from "./energy.js";
 export * from "./events.js";
 export * from "./motions.js";
+export * from "./primitiveExtensions.js";
 export * from "./simulator.js";

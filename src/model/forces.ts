@@ -424,23 +424,35 @@ export const circularNormalForceModel: ModelForceModel = {
   },
 };
 
-function modelForDef(def: ModelForceDef): ModelForceModel | undefined {
-  switch (def.kind) {
-    case "gravity":
-      return gravityForceModel;
-    case "normal":
-      return createNormalForceModel(def);
-    case "friction":
-      return createFrictionForceModel(def);
-    case "applied":
-      return createAppliedForceModel(def);
-    case "spring":
-      return createSpringForceModel(def);
-    case "tension":
-      return createTensionForceModel(def);
-    default:
-      return undefined;
+/** 力模型工厂：按 ModelForceDef.kind 注册，新增力类型不需要改本文件。 */
+export type ModelForceFactory = (def: ModelForceDef) => ModelForceModel | undefined;
+
+const FORCE_FACTORIES = new Map<string, ModelForceFactory>();
+
+/** 注册新的力工厂；重复注册同一 kind 会被拒绝，避免覆盖已验证核心。 */
+export function registerForceFactory(kind: string, factory: ModelForceFactory): void {
+  if (FORCE_FACTORIES.has(kind)) {
+    throw new Error(`力工厂 ${kind} 已注册，不能重复注册`);
   }
+  FORCE_FACTORIES.set(kind, factory);
+}
+
+export function registeredForceKinds(): string[] {
+  return [...FORCE_FACTORIES.keys()];
+}
+
+registerForceFactory("gravity", () => gravityForceModel);
+registerForceFactory("normal", createNormalForceModel);
+registerForceFactory("friction", createFrictionForceModel);
+registerForceFactory("applied", createAppliedForceModel);
+registerForceFactory("spring", createSpringForceModel);
+registerForceFactory("tension", createTensionForceModel);
+
+function modelForDef(
+  def: ModelForceDef,
+  factories: ReadonlyMap<string, ModelForceFactory>,
+): ModelForceModel | undefined {
+  return factories.get(def.kind)?.(def);
 }
 
 export interface ModelForceRegistry {
@@ -449,11 +461,22 @@ export interface ModelForceRegistry {
   total(ctx: ModelContext, ids: string[]): ModelVec2;
 }
 
-export function createForceRegistry(defs: ModelForceDef[]): ModelForceRegistry {
+/**
+ * 构造场景级力注册表。额外工厂可显式注入（测试/隔离场景），
+ * 与全局 registerForceFactory 注册的工厂合并，后者仍是默认来源。
+ */
+export function createForceRegistry(
+  defs: ModelForceDef[],
+  extraFactories: Record<string, ModelForceFactory> = {},
+): ModelForceRegistry {
+  const factories = new Map<string, ModelForceFactory>([
+    ...FORCE_FACTORIES,
+    ...Object.entries(extraFactories),
+  ]);
   const models = new Map<string, ModelForceModel>();
 
   for (const def of defs) {
-    const model = modelForDef(def);
+    const model = modelForDef(def, factories);
     if (model) models.set(def.id, model);
   }
 

@@ -798,21 +798,38 @@ export interface ModelEventRegistry {
   forStage(stageId: string): ModelEventModel[];
 }
 
-const MODEL_EVENT_BY_ID = new Map(
-  [
-    ...MODEL_EVENTS,
-    turningPointEvent,
-    reachSurfaceEvent,
-    springContactEvent,
-    springSeparationEvent,
-    springEquilibriumEvent,
-    springTurningPointEvent,
-    ropeReleaseEvent,
-    relativeRestEvent,
-    collisionEvent,
-    launchEvent,
-  ].map((event) => [event.id, event]),
-);
+/**
+ * 事件模型按 id 注册。注意：MODEL_EVENTS（默认 5 个旧事件）保持不变，
+ * 新事件只进这张表，由 config.events 显式引用，避免污染 golden 默认集合。
+ */
+export const MODEL_EVENT_BY_ID = new Map<string, ModelEventModel>();
+
+export function registerEventModel(model: ModelEventModel): void {
+  if (MODEL_EVENT_BY_ID.has(model.id)) {
+    throw new Error(`事件模型 ${model.id} 已注册，不能重复注册`);
+  }
+  MODEL_EVENT_BY_ID.set(model.id, model);
+}
+
+export function registeredEventIds(): string[] {
+  return [...MODEL_EVENT_BY_ID.keys()];
+}
+
+for (const event of [
+  ...MODEL_EVENTS,
+  turningPointEvent,
+  reachSurfaceEvent,
+  springContactEvent,
+  springSeparationEvent,
+  springEquilibriumEvent,
+  springTurningPointEvent,
+  ropeReleaseEvent,
+  relativeRestEvent,
+  collisionEvent,
+  launchEvent,
+]) {
+  registerEventModel(event);
+}
 
 function isEventModel(
   value: ModelEventDef | ModelEventModel,
@@ -820,8 +837,11 @@ function isEventModel(
   return typeof (value as ModelEventModel).guard === "function";
 }
 
-function resolveEventModel(def: ModelEventDef): ModelEventModel | undefined {
-  const base = MODEL_EVENT_BY_ID.get(def.id);
+function resolveEventModel(
+  def: ModelEventDef,
+  lookup: ReadonlyMap<string, ModelEventModel>,
+): ModelEventModel | undefined {
+  const base = lookup.get(def.id);
   if (!base) return undefined;
   return {
     ...base,
@@ -830,11 +850,17 @@ function resolveEventModel(def: ModelEventDef): ModelEventModel | undefined {
   };
 }
 
+/** 构造场景级事件注册表；extraModels 可显式注入扩展事件。 */
 export function createEventRegistry(
   source: ModelEventDef[] | ModelEventModel[] = MODEL_EVENTS,
+  extraModels: readonly ModelEventModel[] = [],
 ): ModelEventRegistry {
+  const lookup = new Map<string, ModelEventModel>([
+    ...MODEL_EVENT_BY_ID,
+    ...extraModels.map((model) => [model.id, model] as const),
+  ]);
   const events = source
-    .map((item) => (isEventModel(item) ? item : resolveEventModel(item)))
+    .map((item) => (isEventModel(item) ? item : resolveEventModel(item, lookup)))
     .filter((event): event is ModelEventModel => event !== undefined);
   const byId = new Map(events.map((event) => [event.id, event]));
   return {

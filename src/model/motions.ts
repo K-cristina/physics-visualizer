@@ -1032,18 +1032,43 @@ export interface ModelMotionRegistry {
   forStage(stageId: string): ModelMotionModel;
 }
 
-export function createMotionRegistry(scene: ModelSceneConfig): ModelMotionRegistry {
+const MOTION_MODELS = new Map<string, ModelMotionModel>();
+
+/** 注册新的运动模型；新增原语只需独立文件 + 启动处 import 本调用。 */
+export function registerMotionModel(model: ModelMotionModel): void {
+  if (MOTION_MODELS.has(model.id)) {
+    throw new Error(`运动模型 ${model.id} 已注册，不能重复注册`);
+  }
+  MOTION_MODELS.set(model.id, model);
+}
+
+export function registeredMotionIds(): string[] {
+  return [...MOTION_MODELS.keys()];
+}
+
+for (const model of [
+  inclineMotionModel,
+  linearMotionModel,
+  springLinearMotionModel,
+  freeAxisMotionModel,
+  ropeMotionModel,
+  contactPairMotionModel,
+  wedgeMotionModel,
+  circularMotionModel,
+  projectileMotionModel,
+  settledMotionModel,
+]) {
+  registerMotionModel(model);
+}
+
+/** 构造场景级运动注册表；extraModels 可显式注入扩展或测试替身。 */
+export function createMotionRegistry(
+  scene: ModelSceneConfig,
+  extraModels: readonly ModelMotionModel[] = [],
+): ModelMotionRegistry {
   const models = new Map<string, ModelMotionModel>([
-    [inclineMotionModel.id, inclineMotionModel],
-    [linearMotionModel.id, linearMotionModel],
-    [springLinearMotionModel.id, springLinearMotionModel],
-    [freeAxisMotionModel.id, freeAxisMotionModel],
-    [ropeMotionModel.id, ropeMotionModel],
-    [contactPairMotionModel.id, contactPairMotionModel],
-    [wedgeMotionModel.id, wedgeMotionModel],
-    [circularMotionModel.id, circularMotionModel],
-    [projectileMotionModel.id, projectileMotionModel],
-    [settledMotionModel.id, settledMotionModel],
+    ...MOTION_MODELS,
+    ...extraModels.map((model) => [model.id, model] as const),
   ]);
 
   return {
