@@ -74,6 +74,12 @@
 3. 不修改 remote 配置来绕过网络问题；网络受阻时报告阻塞与已验证的替代通道，由用户决定。
 4. 提交信息不得声称未验证的结果；证据日志按 `.gitignore` 规则需要强制加入时，必须在提交前告知用户。
 
+## Product OS 入口
+
+`product-os/` 提供任务组织与执行接口：Context 索引与新鲜度清单、统一 Task Schema、五层 Physics Playbooks、三个角色 Adapter 与指标口径。入口见 `product-os/README.md`，校验脚本为 `product-os/schema/validate-task.mjs`（仅 Node 内置模块）。
+
+本文件仍是本仓库唯一的行为约束入口。Product OS 不重复、不改写、不豁免上述任何约束；两者冲突时以本文件为准。
+
 ## 文档关联
 
 十份项目上下文文档的关联关系集中在 `docs/project-context/DECISIONS.md` 的「文档关联关系」一节；本文件是行为约束入口，不重复各文档内容。

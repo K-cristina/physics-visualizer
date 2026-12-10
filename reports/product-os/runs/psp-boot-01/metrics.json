@@ -1,0 +1,60 @@
+{
+  "run_id": "psp-boot-01",
+  "task_id": "PSP-BOOT-01",
+  "recorded_at": "2026-12-10 20:59:45 +0800",
+  "head": "038ec8fbf6a36e9e683330d8997698ba59931620",
+  "branch": "main",
+  "M1_scope_adherence": {
+    "total_changed_files": 25,
+    "compliant_files": 25,
+    "value": 1.0,
+    "counting_note": "记录时点：已跟踪修改 1（AGENTS.md）+ 新增 24（product-os/** 与 reports/product-os/**）；本 metrics.json 与该报告文件在其后写入，未计入分母。",
+    "evidence": ["reports/product-os/runs/psp-boot-01/scope-check.log"]
+  },
+  "M2_acceptance_pass_rate": {
+    "pass": 9,
+    "total": 9,
+    "captured_with_failures": 0,
+    "not_run": 0,
+    "value": 1.0,
+    "evidence": ["reports/product-os/psp-boot-01-change-report.md", "reports/product-os/runs/psp-boot-01/schema-validation.log", "reports/product-os/runs/psp-boot-01/route-example.log", "reports/product-os/runs/psp-boot-01/scope-check.log"]
+  },
+  "M3_evidence_completeness": {
+    "executed_items": 5,
+    "items_with_four_elements": 5,
+    "value": 1.0,
+    "counting_note": "以日志文件为统计单位：五份日志均含时间戳、命令、完整输出与 EXIT= 退出码；批量检查作为附加项不单独计数。",
+    "evidence": ["reports/product-os/runs/psp-boot-01/baseline.log", "reports/product-os/runs/psp-boot-01/schema-validation.log", "reports/product-os/runs/psp-boot-01/route-example.log", "reports/product-os/runs/psp-boot-01/scope-check.log", "reports/product-os/runs/psp-boot-01/verification-extra.log"]
+  },
+  "M4_context_freshness_coverage": {
+    "referenced_sources": 13,
+    "annotated_sources": 13,
+    "stale_sources": 5,
+    "value": 1.0,
+    "counting_note": "context-manifest.json 的 entries 为 13 条，全部带 freshness 与 baseline_commit；其中 5 条为 STALE_AFTER_BASELINE，不计为 CURRENT。",
+    "evidence": ["product-os/context/context-manifest.json", "reports/product-os/runs/psp-boot-01/baseline.log"]
+  },
+  "M5_review_independence": {
+    "reviewer_distinct_from_coding_agent": null,
+    "independent_probes": 0,
+    "discrepancies": null,
+    "review_result": "PENDING",
+    "evidence": [],
+    "note": "本 Bootstrap 任务由 Coding Agent 执行；按模板要求独立 Review 未在本轮完成，不得填 PASS。"
+  },
+  "M6_approval_and_rework": {
+    "reviewed_at": null,
+    "human_approved_at": null,
+    "elapsed": null,
+    "rework_count": 0,
+    "human_approval": "PENDING",
+    "evidence": [],
+    "note": "无人工批准时间戳，不推算耗时。"
+  },
+  "unresolved_risks": [
+    "batch1 docs/project-context/*.md 相对当前 src/** 已过时，已标 STALE_AFTER_BASELINE，未刷新。",
+    "PHYS-001 Canonical SHA 漂移仍未解决，本任务只读引用，未改基线。",
+    "独立 Review 与人工批准未完成；Review Result 与 Human Approval 均为 PENDING。",
+    "INC-02 样例实例为 DRAFT，status/approval 未授权，不构成执行许可。"
+  ]
+}

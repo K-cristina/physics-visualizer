@@ -1,0 +1,22 @@
+=== TIMESTAMP ===
+2026-12-10 20:59:45 +0800
+=== JSON 文件解析检查 ===
+JSON_OK product-os/context/context-manifest.json
+JSON_OK product-os/context/routing-map.json
+JSON_OK product-os/schema/task.schema.json
+JSON_OK product-os/templates/task.template.json
+JSON_OK product-os/examples/inc02-task.json
+JSON_OK reports/product-os/runs/psp-boot-01/invalid-task.negative.json
+=== 五个 Playbook 统一结构检查（每份应为 5） ===
+5 product-os/playbooks/physics/01-problem-parsing.md
+5 product-os/playbooks/physics/02-ir-to-scene.md
+5 product-os/playbooks/physics/03-physics-simulation.md
+5 product-os/playbooks/physics/04-visualization.md
+5 product-os/playbooks/physics/05-e2e-validation.md
+=== AGENTS.md Product OS 入口 ===
+77:## Product OS 入口
+EXIT=0
+=== 五层 Playbook 计数 ===
+5
+=== Adapter 计数 ===
+3

@@ -1,0 +1,123 @@
+{
+  "manifest_version": "1.0",
+  "generated_at": "2026-12-10",
+  "task_id": "PSP-BOOT-01",
+  "baseline": {
+    "audit_baseline_commit": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+    "audit_baseline_branch": "batch1/project-context-audit",
+    "head_at_bootstrap": "038ec8fbf6a36e9e683330d8997698ba59931620",
+    "head_branch": "main",
+    "observed_delta": [
+      "M src/problem/buildError.ts",
+      "M src/problem/scenarios/incline.ts"
+    ],
+    "delta_evidence": "reports/product-os/runs/psp-boot-01/baseline.log"
+  },
+  "entries": [
+    {
+      "source_path": "AGENTS.md",
+      "role": "行为约束入口",
+      "baseline_commit": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "last_verified_version": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "freshness": "CURRENT",
+      "note": "本任务起点已读；八条约束未改写。"
+    },
+    {
+      "source_path": "docs/project-context/DECISIONS.md",
+      "role": "矛盾与 UNKNOWN 登记",
+      "baseline_commit": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "last_verified_version": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "freshness": "STALE_AFTER_BASELINE",
+      "note": "登记 T-1..T-5 与 UNKNOWN 仍有效，但所述代码事实需回看当前 src。"
+    },
+    {
+      "source_path": "docs/project-context/TASK-TEMPLATE.md",
+      "role": "Task Card 字段模板",
+      "baseline_commit": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "last_verified_version": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "freshness": "CURRENT",
+      "note": "仅定义字段结构，不随业务代码变化。"
+    },
+    {
+      "source_path": "docs/project-context/REVIEW-CHECKLIST.md",
+      "role": "Independent Reviewer 检查清单",
+      "baseline_commit": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "last_verified_version": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "freshness": "CURRENT",
+      "note": "仅定义审查动作，不随业务代码变化。"
+    },
+    {
+      "source_path": "docs/project-context/ARCHITECTURE.md",
+      "role": "模块、入口、主链路参考",
+      "baseline_commit": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "last_verified_version": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "freshness": "STALE_AFTER_BASELINE",
+      "note": "生成于 batch1；batch2 改动 src/problem 后未刷新。"
+    },
+    {
+      "source_path": "docs/project-context/DATA-FLOW.md",
+      "role": "题面驱动链路参考",
+      "baseline_commit": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "last_verified_version": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "freshness": "STALE_AFTER_BASELINE",
+      "note": "生成于 batch1；USE 时以当前 src 为准。"
+    },
+    {
+      "source_path": "docs/project-context/CONTRACTS.md",
+      "role": "IR / ModelSceneConfig 契约参考",
+      "baseline_commit": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "last_verified_version": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "freshness": "STALE_AFTER_BASELINE",
+      "note": "INC-02 契约细节见 reports/audit/batch2-04/；本文件不裁决 T-5。"
+    },
+    {
+      "source_path": "docs/project-context/TESTING.md",
+      "role": "测试分类与 Golden 口径参考",
+      "baseline_commit": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "last_verified_version": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "freshness": "STALE_AFTER_BASELINE",
+      "note": "251 测试口径为 batch1 时点；当前测试数以实际命令输出为准。"
+    },
+    {
+      "source_path": "src/problem/scenarios/incline.ts",
+      "role": "当前代码事实：incline recipe 与配置构造",
+      "baseline_commit": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "last_verified_version": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "freshness": "CURRENT",
+      "note": "相对审计基线已修改；字段与行为以本文件为准。"
+    },
+    {
+      "source_path": "src/problem/buildError.ts",
+      "role": "当前代码事实：题面解析错误构造",
+      "baseline_commit": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "last_verified_version": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "freshness": "CURRENT",
+      "note": "相对审计基线已修改。"
+    },
+    {
+      "source_path": "tests/inclineBlockSlideContract.test.ts",
+      "role": "当前测试事实：INC-02 契约测试",
+      "baseline_commit": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "last_verified_version": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "freshness": "CURRENT",
+      "note": "batch2 新增；运行证据见 batch2 实施日志。"
+    },
+    {
+      "source_path": "reports/audit/batch2-04/",
+      "role": "INC-02 设计与契约冻结审计证据",
+      "baseline_commit": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "last_verified_version": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "freshness": "FROZEN_EVIDENCE",
+      "note": "只读；不得改写或重新生成。"
+    },
+    {
+      "source_path": "tests/golden/PHYS-001-baseline.json",
+      "role": "Golden 基线（冻结）",
+      "baseline_commit": "767e372",
+      "last_verified_version": "038ec8fbf6a36e9e683330d8997698ba59931620",
+      "freshness": "FROZEN_EVIDENCE",
+      "note": "Canonical SHA 实测 4df2d202... 与基线 ceeea14e... 存在漂移；不得表述为已一致。"
+    }
+  ],
+  "update_policy": "只通过 templates/decision.template.md 提案更新；Agent 不得静默修改已确认的产品决策。"
+}

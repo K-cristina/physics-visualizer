@@ -1,0 +1,83 @@
+{
+  "version": "1.0",
+  "task_id": "PSP-BOOT-01",
+  "description": "Task type / domain to Physics Playbook routing. Rules are evaluated in order; first match wins. Fallback is R-DEFAULT.",
+  "rules": [
+    {
+      "id": "R-INC02",
+      "when": {
+        "task_type": "implementation",
+        "domain": "physics",
+        "context_refs_any": ["INC-02", "IR-to-Model", "ModelSceneConfig"]
+      },
+      "primary_playbook": "playbooks/physics/02-ir-to-scene.md",
+      "playbooks": [
+        "playbooks/physics/01-problem-parsing.md",
+        "playbooks/physics/02-ir-to-scene.md"
+      ],
+      "rationale": "INC-02 是 ProblemIR → ModelSceneConfig 的配置映射改造，主战场在 IR-to-Scene 层；题面解析层仅作输入边界。"
+    },
+    {
+      "id": "R-INC02-AUDIT",
+      "when": {
+        "task_type": "audit",
+        "domain": "physics",
+        "context_refs_any": ["INC-02", "IR-to-Model", "ModelSceneConfig"]
+      },
+      "primary_playbook": "playbooks/physics/05-e2e-validation.md",
+      "playbooks": [
+        "playbooks/physics/02-ir-to-scene.md",
+        "playbooks/physics/05-e2e-validation.md"
+      ],
+      "rationale": "契约冻结审计以端到端证据与未解决风险清单为交付核心。"
+    },
+    {
+      "id": "R-PHYSICS-REVIEW",
+      "when": {
+        "task_type": "review",
+        "domain": "physics",
+        "context_refs_any": []
+      },
+      "primary_playbook": "playbooks/physics/05-e2e-validation.md",
+      "playbooks": [
+        "playbooks/physics/01-problem-parsing.md",
+        "playbooks/physics/05-e2e-validation.md"
+      ],
+      "rationale": "Review 必须独立复核证据链与验证结果，不能直接复用 Coding Agent 自评。"
+    },
+    {
+      "id": "R-PHYSICS-IMPL",
+      "when": {
+        "task_type": "implementation",
+        "domain": "physics",
+        "context_refs_any": []
+      },
+      "primary_playbook": "playbooks/physics/03-physics-simulation.md",
+      "playbooks": [
+        "playbooks/physics/01-problem-parsing.md",
+        "playbooks/physics/02-ir-to-scene.md",
+        "playbooks/physics/03-physics-simulation.md",
+        "playbooks/physics/04-visualization.md",
+        "playbooks/physics/05-e2e-validation.md"
+      ],
+      "rationale": "未指定具体契约的通用物理实现任务走完整主链路。"
+    },
+    {
+      "id": "R-DOCUMENTATION",
+      "when": {
+        "task_type": "documentation",
+        "domain": "product-os",
+        "context_refs_any": []
+      },
+      "primary_playbook": "playbooks/physics/01-problem-parsing.md",
+      "playbooks": ["playbooks/physics/01-problem-parsing.md"],
+      "rationale": "文档任务只借用第一层的输入边界与停止条件，不执行仿真。"
+    }
+  ],
+  "default": {
+    "id": "R-DEFAULT",
+    "primary_playbook": "playbooks/physics/01-problem-parsing.md",
+    "playbooks": ["playbooks/physics/01-problem-parsing.md"],
+    "rationale": "无匹配规则时退回最保守入口，由人工确认后再扩展范围。"
+  }
+}

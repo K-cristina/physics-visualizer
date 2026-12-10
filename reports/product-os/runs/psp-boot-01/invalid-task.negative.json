@@ -1,0 +1,34 @@
+{
+  "task_id": "bad id with spaces",
+  "title": "负例：缺少 objective 且状态非法",
+  "task_type": "implementation",
+  "domain": "physics",
+  "status": "UNKNOWN_STATUS",
+  "context_refs": [],
+  "playbooks": ["not-a-playbook.md"],
+  "baseline": {
+    "commit": "x",
+    "branch": ""
+  },
+  "scope": {
+    "allow_modify": [],
+    "allow_create": [],
+    "forbidden": []
+  },
+  "acceptance": [],
+  "verification": [],
+  "evidence": [],
+  "risks": [
+    {
+      "description": "类型非法",
+      "type": "PROBABLY",
+      "handling": ""
+    }
+  ],
+  "approval": {
+    "coding_agent": "",
+    "independent_reviewer": "PENDING",
+    "review_result": "MAYBE",
+    "human_approval": "YES"
+  }
+}

@@ -1,0 +1,10 @@
+=== TIMESTAMP ===
+2026-12-10 20:59:34 +0800
+=== CMD: node validate-task.mjs --route product-os/examples/inc02-task.json ===
+VALID: product-os/examples/inc02-task.json
+ROUTE_RULE=R-INC02
+PRIMARY_PLAYBOOK=playbooks/physics/02-ir-to-scene.md
+PLAYBOOKS=playbooks/physics/01-problem-parsing.md,playbooks/physics/02-ir-to-scene.md
+EXIT=0
+=== NOTE ===
+路由输出中的 playbooks/physics/... 路径相对于 product-os/ 根目录。

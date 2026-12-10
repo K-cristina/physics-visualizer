@@ -1,0 +1,82 @@
+{
+  "task_id": "INC02-MAPPING-01",
+  "title": "INC-02 ProblemIR → ModelSceneConfig 配置映射改造",
+  "objective": "按 reports/audit/batch2-04/ 的冻结契约，补齐 incline recipe 的 IR 到 ModelSceneConfig 字段映射，并以契约测试锁定行为；本文件仅为 Schema 样例与路由实例，不构成执行授权。",
+  "task_type": "implementation",
+  "domain": "physics",
+  "status": "DRAFT",
+  "context_refs": [
+    "AGENTS.md",
+    "docs/project-context/DECISIONS.md",
+    "reports/audit/batch2-04/INC-02-ir-to-model-mapping.md",
+    "src/problem/scenarios/incline.ts",
+    "tests/inclineBlockSlideContract.test.ts"
+  ],
+  "playbooks": [
+    "playbooks/physics/01-problem-parsing.md",
+    "playbooks/physics/02-ir-to-scene.md"
+  ],
+  "baseline": {
+    "commit": "038ec8fbf6a36e9e683330d8997698ba59931620",
+    "branch": "main",
+    "audit_baseline": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+    "note": "batch1 上下文文档相对审计基线已过时；INC-02 字段事实以 reports/audit/batch2-04/ 与当前 src 为准。"
+  },
+  "scope": {
+    "allow_modify": ["src/problem/scenarios/incline.ts"],
+    "allow_create": [],
+    "forbidden": [
+      "tests/golden/*",
+      "tests/benchmark/*",
+      "epsilon / 物理公式 / 容差",
+      "历史审计证据 reports/audit/**"
+    ]
+  },
+  "acceptance": [
+    "映射字段与 reports/audit/batch2-04/INC-02-ir-to-model-mapping.md 的冻结契约一致",
+    "tests/inclineBlockSlideContract.test.ts 覆盖改动点且实际执行通过",
+    "不修改 Golden / Benchmark / 容差，CANONICAL SHA 漂移保持原记录"
+  ],
+  "verification": [
+    {
+      "command": "npm run typecheck",
+      "expected": "exit 0",
+      "log_path": "reports/product-os/runs/<run-id>/typecheck.log",
+      "exit_code": null
+    },
+    {
+      "command": "npm test",
+      "expected": "exit 0；记录 tests/pass/fail",
+      "log_path": "reports/product-os/runs/<run-id>/full-test.log",
+      "exit_code": null
+    }
+  ],
+  "evidence": [
+    "reports/audit/batch2-04/INC-02-ir-to-model-mapping.md",
+    "reports/audit/batch2-04/logs/ir-capture.log",
+    "reports/audit/batch2-04/implementation/B2-03-contract-test-report.md"
+  ],
+  "risks": [
+    {
+      "description": "PHYS-001 Canonical SHA 实测 4df2d202... 与基线 ceeea14e... 存在漂移，数值比较仍相等。",
+      "type": "CONFIRMED",
+      "handling": "保留漂移事实；不得表述为 SHA 已一致；重新生成基线需独立审批。"
+    },
+    {
+      "description": "本样例的 scope.allow_modify 仅为示例，尚未获得人工批准。",
+      "type": "CONFIRMED",
+      "handling": "实际执行前必须另建 Task Card 并取得 Human Approval。"
+    },
+    {
+      "description": "后续 INC-02 设计决策可能调整映射字段。",
+      "type": "UNKNOWN",
+      "handling": "以冻结契约为准；变更须走 decision.template.md 提案。"
+    }
+  ],
+  "approval": {
+    "coding_agent": "WorkBuddy（执行者，非批准人）",
+    "independent_reviewer": "PENDING",
+    "review_result": "PENDING",
+    "human_approval": "PENDING"
+  }
+}

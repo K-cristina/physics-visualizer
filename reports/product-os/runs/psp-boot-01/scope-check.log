@@ -1,0 +1,45 @@
+=== TIMESTAMP ===
+2026-12-10 20:59:39 +0800
+=== CMD: git diff --check ===
+EXIT=0
+=== CMD: git status --short --branch ===
+## main...origin/main
+ M AGENTS.md
+?? .ignore/
+?? .workbuddy/
+?? "Product OS v1.0 \342\200\224 Bootstrap \345\256\236\346\226\275\344\273\273\345\212\241.md"
+?? product-os/
+?? reports/audit/batch2-04-review-01/
+?? reports/product-os/
+EXIT=0
+=== 已跟踪文件改动路径（应仅 AGENTS.md） ===
+M	AGENTS.md
+=== 禁改区改动检查（src/tests/golden/benchmark，应为空） ===
+EXIT=0
+=== 本任务新增文件清单 ===
+product-os/README.md
+product-os/adapters/coding-agent.md
+product-os/adapters/reviewer.md
+product-os/adapters/test-runner.md
+product-os/context/context-manifest.json
+product-os/context/index.md
+product-os/context/routing-map.json
+product-os/examples/inc02-task.json
+product-os/metrics/metrics-spec.md
+product-os/playbooks/physics/01-problem-parsing.md
+product-os/playbooks/physics/02-ir-to-scene.md
+product-os/playbooks/physics/03-physics-simulation.md
+product-os/playbooks/physics/04-visualization.md
+product-os/playbooks/physics/05-e2e-validation.md
+product-os/schema/task.schema.json
+product-os/schema/validate-task.mjs
+product-os/templates/decision.template.md
+product-os/templates/task.template.json
+reports/product-os/runs/psp-boot-01/baseline.log
+reports/product-os/runs/psp-boot-01/invalid-task.negative.json
+reports/product-os/runs/psp-boot-01/route-example.log
+reports/product-os/runs/psp-boot-01/schema-validation.log
+reports/product-os/runs/psp-boot-01/scope-check.log
+reports/product-os/runs/psp-boot-01/task-card.md
+=== 文件数 ===
+24

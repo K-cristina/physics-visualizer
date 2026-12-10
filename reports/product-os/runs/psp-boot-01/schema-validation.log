@@ -1,0 +1,32 @@
+=== TIMESTAMP ===
+2026-12-10 20:59:27 +0800
+=== NODE VERSION ===
+v22.23.4
+=== CMD: node --check product-os/schema/validate-task.mjs ===
+EXIT=0
+=== CMD: node product-os/schema/validate-task.mjs product-os/templates/task.template.json ===
+VALID: product-os/templates/task.template.json
+EXIT=0
+=== CMD: node product-os/schema/validate-task.mjs product-os/examples/inc02-task.json ===
+VALID: product-os/examples/inc02-task.json
+EXIT=0
+=== CMD: node product-os/schema/validate-task.mjs reports/product-os/runs/psp-boot-01/invalid-task.negative.json (EXPECT FAIL) ===
+ERROR: missing required field: objective
+ERROR: task_id must match ^[A-Z0-9][A-Z0-9-]{2,}$
+ERROR: objective must be a non-empty string
+ERROR: status must be one of: DRAFT, READY, IN_PROGRESS, IMPLEMENTED, VERIFIED, REVIEWED, BLOCKED, HUMAN_ACCEPTED, MERGED
+ERROR: context_refs must be a non-empty array of non-empty strings
+ERROR: playbooks entry has invalid path: not-a-playbook.md
+ERROR: baseline.branch must be a non-empty string
+ERROR: baseline.audit_baseline must be a non-empty string
+ERROR: scope.forbidden must contain at least one constraint
+ERROR: acceptance must be a non-empty array of non-empty strings
+ERROR: evidence must be a non-empty array of non-empty strings
+ERROR: verification must be a non-empty array
+ERROR: risks[0].type must be one of: CONFIRMED, ASSUMPTION, UNKNOWN
+ERROR: risks[0].handling must be a non-empty string
+ERROR: approval.coding_agent must be a non-empty string
+ERROR: approval.review_result must be one of: PENDING, PASS, FAIL
+ERROR: approval.human_approval must be one of: PENDING, APPROVED, REJECTED
+INVALID: reports/product-os/runs/psp-boot-01/invalid-task.negative.json (17 error(s))
+EXIT=1

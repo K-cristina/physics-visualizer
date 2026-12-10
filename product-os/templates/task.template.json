@@ -1,0 +1,54 @@
+{
+  "task_id": "TASK-ID-PLACEHOLDER",
+  "title": "填写任务标题",
+  "objective": "一句话写明要交付什么、解决什么问题；不写模糊表述。",
+  "task_type": "implementation",
+  "domain": "physics",
+  "status": "DRAFT",
+  "context_refs": [
+    "AGENTS.md",
+    "docs/project-context/DECISIONS.md",
+    "product-os/context/index.md"
+  ],
+  "playbooks": [
+    "playbooks/physics/01-problem-parsing.md"
+  ],
+  "baseline": {
+    "commit": "REPLACE_WITH_HEAD_SHA",
+    "branch": "main",
+    "audit_baseline": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+    "note": "填写相对审计基线的已知差异与 Context 新鲜度判定。"
+  },
+  "scope": {
+    "allow_modify": [],
+    "allow_create": [],
+    "forbidden": ["src/**", "tests/**", "tests/golden/*", "tests/benchmark/*"]
+  },
+  "acceptance": [
+    "填写可逐条检查的条件，引用具体文件、符号或行为。"
+  ],
+  "verification": [
+    {
+      "command": "git diff --check",
+      "expected": "无 whitespace 错误",
+      "log_path": "reports/product-os/runs/<run-id>/scope-check.log",
+      "exit_code": null
+    }
+  ],
+  "evidence": [
+    "reports/product-os/runs/<run-id>/baseline.log"
+  ],
+  "risks": [
+    {
+      "description": "填写风险描述。",
+      "type": "UNKNOWN",
+      "handling": "保留 / 升级人工决策 / 本任务不处理"
+    }
+  ],
+  "approval": {
+    "coding_agent": "WorkBuddy（执行者，非批准人）",
+    "independent_reviewer": "PENDING",
+    "review_result": "PENDING",
+    "human_approval": "PENDING"
+  }
+}
