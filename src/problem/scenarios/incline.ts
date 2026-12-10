@@ -255,8 +255,18 @@ function assertSiMatch(actual: number, expected: number, label: string): void {
   }
 }
 
-/** INC-01 几何：kind/id 来自 IR 声明，数值权威来自 givens，params 作为派生视图一致性校验。 */
-function buildSmoothGeometry(ir: ProblemIR, angle: number, length: number): ModelGeometryDef {
+/**
+ * INC-01 几何：kind/id 来自 IR 声明，数值权威来自 givens，params 作为派生视图一致性校验。
+ * D-03（B2-03-CLOSE-01）：几何起点 from 取唯一 block body 的 IR 初始位置 origin，
+ * to = origin + length × tangent；tangent/normal/slopeAngle 仍由 inclineGeometry 按角度派生，
+ * 保证仿真 motions.ts 的 line.from + tangent × s 首帧落回 IR 初始位置。
+ */
+function buildSmoothGeometry(
+  ir: ProblemIR,
+  angle: number,
+  length: number,
+  origin: ModelVec2,
+): ModelGeometryDef {
   const irGeometry = findUnique(ir.geometry, (g) => g.kind === "incline", "geometry.kind=incline");
   const modelKind = toModelGeometryKind(irGeometry.kind);
   if (!modelKind) {
@@ -298,10 +308,16 @@ function buildSmoothGeometry(ir: ProblemIR, angle: number, length: number): Mode
   assertSiMatch(angleParam, angle * (180 / Math.PI), "geometry.params.angle 与 givens.theta");
   assertSiMatch(lengthParam, length, "geometry.params.length 与 givens.L");
 
+  const shape = inclineGeometry(geometryId, angle, length);
+  // 平移线段到 IR 初始位置：from=origin，to=origin + length × tangent。
   return {
     kind: "line",
     id: geometryId,
-    ...inclineGeometry(geometryId, angle, length),
+    from: { ...origin },
+    to: { x: origin.x + shape.to.x, y: origin.y + shape.to.y },
+    tangent: shape.tangent,
+    normal: shape.normal,
+    slopeAngle: shape.slopeAngle,
   };
 }
 
@@ -356,8 +372,18 @@ function buildSmoothBody(ir: ProblemIR, tangent: ModelVec2, normal: ModelVec2): 
   return { body, q: { s: 0, v: tangential } };
 }
 
-/** INC-01 重力：id/kind 来自唯一 gravity 声明，经桥转换；不支持类型显式失败。 */
+/** INC-01 重力集合：必须恰好一个 gravity，额外/重复/缺失力都显式失败，不静默丢弃。 */
 function buildSmoothForce(ir: ProblemIR): ModelForceDef {
+  // F-01（B2-03-CLOSE-01）：先校验整个力集合，再取唯一 gravity。
+  // 原实现只筛 gravity，friction/applied 等额外力被静默忽略；此处按集合严格拒绝。
+  const allTypes = ir.forces.map((force) => force.type);
+  const gravityCount = allTypes.filter((type) => type === "gravity").length;
+  if (ir.forces.length !== 1 || gravityCount !== 1) {
+    throw new ProblemBuildError(
+      `INC-01 要求 forces 恰好包含一个 gravity（实际 ${ir.forces.length} 个力：${allTypes.join("、") || "无"}，其中 gravity ${gravityCount} 个）`,
+      "unsupported_force",
+    );
+  }
   const irForce = findUnique(ir.forces, (f) => f.type === "gravity", "forces[type=gravity]", "unsupported_force");
   const kind = toModelForceKind(irForce.type);
   if (!kind) {
@@ -433,11 +459,12 @@ function buildSmooth(ir: ProblemIR): ModelSceneConfig {
   requireUnit(ir, "g", "m/s^2");
   if (!(g > 0)) throw new ProblemBuildError(`g=${g} 必须为正`, "invalid_geometry");
 
-  const geometry = buildSmoothGeometry(ir, angle, length);
-  const geometryId = geometry.id;
-  // inclineGeometry 产出 line 几何，tangent/normal 由角度派生，供初速投影校验使用。
-  const shape = inclineGeometry(geometryId, angle, length);
+  // D-03：先取得唯一 block body 的 IR 初值（含 position），作为几何起点与仿真起点的唯一权威。
+  // tangent/normal 仅由角度派生，与 origin 无关；用同一个 angle/length 计算保证与几何一致。
+  const shape = inclineGeometry("geometry.incline", angle, length);
   const { body, q } = buildSmoothBody(ir, shape.tangent, shape.normal);
+  const geometry = buildSmoothGeometry(ir, angle, length, body.position);
+  const geometryId = geometry.id;
   const force = buildSmoothForce(ir);
   const lineEnd = buildSmoothEvent(ir, geometryId);
 

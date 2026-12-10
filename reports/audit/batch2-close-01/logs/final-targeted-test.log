@@ -1,0 +1,104 @@
+final-targeted-test.log final evidence
+START_TIME=2026-12-10 17:36:19 +0800
+REVIEW_TARGET_SHA=d64f32979cab493af0e1f312f44266151274ca38
+HEAD=d64f32979cab493af0e1f312f44266151274ca38
+BRANCH=batch2
+
+$ node --import tsx --test tests/inclineBlockSlideContract.test.ts
+TAP version 13
+# Subtest: T1 INC-01 正常数据映射：IR 声明真正进入 Config
+ok 1 - T1 INC-01 正常数据映射：IR 声明真正进入 Config
+  ---
+  duration_ms: 7.0456
+  type: 'test'
+  ...
+# Subtest: T2 Geometry ID 变化：config/stageGraph/event 引用同步变化
+ok 2 - T2 Geometry ID 变化：config/stageGraph/event 引用同步变化
+  ---
+  duration_ms: 1.0602
+  type: 'test'
+  ...
+# Subtest: T3 Force ID 变化：config force.id 与 stageGraph.forceIds 同步变化
+ok 3 - T3 Force ID 变化：config force.id 与 stageGraph.forceIds 同步变化
+  ---
+  duration_ms: 0.7991
+  type: 'test'
+  ...
+# Subtest: T4 Geometry 数值/单位冲突：显式抛 invalid_geometry
+ok 4 - T4 Geometry 数值/单位冲突：显式抛 invalid_geometry
+  ---
+  duration_ms: 2.0587
+  type: 'test'
+  ...
+# Subtest: T5 必需字段缺失：无静默 fallback
+ok 5 - T5 必需字段缺失：无静默 fallback
+  ---
+  duration_ms: 2.7417
+  type: 'test'
+  ...
+# Subtest: T6 事件候选异常：不静默构建无终止事件的 Config
+ok 6 - T6 事件候选异常：不静默构建无终止事件的 Config
+  ---
+  duration_ms: 1.6545
+  type: 'test'
+  ...
+# Subtest: T7 Outputs 一致性：recipe.outputs 唯一来源 & 严格 target
+ok 7 - T7 Outputs 一致性：recipe.outputs 唯一来源 & 严格 target
+  ---
+  duration_ms: 0.921
+  type: 'test'
+  ...
+# Subtest: T8 完整引用关系：stage/force/event/geometry/terminal 全部可达
+ok 8 - T8 完整引用关系：stage/force/event/geometry/terminal 全部可达
+  ---
+  duration_ms: 0.5416
+  type: 'test'
+  ...
+# Subtest: T9 非原点初始位置：Config 三处一致 + 几何 to=from+length×tangent + 仿真首帧落回 IR 位置
+ok 9 - T9 非原点初始位置：Config 三处一致 + 几何 to=from+length×tangent + 仿真首帧落回 IR 位置
+  ---
+  duration_ms: 15.5657
+  type: 'test'
+  ...
+# Subtest: T10 非零切向初速度：q.v=2，bodies[0].velocity 保留 IR 原始速度
+ok 10 - T10 非零切向初速度：q.v=2，bodies[0].velocity 保留 IR 原始速度
+  ---
+  duration_ms: 1.031
+  type: 'test'
+  ...
+# Subtest: T11 法向初速度拒绝：纯法向与超容差小法向分量均抛 invalid_geometry
+ok 11 - T11 法向初速度拒绝：纯法向与超容差小法向分量均抛 invalid_geometry
+  ---
+  duration_ms: 0.7667
+  type: 'test'
+  ...
+# Subtest: T12 额外摩擦力拒绝：gravity + friction 抛 unsupported_force
+ok 12 - T12 额外摩擦力拒绝：gravity + friction 抛 unsupported_force
+  ---
+  duration_ms: 1.1025
+  type: 'test'
+  ...
+# Subtest: T13 额外外力拒绝：gravity + external_force(applied) 抛 unsupported_force
+ok 13 - T13 额外外力拒绝：gravity + external_force(applied) 抛 unsupported_force
+  ---
+  duration_ms: 0.3654
+  type: 'test'
+  ...
+# Subtest: T14 重复 gravity 拒绝：两个 gravity 抛 unsupported_force
+ok 14 - T14 重复 gravity 拒绝：两个 gravity 抛 unsupported_force
+  ---
+  duration_ms: 0.3707
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 274.635
+
+EXIT_CODE=0
+END_TIME=2026-12-10 17:36:20 +0800

@@ -8,6 +8,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { ModelSceneConfig } from "../src/model/types.js";
+import { runModelConfigSimulation } from "../src/model/simulator.js";
 import { buildSceneConfig, ProblemBuildError } from "../src/problem/builder.js";
 import { RuleProblemParser } from "../src/problem/parser/rule.js";
 import type { ProblemIR } from "../src/problem/types.js";
@@ -246,4 +247,107 @@ test("T8 完整引用关系：stage/force/event/geometry/terminal 全部可达",
     }
   }
   assert.ok(reachable.has(terminal.id), "terminal 阶段必须可达");
+});
+
+// ---------------------------------------------------------------------------
+// B2-03-CLOSE-01：关闭独立复核 D-03（几何起点）与 F-01（力集合严格校验）。
+// 以下 T9~T14 只新增，不删改 T1~T8 的有效断言。
+// ---------------------------------------------------------------------------
+
+test("T9 非原点初始位置：Config 三处一致 + 几何 to=from+length×tangent + 仿真首帧落回 IR 位置", async () => {
+  const ir = clone(await parseInc01());
+  const block = ir.bodies.find((b) => b.type === "block")!;
+  block.initial!.position = { x: 5, y: 7 };
+
+  const config = build(ir);
+  // 三处位置权威一致：bodies[0] / initial.body / geometry.from
+  assert.deepEqual(config.bodies[0].position, { x: 5, y: 7 });
+  assert.deepEqual(config.initial.body.position, { x: 5, y: 7 });
+  assert.equal(config.geometry.length, 1);
+  const geom = config.geometry[0];
+  assert.equal(geom.kind, "line", "INC-01 几何应为 line");
+  if (geom.kind !== "line") return;
+  assert.deepEqual(geom.from, { x: 5, y: 7 });
+
+  // to = from + length × tangent（length=2，tangent 由 30° 派生）
+  const length = Math.hypot(geom.to.x - geom.from.x, geom.to.y - geom.from.y);
+  assert.ok(Math.abs(length - 2) < INCLINE_SLIDE_EPSILON, `几何长度应为 2，实际 ${length}`);
+  const thetaRad = 30 * Math.PI / 180;
+  const tangent = { x: Math.cos(thetaRad), y: -Math.sin(thetaRad) };
+  assert.ok(Math.abs(geom.tangent.x - tangent.x) < INCLINE_SLIDE_EPSILON);
+  assert.ok(Math.abs(geom.tangent.y - tangent.y) < INCLINE_SLIDE_EPSILON);
+  assert.ok(Math.abs(geom.to.x - (5 + 2 * tangent.x)) < INCLINE_SLIDE_EPSILON);
+  assert.ok(Math.abs(geom.to.y - (7 + 2 * tangent.y)) < INCLINE_SLIDE_EPSILON);
+
+  // 实际仿真首帧：调用仓库真实仿真入口，不伪造 frame。
+  const result = runModelConfigSimulation(config, { dt: 0.001 });
+  assert.ok(result.frames.length > 0, "仿真必须产出帧");
+  const first = result.frames[0].body.position;
+  assert.ok(
+    Math.abs(first.x - 5) < INCLINE_SLIDE_EPSILON && Math.abs(first.y - 7) < INCLINE_SLIDE_EPSILON,
+    `仿真首帧物块位置应为 {x:5,y:7}，实际 ${JSON.stringify(first)}`,
+  );
+});
+
+test("T10 非零切向初速度：q.v=2，bodies[0].velocity 保留 IR 原始速度", async () => {
+  const ir = clone(await parseInc01());
+  const v0 = { x: 2 * Math.cos(Math.PI / 6), y: -2 * Math.sin(Math.PI / 6) };
+  ir.bodies.find((b) => b.type === "block")!.initial!.velocity = { ...v0 };
+
+  const config = build(ir);
+  assert.ok(Math.abs(config.initial.q.v - 2) < INCLINE_SLIDE_EPSILON, `q.v 应为切向投影 2，实际 ${config.initial.q.v}`);
+  assert.equal(config.initial.q.s, 0, "q.s 应为 0");
+  // 原始速度必须原样保留，不得替换为投影速度 (v,0) 或切向向量。
+  assert.ok(Math.abs(config.bodies[0].velocity.x - v0.x) < INCLINE_SLIDE_EPSILON);
+  assert.ok(Math.abs(config.bodies[0].velocity.y - v0.y) < INCLINE_SLIDE_EPSILON);
+  assert.deepEqual(config.initial.body.velocity, config.bodies[0].velocity);
+});
+
+test("T11 法向初速度拒绝：纯法向与超容差小法向分量均抛 invalid_geometry", async () => {
+  // 纯法向速度 normal=(sin30, cos30)
+  const pure = clone(await parseInc01());
+  pure.bodies.find((b) => b.type === "block")!.initial!.velocity = {
+    x: Math.sin(Math.PI / 6),
+    y: Math.cos(Math.PI / 6),
+  };
+  assertThrowsReason(pure, "invalid_geometry", "纯法向初速度");
+
+  // 大于容差的法向分量（1e-3 ≫ 1e-9）：切向 1，法向沿 normal 加 1e-3
+  const small = clone(await parseInc01());
+  const n = { x: Math.sin(Math.PI / 6), y: Math.cos(Math.PI / 6) };
+  const eps = 1e-3;
+  small.bodies.find((b) => b.type === "block")!.initial!.velocity = {
+    x: 1 * Math.cos(Math.PI / 6) + eps * n.x,
+    y: -1 * Math.sin(Math.PI / 6) + eps * n.y,
+  };
+  assertThrowsReason(small, "invalid_geometry", "超容差小法向分量");
+});
+
+test("T12 额外摩擦力拒绝：gravity + friction 抛 unsupported_force", async () => {
+  const ir = clone(await parseInc01());
+  ir.forces.push({
+    id: "force.friction.extra",
+    type: "friction",
+    targetObject: "block",
+    sourceType: "physical_model",
+  });
+  assertThrowsReason(ir, "unsupported_force", "gravity + friction");
+});
+
+test("T13 额外外力拒绝：gravity + external_force(applied) 抛 unsupported_force", async () => {
+  const ir = clone(await parseInc01());
+  ir.forces.push({
+    id: "force.applied.extra",
+    type: "external_force",
+    targetObject: "block",
+    sourceType: "physical_model",
+  });
+  assertThrowsReason(ir, "unsupported_force", "gravity + external_force(applied)");
+});
+
+test("T14 重复 gravity 拒绝：两个 gravity 抛 unsupported_force", async () => {
+  const ir = clone(await parseInc01());
+  const gravity = ir.forces.find((f) => f.type === "gravity")!;
+  ir.forces.push({ ...gravity, id: "force.gravity.duplicate" });
+  assertThrowsReason(ir, "unsupported_force", "重复 gravity");
 });

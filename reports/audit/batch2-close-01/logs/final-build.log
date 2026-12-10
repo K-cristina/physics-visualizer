@@ -1,0 +1,14 @@
+final-build.log final evidence
+START_TIME=2026-12-10 17:36:36 +0800
+REVIEW_TARGET_SHA=d64f32979cab493af0e1f312f44266151274ca38
+HEAD=d64f32979cab493af0e1f312f44266151274ca38
+BRANCH=batch2
+
+$ npm run build
+
+> physics-visualizer-phase1@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+EXIT_CODE=0
+END_TIME=2026-12-10 17:36:40 +0800
