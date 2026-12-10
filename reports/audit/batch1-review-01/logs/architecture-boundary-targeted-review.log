@@ -1,0 +1,76 @@
+B1-REVIEW-01-R verification: architecture-boundary-targeted-review.log
+captured_at=2026-12-10T05:51:48Z
+command: node --import tsx --test tests/architectureBoundary.test.ts
+ReviewTargetSHA=22e74043eb3432111ae860d6836441850b066295
+note: re-run after R-03 DOC-1 wording change; historic logs preserved
+
+=== output ===
+TAP version 13
+# Subtest: ARCH-001 model 不得依赖 problem/scene/render/server/legacy
+ok 1 - ARCH-001 model 不得依赖 problem/scene/render/server/legacy
+  ---
+  duration_ms: 196.5443
+  type: 'test'
+  ...
+# Subtest: ARCH-002 scene 不得依赖 model/problem/render/server/legacy
+ok 2 - ARCH-002 scene 不得依赖 model/problem/render/server/legacy
+  ---
+  duration_ms: 6.0641
+  type: 'test'
+  ...
+# Subtest: ARCH-003 problem 不得依赖 render/scene/legacy/server
+ok 3 - ARCH-003 problem 不得依赖 render/scene/legacy/server
+  ---
+  duration_ms: 137.6148
+  type: 'test'
+  ...
+# Subtest: ARCH-004 legacy 不得依赖 render/problem/server
+ok 4 - ARCH-004 legacy 不得依赖 render/problem/server
+  ---
+  duration_ms: 9.3892
+  type: 'test'
+  ...
+# Subtest: ARCH-005 server 不得依赖 render/legacy/model/scene
+ok 5 - ARCH-005 server 不得依赖 render/legacy/model/scene
+  ---
+  duration_ms: 3.877
+  type: 'test'
+  ...
+# Subtest: REV-1 人为构造的 ARCH 违规依赖均可被识别
+ok 6 - REV-1 人为构造的 ARCH 违规依赖均可被识别
+  ---
+  duration_ms: 0.4717
+  type: 'test'
+  ...
+# Subtest: REV-2 import/import type/export from/动态 import/require 六类语法均被识别
+ok 7 - REV-2 import/import type/export from/动态 import/require 六类语法均被识别
+  ---
+  duration_ms: 0.9072
+  type: 'test'
+  ...
+# Subtest: REV-3 注释中的伪 import 不应产生依赖边
+ok 8 - REV-3 注释中的伪 import 不应产生依赖边
+  ---
+  duration_ms: 0.479
+  type: 'test'
+  ...
+# Subtest: DOC-1 已知运行期环的登记性观察（非循环依赖检测/防护测试）
+ok 9 - DOC-1 已知运行期环的登记性观察（非循环依赖检测/防护测试）
+  ---
+  duration_ms: 4.1971
+  type: 'test'
+  ...
+# [登记性观察，非检测结论] answerFormat <-> answerFormatters: aToB=true, bToA=true；PASS 仅表示登记完成，不代表环被检测通过/已防护/已修复；依据 DEPENDENCY-RULES.md §三仅登记，本任务不修改业务模块。
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1671.0741
+
+exit_code=0
+duration_seconds=2
+captured_at_end=2026-12-10T05:51:50Z
