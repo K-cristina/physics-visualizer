@@ -1,0 +1,10 @@
+B1-REVIEW-01 verification: git-diff-check (final after doc update)
+captured_at=2026-12-10T13:17:09+0800
+command: git -C E:/Github/physics-visualizer diff --check
+
+=== output ===
+warning: in the working copy of 'AGENTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/project-context/TESTING.md', LF will be replaced by CRLF the next time Git touches it
+
+exit_code=0
+captured_at_end=2026-12-10T13:17:09+0800

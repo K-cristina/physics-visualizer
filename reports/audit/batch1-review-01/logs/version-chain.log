@@ -1,0 +1,64 @@
+B1-R01 version chain evidence
+captured_at=2026-12-10T13:13:36+0800
+
+=== git show -s --format=fuller b41dff8d3990637380f1171033a26d1ae007cf9d ===
+b41dff8d3990637380f1171033a26d1ae007cf9d
+K-cristina <54261640+K-cristina@users.noreply.github.com>
+2026-12-10T11:49:37+08:00
+docs(audit): backfill auditReportCommit SHA after user-authorized commit
+exit_code=0
+
+=== git show -s --format=fuller bca0cdafaeb493db7d458a6c0d35845ec65f9dad ===
+bca0cdafaeb493db7d458a6c0d35845ec65f9dad
+K-cristina <54261640+K-cristina@users.noreply.github.com>
+2026-12-10T12:36:39+08:00
+docs(batch1): add project context documents from B1-06 audit
+exit_code=0
+
+=== git show -s --format=fuller 30a1daabf8426b4c2a4a31946a5d3b60a091284b ===
+30a1daabf8426b4c2a4a31946a5d3b60a091284b
+K-cristina <54261640+K-cristina@users.noreply.github.com>
+2026-12-10T12:44:51+08:00
+docs(audit): add Batch 1 project audit reports and evidence
+exit_code=0
+
+=== git diff --stat baseline..HEAD ===
+ AGENTS.md                                          |   71 +
+ docs/project-context/ARCHITECTURE.md               |  109 ++
+ docs/project-context/CONTRACTS.md                  |  119 ++
+ docs/project-context/DATA-FLOW.md                  |   91 ++
+ docs/project-context/DECISIONS.md                  |  170 ++
+ docs/project-context/DEPENDENCY-RULES.md           |  109 ++
+ docs/project-context/DOMAIN.md                     |   71 +
+ docs/project-context/MODULE-RESPONSIBILITY.md      |   73 +
+ docs/project-context/PRODUCT.md                    |   74 +
+ docs/project-context/TESTING.md                    |  106 ++
+ reports/audit/batch1/B1-01-project-structure.json  |  193 +++
+ reports/audit/batch1/B1-01-project-structure.md    |  215 +++
+ reports/audit/batch1/B1-02-data-flow.md            |  313 ++++
+ reports/audit/batch1/B1-03-contracts.json          |   92 ++
+ reports/audit/batch1/B1-03-contracts.md            |  304 ++++
+ .../audit/batch1/B1-04-module-dependencies.json    |  172 ++
+ reports/audit/batch1/B1-04-module-dependencies.md  |  192 +++
+ reports/audit/batch1/B1-05-test-map.md             |  613 +++++++
+ reports/audit/batch1/logs/B1-01-evidence.log       |  930 +++++++++++
+ reports/audit/batch1/logs/B1-03-evidence.log       |  122 ++
+ reports/audit/batch1/logs/B1-03-scan.mjs           |  126 ++
+ reports/audit/batch1/logs/B1-04-evidence.log       |  710 ++++++++
+ reports/audit/batch1/logs/B1-05-test.junit.xml     |  262 +++
+ reports/audit/batch1/logs/B1-05-test.tap           | 1705 +++++++++++++++++++
+ reports/audit/batch1/logs/npm-test-dataflow.log    | 1709 ++++++++++++++++++++
+ 25 files changed, 8651 insertions(+)
+exit_code=0
+
+=== git diff --name-only baseline..HEAD -- src tests/golden tests/benchmark ===
+exit_code=0
+
+=== git status --short --branch ===
+## batch1/project-context-audit
+?? .ignore/
+?? .workbuddy/
+?? "B1-REVIEW-01-Batch 1 \346\224\266\345\260\276\344\270\216\345\267\245\347\250\213\346\262\273\347\220\206\350\241\245\351\275\220.md"
+exit_code=0
+
+captured_at_end=2026-12-10T13:13:36+0800

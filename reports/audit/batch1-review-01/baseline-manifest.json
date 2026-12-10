@@ -1,0 +1,67 @@
+{
+  "manifestVersion": "1.0",
+  "taskId": "B1-REVIEW-01",
+  "generatedAt": "2026-12-10T13:13:30+0800",
+  "repository": "https://github.com/K-cristina/physics-visualizer",
+  "branchAtTaskStart": "batch1/project-context-audit",
+  "headAtTaskStart": "30a1daabf8426b4c2a4a31946a5d3b60a091284b",
+  "purpose": "记录代码审计基线、Context 文档提交、审计报告提交与任务开始时 HEAD 的追溯链；防止历史文档被误当作当前代码事实。",
+  "chain": [
+    {
+      "role": "codeAuditBaseline",
+      "commit": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+      "subject": "docs(audit): backfill auditReportCommit SHA after user-authorized commit",
+      "authorDate": "2026-12-10T11:49:37+08:00",
+      "note": "AGENTS.md 与 docs/project-context/*.md 中登记的证据基线；不得覆盖。"
+    },
+    {
+      "role": "contextCommit",
+      "commit": "bca0cdafaeb493db7d458a6c0d35845ec65f9dad",
+      "subject": "docs(batch1): add project context documents from B1-06 audit",
+      "note": "十份项目 Context 文档的提交；其代码基线是 b41dff8。"
+    },
+    {
+      "role": "auditReportCommit",
+      "commit": "30a1daabf8426b4c2a4a31946a5d3b60a091284b",
+      "subject": "docs(audit): add Batch 1 project audit reports and evidence",
+      "note": "B1-01~B1-05 审计报告与证据日志的提交；任务开始时为 HEAD。"
+    },
+    {
+      "role": "headAtTaskStart",
+      "commit": "30a1daabf8426b4c2a4a31946a5d3b60a091284b",
+      "sameAsAuditReportCommit": true
+    }
+  ],
+  "baselineDiff": {
+    "from": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+    "to": "30a1daabf8426b4c2a4a31946a5d3b60a091284b",
+    "shortstat": "25 files changed, 8651 insertions(+)",
+    "changedPaths": "docs/project-context/*.md, AGENTS.md, reports/audit/batch1/*",
+    "srcChangedFileCount": 0,
+    "goldenOrBenchmarkChangedFileCount": 0,
+    "interpretation": "基线与 HEAD 之间只新增文档与审计材料，业务代码、Golden 与 Benchmark 未变化。"
+  },
+  "stalenessPolicy": {
+    "readCurrentHeadAtTaskStart": true,
+    "compareWithAuditBaseline": true,
+    "historicalDocumentsAreNotCurrentCodeEvidence": true,
+    "onConflict": "以当前 src/** 实际代码为事实来源，先把冲突写入 docs/project-context/DECISIONS.md，不自行修改架构。",
+    "afterThisTask": "本任务会修改 AGENTS.md、TESTING.md 并新增规范文档/架构测试；修改完成后需重新读取 HEAD 并确认 Context 文档是否需要刷新，旧文档不得自动代表当前代码。"
+  },
+  "knownObservations": [
+    {
+      "id": "SHA-DRIFT-001",
+      "statement": "PHYS-001 Canonical SHA 实测 4df2d202… 与基线 ceeea14e… 不一致；numericCompare equal=true、epsilon=1e-6。",
+      "mustNotSay": "SHA 已一致或漂移已修复。",
+      "evidence": ["docs/project-context/DECISIONS.md §三", "docs/project-context/TESTING.md §七"]
+    },
+    {
+      "id": "RUNTIME-CYCLE-001",
+      "statement": "src/problem/answerFormat.ts ↔ src/problem/answerFormatters.ts 是已知运行期文件级循环依赖；本任务只登记，不解决。",
+      "evidence": ["docs/project-context/DEPENDENCY-RULES.md §三", "reports/audit/batch1/B1-04-module-dependencies.md"]
+    }
+  ],
+  "evidenceLog": "reports/audit/batch1-review-01/logs/version-chain.log",
+  "verificationStatusAtManifestCreation": "NOT_RUN",
+  "noCommitMergePush": true
+}

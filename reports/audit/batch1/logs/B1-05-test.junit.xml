@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="AV-1 答案值种类可判别，cast 由输出声明显式给出" time="0.004325" classname="test"/>
+	<testcase name="AV-2 formatter registry 覆盖四种值且拒绝重复注册" time="0.001462" classname="test"/>
+	<testcase name="AV-3 formatAnswers 按值类型分派，数值答案保留精确形式" time="0.002412" classname="test"/>
+	<testcase name="AV-4 solveTargets 按输出声明产出布尔与符号答案并正确展示" time="0.001646" classname="test"/>
+	<testcase name="B0-01 几何 id 改名后力、约束、运动模型仍按配置工作" time="0.009386" classname="test"/>
+	<testcase name="B0-02 事件注册表由场景 events 配置驱动" time="0.003224" classname="test"/>
+	<testcase name="B0-03 终止阶段由 stageGraph 声明，帧数据与坐标框架显式化" time="0.000896" classname="test"/>
+	<testcase name="B0-04 状态补丁可按 bodyId 更新多物体扩展位" time="0.005196" classname="test"/>
+	<testcase name="B0-05 能量校验器只读结果且守恒场景漂移为零" time="0.020419" classname="test"/>
+	<testcase name="B-01 benchmark 结构、状态与题号分布" time="0.006309" classname="test"/>
+	<testcase name="B-02 每题 targets/answers 一致且 exact 与 value 不冲突" time="0.005457" classname="test"/>
+	<testcase name="B-03 数据词汇可被 Builder 映射覆盖" time="0.002009" classname="test"/>
+	<testcase name="B-04 精确式求值支持数值式并识别符号式" time="0.000574" classname="test"/>
+	<testcase name="B-05 符号答案题保持符号，不伪造数值" time="0.000890" classname="test"/>
+	<testcase name="B-06 PRO-01 可用基准 gold 端到端求解并对齐答案" time="0.034048" classname="test"/>
+	<testcase name="BR-1 IR 封闭词表在桥中都有明确映射或明确不支持" time="0.003461" classname="test"/>
+	<testcase name="BR-2 benchmark 词汇映射已并入正式桥，且落点都在 IR 词表内" time="0.000766" classname="test"/>
+	<testcase name="BR-3 Builder 从 IR 声明取 id 与 kind，不再写死 geometry.ground" time="0.017756" classname="test"/>
+	<testcase name="BR-4 无法翻译的 IR 声明被显式拒绝，不静默丢弃" time="0.004423" classname="test"/>
+	<testcase name="CAP-1 defineCapability 补齐所有维度且复制数组，防止清单被外部改动" time="0.004905" classname="test"/>
+	<testcase name="CAP-2 多场景 extensions 合并去重，不污染原始清单" time="0.001695" classname="test"/>
+	<testcase name="CAP-3 recipe 声明的 extensions 会放行运行时校验，核心联合不必放宽" time="0.014987" classname="test"/>
+	<testcase name="GEN-1 注册表每个场景自动生成一组完整契约用例" time="0.006440" classname="test"/>
+	<testcase name="GEN-2 内置场景契约完备：没有无法自动生成测试的缺口" time="0.001300" classname="test"/>
+	<testcase name="GEN-3 新增场景成本：一条新 capability 描述即自动产出全套契约，测试零改动" time="0.000989" classname="test"/>
+	<testcase name="GEN-4 自动生成的样例题面都能走通解析→构建→仿真" time="0.382615" classname="test"/>
+	<testcase name="GA-1 内置几何 adapter 由启动入口一次 import 完成注册" time="0.003203" classname="test"/>
+	<testcase name="GA-2 所有内置几何都能经统一入口绘制，核心不含 kind 分支" time="0.005426" classname="test"/>
+	<testcase name="GA-3 新几何只需独立注册即可被统一入口绘制" time="0.000584" classname="test"/>
+	<testcase name="GA-4 capability 声明的 rendererKinds 都有可用 adapter" time="0.000837" classname="test"/>
+	<testcase name="GOLDEN-0 场景组固定包含 PHYS-001 与 PHYS-002" time="0.003751" classname="test"/>
+	<testcase name="GOLDEN-1 PHYS-001 与 PHYS-002 必须同时在数值容差内对齐 golden" time="0.581091" classname="test"/>
+	<testcase name="C-01 两个数值完全相等时通过" time="0.004234" classname="test"/>
+	<testcase name="C-02 浮点误差小于 epsilon 时通过" time="0.000864" classname="test"/>
+	<testcase name="C-03 浮点误差超过 epsilon 时失败" time="0.001458" classname="test"/>
+	<testcase name="C-04 NaN 与有限数值不相等，NaN 与 NaN 也不相等" time="0.000758" classname="test"/>
+	<testcase name="C-05 Infinity 与 -Infinity 不相等，Infinity 与有限数值不相等" time="0.001113" classname="test"/>
+	<testcase name="C-06 null 与 undefined 不相等" time="0.000510" classname="test"/>
+	<testcase name="C-07 对象字段缺失必须失败" time="0.001561" classname="test"/>
+	<testcase name="C-08 数组长度不同必须失败" time="0.000489" classname="test"/>
+	<testcase name="C-09 数组顺序不同必须失败" time="0.004745" classname="test"/>
+	<testcase name="C-10 嵌套结构递归比较：容差内通过，越界失败并给出路径" time="0.002954" classname="test"/>
+	<testcase name="C-11 epsilon 来源保持 1e-6，不因补充任务被放宽" time="0.000655" classname="test"/>
+	<testcase name="INC-E2E-1 光滑斜面下滑：a=5、t=2√5/5、v=2√5" time="0.108283" classname="test"/>
+	<testcase name="INC-E2E-2 粗糙斜面摩擦换向：max=5、returns=true、v=2√5" time="0.244465" classname="test"/>
+	<testcase name="INC-E2E-3 受外力斜面：a=5（沿斜面向上）" time="0.046103" classname="test"/>
+	<testcase name="INC-E2E-4 三条 recipe 的能力声明与真实产出一致" time="0.229334" classname="test"/>
+	<testcase name="LEG-1 内核 src/model/ 不 import physics 或 legacy" time="0.012706" classname="test"/>
+	<testcase name="LEG-2 src/physics/ 已移除，兼容尾全部在 src/legacy/" time="0.001276" classname="test"/>
+	<testcase name="LEG-3 legacy 入口与内核入口都可用，仿真结果形状一致" time="0.500128" classname="test"/>
+	<testcase name="TS-1 分类提示词短且不含任何参数/问项词表" time="0.004920" classname="test"/>
+	<testcase name="TS-2 抽取提示词只加载目标场景的词表" time="0.001664" classname="test"/>
+	<testcase name="TS-3 两次调用按分类→定向抽取顺序进行，结果仍能直出答案" time="0.035175" classname="test"/>
+	<testcase name="TS-4 分类阶段报未知场景 / 坏 JSON 时按既有错误口径失败" time="0.004892" classname="test"/>
+	<testcase name="TS-5 twoStage:false 保留单次调用的旧行为" time="0.001958" classname="test"/>
+	<testcase name="A1 圆弧入口 P0 为 (0, 0)" time="0.018239" classname="test"/>
+	<testcase name="A2 物体初始位置 Pi = (-4cos30°, 4sin30°)" time="0.000903" classname="test"/>
+	<testcase name="A3 连接处切线完全匹配斜面方向" time="0.001326" classname="test"/>
+	<testcase name="A4 斜面长度与法向正确" time="0.001517" classname="test"/>
+	<testcase name="A5 P0 到圆心距离等于半径" time="0.000911" classname="test"/>
+	<testcase name="A6 圆心内部使用 √3 而非 1.732" time="0.000670" classname="test"/>
+	<testcase name="A7 非法参数被拒绝" time="0.013987" classname="test"/>
+	<testcase name="A8 静态绘制计划：坐标变换与圆弧角度" time="0.004789" classname="test"/>
+	<testcase name="A9 界面初始位置与静态图层数据一致" time="0.002745" classname="test"/>
+	<testcase name="B1 斜面运动与解析解一致" time="0.021607" classname="test"/>
+	<testcase name="B2 入弧速度 = √(2gL sinα)" time="0.001618" classname="test"/>
+	<testcase name="B3 圆弧帧始终满足几何约束" time="0.002071" classname="test"/>
+	<testcase name="B4 支持力与径向动力学一致" time="0.012977" classname="test"/>
+	<testcase name="B5 脱离点与规格书黄金数据对照" time="0.002073" classname="test"/>
+	<testcase name="B6 事件交接位置/速度连续" time="0.001009" classname="test"/>
+	<testcase name="B7 抛体段与解析解一致" time="0.008490" classname="test"/>
+	<testcase name="B8 重新接触轨道后沿轨道滑回，不再直接落地" time="0.001484" classname="test"/>
+	<testcase name="B9 分段机械能守恒，碰撞损失集中在重新接触点" time="0.012275" classname="test"/>
+	<testcase name="B10 事件时间与脱离点随 dt 收敛" time="1.991362" classname="test"/>
+	<testcase name="C1 时间轴起点与终点帧" time="0.006601" classname="test"/>
+	<testcase name="C2 帧间线性插值" time="0.000998" classname="test"/>
+	<testcase name="C3 脱离事件帧精确可回放" time="0.000797" classname="test"/>
+	<testcase name="C4 seekToEvent 暂停在脱离瞬间" time="0.001070" classname="test"/>
+	<testcase name="C5 逐帧、拖动与倍速控制" time="0.003801" classname="test"/>
+	<testcase name="C6 矢量方向与大小与状态一致" time="0.004418" classname="test"/>
+	<testcase name="C7 图层开关与零支持力" time="0.001441" classname="test"/>
+	<testcase name="C8 轨迹绘制数据与当前帧一致" time="0.000946" classname="test"/>
+	<testcase name="C9 事件标记落在时间轴范围内" time="0.007337" classname="test"/>
+	<testcase name="C10 C 阶段验收清单" time="0.006389" classname="test"/>
+	<testcase name="E3-1 参数化二分定位与独立参考实现一致" time="0.006286" classname="test"/>
+	<testcase name="E3-2 事件记录构建保持旧格式" time="0.004489" classname="test"/>
+	<testcase name="E3-3 guard 与 condition 组合决定是否触发" time="0.002074" classname="test"/>
+	<testcase name="E4-1 斜面三力与模型解析公式一致" time="0.013789" classname="test"/>
+	<testcase name="E4-2 圆弧支持力与模型解析公式一致" time="0.003465" classname="test"/>
+	<testcase name="E4-3 注册表按场景力定义构建" time="0.004218" classname="test"/>
+	<testcase name="E5-1 直线约束与场景几何派生一致" time="0.009183" classname="test"/>
+	<testcase name="E5-2 圆弧约束与圆方程一致" time="0.002065" classname="test"/>
+	<testcase name="E5-3 抛体运动位置由模型层圆残差一致描述" time="0.001828" classname="test"/>
+	<testcase name="E6-1 入弧事件判定与约束切换" time="0.009791" classname="test"/>
+	<testcase name="E6-2 脱离事件判定与约束解除" time="0.003115" classname="test"/>
+	<testcase name="E6-3 撞回事件判定与冲量动作" time="0.008619" classname="test"/>
+	<testcase name="E6-4 轨道末端与落地事件" time="0.001027" classname="test"/>
+	<testcase name="E6-5 事件注册表按阶段提供定义" time="0.007452" classname="test"/>
+	<testcase name="E7-1 模型驱动主循环与冻结基线在数值容差内一致" time="0.582514" classname="test"/>
+	<testcase name="E7-2 stageGraph 决定阶段到运动模型的路由" time="0.417131" classname="test"/>
+	<testcase name="E8-1 静态标签由场景几何派生" time="0.019873" classname="test"/>
+	<testcase name="E8-2 箭头样式来自配置" time="0.279406" classname="test"/>
+	<testcase name="E8-3 倍速白名单来自配置" time="0.232365" classname="test"/>
+	<testcase name="P0-1 高考题解析结果通过参数契约校验" time="0.012609" classname="test"/>
+	<testcase name="P0-2 缺少场景必需量 h 时进入 missing_information 而非抛异常" time="0.023443" classname="test"/>
+	<testcase name="P0-3 accelerationMode 非 magnitude 时拒绝" time="0.003095" classname="test"/>
+	<testcase name="P0-4 置信度越界时拒绝" time="0.001774" classname="test"/>
+	<testcase name="P0-5 LLM 解析器输出使用同一契约" time="0.038456" classname="test"/>
+	<testcase name="P05-1 关系的 contacts side 与引擎对齐，非法引用被拒绝" time="0.004145" classname="test"/>
+	<testcase name="P05-2 ready_for_simulation 不能带 required 未知量" time="0.002070" classname="test"/>
+	<testcase name="P05-3 单位原值双保留与图片区域可追溯" time="0.002349" classname="test"/>
+	<testcase name="P05-4 候选事件必须是 pending_physics" time="0.002723" classname="test"/>
+	<testcase name="P05-5 绳连接关系可表达但不伪装成已支持" time="0.002234" classname="test"/>
+	<testcase name="P1-1 真实高考题文本解析为完整 ProblemIR" time="0.031468" classname="test"/>
+	<testcase name="P1-2 纯文本单位与 cm 换算保留原始值" time="0.002903" classname="test"/>
+	<testcase name="P1-3 缺少 g 时产出 missing_information 与 required unknown" time="0.003139" classname="test"/>
+	<testcase name="P1-4 非水平抛体场景明确拒绝" time="0.002122" classname="test"/>
+	<testcase name="P1-5 题面为空时拒绝" time="0.000803" classname="test"/>
+	<testcase name="P1-6 规则版实现统一 ProblemParser 接口且保留原文依据" time="0.004013" classname="test"/>
+	<testcase name="P1.5-1 用户补 g 后进入 ready_for_simulation 并保留修正记录" time="0.045228" classname="test"/>
+	<testcase name="P1.5-2 补 h 后联动更新地面坐标" time="0.004776" classname="test"/>
+	<testcase name="P1.5-3 修正已有值保留原始识别值" time="0.004339" classname="test"/>
+	<testcase name="P1.5-4 未知参数需显式提供单位" time="0.004506" classname="test"/>
+	<testcase name="P2-1 ProblemIR 构建出可执行的 ModelSceneConfig" time="0.025812" classname="test"/>
+	<testcase name="P2-2 引擎结果与解析解一致：t=0.4s / x=0.8m / |v|=√20" time="0.022803" classname="test"/>
+	<testcase name="P2-3 问项答案由模拟结果映射，加速度取绝对值" time="0.019388" classname="test"/>
+	<testcase name="P2-4 缺参数时不构建，抛 missing_parameter" time="0.005854" classname="test"/>
+	<testcase name="P2-5 用户补参后可正常构建并求解" time="0.016592" classname="test"/>
+	<testcase name="P2-6 非水平抛体场景拒绝构建" time="0.000823" classname="test"/>
+	<testcase name="P2-7 单位换算后构建的配置与解析解一致" time="0.009226" classname="test"/>
+	<testcase name="P3-1 模型帧插值：端点命中、中点线性" time="0.008801" classname="test"/>
+	<testcase name="P3-2 事件时刻可精确回放，位置与速度一致" time="0.000829" classname="test"/>
+	<testcase name="P3-3 播放控制：逐帧、拖动、倍速、跳到事件" time="0.011616" classname="test"/>
+	<testcase name="P3-4 视图自动适配：全部帧与事件都落在画布内" time="0.002680" classname="test"/>
+	<testcase name="P3-5 视图坐标方向正确：y 向上、x 向右" time="0.000629" classname="test"/>
+	<testcase name="P3-6 矢量箭头：标签、方向与长度" time="0.011810" classname="test"/>
+	<testcase name="P3-7 图层开关与零矢量不绘制" time="0.001078" classname="test"/>
+	<testcase name="P3-8 轨迹点数与当前帧一致" time="0.000689" classname="test"/>
+	<testcase name="P3-9 事件表数据：坐标与 |a| 全部来自引擎" time="0.006380" classname="test"/>
+	<testcase name="P3-10 空结果场景不抛错（视图最小跨度保护）" time="0.001714" classname="test"/>
+	<testcase name="P3-11 新管线重跑 PHYS-001：帧数与事件数与 legacy 完全一致" time="0.003751" classname="test"/>
+	<testcase name="P3-12 新管线重跑 PHYS-001：时间/位置/速度逐帧偏差为 0" time="0.011423" classname="test"/>
+	<testcase name="P3-12b 加速度仅在初始帧不同：legacy 为 0，新管线给出真实值" time="0.003389" classname="test"/>
+	<testcase name="P3-13 新管线重跑 PHYS-001：初始帧受力记录完整（含 N 与 f）" time="0.000772" classname="test"/>
+	<testcase name="P3-14 新管线重跑 PHYS-001：四个事件时刻与阶段序列一致" time="0.014328" classname="test"/>
+	<testcase name="P3-15 新管线重跑 PHYS-001：视图覆盖斜面、圆弧与全部事件" time="0.015342" classname="test"/>
+	<testcase name="P3-16 新管线重跑 PHYS-001：播放控制可定位四个事件" time="0.000794" classname="test"/>
+	<testcase name="P3-17 新管线重跑 PHYS-001：脱离瞬间支持力为零、撞回后法向速度归零" time="0.000615" classname="test"/>
+	<testcase name="P3-18 新管线视图为等距映射：几何不变形、方向不翻转" time="0.003005" classname="test"/>
+	<testcase name="P3-19 有效数字计数符合规则：整数末尾 0 不计，小数部分全计" time="0.001114" classname="test"/>
+	<testcase name="P3-20 答案格式由已知量推断：最少 1 位 → 按高考习惯取 2 位" time="0.000863" classname="test"/>
+	<testcase name="P3-21 标准题答案按规范显示：= 0.4 s / = 0.8 m / = 2√5 m/s" time="0.019304" classname="test"/>
+	<testcase name="P3-22 题目显式要求被解析并优先采用" time="0.015812" classname="test"/>
+	<testcase name="P3-23 小数位要求优先于有效数字（仅影响参考小数值）" time="0.002500" classname="test"/>
+	<testcase name="P3-24 大数按有效数字进位并转科学计数法" time="0.000714" classname="test"/>
+	<testcase name="P3-25 精度不同只影响参考小数，不改变精确形式与精确值" time="0.001345" classname="test"/>
+	<testcase name="P3-26 事件跳转按钮按实际事件生成：抛体 1 个，PHYS-001 4 个" time="0.000643" classname="test"/>
+	<testcase name="P3-27 每个事件都能被播放控制器定位（不依赖特定事件存在）" time="0.000777" classname="test"/>
+	<testcase name="P3-28 阶段标签覆盖 PHYS-001 与抛体的全部阶段" time="0.001228" classname="test"/>
+	<testcase name="P3-29 根号化到最简：√20 → 2√5、√12 → 2√3" time="0.000829" classname="test"/>
+	<testcase name="P3-30 除不尽的分式保持分式，不化成小数" time="0.000771" classname="test"/>
+	<testcase name="P3-31 负号不丢失" time="0.000409" classname="test"/>
+	<testcase name="P3-32 根号开得尽时降为整数或分式" time="0.000391" classname="test"/>
+	<testcase name="P3-33 精确形式必须数值忠实（还原后与原值一致）" time="0.001514" classname="test"/>
+	<testcase name="P3-33b 无理常数不被硬凑成根式" time="0.001000" classname="test"/>
+	<testcase name="P3-34 最终答案与事件表都用精确形式，仅实时读数用纯小数" time="0.000718" classname="test"/>
+	<testcase name="P3-35 三个问项答案全部为精确形式且带单位" time="0.001081" classname="test"/>
+	<testcase name="P3-36 事件表按精确形式规则显示：能精确表达的给精确形式" time="0.125835" classname="test"/>
+	<testcase name="P3-37 事件坐标的近零残差吸附为 0，不外泄浮点噪声" time="0.068796" classname="test"/>
+	<testcase name="P3-38 事件表 HTML 不出现非物理残差与长串小数" time="0.064407" classname="test"/>
+	<testcase name="P3-39 事件表比最终答案多保留一位有效数字" time="0.001834" classname="test"/>
+	<testcase name="P3-40 精确形式单元格附参考小数，小数单元格不重复" time="0.000562" classname="test"/>
+	<testcase name="P4-10 抠 JSON：容忍代码围栏、前后解释文字与嵌套花括号" time="0.009289" classname="test"/>
+	<testcase name="P4-11 模型输出非法 JSON 或缺少 JSON 时报 parse_failed" time="0.001745" classname="test"/>
+	<testcase name="P4-12 LLM 解析产出与规则版一致的 ProblemIR" time="0.025313" classname="test"/>
+	<testcase name="P4-13 原文单位走确定性换算：80cm → 0.8m，且保留 rawValue" time="0.002571" classname="test"/>
+	<testcase name="P4-14 LLM 结果能直接跑出与规则版相同的答案" time="0.077549" classname="test"/>
+	<testcase name="P4-15 不支持的场景报 unsupported_scenario" time="0.001296" classname="test"/>
+	<testcase name="P4-16 模型编造问项 id 时报 parse_failed（不让下游拿到不认识的 target）" time="0.002187" classname="test"/>
+	<testcase name="P4-17 模型没抽到已知量时报 no_parameters" time="0.003554" classname="test"/>
+	<testcase name="P4-18 模型漏抽 g 时不兜默认值，仍走 missing_information" time="0.006088" classname="test"/>
+	<testcase name="P4-19 回退链：AI 失败自动落到规则版，并记录尝试原因" time="0.004467" classname="test"/>
+	<testcase name="P4-20 回退链：AI 成功时不触发规则版" time="0.002204" classname="test"/>
+	<testcase name="P4-21 全链失败时报 parse_failed 并汇总原因" time="0.001729" classname="test"/>
+	<testcase name="P4-22 系统提示词包含场景、必抽已知量与问项词表" time="0.001969" classname="test"/>
+	<testcase name="P4-23 toExtraction 对非法 confidence 做夹紧，缺省问项进 warnings" time="0.000608" classname="test"/>
+	<testcase name="P4-1 缺参题面产出 missing_information 与 required 未知量" time="0.004845" classname="test"/>
+	<testcase name="P4-2 补参表单字段由 unknowns 派生，带中文标签与默认单位" time="0.003255" classname="test"/>
+	<testcase name="P4-3 完整题面没有补参字段" time="0.001582" classname="test"/>
+	<testcase name="P4-4 表单空值判断：必填项未填时返回 true" time="0.000794" classname="test"/>
+	<testcase name="P4-5 用户输入解析为 UserCorrection，空值跳过" time="0.000983" classname="test"/>
+	<testcase name="P4-6 非数字输入被拒绝并列出字段" time="0.002205" classname="test"/>
+	<testcase name="P4-7 补参后状态转为 ready_for_simulation 且写入 revisions" time="0.006818" classname="test"/>
+	<testcase name="P4-8 补参后的题面与原生题面算出完全相同的答案" time="0.053313" classname="test"/>
+	<testcase name="P4-9 部分补参仍缺参时保持 missing_information" time="0.011090" classname="test"/>
+	<testcase name="P5-1 图片 data URL 校验：支持 png/jpeg/webp/gif，拒绝路径与普通文本" time="0.006680" classname="test"/>
+	<testcase name="P5-2 多模态 content part：无图片时保持纯文本，有图片时追加 image_url" time="0.003883" classname="test"/>
+	<testcase name="P5-3 LLM 解析器把图片透传给 transport" time="0.018797" classname="test"/>
+	<testcase name="P5-4 没有文字只有图片时允许解析（user 用兜底提示）" time="0.002403" classname="test"/>
+	<testcase name="P5-5 文字与图片都为空报 invalid_text" time="0.001772" classname="test"/>
+	<testcase name="P5-6 非法图片格式在发请求前就被拒绝" time="0.000892" classname="test"/>
+	<testcase name="P5-7 fetch transport 构造 OpenAI 兼容的多模态请求体" time="0.002288" classname="test"/>
+	<testcase name="P5-8 规则版忽略图片，行为不变" time="0.006945" classname="test"/>
+	<testcase name="P5-9 回退链同样透传图片给 AI 解析器" time="0.010570" classname="test"/>
+	<testcase name="P5-10 代理请求：Key 只进 Authorization，模型由环境变量决定" time="0.007246" classname="test"/>
+	<testcase name="P5-11 未配置上游时返回 503，不把请求发出去" time="0.002397" classname="test"/>
+	<testcase name="P5-12 非法 JSON 返回 400" time="0.000969" classname="test"/>
+	<testcase name="P5-13 上游失败返回 502 并带原因" time="0.001953" classname="test"/>
+	<testcase name="P5-14 端到端：本地 mock 上游 + 真实 HTTP 代理 + 图片透传" time="0.162266" classname="test"/>
+	<testcase name="P5-15 静态托管：/problem.html 可访问，目录穿越被拒绝" time="0.062968" classname="test"/>
+	<testcase name="OS-1 state_q / scalar / body_state 默认取末帧" time="0.006483" classname="test"/>
+	<testcase name="OS-2 指定 eventType 时从事件帧取值，含事件 action 写入的标量" time="0.000767" classname="test"/>
+	<testcase name="OS-3 缺失字段与缺失事件分别报出可区分的原因" time="0.002244" classname="test"/>
+	<testcase name="OS-4 单体场景 body_state 回退到 state.body，加速度仍取模长" time="0.000564" classname="test"/>
+	<testcase name="P1a-1 外力沿斜面向上时合成加速度为 5 m/s²" time="0.005575" classname="test"/>
+	<testcase name="P1a-2 圆弧上升在 v=0 处反向，不误判脱离" time="0.079478" classname="test"/>
+	<testcase name="P1a-3 外侧圆弧在 N=0 处脱离" time="0.141004" classname="test"/>
+	<testcase name="P1a-4 抛体落到斜面：到达面事件给出 t=2s、x=20m" time="0.065234" classname="test"/>
+	<testcase name="P1a-5 抛体命中竖直平面：到达面事件给出 t=1s、x=10m" time="0.025997" classname="test"/>
+	<testcase name="P1a-6 新事件可由配置 id 解析，且默认注册表仍为五个旧事件" time="0.006274" classname="test"/>
+	<testcase name="P1b-11 CON-03 板块相对滑动：共同速度 1、相对位移 5" time="0.191255" classname="test"/>
+	<testcase name="P1b-12 CON-05 静摩擦临界：不滑动，共同加速度 4" time="0.123172" classname="test"/>
+	<testcase name="P1b-13 弹性碰撞：等质量速度交换，恢复系数 e=1" time="0.050485" classname="test"/>
+	<testcase name="P1b-14 接触模型注册表与事件解析" time="0.003587" classname="test"/>
+	<testcase name="P1b-7 CON-01 水平桌面+悬挂：a=10/3、T=20/3" time="0.095232" classname="test"/>
+	<testcase name="P1b-8 CON-02 斜面+悬挂：a=5、T=10" time="0.093327" classname="test"/>
+	<testcase name="P1b-9 CON-04 缺悬挂质量：missing_information 与未知量 m_B" time="0.005719" classname="test"/>
+	<testcase name="P1b-10 绳/滑轮注册表可构造，默认事件仍为五个" time="0.001986" classname="test"/>
+	<testcase name="P1b-1 SPR-01 竖直弹簧静平衡：弹力与重力抵消，伸长 0.1m" time="0.004594" classname="test"/>
+	<testcase name="P1b-2 SPR-02 水平弹簧振子：ω=10、T=0.2π、vmax=1" time="0.060126" classname="test"/>
+	<testcase name="P1b-3 SPR-03 压缩 0.2m 释放：原长处脱离，vmax=√2" time="0.023078" classname="test"/>
+	<testcase name="P1b-4 SPR-04 竖直下落：平衡位置 x=0.1、最低点 x=0.2" time="0.063714" classname="test"/>
+	<testcase name="P1b-5 MUL-01 自由落体 0.8m 接弹簧：最大压缩 (1+√17)/10" time="0.023328" classname="test"/>
+	<testcase name="P1b-6 注册表覆盖弹簧模型；SPR-05 缺质量召回仍由 benchmark 守护" time="0.005700" classname="test"/>
+	<testcase name="P1b-15 XTRA-01 活动劈：a_rel=80/13，劈向左加速" time="0.097954" classname="test"/>
+	<testcase name="P1b-16 XTRA-02 两球竖直相遇：t=1s、h=15m" time="0.069561" classname="test"/>
+	<testcase name="P1b-17 XTRA 注册表与闭式解" time="0.001092" classname="test"/>
+	<testcase name="REG-1 内置原语集合完整，默认事件集合仍是 5 个旧事件" time="0.004717" classname="test"/>
+	<testcase name="REG-2 扩展原语由独立文件注册，重复注册被拒绝" time="0.002617" classname="test"/>
+	<testcase name="REG-3 扩展运动模型经全局注册表进入主循环并产出正确位移" time="0.005370" classname="test"/>
+	<testcase name="REG-4 能力清单声明的扩展能被校验桥核对" time="0.002560" classname="test"/>
+	<testcase name="REG-5 扩展事件可以被 Config 按 id 解析" time="0.000354" classname="test"/>
+	<testcase name="SC-1 目录与需求从 capability 派生，不再保存第二份场景清单" time="0.004569" classname="test"/>
+	<testcase name="SC-2 问项与答案取值逐一对齐，且取值词汇来自 capability" time="0.009280" classname="test"/>
+	<testcase name="SC-3 Builder 只做注册分派；用途与行为保持一致" time="0.003798" classname="test"/>
+	<testcase name="SC-4 LLM 提示词从 capability 生成，包含场景、已知量、问项与假设词表" time="0.001872" classname="test"/>
+	<testcase name="SC-5 场景骨架来自 recipe：缺参仍由统一评估产出 unknowns" time="0.001699" classname="test"/>
+	<testcase name="SC-6 capability 声明的原语、取值与渲染词汇与真实 Config 一致" time="0.011963" classname="test"/>
+	<testcase name="E2E-1 SPR-01 题面直出弹簧伸长量 0.1 m" time="0.012617" classname="test"/>
+	<testcase name="E2E-2 CON-01 题面直出加速度 10/3 与张力 20/3" time="0.004717" classname="test"/>
+	<testcase name="E2E-3 三个已注册场景共用一条目录与提示词" time="0.009775" classname="test"/>
+	<!-- tests 251 -->
+	<!-- suites 0 -->
+	<!-- pass 251 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 6695.5155 -->
+</testsuites>

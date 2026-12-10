@@ -1,0 +1,75 @@
+B1-R02 targeted architecture boundary test
+captured_at=2026-12-10T13:14:41+0800
+
+=== command ===
+node --import tsx --test tests/architectureBoundary.test.ts
+
+=== output ===
+TAP version 13
+# Subtest: ARCH-001 model 不得依赖 problem/scene/render/server/legacy
+ok 1 - ARCH-001 model 不得依赖 problem/scene/render/server/legacy
+  ---
+  duration_ms: 205.3615
+  type: 'test'
+  ...
+# Subtest: ARCH-002 scene 不得依赖 model/problem/render/server/legacy
+ok 2 - ARCH-002 scene 不得依赖 model/problem/render/server/legacy
+  ---
+  duration_ms: 6.5992
+  type: 'test'
+  ...
+# Subtest: ARCH-003 problem 不得依赖 render/scene/legacy/server
+ok 3 - ARCH-003 problem 不得依赖 render/scene/legacy/server
+  ---
+  duration_ms: 143.6459
+  type: 'test'
+  ...
+# Subtest: ARCH-004 legacy 不得依赖 render/problem/server
+ok 4 - ARCH-004 legacy 不得依赖 render/problem/server
+  ---
+  duration_ms: 10.1808
+  type: 'test'
+  ...
+# Subtest: ARCH-005 server 不得依赖 render/legacy/model/scene
+ok 5 - ARCH-005 server 不得依赖 render/legacy/model/scene
+  ---
+  duration_ms: 3.9866
+  type: 'test'
+  ...
+# Subtest: REV-1 人为构造的 ARCH 违规依赖均可被识别
+ok 6 - REV-1 人为构造的 ARCH 违规依赖均可被识别
+  ---
+  duration_ms: 0.5759
+  type: 'test'
+  ...
+# Subtest: REV-2 import/import type/export from/动态 import/require 六类语法均被识别
+ok 7 - REV-2 import/import type/export from/动态 import/require 六类语法均被识别
+  ---
+  duration_ms: 1.2236
+  type: 'test'
+  ...
+# Subtest: REV-3 注释中的伪 import 不应产生依赖边
+ok 8 - REV-3 注释中的伪 import 不应产生依赖边
+  ---
+  duration_ms: 0.5317
+  type: 'test'
+  ...
+# Subtest: DOC-1 已知 answerFormat ↔ answerFormatters 运行期环仅登记不修复
+ok 9 - DOC-1 已知 answerFormat ↔ answerFormatters 运行期环仅登记不修复
+  ---
+  duration_ms: 13.9566
+  type: 'test'
+  ...
+# answerFormat <-> answerFormatters: aToB=true, bToA=true；依据 DEPENDENCY-RULES.md §三仅登记，本任务不修改业务模块。
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2058.7734
+
+exit_code=0
+captured_at_end=2026-12-10T13:14:43+0800

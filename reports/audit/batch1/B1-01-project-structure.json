@@ -1,0 +1,193 @@
+{
+  "audit_id": "B1-01",
+  "title": "项目结构与入口审计",
+  "generated_at": "2026-12-10T12:14:12+0800",
+  "workspace": "E:/Github/physics-visualizer",
+  "scope": "read-only",
+  "method": [
+    "git status --short",
+    "git ls-files",
+    "逐文件读取入口/配置/关键源码",
+    "src 与 tests 的全量 import/export 静态扫描"
+  ],
+  "evidence_log": "reports/audit/batch1/logs/B1-01-evidence.log",
+  "report": "reports/audit/batch1/B1-01-project-structure.md",
+  "restrictions_observed": {
+    "modified_src": false,
+    "modified_tests": false,
+    "installed_dependencies": false,
+    "modified_package_files": false,
+    "executed_npm_scripts": false
+  },
+  "entries": {
+    "frontend": [
+      {
+        "html": "index.html:108",
+        "script": "./dist/main.js",
+        "source": "src/main.ts",
+        "symbol": "mountPage()",
+        "definition": "src/render/pageRenderer.ts:102"
+      },
+      {
+        "html": "problem.html:226",
+        "script": "./dist/problemMain.js",
+        "source": "src/problemMain.ts",
+        "symbol": "mountProblemPage()",
+        "definition": "src/render/problemPage.ts:82"
+      }
+    ],
+    "server": {
+      "source": "src/server/api.ts",
+      "direct_run_guard": "src/server/api.ts:183-199",
+      "script": "npm run serve",
+      "exports": ["ProxyEnv", "ChatPayload", "buildProxyRequest", "handleChat", "createApiServer"],
+      "routes": ["POST /api/chat", "static files from process.cwd()"]
+    },
+    "test": {
+      "command": "node --import tsx --test tests/*.test.ts",
+      "entry_files": 39,
+      "runner_imports": ["node:test", "node:assert/strict"]
+    },
+    "cli": {
+      "found": false,
+      "evidence": "package.json:6-11 仅含 build/typecheck/test/serve；src/** 未发现应用 CLI 入口"
+    },
+    "library_entries": [
+      "src/model/simulator.ts:160 simulateConfig",
+      "src/model/simulator.ts:281 runModelConfigSimulation",
+      "src/legacy/simulator.ts:126 simulate",
+      "src/problem/builder.ts:19 buildSceneConfig",
+      "src/problem/solve.ts:192 solveTargets"
+    ]
+  },
+  "npm_scripts": [
+    {"name": "build", "command": "tsc -p tsconfig.build.json", "effect": "编译 src/**/*.ts 到 dist/，排除 src/server/**/*.ts", "evidence": "package.json:7; tsconfig.build.json:4-10"},
+    {"name": "typecheck", "command": "tsc -p tsconfig.json", "effect": "对 src + tests 做 noEmit 类型检查", "evidence": "package.json:8; tsconfig.json:2-12"},
+    {"name": "test", "command": "node --import tsx --test tests/*.test.ts", "effect": "用 Node 内建 runner + tsx 执行 39 个测试文件", "evidence": "package.json:9; tests/*.test.ts 导入清单"},
+    {"name": "serve", "command": "node --import tsx src/server/api.ts", "effect": "启动静态托管与 /api/chat 代理，默认端口 8140", "evidence": "package.json:10; src/server/api.ts:164-199"}
+  ],
+  "modules": [
+    {
+      "path": "src/model/",
+      "ts_files": 11,
+      "key_exports": ["ModelSceneConfig (types.ts:219)", "simulateConfig (simulator.ts:160)", "runModelConfigSimulation (simulator.ts:281)", "applyModelPatch (simulator.ts:87)", "registerForceFactory (forces.ts:433)", "registerConstraintFactory (constraints.ts:430)", "registerMotionModel (motions.ts:1038)", "registerEventModel (events.ts:807)", "analyzeEnergy (energy.ts:45)", "checkPrimitiveExtensions (primitiveExtensions.ts:25)"],
+      "callers": ["src/problem/builder.ts", "src/problem/solve.ts", "src/problem/scenarios/*.ts", "src/legacy/simulator.ts", "src/render/problemPage.ts", "src/render/modelScene.ts", "tests/*.test.ts"],
+      "dependencies": ["./types.js", "./eventSystem.js", "./forces.js", "./constraints.js", "./contact.js", "./energy.js", "./events.js", "./motions.js", "./primitiveExtensions.js", "./simulator.js"],
+      "responsibility": "物理内核；simulateConfig 在 simulator.ts:182-275 完成按 stage 积分、事件估计/定位/应用，产出 frames/events/meta。"
+    },
+    {
+      "path": "src/problem/",
+      "ts_files": 15,
+      "subdirs": {"parser": 8, "scenarios": 6},
+      "key_exports": ["ProblemIR (types.ts:250)", "validateProblemIR (validate.ts:685)", "buildSceneConfig (builder.ts:19)", "solveTargets (solve.ts:192)", "applyUserCorrections (corrections.ts:44)", "registerScenario (scenarios/registry.ts:71)", "ParserChain (parser/chain.ts:25)", "RuleProblemParser (parser/rule.ts:123)", "LlmProblemParser (parser/llm.ts:514)", "createFetchTransport (parser/llm.ts:75)"],
+      "callers": ["src/render/problemPage.ts:11-31", "src/render/eventTable.ts:1", "src/server/api.ts:15", "tests/*.test.ts"],
+      "dependencies": ["../model/types.js", "内部 parser/", "内部 scenarios/"],
+      "responsibility": "题面结构化层；problemPage.ts:437-509 展示 文本 -> ProblemIR -> ModelSceneConfig -> 仿真 -> 答案 的链路。"
+    },
+    {
+      "path": "src/scene/",
+      "ts_files": 3,
+      "key_exports": ["PhysicsScene (types.ts:33)", "DEFAULT_PARAMETERS (sceneConfig.ts:4)", "buildScene (sceneConfig.ts:28)", "validateScene (validate.ts:27)"],
+      "callers": ["src/legacy/*.ts", "src/render/pageRenderer.ts", "src/render/problemPage.ts", "src/render/staticScene.ts", "src/render/renderConfig.ts", "tests/*.test.ts"],
+      "dependencies": ["./types.js", "./validate.js"],
+      "responsibility": "旧场景形状与 PHYS-001 默认场景构造；sceneConfig.ts:28-85 从参数生成 PhysicsScene。"
+    },
+    {
+      "path": "src/render/",
+      "ts_files": 14,
+      "subdirs": {"adapters": 6},
+      "key_exports": ["mountPage (pageRenderer.ts:102)", "mountProblemPage (problemPage.ts:82)", "drawModelScene (modelScene.ts:305)", "ModelPlaybackController (modelPlayback.ts:25)", "drawGeometry (geometryAdapter.ts:57)", "renderEventTableHtml (eventTable.ts:99)", "buildStaticDrawPlan (staticScene.ts:71)"],
+      "callers": ["src/main.ts:1", "src/problemMain.ts:1", "tests/geometryAdapter.test.ts", "tests/milestoneA.test.ts", "tests/milestoneC.test.ts", "tests/milestoneE-step8.test.ts", "tests/milestoneP-step3.test.ts"],
+      "dependencies": ["../model/types.js", "../model/simulator.js", "../problem/index.js", "../scene/types.js", "../scene/sceneConfig.js", "../legacy/types.js", "../legacy/simulator.js", "../legacy/adapters.js", "DOM/Canvas"],
+      "responsibility": "展示与交互层；pageRenderer.ts 为旧链路，problemPage.ts 为新链路。"
+    },
+    {
+      "path": "src/server/",
+      "ts_files": 1,
+      "key_exports": ["ProxyEnv (api.ts:17)", "ChatPayload (api.ts:23)", "buildProxyRequest (api.ts:40)", "handleChat (api.ts:87)", "createApiServer (api.ts:153)"],
+      "callers": ["tests/milestoneP-step5-proxy.test.ts", "npm run serve 直接执行"],
+      "dependencies": ["node:http", "node:fs/promises", "node:path", "../problem/parser/llm.js"],
+      "responsibility": "最小 HTTP 后端：api.ts:164-178 路由 POST /api/chat 与静态文件；:183-199 直接运行时读取 PORT/LLM_* 并监听。"
+    },
+    {
+      "path": "src/legacy/",
+      "ts_files": 5,
+      "key_exports": ["PhysicsState (types.ts:17)", "SimulationResult (types.ts:42)", "rk4Step (integrator.ts:5)", "legacySceneToModelConfig (adapters.ts:252)", "legacyStateToModelState (adapters.ts:313)", "modelStateToLegacyState (adapters.ts:340)", "runModelSimulation (simulator.ts:90)", "simulate (simulator.ts:126)"],
+      "callers": ["src/render/pageRenderer.ts", "src/render/problemPage.ts", "tests/batch0.test.ts", "tests/goldenScenarios.ts", "tests/legacyBoundary.test.ts", "tests/milestoneE-*.test.ts", "tests/milestoneP-step3.test.ts"],
+      "dependencies": ["../scene/types.js", "../model/types.js", "../model/simulator.js", "./integrator.js", "./types.js", "./adapters.js"],
+      "responsibility": "兼容尾；simulator.ts:94-95 将旧场景适配成 ModelSceneConfig 后调用内核 simulateConfig，并把结果转回旧形状。"
+    }
+  ],
+  "core_files": [
+    {"path": "src/main.ts", "symbols": ["mountPage()"]},
+    {"path": "src/problemMain.ts", "symbols": ["mountProblemPage()"]},
+    {"path": "src/render/pageRenderer.ts", "symbols": ["mountPage (line 102)"]},
+    {"path": "src/render/problemPage.ts", "symbols": ["mountProblemPage (line 82)", "buildParser (line 172)", "applyParsed (line 478)", "loadPhys001 (line 594)"]},
+    {"path": "src/model/simulator.ts", "symbols": ["simulateConfig (line 160)", "runModelConfigSimulation (line 281)"]},
+    {"path": "src/model/types.ts", "symbols": ["ModelSceneConfig (line 219)", "ModelContext (line 245)", "ModelSimulationResult (line 340)"]},
+    {"path": "src/problem/types.ts", "symbols": ["ProblemIR (line 250)"]},
+    {"path": "src/problem/validate.ts", "symbols": ["validateProblemIR (line 685)"]},
+    {"path": "src/problem/builder.ts", "symbols": ["buildSceneConfig (line 19)"]},
+    {"path": "src/problem/solve.ts", "symbols": ["solveTargets (line 192)"]},
+    {"path": "src/scene/sceneConfig.ts", "symbols": ["buildScene (line 28)"]},
+    {"path": "src/legacy/adapters.ts", "symbols": ["legacySceneToModelConfig (line 252)", "modelStateToLegacyState (line 340)"]},
+    {"path": "src/server/api.ts", "symbols": ["createApiServer (line 153)", "handleChat (line 87)"]},
+    {"path": "src/render/modelScene.ts", "symbols": ["drawModelScene (line 305)"]},
+    {"path": "src/render/geometryAdapter.ts", "symbols": ["drawGeometry (line 57)", "registerGeometryAdapter (line 41)"]},
+    {"path": "src/render/eventTable.ts", "symbols": ["renderEventTableHtml (line 99)"]}
+  ],
+  "dependencies": {
+    "runtime_declared": [],
+    "dev": [
+      {"name": "typescript", "declared": "^5.7.2", "locked": "5.9.3", "lock_line": 544},
+      {"name": "tsx", "declared": "^4.19.2", "locked": "4.23.15", "lock_line": 525},
+      {"name": "@types/node", "declared": "^22.10.0", "locked": "22.20.7", "lock_line": 458}
+    ],
+    "node_builtins_observed": ["node:http", "node:fs/promises", "node:path", "node:test", "node:assert/strict", "node:crypto", "node:fs", "node:net"],
+    "browser_platform": ["DOM", "CanvasRenderingContext2D", "ES modules", "fetch"]
+  },
+  "relationships": {
+    "module_edges": [
+      {"from": "problem", "to": "model", "evidence": "src/problem/builder.ts:7, solve.ts:12-16, scenarios/*.ts"},
+      {"from": "legacy", "to": ["scene", "model"], "evidence": "src/legacy/simulator.ts:8-24,94-95"},
+      {"from": "render", "to": ["scene", "legacy", "model", "problem"], "evidence": "src/render/pageRenderer.ts:1-12, problemPage.ts:7-48"},
+      {"from": "server", "to": "problem", "evidence": "src/server/api.ts:15 buildUserContent"},
+      {"from": "model", "to": [], "evidence": "src/model/** 的 import 全部为 ./ 相对路径"}
+    ],
+    "legacy_pipeline": ["index.html:108", "src/main.ts", "src/render/pageRenderer.ts:102", "src/scene/sceneConfig.ts:28", "src/legacy/simulator.ts:126", "src/legacy/simulator.ts:90", "src/legacy/adapters.ts:252", "src/model/simulator.ts:160", "src/render/staticScene.ts", "src/render/dynamicScene.ts", "src/render/playback.ts"],
+    "new_pipeline": ["problem.html:226", "src/problemMain.ts", "src/render/problemPage.ts:82", "src/problem/parser/{rule,llm,chain}.ts", "src/problem/builder.ts:19", "src/model/simulator.ts:281", "src/problem/solve.ts:192", "src/render/eventTable.ts:99", "src/render/modelScene.ts:305", "src/render/modelPlayback.ts:25"],
+    "intersection": "src/render/problemPage.ts:594-605 loadPhys001() 使用 legacySceneToModelConfig(buildScene()) 送入新渲染内核",
+    "internal_cycle": "src/problem/parser/rule.ts:1-7 导入 ../index.js，而 src/problem/index.ts:12 再导出 parser/index.js；运行期影响未验证"
+  },
+  "test_organization": {
+    "entry_pattern": "tests/*.test.ts",
+    "entry_count": 39,
+    "helpers": ["tests/benchmarkSupport.ts", "tests/goldenCompare.ts", "tests/goldenScenarios.ts", "tests/fixtures/extensionPrimitives.ts"],
+    "data_dirs": ["tests/golden/", "tests/benchmark/"],
+    "tracked_raw_logs": ["tests/milestone-A-raw.log", "tests/milestone-B-raw.log", "tests/milestone-C-raw.log"],
+    "groups": [
+      {"name": "Golden/基线", "files": ["golden.test.ts", "goldenCompare.test.ts", "goldenScenarios.ts"]},
+      {"name": "契约/批次", "files": ["batch0.test.ts", "benchmark.test.ts", "bridgeContract.test.ts", "capabilityContract.test.ts", "generatedContracts.test.ts", "scenarioContract.test.ts", "primitiveRegistry.test.ts"]},
+      {"name": "里程碑", "files": ["milestoneA.test.ts", "milestoneB.test.ts", "milestoneC.test.ts", "milestoneE-step3.test.ts", "milestoneE-step4.test.ts", "milestoneE-step5.test.ts", "milestoneE-step6.test.ts", "milestoneE-step7.test.ts", "milestoneE-step8.test.ts", "milestoneP-step0.test.ts", "milestoneP-step1.test.ts", "milestoneP-step15.test.ts", "milestoneP-step2.test.ts", "milestoneP-step3.test.ts", "milestoneP-step4-llm.test.ts", "milestoneP-step4.test.ts", "milestoneP-step5-image.test.ts", "milestoneP-step5-proxy.test.ts"]},
+      {"name": "端到端/专项", "files": ["answerValues.test.ts", "geometryAdapter.test.ts", "inclineEndToEnd.test.ts", "legacyBoundary.test.ts", "llmTwoStage.test.ts", "outputSources.test.ts", "p1a.test.ts", "p1b-contact.test.ts", "p1b-rope.test.ts", "p1b-spring.test.ts", "p1b-xtra.test.ts", "scenarioEndToEnd.test.ts"]}
+    ],
+    "executed": false
+  },
+  "config_files": [
+    {"path": "package.json", "note": "4 scripts；仅 devDependencies；type module"},
+    {"path": "tsconfig.json", "note": "noEmit true；含 src + tests；strict；types node"},
+    {"path": "tsconfig.build.json", "note": "noEmit false；outDir dist；rootDir src；排除 server"},
+    {"path": ".env.example", "note": "LLM_ENDPOINT/LLM_MODEL/LLM_API_KEY/PORT；注释要求手动 source"},
+    {"path": ".gitignore", "note": "忽略 node_modules/ dist/ *.log .env*；保留三份 tests raw log"},
+    {"path": "index.html", "note": "PHYS-001 页面；加载 dist/main.js"},
+    {"path": "problem.html", "note": "题目解析页面；加载 dist/problemMain.js"}
+  ],
+  "unconfirmed": [
+    "未执行 npm scripts；当前工作区未发现 node_modules/ 与 dist/，编译、测试与服务运行结果均未验证。",
+    "未发现独立应用 CLI；是否存在仓库外调用方式无法确认。",
+    "src/problem/parser/rule.ts 与 src/problem/index.ts 的 barrel 回环，其运行期影响未验证。",
+    ".env.example 要求手动 source，而 api.ts 直接读取 process.env 且无 dotenv 依赖；实际注入方式未确认。",
+    "batch1/ 与根目录 baseline-*、评审文档当前未跟踪；是否纳入版本控制不在本审计判断范围。",
+    "dist/ 与 HTML 构建后产物是否完整可运行未验证。"
+  ]
+}

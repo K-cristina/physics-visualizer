@@ -1,0 +1,92 @@
+{
+  "task": "B1-03 领域模型与接口契约审计",
+  "generatedAt": "2026-12-10T12:17:19+08:00",
+  "mode": "read-only-audit",
+  "evidence": {
+    "log": "reports/audit/batch1/logs/B1-03-evidence.log",
+    "scanScript": "reports/audit/batch1/logs/B1-03-scan.mjs",
+    "note": "日志含首次扫描脚本失败与修复后重跑；失败未删除，保持可追溯。"
+  },
+  "definitions": [
+    { "name": "ProblemIR", "file": "src/problem/types.ts", "line": 250 },
+    { "name": "Quantity", "file": "src/problem/types.ts", "line": 54 },
+    { "name": "GeometryIR", "file": "src/problem/types.ts", "line": 86 },
+    { "name": "ConstraintIR", "file": "src/problem/types.ts", "line": 137 },
+    { "name": "ForceIR", "file": "src/problem/types.ts", "line": 153 },
+    { "name": "CandidateEventIR", "file": "src/problem/types.ts", "line": 190 },
+    { "name": "ScenarioRecipe", "file": "src/problem/scenarios/registry.ts", "line": 59 },
+    { "name": "ScenarioSkeleton", "file": "src/problem/scenarios/registry.ts", "line": 45 },
+    { "name": "ModelSceneConfig", "file": "src/model/types.ts", "line": 219 },
+    { "name": "ModelFrame", "file": "src/model/types.ts", "line": 8 },
+    { "name": "ModelPhysicsState", "file": "src/model/types.ts", "line": 37 },
+    { "name": "ModelStatePatch", "file": "src/model/types.ts", "line": 293 },
+    { "name": "ModelOutputDef", "file": "src/model/types.ts", "line": 212 },
+    { "name": "ModelOutputSource", "file": "src/model/types.ts", "line": 171 },
+    { "name": "ModelSimulationEvent", "file": "src/model/types.ts", "line": 330 },
+    { "name": "PhysicsState", "file": "src/legacy/types.ts", "line": 17 },
+    { "name": "SimulationFrame", "file": "src/legacy/types.ts", "line": 30 },
+    { "name": "SimulationEvent", "file": "src/legacy/types.ts", "line": 32 },
+    { "name": "TargetAnswer", "file": "src/problem/solve.ts", "line": 20 },
+    { "name": "AnswerValue", "file": "src/problem/answerValue.ts", "line": 20 },
+    { "name": "PhysicsScene", "file": "src/scene/types.ts", "line": 33 },
+    { "name": "SceneJSON", "file": null, "line": null, "note": "无 TypeScript 定义；只有 tests/benchmark/*.schema.json 与 tests/golden/*.json 两个数据契约" }
+  ],
+  "problemIRFocusFields": {
+    "geometry": {
+      "actualName": "geometry",
+      "taskDocName": "geometries",
+      "producer": ["src/problem/scenarios/*.ts assemble()", "src/problem/parser/assemble.ts"],
+      "consumer": ["src/problem/bridge.ts:183", "src/problem/corrections.ts:132", "src/problem/scenarios/incline.ts:223", "src/problem/scenarios/projectile.ts:220", "src/problem/scenarios/connection.ts:201-202", "src/problem/scenarios/spring.ts:185"],
+      "status": "CONFIRMED_PARTIAL",
+      "detail": "四个 recipe 都被消费；incline 只取 id，不读 params；point/projectile_region 无模型映射，构建期被 inspectBridge 拒绝"
+    },
+    "constraints": {
+      "producer": ["src/problem/scenarios/*.ts assemble()"],
+      "consumer": ["src/problem/bridge.ts:188", "src/problem/scenarios/projectile.ts:269", "src/problem/scenarios/connection.ts:203", "src/problem/scenarios/spring.ts:186"],
+      "status": "CONFIRMED_PARTIAL",
+      "detail": "incline 三个 recipe 未读 ir.constraints，构建时硬编码空 constraints"
+    },
+    "forces": {
+      "producer": ["src/problem/scenarios/*.ts assemble()"],
+      "consumer": ["src/problem/bridge.ts:193", "src/problem/scenarios/projectile.ts:270", "src/problem/scenarios/connection.ts:204-205", "src/problem/scenarios/spring.ts:187-188"],
+      "status": "CONFIRMED_PARTIAL",
+      "detail": "incline 三个 recipe 未读 ir.forces，构建时硬编码 force.gravity/friction/applied"
+    },
+    "events": {
+      "actualName": "candidateEvents",
+      "producer": ["src/problem/scenarios/*.ts assemble()"],
+      "consumer": ["src/problem/bridge.ts:198", "src/problem/scenarios/projectile.ts:271", "src/problem/scenarios/connection.ts:206", "src/problem/scenarios/incline.ts：仅 assemble 写入"],
+      "status": "CONFIRMED_PARTIAL",
+      "detail": "incline 未读 ir.candidateEvents，构建时硬编码 LINE_END/TURN_AT_REST；verification 永远为 pending_physics，不表示已发生"
+    }
+  },
+  "findings": [
+    { "id": "F-01", "category": "UNCONFIRMED_SEMANTIC", "title": "任务文档的字段名与代码不一致", "evidence": ["src/problem/types.ts:250", "src/problem/types.ts:278", "src/problem/types.ts:284", "src/model/types.ts:225", "src/model/types.ts:235"], "detail": "代码是 geometry（单数）与 candidateEvents；没有 geometries / ModelState / events(ProblemIR) 这三个符号" },
+    { "id": "F-02", "category": "DECLARED_NO_CONSUMER", "title": "relations 与 motionStages 只有校验消费者", "evidence": ["CONSUMER|IR.relations|total=0", "CONSUMER|IR.motionStages|total=0", "src/problem/validate.ts:503", "src/problem/validate.ts:555"], "detail": "没有 recipe.build 读取；语义是解析层记录，不参与场景构建" },
+    { "id": "F-03", "category": "DECLARED_NO_CONSUMER", "title": "initialConditions 与 bodies[].initial 重复，构建只认后者", "evidence": ["src/problem/scenarios/projectile.ts:233-238", "src/problem/corrections.ts:113-130", "CONSUMER|IR.initialConditions|total=1"], "detail": "corrections 同时更新两处，但 projectile build 从 bodies[].initial.velocity 取值；initialConditions 仅校验" },
+    { "id": "F-04", "category": "DECLARED_NO_CONSUMER", "title": "outputSpec 四个展示字段和 TargetIR.precision 只校验不生效", "evidence": ["src/problem/validate.ts:611", "src/problem/validate.ts:617-626", "src/render/modelScene.ts:284", "src/problem/types.ts:228"], "detail": "渲染器硬编码事件坐标/箭头/加速度模长；answerFormat 才是格式化实际输入" },
+    { "id": "F-05", "category": "DECLARED_NO_CONSUMER", "title": "ModelFrame 多数字段无消费者", "evidence": ["CONSUMER|ModelFrame.basis|total=1（命中 TargetAnswer.basis）", "CONSUMER|ModelFrame.plane|total=0", "CONSUMER|ModelFrame.gravityInPlane|total=0", "CONSUMER|ModelFrame.candidates|total=0"], "detail": "只有 config.frame.origin 被渲染/求解读取；gravityDirection 被复制到模型 frame 但不参与力学计算，重力大小取 environment.gravity" },
+    { "id": "F-06", "category": "DECLARED_NO_CONSUMER", "title": "ScenarioRecipe.outputs(ir) 在运行时没有调用点", "evidence": ["src/problem/scenarios/registry.ts:66", "tests/scenarioContract.test.ts:82", "CONSUMER|recipe.outputs()|total=1（capability.ts 注释）"], "detail": "运行时使用 recipe.build(ir).outputs；outputs() 只在测试调用，两套实现需保持同步" },
+    { "id": "F-07", "category": "CONFIRMED_CONTRACT", "title": "IR→模型层的词表转换是显式且封闭的", "evidence": ["src/problem/bridge.ts:26-168", "tests/bridgeContract.test.ts BR-1/BR-4"], "detail": "GEOMETRY/CONSTRAINT/FORCE/EVENT_TYPE_MAP 与 SIDE_MAP 明确；不可映射值抛 ProblemBuildError，不静默丢弃" },
+    { "id": "F-08", "category": "UNCONFIRMED_SEMANTIC", "title": "for 字段名在四层结构中含义不同", "evidence": ["src/problem/types.ts:153-166", "src/model/types.ts:106-127", "src/model/types.ts:43", "src/legacy/types.ts:23-27"], "detail": "ForceIR=受力声明(无大小)；ModelForceDef=力的计算规则；ModelPhysicsState.forces=实际矢量；legacy forces=固定三键结构" },
+    { "id": "F-09", "category": "CONFIRMED_CONTRACT", "title": "Frame 有 legacy 与 model 两种形状", "evidence": ["src/legacy/types.ts:17-28", "src/model/types.ts:37-47", "tests/golden/PHYS-001-baseline.json", "tests/golden/PHYS-002-baseline.json", "src/legacy/adapters.ts:340-360"], "detail": "stage vs stageId、扁平位置 vs body.position；modelStateToLegacyState 显式但丢掉 q/scalars/bodies" },
+    { "id": "F-10", "category": "CONFIRMED_CONTRACT", "title": "Event 生成规则与 id 规则已证实", "evidence": ["src/model/eventSystem.ts:53-67", "src/model/simulator.ts:215-232", "src/legacy/simulator.ts:98-109"], "detail": "id=<type>_<index>，type 来自配置；time/position/velocity 取事件帧，previousStage/nextStage 取前后 stageId" },
+    { "id": "F-11", "category": "UNCONFIRMED_SEMANTIC", "title": "事件类型词表跨三层不一致且存在未校验断言", "evidence": ["src/problem/types.ts:190-206", "src/problem/bridge.ts:128-138", "src/legacy/types.ts:10-15", "src/legacy/adapters.ts:106", "src/problem/scenarios/incline.ts:327"], "detail": "IR 小写 9 类 → 模型字符串；legacy 只认 5 类大写；LINE_END/TURN_AT_REST 等扩展类型以 as 断言进入 legacy 出口" },
+    { "id": "F-12", "category": "CONFIRMED_CONTRACT", "title": "TargetAnswer 取值链已证实", "evidence": ["src/problem/solve.ts:20-29", "src/problem/solve.ts:81-189", "src/problem/answerValue.ts:20-57", "tests/outputSources.test.ts"], "detail": "value 恒为 number；typed 由 cast 显式生成；solveTargets 按 targets 顺序，id 必须在 outputs 中存在" },
+    { "id": "F-13", "category": "DECLARED_NO_CONSUMER", "title": "vector cast 有实现但无输出声明可触发", "evidence": ["src/problem/answerValue.ts:46-57", "src/model/types.ts:171-210"], "detail": "castAnswerValue 支持 vector，ModelOutputSource.cast 只允许 boolean/symbolic" },
+    { "id": "F-14", "category": "CONFIRMED_CONTRACT", "title": "ModelOutputSource.order 只被部分分支消费", "evidence": ["src/problem/solve.ts:106-142", "src/model/types.ts:171-210"], "detail": "event_time/state_q/scalar/body_state 读 order；event_position/speed/acceleration_magnitude 未传 order" },
+    { "id": "F-15", "category": "IMPLICIT_DEFAULT", "title": "默认值集中在装配层、recipe 构建层与内核层", "evidence": ["src/problem/parser/assemble.ts:56-77", "src/problem/bridge.ts:162-164", "src/problem/scenarios/incline.ts:223", "src/problem/scenarios/projectile.ts:394-395", "src/model/simulator.ts:168-169"], "detail": "典型默认值：outputSpec(showEventCoordinates=true/accelerationMode=magnitude/precision=6)、side=unilateral-outer、几何 id 兜底 incline、质量兜底 1、dt=0.001/maxDuration=20" },
+    { "id": "F-16", "category": "UNCONFIRMED_SEMANTIC", "title": "Scene JSON 没有运行时序列化器", "evidence": ["src/problem/types.ts:8", "CONSUMER|Scene JSON stringify|total=4（LLM 请求/localStorage/HTTP 响应）", "tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.schema.json", "tests/golden/PHYS-001-baseline.json"], "detail": "类型注释声称对外 JSON 直接序列化 ProblemIR，但 src 中无对应代码；现有 JSON 只是 benchmark 输入契约与 golden 结果快照" },
+    { "id": "F-17", "category": "CONFIRMED_CONTRACT", "title": "用户补参写回链已证实但只覆盖平抛场景专用字段", "evidence": ["src/problem/corrections.ts:12-22", "src/problem/corrections.ts:44-172", "tests/milestoneP-step15.test.ts P1.5-1..4"], "detail": "DEFAULT_UNITS/LABELS 只含 h/v0/g；其余场景参数必须显式给 unit" },
+    { "id": "F-18", "category": "DECLARED_NO_CONSUMER", "title": "Quantity 溯源字段仅写入与校验", "evidence": ["src/problem/types.ts:54-67", "src/problem/validate.ts:229-245", "src/problem/answerFormat.ts:79-85"], "detail": "symbol/sourceText/span/sourceRegion 无业务消费者；rawValue 被有效数字推断使用" }
+  ],
+  "testCoverage": [
+    { "type": "ProblemIR", "tests": ["milestoneP-step0.test.ts", "milestoneP-step1.test.ts", "milestoneP-step15.test.ts", "bridgeContract.test.ts", "generatedContracts.test.ts", "scenarioContract.test.ts"] },
+    { "type": "ScenarioRecipe", "tests": ["scenarioContract.test.ts", "capabilityContract.test.ts", "generatedContracts.test.ts", "inclineEndToEnd.test.ts"] },
+    { "type": "ModelSceneConfig", "tests": ["milestoneP-step2.test.ts", "batch0.test.ts", "p1a.test.ts", "p1b-*.test.ts", "geometryAdapter.test.ts"] },
+    { "type": "ModelPhysicsState / ModelStatePatch", "tests": ["batch0.test.ts B0-04", "milestoneE-step5.test.ts", "outputSources.test.ts OS-1..4"] },
+    { "type": "ModelOutputDef / ModelOutputSource / TargetAnswer", "tests": ["outputSources.test.ts", "answerValues.test.ts AV-1..4", "milestoneP-step3.test.ts P3-19..40"] },
+    { "type": "Frame / Event (legacy)", "tests": ["legacyBoundary.test.ts LEG-3", "milestoneC.test.ts C1..C10", "golden.test.ts GOLDEN-1", "milestoneE-step7.test.ts E7-1"] },
+    { "type": "Scene JSON", "tests": ["benchmark.test.ts B-01..B-06", "benchmarkSupport.ts", "golden.test.ts"] }
+  ]
+}

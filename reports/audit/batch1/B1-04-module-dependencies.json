@@ -1,0 +1,172 @@
+{
+  "audit_id": "B1-04",
+  "title": "模块职责与依赖审计",
+  "generated_at": "2026-12-10T12:18:48+0800",
+  "workspace": "E:/Github/physics-visualizer",
+  "scope": ["src/model", "src/problem", "src/scene", "src/render", "src/server", "src/legacy"],
+  "scope_read_only": true,
+  "evidence_log": "reports/audit/batch1/logs/B1-04-evidence.log",
+  "report": "reports/audit/batch1/B1-04-module-dependencies.md",
+  "cross_references": [
+    "reports/audit/batch1/B1-01-project-structure.md",
+    "reports/audit/batch1/B1-02-data-flow.md",
+    "reports/audit/batch1/B1-03-contracts.md"
+  ],
+  "method": [
+    "逐文件静态扫描 import / export-from / side-effect import / dynamic import",
+    "相对路径解析到实际 .ts 文件后构建文件级与模块级有向图",
+    "Tarjan 求强连通分量（全部边与仅运行期边各一次）",
+    "逐文件读取关键调用点核对职责"
+  ],
+  "restrictions_observed": {
+    "modified_src": false,
+    "modified_tests": false,
+    "modified_package_files": false,
+    "installed_dependencies": false,
+    "executed_build_typecheck_test_serve": false
+  },
+  "classification": {
+    "confirmed": "可直接由代码或扫描证据确认",
+    "risk": "结构事实成立但后果尚未被证实",
+    "hypothesis": "需要进一步运行、构建或约定确认"
+  },
+  "file_inventory": {
+    "src-root": 2,
+    "model": 11,
+    "problem": 29,
+    "problem_parser": 8,
+    "problem_scenarios": 6,
+    "scene": 3,
+    "render": 20,
+    "render_adapters": 6,
+    "server": 1,
+    "legacy": 5,
+    "total_ts_under_src": 71
+  },
+  "import_scan": {
+    "src_import_edges": 230,
+    "cross_module_edges": 39,
+    "intra_module_edges": 175,
+    "root_to_render_edges": 2,
+    "node_builtin_edges": 3,
+    "intra_counts": {"model": 35, "problem": 98, "render": 31, "legacy": 8, "scene": 3},
+    "dynamic_import_or_require_found": false,
+    "side_effect_imports": [
+      "src/render/geometryAdapters.ts:7 -> ./adapters/line.js",
+      "src/render/geometryAdapters.ts:8 -> ./adapters/circle.js",
+      "src/render/geometryAdapters.ts:9 -> ./adapters/ground.js",
+      "src/render/geometryAdapters.ts:10 -> ./adapters/spring.js",
+      "src/render/geometryAdapters.ts:11 -> ./adapters/pulley.js",
+      "src/render/geometryAdapters.ts:12 -> ./adapters/wedge.js",
+      "src/render/problemPage.ts:41 -> ./geometryAdapters.js"
+    ]
+  },
+  "module_edges": [
+    {"from": "(src-root)", "to": "render", "total": 2, "runtime": 2, "type_only": 0, "evidence": ["src/main.ts:1", "src/problemMain.ts:1"]},
+    {"from": "problem", "to": "model", "total": 11, "runtime": 1, "type_only": 10, "evidence": ["src/problem/bridge.ts:11", "src/problem/builder.ts:7", "src/problem/solve.ts:12", "src/problem/scenarios/inclineEvents.ts:8 (runtime)"]},
+    {"from": "legacy", "to": "model", "total": 4, "runtime": 1, "type_only": 3, "evidence": ["src/legacy/simulator.ts:9 (runtime)", "src/legacy/adapters.ts:9", "src/legacy/simulator.ts:12", "src/legacy/simulator.ts:25"]},
+    {"from": "legacy", "to": "scene", "total": 4, "runtime": 0, "type_only": 4, "evidence": ["src/legacy/adapters.ts:1", "src/legacy/integrator.ts:1", "src/legacy/simulator.ts:8", "src/legacy/types.ts:1"]},
+    {"from": "render", "to": "model", "total": 13, "runtime": 1, "type_only": 12, "evidence": ["src/render/problemPage.ts:7 (runtime)", "src/render/modelScene.ts:8", "src/render/adapters/circle.ts:1"]},
+    {"from": "render", "to": "problem", "total": 2, "runtime": 2, "type_only": 0, "evidence": ["src/render/problemPage.ts:11", "src/render/eventTable.ts:10"]},
+    {"from": "render", "to": "legacy", "total": 7, "runtime": 2, "type_only": 5, "evidence": ["src/render/pageRenderer.ts:2 (runtime)", "src/render/problemPage.ts:8 (runtime)", "src/render/playback.ts:1"]},
+    {"from": "render", "to": "scene", "total": 8, "runtime": 2, "type_only": 6, "evidence": ["src/render/pageRenderer.ts:1 (runtime)", "src/render/problemPage.ts:9 (runtime)", "src/render/staticScene.ts:1"]},
+    {"from": "server", "to": "problem", "total": 1, "runtime": 1, "type_only": 0, "evidence": ["src/server/api.ts:15 -> src/problem/parser/llm.ts:67"]},
+    {"from": "server", "to": "node-builtins", "total": 3, "runtime": 3, "type_only": 0, "evidence": ["src/server/api.ts:12", "src/server/api.ts:13", "src/server/api.ts:14"]}
+  ],
+  "absent_edges_confirmed": [
+    "model -> any other business module",
+    "scene -> any other business module",
+    "problem -> scene/legacy/render/server",
+    "legacy -> problem/render/server",
+    "server -> render/legacy"
+  ],
+  "key_call_chains": [
+    {
+      "name": "legacy_page",
+      "chain": ["src/main.ts:1", "src/render/pageRenderer.ts:102 mountPage", "src/scene/sceneConfig.ts:28 buildScene", "src/render/pageRenderer.ts:110 simulate", "src/legacy/simulator.ts:126 simulate", "src/legacy/simulator.ts:118 simulateModel", "src/legacy/simulator.ts:90 runModelSimulation", "src/legacy/adapters.ts:252 legacySceneToModelConfig", "src/model/simulator.ts:160 simulateConfig"],
+      "status": "confirmed"
+    },
+    {
+      "name": "new_page",
+      "chain": ["src/problemMain.ts:1", "src/render/problemPage.ts:82 mountProblemPage", "src/problem/parser/{rule,llm,chain}.ts", "src/problem/builder.ts:19 buildSceneConfig", "src/problem/scenarios/registry.ts:87 getScenarioRecipe", "src/model/simulator.ts:281 runModelConfigSimulation", "src/problem/solve.ts:192 solveTargets", "src/render/problemPage.ts:232 formatAnswers", "src/render/problemPage.ts:286 renderEventTableHtml", "src/render/problemPage.ts:371 drawModelScene"],
+      "status": "confirmed"
+    },
+    {
+      "name": "phys001_bridge",
+      "chain": ["src/render/problemPage.ts:594 loadPhys001", "src/scene/sceneConfig.ts:28 buildScene", "src/legacy/adapters.ts:252 legacySceneToModelConfig", "src/render/problemPage.ts:407 applyConfig", "src/model/simulator.ts:281 runModelConfigSimulation"],
+      "status": "confirmed"
+    },
+    {
+      "name": "server_proxy",
+      "chain": ["src/server/api.ts:153 createApiServer", "src/server/api.ts:87 handleChat", "src/server/api.ts:40 buildProxyRequest", "src/problem/parser/llm.ts:67 buildUserContent"],
+      "status": "confirmed"
+    }
+  ],
+  "cycles": {
+    "module_level_scc_count": 0,
+    "file_level_scc_all_edges": [
+      ["src/problem/scenarios/connection.ts", "src/problem/scenarios/incline.ts", "src/problem/scenarios/projectile.ts", "src/problem/scenarios/registry.ts", "src/problem/scenarios/spring.ts"],
+      ["src/problem/answerFormat.ts", "src/problem/answerFormatters.ts"],
+      ["src/problem/index.ts", "src/problem/parser/index.ts", "src/problem/parser/rule.ts"]
+    ],
+    "file_level_scc_runtime_only": [
+      ["src/problem/answerFormat.ts", "src/problem/answerFormatters.ts"]
+    ],
+    "notes": [
+      {"status": "confirmed", "text": "registry <-> recipe SCC 由 recipe 对 registry 的 type-only import 构成；registry.ts:122 注释明确说明不构成运行期循环。"},
+      {"status": "confirmed", "text": "answerFormat <-> answerFormatters 是唯一运行期文件级 SCC。"},
+      {"status": "confirmed", "text": "problem/index <-> parser/index <-> rule 由 rule.ts:1 的 type-only barrel import 构成。"},
+      {"status": "hypothesis", "text": "type-only SCC 在编译产物中的擦除情况与初始化顺序未验证。"}
+    ]
+  },
+  "layering": {
+    "principle_source": "tests/legacyBoundary.test.ts:1-5,30-41 (LEG-1: kernel src/model/ only depends on itself)",
+    "findings": [
+      {"status": "confirmed", "text": "model 无跨业务模块出边，LEG-1 成立。"},
+      {"status": "confirmed", "text": "render 两个主入口在 runtime 引用 legacy：pageRenderer.ts:2,110 与 problemPage.ts:8,597。"},
+      {"status": "risk", "text": "legacy/index.ts:1 声明 golden 回归专用，与主流程实际使用 legacy 文件不一致。"},
+      {"status": "risk", "text": "src/problem/scenarios/inclineEvents.ts:8 在 import 期调用 model/events.ts:807 registerEventModel，方向合规但控制反转。"},
+      {"status": "risk", "text": "src/problem/parser/rule.ts:1 type-only import 自身上层 barrel；若改为 runtime import 会升级为运行期环。"}
+    ]
+  },
+  "duplicate_responsibilities": [
+    {"status": "confirmed", "pair": ["src/legacy/types.ts:17,30,32,42", "src/model/types.ts:37,8,330,340"], "detail": "旧/新状态、帧、事件、结果形状并存，由 src/legacy/adapters.ts:313,340 显式转换。"},
+    {"status": "confirmed", "pair": ["src/render/frameInterpolation.ts:44,61,79 + playback.ts:1 + dynamicScene.ts:158 + staticScene.ts:71", "src/render/modelFrame.ts:44,58,76 + modelPlayback.ts:25 + modelScene.ts:305"], "detail": "渲染层内旧/新两套快照、定位、回放、绘制实现。"},
+    {"status": "confirmed", "pair": ["src/legacy/integrator.ts:5 rk4Step", "src/model/motions.ts:47 rk4Step"], "detail": "两份 RK4 实现；仓库内未发现 legacy rk4Step 的调用者。"},
+    {"status": "confirmed", "pair": ["src/problem/answerFormat.ts:189,212,258", "src/problem/answerFormatters.ts:31,96"], "detail": "格式化规则与按值类型分派分离且互为 runtime 环。"},
+    {"status": "confirmed", "pair": ["src/problem/parser/catalog.ts:14", "src/problem/scenarios/registry.ts:24"], "detail": "同一 capability 类型从两个位置再导出。"},
+    {"status": "confirmed", "pair": ["src/problem/scenarios/registry.ts:66", "src/problem/scenarios/{spring,projectile,connection,incline}.ts build() 内 outputs"], "detail": "ScenarioRecipe.outputs(ir) 与 build() 内 outputs 映射双实现；B1-03 F-06 记录运行时只走后者。"},
+    {"status": "confirmed", "pair": ["src/render/problemPage.ts:507", "src/render/problemPage.ts:414"], "detail": "同一次 applyParsed 中同一 config 两次 runModelConfigSimulation，分别供 solveTargets 与 applyConfig；B1-02 §4.2 已记录。"},
+    {"status": "confirmed", "pair": ["src/problem/bridge.ts:39,128", "src/legacy/types.ts:10", "src/legacy/simulator.ts:103"], "detail": "IR 事件类型、bridge 映射表与 legacy EventType 三套词表并存，legacy 出口用 as EventType 静态断言。"}
+  ],
+  "not_duplicates": [
+    "src/scene/validate.ts:27 validateScene vs src/problem/validate.ts:685 validateProblemIR — 校验对象不同",
+    "src/problem/parser/assemble.ts assembleProblemIR vs src/problem/builder.ts:19 buildSceneConfig — 输出分别为 IR 与 ModelSceneConfig"
+  ],
+  "legacy_usage": {
+    "used_by_main_flow": true,
+    "runtime_references": [
+      {"entry": "index.html -> src/main.ts -> render/pageRenderer.ts", "import": "src/render/pageRenderer.ts:2", "call": "src/render/pageRenderer.ts:110"},
+      {"entry": "problem.html -> src/problemMain.ts -> render/problemPage.ts", "import": "src/render/problemPage.ts:8", "call": "src/render/problemPage.ts:597"}
+    ],
+    "legacy_barrel_importers": [],
+    "test_reference_count": 23,
+    "boundary_test": "tests/legacyBoundary.test.ts:51-63"
+  },
+  "boundaries_to_keep": [
+    "src/model/** 不产生跨模块依赖，继续满足 LEG-1",
+    "problem/recipe 对 registry 保持 type-only，保持 src/problem/scenarios/registry.ts:122 注释约定",
+    "render 保持为唯一同时接触 model/problem/scene/legacy 的层，交汇点留在 src/render/problemPage.ts:594 loadPhys001",
+    "src/server/api.ts:15 保持只导入 problem/parser/llm.js 的 buildUserContent",
+    "副作用注册集中在 registry.ts:122-129、inclineEvents.ts:8、geometryAdapters.ts:7-12 + problemPage.ts:41",
+    "legacy 兼容代码集中在 src/legacy/，旧/新形状转换集中在 src/legacy/adapters.ts"
+  ],
+  "open_questions": [
+    {"status": "hypothesis", "text": "answerFormat <-> answerFormatters runtime 环的实际初始化顺序未验证。"},
+    {"status": "hypothesis", "text": "两个 type-only SCC 是否被 build 产物完全擦除未验证。"},
+    {"status": "hypothesis", "text": "legacy/index.ts:1 的用途声明是否应覆盖主流程实际使用需维护者确认。"},
+    {"status": "hypothesis", "text": "legacy/integrator.ts:5 rk4Step 是否为需保留的外部 API 无法从仓库判断。"},
+    {"status": "hypothesis", "text": "render 内旧/新两套 frame/playback/scene 组件的并存期边界未验证。"},
+    {"status": "hypothesis", "text": "render -> problem/index.js barrel 的可见面影响未评估。"}
+  ]
+}

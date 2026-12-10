@@ -1,0 +1,1772 @@
+B1-REVIEW-01 verification: npm-test
+captured_at=2026-12-10T13:16:19+0800
+command: npm --prefix E:/Github/physics-visualizer test
+
+=== output ===
+
+> physics-visualizer-phase1@0.1.0 test
+> node --import tsx --test tests/*.test.ts
+
+TAP version 13
+# Subtest: AV-1 答案值种类可判别，cast 由输出声明显式给出
+ok 1 - AV-1 答案值种类可判别，cast 由输出声明显式给出
+  ---
+  duration_ms: 4.8438
+  type: 'test'
+  ...
+# Subtest: AV-2 formatter registry 覆盖四种值且拒绝重复注册
+ok 2 - AV-2 formatter registry 覆盖四种值且拒绝重复注册
+  ---
+  duration_ms: 4.3371
+  type: 'test'
+  ...
+# Subtest: AV-3 formatAnswers 按值类型分派，数值答案保留精确形式
+ok 3 - AV-3 formatAnswers 按值类型分派，数值答案保留精确形式
+  ---
+  duration_ms: 2.6063
+  type: 'test'
+  ...
+# Subtest: AV-4 solveTargets 按输出声明产出布尔与符号答案并正确展示
+ok 4 - AV-4 solveTargets 按输出声明产出布尔与符号答案并正确展示
+  ---
+  duration_ms: 1.9185
+  type: 'test'
+  ...
+# Subtest: ARCH-001 model 不得依赖 problem/scene/render/server/legacy
+ok 5 - ARCH-001 model 不得依赖 problem/scene/render/server/legacy
+  ---
+  duration_ms: 872.9255
+  type: 'test'
+  ...
+# Subtest: ARCH-002 scene 不得依赖 model/problem/render/server/legacy
+ok 6 - ARCH-002 scene 不得依赖 model/problem/render/server/legacy
+  ---
+  duration_ms: 22.4688
+  type: 'test'
+  ...
+# Subtest: ARCH-003 problem 不得依赖 render/scene/legacy/server
+ok 7 - ARCH-003 problem 不得依赖 render/scene/legacy/server
+  ---
+  duration_ms: 531.5472
+  type: 'test'
+  ...
+# Subtest: ARCH-004 legacy 不得依赖 render/problem/server
+ok 8 - ARCH-004 legacy 不得依赖 render/problem/server
+  ---
+  duration_ms: 29.5086
+  type: 'test'
+  ...
+# Subtest: ARCH-005 server 不得依赖 render/legacy/model/scene
+ok 9 - ARCH-005 server 不得依赖 render/legacy/model/scene
+  ---
+  duration_ms: 15.7456
+  type: 'test'
+  ...
+# Subtest: REV-1 人为构造的 ARCH 违规依赖均可被识别
+ok 10 - REV-1 人为构造的 ARCH 违规依赖均可被识别
+  ---
+  duration_ms: 1.3593
+  type: 'test'
+  ...
+# Subtest: REV-2 import/import type/export from/动态 import/require 六类语法均被识别
+ok 11 - REV-2 import/import type/export from/动态 import/require 六类语法均被识别
+  ---
+  duration_ms: 2.8256
+  type: 'test'
+  ...
+# Subtest: REV-3 注释中的伪 import 不应产生依赖边
+ok 12 - REV-3 注释中的伪 import 不应产生依赖边
+  ---
+  duration_ms: 1.1747
+  type: 'test'
+  ...
+# Subtest: DOC-1 已知 answerFormat ↔ answerFormatters 运行期环仅登记不修复
+ok 13 - DOC-1 已知 answerFormat ↔ answerFormatters 运行期环仅登记不修复
+  ---
+  duration_ms: 10.1043
+  type: 'test'
+  ...
+# answerFormat <-> answerFormatters: aToB=true, bToA=true；依据 DEPENDENCY-RULES.md §三仅登记，本任务不修改业务模块。
+# Subtest: B0-01 几何 id 改名后力、约束、运动模型仍按配置工作
+ok 14 - B0-01 几何 id 改名后力、约束、运动模型仍按配置工作
+  ---
+  duration_ms: 9.9384
+  type: 'test'
+  ...
+# Subtest: B0-02 事件注册表由场景 events 配置驱动
+ok 15 - B0-02 事件注册表由场景 events 配置驱动
+  ---
+  duration_ms: 4.3625
+  type: 'test'
+  ...
+# Subtest: B0-03 终止阶段由 stageGraph 声明，帧数据与坐标框架显式化
+ok 16 - B0-03 终止阶段由 stageGraph 声明，帧数据与坐标框架显式化
+  ---
+  duration_ms: 0.9358
+  type: 'test'
+  ...
+# Subtest: B0-04 状态补丁可按 bodyId 更新多物体扩展位
+ok 17 - B0-04 状态补丁可按 bodyId 更新多物体扩展位
+  ---
+  duration_ms: 2.2543
+  type: 'test'
+  ...
+# Subtest: B0-05 能量校验器只读结果且守恒场景漂移为零
+ok 18 - B0-05 能量校验器只读结果且守恒场景漂移为零
+  ---
+  duration_ms: 22.7585
+  type: 'test'
+  ...
+# Subtest: B-01 benchmark 结构、状态与题号分布
+ok 19 - B-01 benchmark 结构、状态与题号分布
+  ---
+  duration_ms: 5.6861
+  type: 'test'
+  ...
+# Subtest: B-02 每题 targets/answers 一致且 exact 与 value 不冲突
+ok 20 - B-02 每题 targets/answers 一致且 exact 与 value 不冲突
+  ---
+  duration_ms: 8.2048
+  type: 'test'
+  ...
+# Subtest: B-03 数据词汇可被 Builder 映射覆盖
+ok 21 - B-03 数据词汇可被 Builder 映射覆盖
+  ---
+  duration_ms: 1.6979
+  type: 'test'
+  ...
+# Subtest: B-04 精确式求值支持数值式并识别符号式
+ok 22 - B-04 精确式求值支持数值式并识别符号式
+  ---
+  duration_ms: 0.4908
+  type: 'test'
+  ...
+# Subtest: B-05 符号答案题保持符号，不伪造数值
+ok 23 - B-05 符号答案题保持符号，不伪造数值
+  ---
+  duration_ms: 0.6356
+  type: 'test'
+  ...
+# Subtest: B-06 PRO-01 可用基准 gold 端到端求解并对齐答案
+ok 24 - B-06 PRO-01 可用基准 gold 端到端求解并对齐答案
+  ---
+  duration_ms: 37.8683
+  type: 'test'
+  ...
+#   [BR-3] IR 改名后 Config 同步变化，Builder 已消费 IR 声明
+# Subtest: BR-1 IR 封闭词表在桥中都有明确映射或明确不支持
+ok 25 - BR-1 IR 封闭词表在桥中都有明确映射或明确不支持
+  ---
+  duration_ms: 2.7467
+  type: 'test'
+  ...
+# Subtest: BR-2 benchmark 词汇映射已并入正式桥，且落点都在 IR 词表内
+ok 26 - BR-2 benchmark 词汇映射已并入正式桥，且落点都在 IR 词表内
+  ---
+  duration_ms: 0.823
+  type: 'test'
+  ...
+# Subtest: BR-3 Builder 从 IR 声明取 id 与 kind，不再写死 geometry.ground
+ok 27 - BR-3 Builder 从 IR 声明取 id 与 kind，不再写死 geometry.ground
+  ---
+  duration_ms: 39.825
+  type: 'test'
+  ...
+# Subtest: BR-4 无法翻译的 IR 声明被显式拒绝，不静默丢弃
+ok 28 - BR-4 无法翻译的 IR 声明被显式拒绝，不静默丢弃
+  ---
+  duration_ms: 6.0861
+  type: 'test'
+  ...
+# Subtest: CAP-1 defineCapability 补齐所有维度且复制数组，防止清单被外部改动
+ok 29 - CAP-1 defineCapability 补齐所有维度且复制数组，防止清单被外部改动
+  ---
+  duration_ms: 4.3335
+  type: 'test'
+  ...
+# Subtest: CAP-2 多场景 extensions 合并去重，不污染原始清单
+ok 30 - CAP-2 多场景 extensions 合并去重，不污染原始清单
+  ---
+  duration_ms: 1.6504
+  type: 'test'
+  ...
+# Subtest: CAP-3 recipe 声明的 extensions 会放行运行时校验，核心联合不必放宽
+ok 31 - CAP-3 recipe 声明的 extensions 会放行运行时校验，核心联合不必放宽
+  ---
+  duration_ms: 27.032
+  type: 'test'
+  ...
+#   [GEN-1] 6 个场景 × 6 项契约自动生成
+#   [GEN-3] 新场景零测试改动自动纳入；缺样例题面被完备性门拦下
+#   [GEN-4] 所有 capability 样例题面端到端可用
+# Subtest: GEN-1 注册表每个场景自动生成一组完整契约用例
+ok 32 - GEN-1 注册表每个场景自动生成一组完整契约用例
+  ---
+  duration_ms: 7.3633
+  type: 'test'
+  ...
+# Subtest: GEN-2 内置场景契约完备：没有无法自动生成测试的缺口
+ok 33 - GEN-2 内置场景契约完备：没有无法自动生成测试的缺口
+  ---
+  duration_ms: 1.0965
+  type: 'test'
+  ...
+# Subtest: GEN-3 新增场景成本：一条新 capability 描述即自动产出全套契约，测试零改动
+ok 34 - GEN-3 新增场景成本：一条新 capability 描述即自动产出全套契约，测试零改动
+  ---
+  duration_ms: 2.5359
+  type: 'test'
+  ...
+# Subtest: GEN-4 自动生成的样例题面都能走通解析→构建→仿真
+ok 35 - GEN-4 自动生成的样例题面都能走通解析→构建→仿真
+  ---
+  duration_ms: 372.3771
+  type: 'test'
+  ...
+#   [GA-2] 6 类几何共产生 42 次画布调用
+#   [GA-4] capability 声明 4 类渲染几何，全部已注册
+# Subtest: GA-1 内置几何 adapter 由启动入口一次 import 完成注册
+ok 36 - GA-1 内置几何 adapter 由启动入口一次 import 完成注册
+  ---
+  duration_ms: 3.7589
+  type: 'test'
+  ...
+# Subtest: GA-2 所有内置几何都能经统一入口绘制，核心不含 kind 分支
+ok 37 - GA-2 所有内置几何都能经统一入口绘制，核心不含 kind 分支
+  ---
+  duration_ms: 10.1757
+  type: 'test'
+  ...
+# Subtest: GA-3 新几何只需独立注册即可被统一入口绘制
+ok 38 - GA-3 新几何只需独立注册即可被统一入口绘制
+  ---
+  duration_ms: 1.3398
+  type: 'test'
+  ...
+# Subtest: GA-4 capability 声明的 rendererKinds 都有可用 adapter
+ok 39 - GA-4 capability 声明的 rendererKinds 都有可用 adapter
+  ---
+  duration_ms: 1.0311
+  type: 'test'
+  ...
+#   [GOLDEN-PHYS-001] sha256=4df2d20254a2f339ab5316f9d986f15200f0e17b6e82e36e0956f3be591398c0 baselineSha=ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3 shaMatch=false frames=3336 events=4
+#   [GOLDEN-PHYS-001] frames numericCompare: equal=true leaves=41514 diffs=0 maxAbsDiff=3.552714e-15 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-001] events numericCompare: equal=true leaves=36 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-002] sha256=e030495ece8587fcfb8179f3750d890ddb612848d4ab80574d8452a5a3a74397 baselineSha=e030495ece8587fcfb8179f3750d890ddb612848d4ab80574d8452a5a3a74397 shaMatch=true frames=401 events=1
+#   [GOLDEN-PHYS-002] frames numericCompare: equal=true leaves=6817 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-002] events numericCompare: equal=true leaves=9 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+# Subtest: GOLDEN-0 场景组固定包含 PHYS-001 与 PHYS-002
+ok 40 - GOLDEN-0 场景组固定包含 PHYS-001 与 PHYS-002
+  ---
+  duration_ms: 3.7985
+  type: 'test'
+  ...
+# Subtest: GOLDEN-1 PHYS-001 与 PHYS-002 必须同时在数值容差内对齐 golden
+ok 41 - GOLDEN-1 PHYS-001 与 PHYS-002 必须同时在数值容差内对齐 golden
+  ---
+  duration_ms: 711.4347
+  type: 'test'
+  ...
+# Subtest: C-01 两个数值完全相等时通过
+ok 42 - C-01 两个数值完全相等时通过
+  ---
+  duration_ms: 4.1771
+  type: 'test'
+  ...
+# Subtest: C-02 浮点误差小于 epsilon 时通过
+ok 43 - C-02 浮点误差小于 epsilon 时通过
+  ---
+  duration_ms: 0.8276
+  type: 'test'
+  ...
+# Subtest: C-03 浮点误差超过 epsilon 时失败
+ok 44 - C-03 浮点误差超过 epsilon 时失败
+  ---
+  duration_ms: 2.8376
+  type: 'test'
+  ...
+# Subtest: C-04 NaN 与有限数值不相等，NaN 与 NaN 也不相等
+ok 45 - C-04 NaN 与有限数值不相等，NaN 与 NaN 也不相等
+  ---
+  duration_ms: 0.7149
+  type: 'test'
+  ...
+# Subtest: C-05 Infinity 与 -Infinity 不相等，Infinity 与有限数值不相等
+ok 46 - C-05 Infinity 与 -Infinity 不相等，Infinity 与有限数值不相等
+  ---
+  duration_ms: 0.951
+  type: 'test'
+  ...
+# Subtest: C-06 null 与 undefined 不相等
+ok 47 - C-06 null 与 undefined 不相等
+  ---
+  duration_ms: 0.4616
+  type: 'test'
+  ...
+# Subtest: C-07 对象字段缺失必须失败
+ok 48 - C-07 对象字段缺失必须失败
+  ---
+  duration_ms: 1.789
+  type: 'test'
+  ...
+# Subtest: C-08 数组长度不同必须失败
+ok 49 - C-08 数组长度不同必须失败
+  ---
+  duration_ms: 0.5059
+  type: 'test'
+  ...
+# Subtest: C-09 数组顺序不同必须失败
+ok 50 - C-09 数组顺序不同必须失败
+  ---
+  duration_ms: 3.2606
+  type: 'test'
+  ...
+# Subtest: C-10 嵌套结构递归比较：容差内通过，越界失败并给出路径
+ok 51 - C-10 嵌套结构递归比较：容差内通过，越界失败并给出路径
+  ---
+  duration_ms: 4.4729
+  type: 'test'
+  ...
+# Subtest: C-11 epsilon 来源保持 1e-6，不因补充任务被放宽
+ok 52 - C-11 epsilon 来源保持 1e-6，不因补充任务被放宽
+  ---
+  duration_ms: 0.7091
+  type: 'test'
+  ...
+#   [INC-01] acceleration=4.999999999999999 slide_time=0.8944272930648832 bottom_speed=4.47213646532434
+#   [INC-02] max_distance=5.000000000000102 returns=true bottom_speed=4.472135957065993
+#   [INC-03] acceleration=5.000000000000001
+# Subtest: INC-E2E-1 光滑斜面下滑：a=5、t=2√5/5、v=2√5
+ok 53 - INC-E2E-1 光滑斜面下滑：a=5、t=2√5/5、v=2√5
+  ---
+  duration_ms: 117.7984
+  type: 'test'
+  ...
+# Subtest: INC-E2E-2 粗糙斜面摩擦换向：max=5、returns=true、v=2√5
+ok 54 - INC-E2E-2 粗糙斜面摩擦换向：max=5、returns=true、v=2√5
+  ---
+  duration_ms: 158.1758
+  type: 'test'
+  ...
+# Subtest: INC-E2E-3 受外力斜面：a=5（沿斜面向上）
+ok 55 - INC-E2E-3 受外力斜面：a=5（沿斜面向上）
+  ---
+  duration_ms: 38.4724
+  type: 'test'
+  ...
+# Subtest: INC-E2E-4 三条 recipe 的能力声明与真实产出一致
+ok 56 - INC-E2E-4 三条 recipe 的能力声明与真实产出一致
+  ---
+  duration_ms: 232.7219
+  type: 'test'
+  ...
+# Subtest: LEG-1 内核 src/model/ 不 import physics 或 legacy
+ok 57 - LEG-1 内核 src/model/ 不 import physics 或 legacy
+  ---
+  duration_ms: 13.7995
+  type: 'test'
+  ...
+# Subtest: LEG-2 src/physics/ 已移除，兼容尾全部在 src/legacy/
+ok 58 - LEG-2 src/physics/ 已移除，兼容尾全部在 src/legacy/
+  ---
+  duration_ms: 1.555
+  type: 'test'
+  ...
+# Subtest: LEG-3 legacy 入口与内核入口都可用，仿真结果形状一致
+ok 59 - LEG-3 legacy 入口与内核入口都可用，仿真结果形状一致
+  ---
+  duration_ms: 548.9727
+  type: 'test'
+  ...
+#   [TS-1] 分类提示词 458 字符
+#   [TS-3] 两阶段链路 flight_time=0.4
+# Subtest: TS-1 分类提示词短且不含任何参数/问项词表
+ok 60 - TS-1 分类提示词短且不含任何参数/问项词表
+  ---
+  duration_ms: 10.4027
+  type: 'test'
+  ...
+# Subtest: TS-2 抽取提示词只加载目标场景的词表
+ok 61 - TS-2 抽取提示词只加载目标场景的词表
+  ---
+  duration_ms: 1.5191
+  type: 'test'
+  ...
+# Subtest: TS-3 两次调用按分类→定向抽取顺序进行，结果仍能直出答案
+ok 62 - TS-3 两次调用按分类→定向抽取顺序进行，结果仍能直出答案
+  ---
+  duration_ms: 91.3338
+  type: 'test'
+  ...
+# Subtest: TS-4 分类阶段报未知场景 / 坏 JSON 时按既有错误口径失败
+ok 63 - TS-4 分类阶段报未知场景 / 坏 JSON 时按既有错误口径失败
+  ---
+  duration_ms: 2.403
+  type: 'test'
+  ...
+# Subtest: TS-5 twoStage:false 保留单次调用的旧行为
+ok 64 - TS-5 twoStage:false 保留单次调用的旧行为
+  ---
+  duration_ms: 2.018
+  type: 'test'
+  ...
+#   [A1] P0 = (0.000000000000, -0.000000000000)
+#   [A2] Pi = (-3.464101615, 2.000000000)
+#   [A3] t0 = (0.866025404, -0.500000000), 叉积 = -1.11e-16
+#   [A4] L = 4.000000000 m, n = (0.500000000, 0.866025404)
+#   [A5] C = (1.000000000, 1.732050808), R = 2.000000000 m
+#   [A6] √3 = 1.732050807569, 1.732 偏差 = -5.081e-5
+#   [A7] 4 组非法参数均被拒绝
+#   [A8] scale = 133.661 px/m, 画弧 119.99999999999999° → -29.999999999999996°, anticlockwise = true
+#   [A9] 物体像素起点 = (48.00, 145.85)
+# Subtest: A1 圆弧入口 P0 为 (0, 0)
+ok 65 - A1 圆弧入口 P0 为 (0, 0)
+  ---
+  duration_ms: 4.2319
+  type: 'test'
+  ...
+# Subtest: A2 物体初始位置 Pi = (-4cos30°, 4sin30°)
+ok 66 - A2 物体初始位置 Pi = (-4cos30°, 4sin30°)
+  ---
+  duration_ms: 0.6507
+  type: 'test'
+  ...
+# Subtest: A3 连接处切线完全匹配斜面方向
+ok 67 - A3 连接处切线完全匹配斜面方向
+  ---
+  duration_ms: 0.5419
+  type: 'test'
+  ...
+# Subtest: A4 斜面长度与法向正确
+ok 68 - A4 斜面长度与法向正确
+  ---
+  duration_ms: 0.9332
+  type: 'test'
+  ...
+# Subtest: A5 P0 到圆心距离等于半径
+ok 69 - A5 P0 到圆心距离等于半径
+  ---
+  duration_ms: 0.7287
+  type: 'test'
+  ...
+# Subtest: A6 圆心内部使用 √3 而非 1.732
+ok 70 - A6 圆心内部使用 √3 而非 1.732
+  ---
+  duration_ms: 0.5031
+  type: 'test'
+  ...
+# Subtest: A7 非法参数被拒绝
+ok 71 - A7 非法参数被拒绝
+  ---
+  duration_ms: 4.0167
+  type: 'test'
+  ...
+# Subtest: A8 静态绘制计划：坐标变换与圆弧角度
+ok 72 - A8 静态绘制计划：坐标变换与圆弧角度
+  ---
+  duration_ms: 2.9369
+  type: 'test'
+  ...
+# Subtest: A9 界面初始位置与静态图层数据一致
+ok 73 - A9 界面初始位置与静态图层数据一致
+  ---
+  duration_ms: 2.2646
+  type: 'test'
+  ...
+#   [B1] a = 4.900000000 m/s², t = 0.5s → s = 0.612500000 m, v = 2.450000000 m/s
+#   [B2] v_entry = 6.260991425 m/s（解析 6.260990337），t = 1.277753 s
+#   [B3] 圆弧半径最大偏差 = 6.661e-16 m
+#   [B4] 支持力与解析式最大偏差 = 1.596e-14 N
+#   [B5] θ = 5.124281°, P = (2.992007, 1.910684), v = 1.323103 m/s, N = 0
+#   [B6] 4 个事件：ENTER_CIRCULAR_TRACK → DETACH_TRACK → RECONTACT_TRACK → EXIT_TRACK_END；脱离速度切向误差 1.14e-16
+#   [B7] 抛体位置最大偏差 = 2.348e-13 m
+#   [B8] 重新接触 t=2.705308 s，θ=-15.373°，P=(2.928442, 1.201853)，|v|=3.843323 m/s；滑回后 EXIT@3.332974 s
+#   [B9] E0=19.600000000 J，碰撞损失=0.436279008 J，碰撞前偏差=6.924e-12 J，碰撞后偏差=3.265e-12 J
+#   [B10] dt=0.01: Δθ=2.200e-9 rad, ΔP=4.401e-9 m, Δt=2.144e-9 s
+#   [B10] dt=0.005: Δθ=3.686e-11 rad, ΔP=7.372e-11 m, Δt=7.695e-11 s
+#   [B10] dt=0.0025: Δθ=3.653e-13 rad, ΔP=7.306e-13 m, Δt=1.754e-12 s
+#   [B10] dt=0.001: Δθ=4.003e-13 rad, ΔP=8.006e-13 m, Δt=1.920e-12 s
+# Subtest: B1 斜面运动与解析解一致
+ok 74 - B1 斜面运动与解析解一致
+  ---
+  duration_ms: 18.8663
+  type: 'test'
+  ...
+# Subtest: B2 入弧速度 = √(2gL sinα)
+ok 75 - B2 入弧速度 = √(2gL sinα)
+  ---
+  duration_ms: 1.69
+  type: 'test'
+  ...
+# Subtest: B3 圆弧帧始终满足几何约束
+ok 76 - B3 圆弧帧始终满足几何约束
+  ---
+  duration_ms: 2.6563
+  type: 'test'
+  ...
+# Subtest: B4 支持力与径向动力学一致
+ok 77 - B4 支持力与径向动力学一致
+  ---
+  duration_ms: 6.7754
+  type: 'test'
+  ...
+# Subtest: B5 脱离点与规格书黄金数据对照
+ok 78 - B5 脱离点与规格书黄金数据对照
+  ---
+  duration_ms: 1.3968
+  type: 'test'
+  ...
+# Subtest: B6 事件交接位置/速度连续
+ok 79 - B6 事件交接位置/速度连续
+  ---
+  duration_ms: 1.0713
+  type: 'test'
+  ...
+# Subtest: B7 抛体段与解析解一致
+ok 80 - B7 抛体段与解析解一致
+  ---
+  duration_ms: 4.4491
+  type: 'test'
+  ...
+# Subtest: B8 重新接触轨道后沿轨道滑回，不再直接落地
+ok 81 - B8 重新接触轨道后沿轨道滑回，不再直接落地
+  ---
+  duration_ms: 1.0328
+  type: 'test'
+  ...
+# Subtest: B9 分段机械能守恒，碰撞损失集中在重新接触点
+ok 82 - B9 分段机械能守恒，碰撞损失集中在重新接触点
+  ---
+  duration_ms: 6.5013
+  type: 'test'
+  ...
+# Subtest: B10 事件时间与脱离点随 dt 收敛
+ok 83 - B10 事件时间与脱离点随 dt 收敛
+  ---
+  duration_ms: 1991.4736
+  type: 'test'
+  ...
+#   [C1] t=0 → stage=incline; t=3.332974 → stage=settled
+#   [C2] t=0.100500 落在帧 100 与 101 之间，插值正确
+#   [C3] 事件帧 P=(2.992007, 1.910684) |v|=1.323103 N=0
+#   [C4] seekToEvent(DETACH_TRACK) → t=2.167425 s, stage=projectile, paused=true
+#   [C5] 逐帧/拖动/0.5×1×2×倍速/暂停均正确
+#   [C6] 箭头标签 v/a/mg/N，方向：v→右，a/mg→下，N→上
+#   [C7] N=0 不显示支持力箭头；图层开关生效
+#   [C8] 轨迹点数 = 51，末端与第 50 帧位置一致
+#   [C9] 时间轴事件：ENTER_CIRCULAR_TRACK@1.278s → DETACH_TRACK@2.167s → RECONTACT_TRACK@2.705s → EXIT_TRACK_END@3.333s
+#   [C10] 暂停在脱离瞬间：P=(2.992007, 1.910684) m，|v|=1.323103 m/s，N=0.000000 N
+# Subtest: C1 时间轴起点与终点帧
+ok 84 - C1 时间轴起点与终点帧
+  ---
+  duration_ms: 5.0705
+  type: 'test'
+  ...
+# Subtest: C2 帧间线性插值
+ok 85 - C2 帧间线性插值
+  ---
+  duration_ms: 0.9704
+  type: 'test'
+  ...
+# Subtest: C3 脱离事件帧精确可回放
+ok 86 - C3 脱离事件帧精确可回放
+  ---
+  duration_ms: 0.6607
+  type: 'test'
+  ...
+# Subtest: C4 seekToEvent 暂停在脱离瞬间
+ok 87 - C4 seekToEvent 暂停在脱离瞬间
+  ---
+  duration_ms: 0.8499
+  type: 'test'
+  ...
+# Subtest: C5 逐帧、拖动与倍速控制
+ok 88 - C5 逐帧、拖动与倍速控制
+  ---
+  duration_ms: 2.5674
+  type: 'test'
+  ...
+# Subtest: C6 矢量方向与大小与状态一致
+ok 89 - C6 矢量方向与大小与状态一致
+  ---
+  duration_ms: 3.4249
+  type: 'test'
+  ...
+# Subtest: C7 图层开关与零支持力
+ok 90 - C7 图层开关与零支持力
+  ---
+  duration_ms: 1.3122
+  type: 'test'
+  ...
+# Subtest: C8 轨迹绘制数据与当前帧一致
+ok 91 - C8 轨迹绘制数据与当前帧一致
+  ---
+  duration_ms: 0.6879
+  type: 'test'
+  ...
+# Subtest: C9 事件标记落在时间轴范围内
+ok 92 - C9 事件标记落在时间轴范围内
+  ---
+  duration_ms: 5.119
+  type: 'test'
+  ...
+# Subtest: C10 C 阶段验收清单
+ok 93 - C10 C 阶段验收清单
+  ---
+  duration_ms: 1.5287
+  type: 'test'
+  ...
+#   [E3-1] reference=0.369999999999999 model=0.369999999999999 threshold=0.37
+#   [E3-2] id=DETACH_TRACK_2 circular → projectile
+#   [E3-3] guard+condition 与 estimateTime 均按模型接口返回
+# Subtest: E3-1 参数化二分定位与独立参考实现一致
+ok 94 - E3-1 参数化二分定位与独立参考实现一致
+  ---
+  duration_ms: 26.6547
+  type: 'test'
+  ...
+# Subtest: E3-2 事件记录构建保持旧格式
+ok 95 - E3-2 事件记录构建保持旧格式
+  ---
+  duration_ms: 2.6999
+  type: 'test'
+  ...
+# Subtest: E3-3 guard 与 condition 组合决定是否触发
+ok 96 - E3-3 guard 与 condition 组合决定是否触发
+  ---
+  duration_ms: 0.8949
+  type: 'test'
+  ...
+#   [E4-1] N=(4.243524, 7.350000) f=(-1.470000, 0.848705)
+#   [E4-2] θ=-1.047198 rad, N=12.987048957 N
+#   [E4-3] 4 个力模型已注册，未知 id 正确抛错
+# Subtest: E4-1 斜面三力与模型解析公式一致
+ok 97 - E4-1 斜面三力与模型解析公式一致
+  ---
+  duration_ms: 35.5969
+  type: 'test'
+  ...
+# Subtest: E4-2 圆弧支持力与模型解析公式一致
+ok 98 - E4-2 圆弧支持力与模型解析公式一致
+  ---
+  duration_ms: 3.6768
+  type: 'test'
+  ...
+# Subtest: E4-3 注册表按场景力定义构建
+ok 99 - E4-3 注册表按场景力定义构建
+  ---
+  duration_ms: 11.4822
+  type: 'test'
+  ...
+#   [E5-1] P(s=1)=(-2.598076, 1.500000)
+#   [E5-2] θ=-0.785398 rad, P=(2.414214, 0.317837)
+#   [E5-3] 抛体积分位置与模型层圆残差完全一致
+# Subtest: E5-1 直线约束与场景几何派生一致
+ok 100 - E5-1 直线约束与场景几何派生一致
+  ---
+  duration_ms: 36.5032
+  type: 'test'
+  ...
+# Subtest: E5-2 圆弧约束与圆方程一致
+ok 101 - E5-2 圆弧约束与圆方程一致
+  ---
+  duration_ms: 1.9867
+  type: 'test'
+  ...
+# Subtest: E5-3 抛体运动位置由模型层圆残差一致描述
+ok 102 - E5-3 抛体运动位置由模型层圆残差一致描述
+  ---
+  duration_ms: 1.7261
+  type: 'test'
+  ...
+#   [E6-1] s≥4.000000 触发，切换到 circular
+#   [E6-2] θ=0.200000 rad，N=0 触发脱离
+#   [E6-3] θ=-0.268307 rad，撞回前切向速率=3.843323 m/s，法向分量归零
+#   [E6-4] EXIT→settled；LANDING t=0.638877 s，y=groundY
+#   [E6-5] 5 个事件已声明，阶段路由正确
+# Subtest: E6-1 入弧事件判定与约束切换
+ok 103 - E6-1 入弧事件判定与约束切换
+  ---
+  duration_ms: 9.366
+  type: 'test'
+  ...
+# Subtest: E6-2 脱离事件判定与约束解除
+ok 104 - E6-2 脱离事件判定与约束解除
+  ---
+  duration_ms: 6.5233
+  type: 'test'
+  ...
+# Subtest: E6-3 撞回事件判定与冲量动作
+ok 105 - E6-3 撞回事件判定与冲量动作
+  ---
+  duration_ms: 3.5897
+  type: 'test'
+  ...
+# Subtest: E6-4 轨道末端与落地事件
+ok 106 - E6-4 轨道末端与落地事件
+  ---
+  duration_ms: 0.9885
+  type: 'test'
+  ...
+# Subtest: E6-5 事件注册表按阶段提供定义
+ok 107 - E6-5 事件注册表按阶段提供定义
+  ---
+  duration_ms: 1.506
+  type: 'test'
+  ...
+#   [E7-1] sha256=4df2d20254a2f339ab5316f9d986f15200f0e17b6e82e36e0956f3be591398c0 baselineSha=ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3 shaMatch=false
+#   [E7-1] frames numericCompare: equal=true leaves=41514 diffs=0 maxAbsDiff=3.552714e-15 epsilon=1.000000e-6
+#   [E7-1] events numericCompare: equal=true leaves=36 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+#   [E7-2] 5 个阶段均由 stageGraph 路由到运动模型
+# Subtest: E7-1 模型驱动主循环与冻结基线在数值容差内一致
+ok 108 - E7-1 模型驱动主循环与冻结基线在数值容差内一致
+  ---
+  duration_ms: 605.9467
+  type: 'test'
+  ...
+# Subtest: E7-2 stageGraph 决定阶段到运动模型的路由
+ok 109 - E7-2 stageGraph 决定阶段到运动模型的路由
+  ---
+  duration_ms: 485.3185
+  type: 'test'
+  ...
+#   [E8-1] Pi (-3.464, 2) | P0 (0, 0) | C (1, 1.732)
+#   [E8-2] 默认 4 个箭头；自定义速度箭头 label=V
+#   [E8-3] 自定义倍速 [1,4] 与默认 [0.5,1,2] 均按配置生效
+# Subtest: E8-1 静态标签由场景几何派生
+ok 110 - E8-1 静态标签由场景几何派生
+  ---
+  duration_ms: 8.0982
+  type: 'test'
+  ...
+# Subtest: E8-2 箭头样式来自配置
+ok 111 - E8-2 箭头样式来自配置
+  ---
+  duration_ms: 194.8256
+  type: 'test'
+  ...
+# Subtest: E8-3 倍速白名单来自配置
+ok 112 - E8-3 倍速白名单来自配置
+  ---
+  duration_ms: 171.3225
+  type: 'test'
+  ...
+#   [P0-1] scenario=projectile.horizontal_launch givens=h/v0/g
+#   [P0-2] 缺少 h 正确转为 required unknown
+#   [P0-3] 加速度显示模式正确拒绝
+#   [P0-4] 越界置信度正确拒绝
+#   [P0-5] LLM parseMeta 通过同一校验
+#   [P05-1] 关系 side 与引用校验通过
+#   [P05-2] 状态与未知量一致性通过
+#   [P05-3] 原值/标准值与 bbox 校验通过
+#   [P05-4] 候选事件验证状态正确拒绝
+#   [P05-5] rope 关系预留且不声称引擎支持
+# Subtest: P0-1 高考题解析结果通过参数契约校验
+ok 113 - P0-1 高考题解析结果通过参数契约校验
+  ---
+  duration_ms: 34.4521
+  type: 'test'
+  ...
+# Subtest: P0-2 缺少场景必需量 h 时进入 missing_information 而非抛异常
+ok 114 - P0-2 缺少场景必需量 h 时进入 missing_information 而非抛异常
+  ---
+  duration_ms: 2.516
+  type: 'test'
+  ...
+# Subtest: P0-3 accelerationMode 非 magnitude 时拒绝
+ok 115 - P0-3 accelerationMode 非 magnitude 时拒绝
+  ---
+  duration_ms: 4.3007
+  type: 'test'
+  ...
+# Subtest: P0-4 置信度越界时拒绝
+ok 116 - P0-4 置信度越界时拒绝
+  ---
+  duration_ms: 1.8855
+  type: 'test'
+  ...
+# Subtest: P0-5 LLM 解析器输出使用同一契约
+ok 117 - P0-5 LLM 解析器输出使用同一契约
+  ---
+  duration_ms: 8.1769
+  type: 'test'
+  ...
+# Subtest: P05-1 关系的 contacts side 与引擎对齐，非法引用被拒绝
+ok 118 - P05-1 关系的 contacts side 与引擎对齐，非法引用被拒绝
+  ---
+  duration_ms: 6.5138
+  type: 'test'
+  ...
+# Subtest: P05-2 ready_for_simulation 不能带 required 未知量
+ok 119 - P05-2 ready_for_simulation 不能带 required 未知量
+  ---
+  duration_ms: 1.8129
+  type: 'test'
+  ...
+# Subtest: P05-3 单位原值双保留与图片区域可追溯
+ok 120 - P05-3 单位原值双保留与图片区域可追溯
+  ---
+  duration_ms: 2.7629
+  type: 'test'
+  ...
+# Subtest: P05-4 候选事件必须是 pending_physics
+ok 121 - P05-4 候选事件必须是 pending_physics
+  ---
+  duration_ms: 2.7324
+  type: 'test'
+  ...
+# Subtest: P05-5 绳连接关系可表达但不伪装成已支持
+ok 122 - P05-5 绳连接关系可表达但不伪装成已支持
+  ---
+  duration_ms: 2.1784
+  type: 'test'
+  ...
+#   [P1-1] 3 参数 / 3 问项 / ready_for_simulation
+#   [P1-2] h: 80cm → 0.8m, v0: 200cm/s → 2m/s
+#   [P1-3] 缺 g → missing_information, unknowns=1
+#   [P1-4] 非支持场景正确拒绝
+#   [P1-5] 空题面正确拒绝
+#   [P1-6] 原文 span=13-35 证据=1
+# Subtest: P1-1 真实高考题文本解析为完整 ProblemIR
+ok 123 - P1-1 真实高考题文本解析为完整 ProblemIR
+  ---
+  duration_ms: 22.824
+  type: 'test'
+  ...
+# Subtest: P1-2 纯文本单位与 cm 换算保留原始值
+ok 124 - P1-2 纯文本单位与 cm 换算保留原始值
+  ---
+  duration_ms: 2.8532
+  type: 'test'
+  ...
+# Subtest: P1-3 缺少 g 时产出 missing_information 与 required unknown
+ok 125 - P1-3 缺少 g 时产出 missing_information 与 required unknown
+  ---
+  duration_ms: 2.8357
+  type: 'test'
+  ...
+# Subtest: P1-4 非水平抛体场景明确拒绝
+ok 126 - P1-4 非水平抛体场景明确拒绝
+  ---
+  duration_ms: 2.2565
+  type: 'test'
+  ...
+# Subtest: P1-5 题面为空时拒绝
+ok 127 - P1-5 题面为空时拒绝
+  ---
+  duration_ms: 0.7234
+  type: 'test'
+  ...
+# Subtest: P1-6 规则版实现统一 ProblemParser 接口且保留原文依据
+ok 128 - P1-6 规则版实现统一 ProblemParser 接口且保留原文依据
+  ---
+  duration_ms: 6.7968
+  type: 'test'
+  ...
+#   [P1.5-1] 补 g=9.8 后状态就绪，revisions 记录来源与时间
+#   [P1.5-2] h=1.25 → ground.y=-1.25 联动生效
+#   [P1.5-3] v0 2→3，原值 2 保留在 revisions
+#   [P1.5-4] 未知参数必须给单位，给出后通过校验
+# Subtest: P1.5-1 用户补 g 后进入 ready_for_simulation 并保留修正记录
+ok 129 - P1.5-1 用户补 g 后进入 ready_for_simulation 并保留修正记录
+  ---
+  duration_ms: 44.5836
+  type: 'test'
+  ...
+# Subtest: P1.5-2 补 h 后联动更新地面坐标
+ok 130 - P1.5-2 补 h 后联动更新地面坐标
+  ---
+  duration_ms: 5.3283
+  type: 'test'
+  ...
+# Subtest: P1.5-3 修正已有值保留原始识别值
+ok 131 - P1.5-3 修正已有值保留原始识别值
+  ---
+  duration_ms: 5.0454
+  type: 'test'
+  ...
+# Subtest: P1.5-4 未知参数需显式提供单位
+ok 132 - P1.5-4 未知参数需显式提供单位
+  ---
+  duration_ms: 4.4331
+  type: 'test'
+  ...
+#   [P2-1] stages=2 geometry=1 outputs=3
+#   [P2-2] t=0.400000 x=0.800000 |v|=4.472135955
+#   [P2-3] flight_time=0.4000s horizontal_range=0.8000m impact_speed=4.4721m/s
+#   [P2-4] 缺 g 时拒绝构建
+#   [P2-5] 补 g=10 后 t=0.400000s x=0.800000m
+#   [P2-6] 非支持场景拒绝构建
+#   [P2-7] cm 换算后 t=0.400000s
+# Subtest: P2-1 ProblemIR 构建出可执行的 ModelSceneConfig
+ok 133 - P2-1 ProblemIR 构建出可执行的 ModelSceneConfig
+  ---
+  duration_ms: 28.6297
+  type: 'test'
+  ...
+# Subtest: P2-2 引擎结果与解析解一致：t=0.4s / x=0.8m / |v|=√20
+ok 134 - P2-2 引擎结果与解析解一致：t=0.4s / x=0.8m / |v|=√20
+  ---
+  duration_ms: 23.1504
+  type: 'test'
+  ...
+# Subtest: P2-3 问项答案由模拟结果映射，加速度取绝对值
+ok 135 - P2-3 问项答案由模拟结果映射，加速度取绝对值
+  ---
+  duration_ms: 31.2528
+  type: 'test'
+  ...
+# Subtest: P2-4 缺参数时不构建，抛 missing_parameter
+ok 136 - P2-4 缺参数时不构建，抛 missing_parameter
+  ---
+  duration_ms: 3.526
+  type: 'test'
+  ...
+# Subtest: P2-5 用户补参后可正常构建并求解
+ok 137 - P2-5 用户补参后可正常构建并求解
+  ---
+  duration_ms: 17.1777
+  type: 'test'
+  ...
+# Subtest: P2-6 非水平抛体场景拒绝构建
+ok 138 - P2-6 非水平抛体场景拒绝构建
+  ---
+  duration_ms: 0.8048
+  type: 'test'
+  ...
+# Subtest: P2-7 单位换算后构建的配置与解析解一致
+ok 139 - P2-7 单位换算后构建的配置与解析解一致
+  ---
+  duration_ms: 11.299
+  type: 'test'
+  ...
+#   [P3-1] t=0.100500 落在帧 100/101，插值正确
+#   [P3-2] LANDING@0.400000s P=(0.800000, -0.800000)
+#   [P3-3] seekToEvent(LANDING) → t=0.400000s stage=landed
+#   [P3-4] scale=510.00 px/m，帧与事件全部在 960×520 内
+#   [P3-5] 世界 y 向上 / x 向右，屏幕映射正确
+#   [P3-6] 箭头 v/a/mg，v→右，a/mg→下
+#   [P3-7] 图层开关生效，零矢量跳过
+#   [P3-8] 轨迹点数 = 121，末端与第 120 帧一致
+#   [P3-9] 落地 (0.800000, -0.800000)，|a|=10.000000
+#   [P3-10] 退化场景 scale=510.00，无 Infinity
+#   [P3-11] frames=3336 events=4，与 legacy 一致
+#   [P3-12] 逐帧最大偏差：t=0 pos=0 vel=0
+#   [P3-12b] 初始帧 legacy |a|=0，新管线 |a|=4.900000（g·sin30°），第 1 帧起完全一致
+#   [P3-13] 初始帧受力键：gravity/normal/friction
+#   [P3-14] ENTER_CIRCULAR_TRACK@1.277753 → DETACH_TRACK@2.167425 → RECONTACT_TRACK@2.705308 → EXIT_TRACK_END@3.332974
+#   [P3-15] scale=131.19 px/m，斜面+圆弧+4 事件均在画布内
+#   [P3-16] duration=3.332974s，四事件均可精确跳转
+#   [P3-17] 脱离 P=(2.992007, 1.910684) N=0.000000000；撞回后 stage=circular
+#   [P3-18] 等距验证通过：scale=131.19 px/m，斜面 4.0000m→524.74px
+#   [P3-19] 有效数字计数正确（0.8→1, 1.22→3, 1234→4, 0.05→1）
+#   [P3-20] 由已知量推断（最少 1 位），按高考习惯取 2 位有效数字
+#   [P3-21] = 0.4 s　= 0.8 m　= 2√5 m/s
+#   [P3-22] 显式要求：2 位 → 题目要求保留 2 位有效数字；3 位 → = 2√5 m/s（参考 4.47）
+#   [P3-23] 保留两位小数：最终答案 = 2√5 m/s，中间读数 ≈ 4.47 m/s
+#   [P3-24] 1234→1.2×10^3，375000→3.8×10^5，100→= 100
+#   [P3-25] 精确形式恒为 2√5，参考小数随位数变化：4.5 / 4.47
+#   [P3-26] 抛体 1 个按钮，PHYS-001 4 个：入弧/脱离/撞回/滑回终点
+#   [P3-27] 四事件均可定位；不存在的事件正确抛错
+#   [P3-28] 阶段标签完整：斜面下滑/圆弧运动/抛体运动/已静止/已落地
+#   [P3-29] √20→2√5，√12→2√3，√3→√3，√2/2，√(4/3)→2√3/3
+#   [P3-30] 10/3→10/3，-10/3→-10/3，0.4→0.4
+#   [P3-31] -√20→-2√5，-√3→-√3，-0.4→-0.4
+#   [P3-32] √900 → 30（inside=1 降为整数）
+#   [P3-33] 9 个样本全部 round-trip 忠实；弧入口速度 = 14√5/5
+#   [P3-33b] π / e / ln2 均正确回退为小数
+#   [P3-34] 最终答案 = 2√5 m/s；事件表 = 2√5 m/s；实时读数 ≈ 4.5 m/s
+#   [P3-35] = 0.4 s　= 0.8 m　= 2√5 m/s（均为精确形式）
+#   [P3-36] 入弧 t=4√5/7/|a|≈20.2　脱离 t≈2.17/|a|=9.8　撞回 t≈2.71/|a|≈12　滑回终点 t≈3.33/|a|≈19.8
+#   [P3-37] 入弧/滑回终点坐标吸附为 (0, 0)；未吸附时为科学计数法
+#   [P3-38] 事件表 HTML 无科学计数法残差、无 4 位以上小数
+#   [P3-39] 答案口径 ≈ 2.2；事件表口径 ≈ 2.17
+#   [P3-40] 2√5 附参考小数 4.47；0.4 不附；π 用 ≈
+# Subtest: P3-1 模型帧插值：端点命中、中点线性
+ok 140 - P3-1 模型帧插值：端点命中、中点线性
+  ---
+  duration_ms: 14.8225
+  type: 'test'
+  ...
+# Subtest: P3-2 事件时刻可精确回放，位置与速度一致
+ok 141 - P3-2 事件时刻可精确回放，位置与速度一致
+  ---
+  duration_ms: 1.0631
+  type: 'test'
+  ...
+# Subtest: P3-3 播放控制：逐帧、拖动、倍速、跳到事件
+ok 142 - P3-3 播放控制：逐帧、拖动、倍速、跳到事件
+  ---
+  duration_ms: 2.882
+  type: 'test'
+  ...
+# Subtest: P3-4 视图自动适配：全部帧与事件都落在画布内
+ok 143 - P3-4 视图自动适配：全部帧与事件都落在画布内
+  ---
+  duration_ms: 2.1952
+  type: 'test'
+  ...
+# Subtest: P3-5 视图坐标方向正确：y 向上、x 向右
+ok 144 - P3-5 视图坐标方向正确：y 向上、x 向右
+  ---
+  duration_ms: 0.5912
+  type: 'test'
+  ...
+# Subtest: P3-6 矢量箭头：标签、方向与长度
+ok 145 - P3-6 矢量箭头：标签、方向与长度
+  ---
+  duration_ms: 1.3456
+  type: 'test'
+  ...
+# Subtest: P3-7 图层开关与零矢量不绘制
+ok 146 - P3-7 图层开关与零矢量不绘制
+  ---
+  duration_ms: 1.1089
+  type: 'test'
+  ...
+# Subtest: P3-8 轨迹点数与当前帧一致
+ok 147 - P3-8 轨迹点数与当前帧一致
+  ---
+  duration_ms: 0.7326
+  type: 'test'
+  ...
+# Subtest: P3-9 事件表数据：坐标与 |a| 全部来自引擎
+ok 148 - P3-9 事件表数据：坐标与 |a| 全部来自引擎
+  ---
+  duration_ms: 3.1049
+  type: 'test'
+  ...
+# Subtest: P3-10 空结果场景不抛错（视图最小跨度保护）
+ok 149 - P3-10 空结果场景不抛错（视图最小跨度保护）
+  ---
+  duration_ms: 1.702
+  type: 'test'
+  ...
+# Subtest: P3-11 新管线重跑 PHYS-001：帧数与事件数与 legacy 完全一致
+ok 150 - P3-11 新管线重跑 PHYS-001：帧数与事件数与 legacy 完全一致
+  ---
+  duration_ms: 0.6386
+  type: 'test'
+  ...
+# Subtest: P3-12 新管线重跑 PHYS-001：时间/位置/速度逐帧偏差为 0
+ok 151 - P3-12 新管线重跑 PHYS-001：时间/位置/速度逐帧偏差为 0
+  ---
+  duration_ms: 6.5146
+  type: 'test'
+  ...
+# Subtest: P3-12b 加速度仅在初始帧不同：legacy 为 0，新管线给出真实值
+ok 152 - P3-12b 加速度仅在初始帧不同：legacy 为 0，新管线给出真实值
+  ---
+  duration_ms: 3.0114
+  type: 'test'
+  ...
+# Subtest: P3-13 新管线重跑 PHYS-001：初始帧受力记录完整（含 N 与 f）
+ok 153 - P3-13 新管线重跑 PHYS-001：初始帧受力记录完整（含 N 与 f）
+  ---
+  duration_ms: 0.8092
+  type: 'test'
+  ...
+# Subtest: P3-14 新管线重跑 PHYS-001：四个事件时刻与阶段序列一致
+ok 154 - P3-14 新管线重跑 PHYS-001：四个事件时刻与阶段序列一致
+  ---
+  duration_ms: 10.1137
+  type: 'test'
+  ...
+# Subtest: P3-15 新管线重跑 PHYS-001：视图覆盖斜面、圆弧与全部事件
+ok 155 - P3-15 新管线重跑 PHYS-001：视图覆盖斜面、圆弧与全部事件
+  ---
+  duration_ms: 12.4354
+  type: 'test'
+  ...
+# Subtest: P3-16 新管线重跑 PHYS-001：播放控制可定位四个事件
+ok 156 - P3-16 新管线重跑 PHYS-001：播放控制可定位四个事件
+  ---
+  duration_ms: 0.6763
+  type: 'test'
+  ...
+# Subtest: P3-17 新管线重跑 PHYS-001：脱离瞬间支持力为零、撞回后法向速度归零
+ok 157 - P3-17 新管线重跑 PHYS-001：脱离瞬间支持力为零、撞回后法向速度归零
+  ---
+  duration_ms: 1.5116
+  type: 'test'
+  ...
+# Subtest: P3-18 新管线视图为等距映射：几何不变形、方向不翻转
+ok 158 - P3-18 新管线视图为等距映射：几何不变形、方向不翻转
+  ---
+  duration_ms: 4.8864
+  type: 'test'
+  ...
+# Subtest: P3-19 有效数字计数符合规则：整数末尾 0 不计，小数部分全计
+ok 159 - P3-19 有效数字计数符合规则：整数末尾 0 不计，小数部分全计
+  ---
+  duration_ms: 1.7765
+  type: 'test'
+  ...
+# Subtest: P3-20 答案格式由已知量推断：最少 1 位 → 按高考习惯取 2 位
+ok 160 - P3-20 答案格式由已知量推断：最少 1 位 → 按高考习惯取 2 位
+  ---
+  duration_ms: 3.0092
+  type: 'test'
+  ...
+# Subtest: P3-21 标准题答案按规范显示：= 0.4 s / = 0.8 m / = 2√5 m/s
+ok 161 - P3-21 标准题答案按规范显示：= 0.4 s / = 0.8 m / = 2√5 m/s
+  ---
+  duration_ms: 2.8921
+  type: 'test'
+  ...
+# Subtest: P3-22 题目显式要求被解析并优先采用
+ok 162 - P3-22 题目显式要求被解析并优先采用
+  ---
+  duration_ms: 15.7587
+  type: 'test'
+  ...
+# Subtest: P3-23 小数位要求优先于有效数字（仅影响参考小数值）
+ok 163 - P3-23 小数位要求优先于有效数字（仅影响参考小数值）
+  ---
+  duration_ms: 2.2842
+  type: 'test'
+  ...
+# Subtest: P3-24 大数按有效数字进位并转科学计数法
+ok 164 - P3-24 大数按有效数字进位并转科学计数法
+  ---
+  duration_ms: 0.6158
+  type: 'test'
+  ...
+# Subtest: P3-25 精度不同只影响参考小数，不改变精确形式与精确值
+ok 165 - P3-25 精度不同只影响参考小数，不改变精确形式与精确值
+  ---
+  duration_ms: 1.2883
+  type: 'test'
+  ...
+# Subtest: P3-26 事件跳转按钮按实际事件生成：抛体 1 个，PHYS-001 4 个
+ok 166 - P3-26 事件跳转按钮按实际事件生成：抛体 1 个，PHYS-001 4 个
+  ---
+  duration_ms: 0.7052
+  type: 'test'
+  ...
+# Subtest: P3-27 每个事件都能被播放控制器定位（不依赖特定事件存在）
+ok 167 - P3-27 每个事件都能被播放控制器定位（不依赖特定事件存在）
+  ---
+  duration_ms: 0.7015
+  type: 'test'
+  ...
+# Subtest: P3-28 阶段标签覆盖 PHYS-001 与抛体的全部阶段
+ok 168 - P3-28 阶段标签覆盖 PHYS-001 与抛体的全部阶段
+  ---
+  duration_ms: 1.2236
+  type: 'test'
+  ...
+# Subtest: P3-29 根号化到最简：√20 → 2√5、√12 → 2√3
+ok 169 - P3-29 根号化到最简：√20 → 2√5、√12 → 2√3
+  ---
+  duration_ms: 0.7438
+  type: 'test'
+  ...
+# Subtest: P3-30 除不尽的分式保持分式，不化成小数
+ok 170 - P3-30 除不尽的分式保持分式，不化成小数
+  ---
+  duration_ms: 0.7068
+  type: 'test'
+  ...
+# Subtest: P3-31 负号不丢失
+ok 171 - P3-31 负号不丢失
+  ---
+  duration_ms: 0.3823
+  type: 'test'
+  ...
+# Subtest: P3-32 根号开得尽时降为整数或分式
+ok 172 - P3-32 根号开得尽时降为整数或分式
+  ---
+  duration_ms: 0.3471
+  type: 'test'
+  ...
+# Subtest: P3-33 精确形式必须数值忠实（还原后与原值一致）
+ok 173 - P3-33 精确形式必须数值忠实（还原后与原值一致）
+  ---
+  duration_ms: 1.3494
+  type: 'test'
+  ...
+# Subtest: P3-33b 无理常数不被硬凑成根式
+ok 174 - P3-33b 无理常数不被硬凑成根式
+  ---
+  duration_ms: 0.8938
+  type: 'test'
+  ...
+# Subtest: P3-34 最终答案与事件表都用精确形式，仅实时读数用纯小数
+ok 175 - P3-34 最终答案与事件表都用精确形式，仅实时读数用纯小数
+  ---
+  duration_ms: 0.7187
+  type: 'test'
+  ...
+# Subtest: P3-35 三个问项答案全部为精确形式且带单位
+ok 176 - P3-35 三个问项答案全部为精确形式且带单位
+  ---
+  duration_ms: 1.0756
+  type: 'test'
+  ...
+# Subtest: P3-36 事件表按精确形式规则显示：能精确表达的给精确形式
+ok 177 - P3-36 事件表按精确形式规则显示：能精确表达的给精确形式
+  ---
+  duration_ms: 148.2376
+  type: 'test'
+  ...
+# Subtest: P3-37 事件坐标的近零残差吸附为 0，不外泄浮点噪声
+ok 178 - P3-37 事件坐标的近零残差吸附为 0，不外泄浮点噪声
+  ---
+  duration_ms: 83.4406
+  type: 'test'
+  ...
+# Subtest: P3-38 事件表 HTML 不出现非物理残差与长串小数
+ok 179 - P3-38 事件表 HTML 不出现非物理残差与长串小数
+  ---
+  duration_ms: 92.5068
+  type: 'test'
+  ...
+# Subtest: P3-39 事件表比最终答案多保留一位有效数字
+ok 180 - P3-39 事件表比最终答案多保留一位有效数字
+  ---
+  duration_ms: 0.7052
+  type: 'test'
+  ...
+# Subtest: P3-40 精确形式单元格附参考小数，小数单元格不重复
+ok 181 - P3-40 精确形式单元格附参考小数，小数单元格不重复
+  ---
+  duration_ms: 0.6626
+  type: 'test'
+  ...
+#   [P4-10] 围栏/闲聊/嵌套/字符串内花括号均能正确抠出 JSON
+#   [P4-11] 无 JSON / JSON 不完整 → parse_failed
+#   [P4-12] LLM 版 status=ready_for_simulation，参数 3 个，问项 3 个，与规则版一致
+#   [P4-13] h: rawValue=80cm → value=0.8m
+#   [P4-14] 答案一致：flight_time=0.400000s / horizontal_range=0.800000m / impact_speed=4.472136m/s
+#   [P4-15] 未知场景 → unsupported_scenario
+#   [P4-16] 词表外的 target id → parse_failed
+#   [P4-17] givens 为空 → no_parameters
+#   [P4-18] 漏抽 g → status=missing_information，未知量=givens.g
+#   [P4-19] 尝试序列：llm:parse_failed → rule:ok
+#   [P4-20] AI 成功，规则版未被调用
+#   [P4-21] 两个解析器都失败 → parse_failed
+#   [P4-22] 提示词 2055 字符，含场景/已知量/问项词表
+#   [P4-23] confidence 7 → 1；warnings=模型未识别出问项
+# Subtest: P4-10 抠 JSON：容忍代码围栏、前后解释文字与嵌套花括号
+ok 182 - P4-10 抠 JSON：容忍代码围栏、前后解释文字与嵌套花括号
+  ---
+  duration_ms: 12.9078
+  type: 'test'
+  ...
+# Subtest: P4-11 模型输出非法 JSON 或缺少 JSON 时报 parse_failed
+ok 183 - P4-11 模型输出非法 JSON 或缺少 JSON 时报 parse_failed
+  ---
+  duration_ms: 1.6218
+  type: 'test'
+  ...
+# Subtest: P4-12 LLM 解析产出与规则版一致的 ProblemIR
+ok 184 - P4-12 LLM 解析产出与规则版一致的 ProblemIR
+  ---
+  duration_ms: 21.0987
+  type: 'test'
+  ...
+# Subtest: P4-13 原文单位走确定性换算：80cm → 0.8m，且保留 rawValue
+ok 185 - P4-13 原文单位走确定性换算：80cm → 0.8m，且保留 rawValue
+  ---
+  duration_ms: 2.9094
+  type: 'test'
+  ...
+# Subtest: P4-14 LLM 结果能直接跑出与规则版相同的答案
+ok 186 - P4-14 LLM 结果能直接跑出与规则版相同的答案
+  ---
+  duration_ms: 92.5606
+  type: 'test'
+  ...
+# Subtest: P4-15 不支持的场景报 unsupported_scenario
+ok 187 - P4-15 不支持的场景报 unsupported_scenario
+  ---
+  duration_ms: 7.3856
+  type: 'test'
+  ...
+# Subtest: P4-16 模型编造问项 id 时报 parse_failed（不让下游拿到不认识的 target）
+ok 188 - P4-16 模型编造问项 id 时报 parse_failed（不让下游拿到不认识的 target）
+  ---
+  duration_ms: 13.3254
+  type: 'test'
+  ...
+# Subtest: P4-17 模型没抽到已知量时报 no_parameters
+ok 189 - P4-17 模型没抽到已知量时报 no_parameters
+  ---
+  duration_ms: 1.2337
+  type: 'test'
+  ...
+# Subtest: P4-18 模型漏抽 g 时不兜默认值，仍走 missing_information
+ok 190 - P4-18 模型漏抽 g 时不兜默认值，仍走 missing_information
+  ---
+  duration_ms: 8.2363
+  type: 'test'
+  ...
+# Subtest: P4-19 回退链：AI 失败自动落到规则版，并记录尝试原因
+ok 191 - P4-19 回退链：AI 失败自动落到规则版，并记录尝试原因
+  ---
+  duration_ms: 3.4311
+  type: 'test'
+  ...
+# Subtest: P4-20 回退链：AI 成功时不触发规则版
+ok 192 - P4-20 回退链：AI 成功时不触发规则版
+  ---
+  duration_ms: 2.151
+  type: 'test'
+  ...
+# Subtest: P4-21 全链失败时报 parse_failed 并汇总原因
+ok 193 - P4-21 全链失败时报 parse_failed 并汇总原因
+  ---
+  duration_ms: 1.6071
+  type: 'test'
+  ...
+# Subtest: P4-22 系统提示词包含场景、必抽已知量与问项词表
+ok 194 - P4-22 系统提示词包含场景、必抽已知量与问项词表
+  ---
+  duration_ms: 1.6037
+  type: 'test'
+  ...
+# Subtest: P4-23 toExtraction 对非法 confidence 做夹紧，缺省问项进 warnings
+ok 195 - P4-23 toExtraction 对非法 confidence 做夹紧，缺省问项进 warnings
+  ---
+  duration_ms: 0.56
+  type: 'test'
+  ...
+#   [P4-1] status=missing_information 未知量=givens.g
+#   [P4-2] 字段：重力加速度 / m/s^2 / 请提供参数 g
+#   [P4-3] ready_for_simulation 时补参表单为空
+#   [P4-4] 空串/纯空格视为未填，填值后通过
+#   [P4-5] 10 → {field:givens.g, value:10, unit:m/s^2}；空值跳过
+#   [P4-6] 非数字输入报 UnknownInputError，消息含字段中文名
+#   [P4-7] 补 g=10 后 status=ready_for_simulation，revisions=1 条
+#   [P4-8] 补参与原生题面答案一致：0.4s / 0.8m / 4.47213595499958m/s
+#   [P4-9] 只补 g 后仍缺：givens.v0、targets.horizontal_range、targets.impact_speed
+# Subtest: P4-1 缺参题面产出 missing_information 与 required 未知量
+ok 196 - P4-1 缺参题面产出 missing_information 与 required 未知量
+  ---
+  duration_ms: 5.2174
+  type: 'test'
+  ...
+# Subtest: P4-2 补参表单字段由 unknowns 派生，带中文标签与默认单位
+ok 197 - P4-2 补参表单字段由 unknowns 派生，带中文标签与默认单位
+  ---
+  duration_ms: 2.5272
+  type: 'test'
+  ...
+# Subtest: P4-3 完整题面没有补参字段
+ok 198 - P4-3 完整题面没有补参字段
+  ---
+  duration_ms: 0.5363
+  type: 'test'
+  ...
+# Subtest: P4-4 表单空值判断：必填项未填时返回 true
+ok 199 - P4-4 表单空值判断：必填项未填时返回 true
+  ---
+  duration_ms: 0.9086
+  type: 'test'
+  ...
+# Subtest: P4-5 用户输入解析为 UserCorrection，空值跳过
+ok 200 - P4-5 用户输入解析为 UserCorrection，空值跳过
+  ---
+  duration_ms: 0.985
+  type: 'test'
+  ...
+# Subtest: P4-6 非数字输入被拒绝并列出字段
+ok 201 - P4-6 非数字输入被拒绝并列出字段
+  ---
+  duration_ms: 1.9061
+  type: 'test'
+  ...
+# Subtest: P4-7 补参后状态转为 ready_for_simulation 且写入 revisions
+ok 202 - P4-7 补参后状态转为 ready_for_simulation 且写入 revisions
+  ---
+  duration_ms: 6.5914
+  type: 'test'
+  ...
+# Subtest: P4-8 补参后的题面与原生题面算出完全相同的答案
+ok 203 - P4-8 补参后的题面与原生题面算出完全相同的答案
+  ---
+  duration_ms: 48.4977
+  type: 'test'
+  ...
+# Subtest: P4-9 部分补参仍缺参时保持 missing_information
+ok 204 - P4-9 部分补参仍缺参时保持 missing_information
+  ---
+  duration_ms: 4.1004
+  type: 'test'
+  ...
+#   [P5-1] 只接受 image/* 的 base64 data URL
+#   [P5-2] 2 张图片 → 1 个 text part + 2 个 image_url part
+#   [P5-3] 图片透传成功，提示词含图片优先级规则
+#   [P5-4] 纯图片输入 → user = 请从图片中抽取题面信息
+#   [P5-5] 空输入 → invalid_text
+#   [P5-6] 文件路径被拒，transport 未被调用
+#   [P5-7] 请求体含 image_url part，Authorization 头正确
+#   [P5-8] 规则版收到图片仍按纯文本解析，结果不变
+#   [P5-9] ParserChain 透传图片，used=llm
+# Subtest: P5-1 图片 data URL 校验：支持 png/jpeg/webp/gif，拒绝路径与普通文本
+ok 205 - P5-1 图片 data URL 校验：支持 png/jpeg/webp/gif，拒绝路径与普通文本
+  ---
+  duration_ms: 6.2586
+  type: 'test'
+  ...
+# Subtest: P5-2 多模态 content part：无图片时保持纯文本，有图片时追加 image_url
+ok 206 - P5-2 多模态 content part：无图片时保持纯文本，有图片时追加 image_url
+  ---
+  duration_ms: 2.8789
+  type: 'test'
+  ...
+# Subtest: P5-3 LLM 解析器把图片透传给 transport
+ok 207 - P5-3 LLM 解析器把图片透传给 transport
+  ---
+  duration_ms: 15.3514
+  type: 'test'
+  ...
+# Subtest: P5-4 没有文字只有图片时允许解析（user 用兜底提示）
+ok 208 - P5-4 没有文字只有图片时允许解析（user 用兜底提示）
+  ---
+  duration_ms: 2.762
+  type: 'test'
+  ...
+# Subtest: P5-5 文字与图片都为空报 invalid_text
+ok 209 - P5-5 文字与图片都为空报 invalid_text
+  ---
+  duration_ms: 1.9808
+  type: 'test'
+  ...
+# Subtest: P5-6 非法图片格式在发请求前就被拒绝
+ok 210 - P5-6 非法图片格式在发请求前就被拒绝
+  ---
+  duration_ms: 1.0331
+  type: 'test'
+  ...
+# Subtest: P5-7 fetch transport 构造 OpenAI 兼容的多模态请求体
+ok 211 - P5-7 fetch transport 构造 OpenAI 兼容的多模态请求体
+  ---
+  duration_ms: 2.4148
+  type: 'test'
+  ...
+# Subtest: P5-8 规则版忽略图片，行为不变
+ok 212 - P5-8 规则版忽略图片，行为不变
+  ---
+  duration_ms: 11.3414
+  type: 'test'
+  ...
+# Subtest: P5-9 回退链同样透传图片给 AI 解析器
+ok 213 - P5-9 回退链同样透传图片给 AI 解析器
+  ---
+  duration_ms: 4.1166
+  type: 'test'
+  ...
+#   [P5-10] Key 只出现在 Authorization 头，model 由 env 提供
+#   [P5-11] 缺配置 → 503，未调用上游
+#   [P5-12] 非法 JSON → 400
+#   [P5-13] 上游异常 → 502
+# Subtest: P5-10 代理请求：Key 只进 Authorization，模型由环境变量决定
+ok 214 - P5-10 代理请求：Key 只进 Authorization，模型由环境变量决定
+  ---
+  duration_ms: 7.0336
+  type: 'test'
+  ...
+# Subtest: P5-11 未配置上游时返回 503，不把请求发出去
+ok 215 - P5-11 未配置上游时返回 503，不把请求发出去
+  ---
+  duration_ms: 1.7426
+  type: 'test'
+  ...
+# Subtest: P5-12 非法 JSON 返回 400
+ok 216 - P5-12 非法 JSON 返回 400
+  ---
+  duration_ms: 0.7094
+  type: 'test'
+  ...
+# Subtest: P5-13 上游失败返回 502 并带原因
+ok 217 - P5-13 上游失败返回 502 并带原因
+  ---
+  duration_ms: 2.5783
+  type: 'test'
+  ...
+#   [P5-14] 代理 → 上游链路打通，图片与 Key 均正确
+# Subtest: P5-14 端到端：本地 mock 上游 + 真实 HTTP 代理 + 图片透传
+ok 218 - P5-14 端到端：本地 mock 上游 + 真实 HTTP 代理 + 图片透传
+  ---
+  duration_ms: 193.8086
+  type: 'test'
+  ...
+#   [P5-15] 静态页面可访问，路径穿越被拒绝
+# Subtest: P5-15 静态托管：/problem.html 可访问，目录穿越被拒绝
+ok 219 - P5-15 静态托管：/problem.html 可访问，目录穿越被拒绝
+  ---
+  duration_ms: 81.7657
+  type: 'test'
+  ...
+# Subtest: OS-1 state_q / scalar / body_state 默认取末帧
+ok 220 - OS-1 state_q / scalar / body_state 默认取末帧
+  ---
+  duration_ms: 5.909
+  type: 'test'
+  ...
+# Subtest: OS-2 指定 eventType 时从事件帧取值，含事件 action 写入的标量
+ok 221 - OS-2 指定 eventType 时从事件帧取值，含事件 action 写入的标量
+  ---
+  duration_ms: 0.7985
+  type: 'test'
+  ...
+# Subtest: OS-3 缺失字段与缺失事件分别报出可区分的原因
+ok 222 - OS-3 缺失字段与缺失事件分别报出可区分的原因
+  ---
+  duration_ms: 1.6408
+  type: 'test'
+  ...
+# Subtest: OS-4 单体场景 body_state 回退到 state.body，加速度仍取模长
+ok 223 - OS-4 单体场景 body_state 回退到 state.body，加速度仍取模长
+  ---
+  duration_ms: 0.4795
+  type: 'test'
+  ...
+# Subtest: P1a-1 外力沿斜面向上时合成加速度为 5 m/s²
+ok 224 - P1a-1 外力沿斜面向上时合成加速度为 5 m/s²
+  ---
+  duration_ms: 5.3436
+  type: 'test'
+  ...
+# Subtest: P1a-2 圆弧上升在 v=0 处反向，不误判脱离
+ok 225 - P1a-2 圆弧上升在 v=0 处反向，不误判脱离
+  ---
+  duration_ms: 41.0917
+  type: 'test'
+  ...
+# Subtest: P1a-3 外侧圆弧在 N=0 处脱离
+ok 226 - P1a-3 外侧圆弧在 N=0 处脱离
+  ---
+  duration_ms: 124.1555
+  type: 'test'
+  ...
+# Subtest: P1a-4 抛体落到斜面：到达面事件给出 t=2s、x=20m
+ok 227 - P1a-4 抛体落到斜面：到达面事件给出 t=2s、x=20m
+  ---
+  duration_ms: 85.1194
+  type: 'test'
+  ...
+# Subtest: P1a-5 抛体命中竖直平面：到达面事件给出 t=1s、x=10m
+ok 228 - P1a-5 抛体命中竖直平面：到达面事件给出 t=1s、x=10m
+  ---
+  duration_ms: 17.8286
+  type: 'test'
+  ...
+# Subtest: P1a-6 新事件可由配置 id 解析，且默认注册表仍为五个旧事件
+ok 229 - P1a-6 新事件可由配置 id 解析，且默认注册表仍为五个旧事件
+  ---
+  duration_ms: 7.6413
+  type: 'test'
+  ...
+# Subtest: P1b-11 CON-03 板块相对滑动：共同速度 1、相对位移 5
+ok 230 - P1b-11 CON-03 板块相对滑动：共同速度 1、相对位移 5
+  ---
+  duration_ms: 274.1589
+  type: 'test'
+  ...
+# Subtest: P1b-12 CON-05 静摩擦临界：不滑动，共同加速度 4
+ok 231 - P1b-12 CON-05 静摩擦临界：不滑动，共同加速度 4
+  ---
+  duration_ms: 102.7407
+  type: 'test'
+  ...
+# Subtest: P1b-13 弹性碰撞：等质量速度交换，恢复系数 e=1
+ok 232 - P1b-13 弹性碰撞：等质量速度交换，恢复系数 e=1
+  ---
+  duration_ms: 37.4637
+  type: 'test'
+  ...
+# Subtest: P1b-14 接触模型注册表与事件解析
+ok 233 - P1b-14 接触模型注册表与事件解析
+  ---
+  duration_ms: 3.7222
+  type: 'test'
+  ...
+#   [CON-01 垂直切片] a=3.3333333333333335 T=6.666666666666667 vB=3.333333332333368
+# Subtest: P1b-7 CON-01 水平桌面+悬挂：a=10/3、T=20/3
+ok 234 - P1b-7 CON-01 水平桌面+悬挂：a=10/3、T=20/3
+  ---
+  duration_ms: 128.358
+  type: 'test'
+  ...
+# Subtest: P1b-8 CON-02 斜面+悬挂：a=5、T=10
+ok 235 - P1b-8 CON-02 斜面+悬挂：a=5、T=10
+  ---
+  duration_ms: 97.9844
+  type: 'test'
+  ...
+# Subtest: P1b-9 CON-04 缺悬挂质量：missing_information 与未知量 m_B
+ok 236 - P1b-9 CON-04 缺悬挂质量：missing_information 与未知量 m_B
+  ---
+  duration_ms: 7.2628
+  type: 'test'
+  ...
+# Subtest: P1b-10 绳/滑轮注册表可构造，默认事件仍为五个
+ok 237 - P1b-10 绳/滑轮注册表可构造，默认事件仍为五个
+  ---
+  duration_ms: 6.2148
+  type: 'test'
+  ...
+#   [SPR-01/04 垂直切片] 最大伸长量 = 0.19999999999999327
+# Subtest: P1b-1 SPR-01 竖直弹簧静平衡：弹力与重力抵消，伸长 0.1m
+ok 238 - P1b-1 SPR-01 竖直弹簧静平衡：弹力与重力抵消，伸长 0.1m
+  ---
+  duration_ms: 6.5275
+  type: 'test'
+  ...
+# Subtest: P1b-2 SPR-02 水平弹簧振子：ω=10、T=0.2π、vmax=1
+ok 239 - P1b-2 SPR-02 水平弹簧振子：ω=10、T=0.2π、vmax=1
+  ---
+  duration_ms: 43.7958
+  type: 'test'
+  ...
+# Subtest: P1b-3 SPR-03 压缩 0.2m 释放：原长处脱离，vmax=√2
+ok 240 - P1b-3 SPR-03 压缩 0.2m 释放：原长处脱离，vmax=√2
+  ---
+  duration_ms: 17.54
+  type: 'test'
+  ...
+# Subtest: P1b-4 SPR-04 竖直下落：平衡位置 x=0.1、最低点 x=0.2
+ok 241 - P1b-4 SPR-04 竖直下落：平衡位置 x=0.1、最低点 x=0.2
+  ---
+  duration_ms: 87.6136
+  type: 'test'
+  ...
+# Subtest: P1b-5 MUL-01 自由落体 0.8m 接弹簧：最大压缩 (1+√17)/10
+ok 242 - P1b-5 MUL-01 自由落体 0.8m 接弹簧：最大压缩 (1+√17)/10
+  ---
+  duration_ms: 28.0676
+  type: 'test'
+  ...
+# Subtest: P1b-6 注册表覆盖弹簧模型；SPR-05 缺质量召回仍由 benchmark 守护
+ok 243 - P1b-6 注册表覆盖弹簧模型；SPR-05 缺质量召回仍由 benchmark 守护
+  ---
+  duration_ms: 5.8597
+  type: 'test'
+  ...
+# Subtest: P1b-15 XTRA-01 活动劈：a_rel=80/13，劈向左加速
+ok 244 - P1b-15 XTRA-01 活动劈：a_rel=80/13，劈向左加速
+  ---
+  duration_ms: 81.0361
+  type: 'test'
+  ...
+# Subtest: P1b-16 XTRA-02 两球竖直相遇：t=1s、h=15m
+ok 245 - P1b-16 XTRA-02 两球竖直相遇：t=1s、h=15m
+  ---
+  duration_ms: 65.1539
+  type: 'test'
+  ...
+# Subtest: P1b-17 XTRA 注册表与闭式解
+ok 246 - P1b-17 XTRA 注册表与闭式解
+  ---
+  duration_ms: 0.6929
+  type: 'test'
+  ...
+#   [REG-1] motion=11 force=7 constraint=7 event=16
+#   [REG-3] 扩展运动模型末帧 x=0.05000000000000003
+# Subtest: REG-1 内置原语集合完整，默认事件集合仍是 5 个旧事件
+ok 247 - REG-1 内置原语集合完整，默认事件集合仍是 5 个旧事件
+  ---
+  duration_ms: 4.2875
+  type: 'test'
+  ...
+# Subtest: REG-2 扩展原语由独立文件注册，重复注册被拒绝
+ok 248 - REG-2 扩展原语由独立文件注册，重复注册被拒绝
+  ---
+  duration_ms: 3.5513
+  type: 'test'
+  ...
+# Subtest: REG-3 扩展运动模型经全局注册表进入主循环并产出正确位移
+ok 249 - REG-3 扩展运动模型经全局注册表进入主循环并产出正确位移
+  ---
+  duration_ms: 6.6368
+  type: 'test'
+  ...
+# Subtest: REG-4 能力清单声明的扩展能被校验桥核对
+ok 250 - REG-4 能力清单声明的扩展能被校验桥核对
+  ---
+  duration_ms: 2.5825
+  type: 'test'
+  ...
+# Subtest: REG-5 扩展事件可以被 Config 按 id 解析
+ok 251 - REG-5 扩展事件可以被 Config 按 id 解析
+  ---
+  duration_ms: 0.501
+  type: 'test'
+  ...
+#   [SC-1] 注册表场景：projectile.horizontal_launch、spring.vertical_static_equilibrium、connection.fixed_pulley_horizontal_hanging、incline.block_slide、incline.block_slide_with_friction_reversal、incline.block_slide_with_applied_force
+#   [SC-2] 必答问项都有可消费的 ModelOutputSource
+#   [SC-3] buildSceneConfig → recipe.build；未注册场景报 unsupported_scenario
+#   [SC-4] 提示词 2055 字符，词表来自 capability
+#   [SC-5] 骨架来自 recipe，缺参评估仍走统一口径
+#   [SC-6] 能力清单声明与真实 Config/outputs 逐项核对通过
+# Subtest: SC-1 目录与需求从 capability 派生，不再保存第二份场景清单
+ok 252 - SC-1 目录与需求从 capability 派生，不再保存第二份场景清单
+  ---
+  duration_ms: 6.3187
+  type: 'test'
+  ...
+# Subtest: SC-2 问项与答案取值逐一对齐，且取值词汇来自 capability
+ok 253 - SC-2 问项与答案取值逐一对齐，且取值词汇来自 capability
+  ---
+  duration_ms: 15.0416
+  type: 'test'
+  ...
+# Subtest: SC-3 Builder 只做注册分派；用途与行为保持一致
+ok 254 - SC-3 Builder 只做注册分派；用途与行为保持一致
+  ---
+  duration_ms: 6.0708
+  type: 'test'
+  ...
+# Subtest: SC-4 LLM 提示词从 capability 生成，包含场景、已知量、问项与假设词表
+ok 255 - SC-4 LLM 提示词从 capability 生成，包含场景、已知量、问项与假设词表
+  ---
+  duration_ms: 2.7789
+  type: 'test'
+  ...
+# Subtest: SC-5 场景骨架来自 recipe：缺参仍由统一评估产出 unknowns
+ok 256 - SC-5 场景骨架来自 recipe：缺参仍由统一评估产出 unknowns
+  ---
+  duration_ms: 2.1281
+  type: 'test'
+  ...
+# Subtest: SC-6 capability 声明的原语、取值与渲染词汇与真实 Config 一致
+ok 257 - SC-6 capability 声明的原语、取值与渲染词汇与真实 Config 一致
+  ---
+  duration_ms: 12.7246
+  type: 'test'
+  ...
+#   [E2E-SPR-01] 弹簧伸长量 = 0.1 m
+#   [E2E-CON-01] a=3.3333333333333335 T=6.666666666666667
+# Subtest: E2E-1 SPR-01 题面直出弹簧伸长量 0.1 m
+ok 258 - E2E-1 SPR-01 题面直出弹簧伸长量 0.1 m
+  ---
+  duration_ms: 13.6772
+  type: 'test'
+  ...
+# Subtest: E2E-2 CON-01 题面直出加速度 10/3 与张力 20/3
+ok 259 - E2E-2 CON-01 题面直出加速度 10/3 与张力 20/3
+  ---
+  duration_ms: 6.1049
+  type: 'test'
+  ...
+# Subtest: E2E-3 三个已注册场景共用一条目录与提示词
+ok 260 - E2E-3 三个已注册场景共用一条目录与提示词
+  ---
+  duration_ms: 13.1142
+  type: 'test'
+  ...
+1..260
+# tests 260
+# suites 0
+# pass 260
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8256.2354
+
+exit_code=0
+captured_at_end=2026-12-10T13:16:28+0800
