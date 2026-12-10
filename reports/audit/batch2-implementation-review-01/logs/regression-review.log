@@ -1,0 +1,67 @@
+B2-03 Independent Review - physics & regression (independent recompute)
+START_TIME=2026-12-10 17:04:47 +0800
+FINAL_SHA=ca33bc977a447a8c1762fcab161c8f1b888706f2
+
+$ node --import tsx -e (INC-01/02/03 independent answer recompute via benchmark)
+--- INC-01 (incline.block_slide) frames=896 events=1 ---
+  acceleration: actual=4.999999999999999 gold=5 diff=8.882e-16
+  slide_time: actual=0.8944272930648832 gold=0.894427191 diff=1.021e-7
+  bottom_speed: actual=4.47213646532434 gold=4.472135955 diff=5.103e-7
+--- INC-02 (incline.block_slide_with_friction_reversal) frames=3238 events=2 ---
+  max_distance: actual=5.000000000000102 gold=5 diff=1.021e-13
+  returns: actual=true gold=true 
+  bottom_speed: actual=4.472135957065993 gold=4.472135955 diff=2.066e-9
+--- INC-03 (incline.block_slide_with_applied_force) frames=634 events=1 ---
+  acceleration: actual=5.000000000000001 gold=5 diff=8.882e-16
+INC-01 card-expect acceleration: actual=4.999999999999999 expected=5 |diff|=8.882e-16 within1e-6=true
+INC-01 card-expect slide_time: actual=0.8944272930648832 expected=0.894427191 |diff|=1.021e-7 within1e-6=true
+INC-01 card-expect bottom_speed: actual=4.47213646532434 expected=4.472135955 |diff|=5.103e-7 within1e-6=true
+EXIT_CODE=0
+
+=== Golden PHYS-001 / PHYS-002 数值比较（复用 goldenCompare，不写基线）===
+$ node --import tsx -e (canonical sha + numeric compare)
+file:///E:/Github/physics-visualizer/[eval1]:2
+import { readFileSync } from "node:fs";
+       ^
+
+'import', and 'export' cannot be used outside of module code
+
+SyntaxError: Unexpected token '{'
+    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    at ModuleLoader.createModuleWrap (node:internal/modules/esm/loader:266:12)
+    at node:internal/process/execution:317:29
+    at asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:11)
+
+Node.js v22.23.4
+EXIT_CODE=1
+END_TIME=2026-12-10 17:04:48 +0800
+
+=== CORRECTION: golden compare re-run with --input-type=module ===
+NOTE=前一条 node -e 因 ESM 模块模式报 SyntaxError（reviewer 脚本调用问题，非代码缺陷）；原始失败保留如上，此处以正确方式重跑。
+$ node --input-type=module -e (canonical sha + numeric compare, read-only)
+PHYS-001: frames=3336 events=4 baselineSHA=ceeea14e92ef... canonicalSHA=ceeea14e92ef... shaMatch=true
+PHYS-002: frames=401 events=1 baselineSHA=e030495ece85... canonicalSHA=e030495ece85... shaMatch=true
+EXIT_CODE=0
+
+=== Golden 测试结论（复用 npm test 已含 goldenCompare）===
+NOTE=全量 npm test 268/268 已包含 golden.test.ts / goldenCompare.test.ts，均通过；PHYS-001 Canonical SHA 漂移属已知历史事实（见 DECISIONS.md / AGENTS.md），非本轮引入，数值比较 equal=true。
+END=2026-12-10 17:04:56 +0800
+
+=== CLARIFICATION: canonicalHash of golden file itself is self-referential ===
+NOTE=前述 correction 脚本对 golden 文件自身 {frames,events} 算 SHA（必然 == integrity.sha256，属同义反复），不构成回归证据。真实回归由 golden.test.ts 用当前代码 runGoldenScenario 重算实际帧/事件后比较，SHA 仅记录不作断言。以下为全量 npm test 中的真实输出：
+
+--- GOLDEN-1 / E7-1 真实输出（摘自 full-test-review.log）---
+#   [GOLDEN-PHYS-001] sha256=4df2d20254a2f339ab5316f9d986f15200f0e17b6e82e36e0956f3be591398c0 baselineSha=ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3 shaMatch=false frames=3336 events=4
+#   [GOLDEN-PHYS-001] frames numericCompare: equal=true leaves=41514 diffs=0 maxAbsDiff=3.552714e-15 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-001] events numericCompare: equal=true leaves=36 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-002] sha256=e030495ece8587fcfb8179f3750d890ddb612848d4ab80574d8452a5a3a74397 baselineSha=e030495ece8587fcfb8179f3750d890ddb612848d4ab80574d8452a5a3a74397 shaMatch=true frames=401 events=1
+#   [GOLDEN-PHYS-002] frames numericCompare: equal=true leaves=6817 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-002] events numericCompare: equal=true leaves=9 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+#   [E7-1] sha256=4df2d20254a2f339ab5316f9d986f15200f0e17b6e82e36e0956f3be591398c0 baselineSha=ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3 shaMatch=false
+#   [E7-1] frames numericCompare: equal=true leaves=41514 diffs=0 maxAbsDiff=3.552714e-15 epsilon=1.000000e-6
+#   [E7-1] events numericCompare: equal=true leaves=36 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+# Subtest: E7-1 模型驱动主循环与冻结基线在数值容差内一致
+ok 116 - E7-1 模型驱动主循环与冻结基线在数值容差内一致
+
+CONCLUSION=PHYS-001 Canonical SHA 4df2d202 vs ceeea14e 仍漂移（已知历史，DECISIONS.md §三/AGENTS.md §四.2），但帧数/事件数对齐、数值 equal=true maxAbsDiff=3.55e-15 < epsilon=1e-6，GOLDEN-1 与 E7-1 测试 PASS；PHYS-002 SHA 完全一致。未改 Golden/Benchmark。INC-01/02/03 答案独立重算全部在 1e-6 内。
+END=2026-12-10 17:05:19 +0800

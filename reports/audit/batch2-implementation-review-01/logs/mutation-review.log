@@ -1,0 +1,67 @@
+B2-03 Independent Review - independent input mutation probe
+START_TIME=2026-12-10 17:03:12 +0800
+FINAL_SHA=ca33bc977a447a8c1762fcab161c8f1b888706f2
+PROBE_SCRIPT=logs/mutation-probe.mts (independent reviewer authored, not execution agent test)
+
+=== M-01 geometry.id 改名 → Config geometry ID 与所有关联引用同步变化 ===
+PASS M-01 :: geom.id=geometry.incline-custom, stageRefs=1, eventRefs=1
+=== M-02 gravity force.id 改名 → Config force ID 与 stageGraph.forceIds 同步变化 ===
+PASS M-02 :: force.id=force.gravity-custom, stageRefs=["force.gravity-custom"]
+=== M-03 theta 30→45 → slopeAngle/tangent/normal 正确变化 ===
+PASS M-03 :: slope=0.785398 tangent=(0.7071,-0.7071) normal=(0.7071,0.7071)
+=== M-04 L 2→3 → 几何长度和终点正确变化 ===
+PASS M-04 :: length=3.000000 to=(2.5981,-1.5000)
+=== M-05 body.initial.position 改变 → Config 初始位置与 IR 保持一致（并观察几何起点）===
+INFO M-05: config.body.position={"x":5,"y":7}, geom.from={"x":0,"y":0}, q={"s":0,"v":0}
+PASS M-05-config :: config/bodies+initial.position 跟随 IR: true
+FAIL M-05-geom-start :: 几何起点 {"x":0,"y":0} 是否 == IR position (5,7): false
+=== M-06 body.initial.velocity 改变 → Config 初速度与 initial.q.v 保持一致 ===
+PASS M-06 :: config.velocity=(1.7321,-1.0000), initial.q.v=2.000000（应为切向投影 2）
+=== M-07 targets 顺序改变 → outputs 顺序同步改变 ===
+PASS M-07 :: outputs=["bottom_speed","slide_time","acceleration"] expected=["bottom_speed","slide_time","acceleration"]
+=== 异常输入 1: angle 与 givens.theta 不一致 ===
+PASS E-01 :: reason=invalid_geometry msg=geometry.params.angle 与 givens.theta 冲突：IR 声明 31，givens 29.999999999999996（容差 1e-9）
+=== 异常输入 2: length 与 givens.L 不一致 ===
+PASS E-02 :: reason=invalid_geometry msg=geometry.params.length 与 givens.L 冲突：IR 声明 3，givens 2（容差 1e-9）
+=== 异常输入 3: angleUnit 非 degree ===
+PASS E-03 :: reason=invalid_geometry msg=geometry.params.angleUnit 必须为 degree，实际 rad
+=== 异常输入 4: 缺少 incline geometry ===
+PASS E-04 :: reason=invalid_geometry msg=geometry.kind=incline 必须恰好存在一个，实际找到 0 个
+=== 异常输入 5: 缺少 gravity force ===
+PASS E-05 :: reason=unsupported_force msg=forces[type=gravity] 必须恰好存在一个，实际找到 0 个
+=== 异常输入 6: 缺少 reach_position ===
+PASS E-06 :: reason=unsupported_event msg=candidateEvents[type=reach_position] 必须恰好存在一个，实际找到 0 个
+=== 异常输入 7: reach_position 重复 ===
+PASS E-07 :: reason=unsupported_event msg=candidateEvents[type=reach_position] 必须恰好存在一个，实际找到 2 个
+=== 异常输入 8: body.initial.position 缺失 ===
+PASS E-08 :: reason=missing_parameter msg=body=block 缺少 initial.position 或 initial.velocity
+=== 异常输入 9: body.initial.velocity 缺失 ===
+PASS E-09 :: reason=missing_parameter msg=body=block 缺少 initial.position 或 initial.velocity
+=== 异常输入 10: 初速度带不允许的法向分量 ===
+PASS E-10 :: reason=invalid_geometry msg=body.initial.velocity 含斜面法向分量 1，INC-01 不接受
+=== 异常输入 11: 未知 target ===
+PASS E-11 :: reason=unsupported_target msg=不支持的 target.id=bogus
+=== 异常输入 12: 重复 target ID ===
+PASS E-12 :: reason=unsupported_target msg=重复的 target.id=acceleration
+=== 异常输入 13: 混入不支持的候选事件（引用关系不完整）===
+PASS E-13 :: reason=unsupported_event msg=candidateEvent.type=landing 不受 INC-01 支持
+=== 补充: release 是初始语义，不产生额外事件 ===
+PASS EXTRA-release :: events=1 type=LINE_END
+=== 补充: outputs 单一来源（build === recipe.outputs）===
+PASS EXTRA-outputs :: build.outputs 与 recipe.outputs 一致
+DONE
+PROBE_EXIT_CODE=0
+END_TIME=2026-12-10 17:03:12 +0800
+
+=== M-05 补充：position 扰动对仿真起点的影响（reviewer 独立执行）===
+NOTE=B2-02 D-5 已登记 incline.from={0,0} 为 Recipe 派生（权威 givens.theta/L），position 扰动 (5,7) 下 config.body.position 跟随 IR 但几何/仿真起点仍为 (0,0)。normal fixture position=(0,0) 完全一致。
+$ node --import tsx -e (simulate with position=(5,7))
+config.initial.body.position= {"x":5,"y":7}
+config.geometry[0].from= {"x":0,"y":0}
+config.initial.q= {"s":0,"v":0}
+frame[0].body.position= {"x":0,"y":0}
+frame[1].body.position= {"x":0.0000021650635094610963,"y":-0.0000012499999999999995}
+frame count= 896 event count= 1
+EXIT_CODE=0
+
+INTERPRETATION=M-05-geom-start 严格口径 FAIL，但诱因是 B2-02 D-5 既定 from={0,0} 派生 + incline motion 以 line.from 覆盖世界坐标（motions.ts:233），非本次改造新增；normal fixture 下 position=(0,0) 一致，物理结果不受影响。定级见 discrepancy-list。

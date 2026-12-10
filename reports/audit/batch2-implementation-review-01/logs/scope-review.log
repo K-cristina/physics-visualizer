@@ -1,0 +1,46 @@
+B2-03 Independent Review - scope review
+START_TIME=2026-12-10 17:01:11 +0800
+RANGE=41b1827..ca33bc9
+
+$ git diff --name-status 41b1827..HEAD
+A	reports/audit/batch2/implementation/B2-03-change-report.md
+A	reports/audit/batch2/implementation/B2-03-contract-test-report.md
+A	reports/audit/batch2/implementation/B2-03-mapping-evidence.md
+A	reports/audit/batch2/implementation/logs/baseline-build.log
+A	reports/audit/batch2/implementation/logs/baseline-test.log
+A	reports/audit/batch2/implementation/logs/baseline-typecheck.log
+A	reports/audit/batch2/implementation/logs/diff-check.log
+A	reports/audit/batch2/implementation/logs/final-build.log
+A	reports/audit/batch2/implementation/logs/final-test.log
+A	reports/audit/batch2/implementation/logs/final-typecheck.log
+A	reports/audit/batch2/implementation/logs/scope-check.log
+M	src/problem/buildError.ts
+M	src/problem/scenarios/incline.ts
+A	tests/inclineBlockSlideContract.test.ts
+EXIT_CODE=0
+
+=== ALLOWED (per task card section 4) ===
+src/problem/scenarios/incline.ts
+src/problem/buildError.ts
+tests/inclineBlockSlideContract.test.ts
+reports/audit/batch2/implementation/
+
+=== FORBIDDEN files presence check (git diff 41b1827..HEAD -- <path>) ===
+CLEAN  src/problem/types.ts
+CLEAN  src/problem/bridge.ts
+CLEAN  src/problem/scenarios/registry.ts
+CLEAN  src/problem/scenarios/projectile.ts
+CLEAN  src/problem/scenarios/spring.ts
+CLEAN  src/problem/scenarios/connection.ts
+CLEAN  src/problem/scenarios/inclineEvents.ts
+CLEAN  src/model
+CLEAN  tests/golden
+CLEAN  tests/benchmark
+CLEAN  package.json
+CLEAN  package-lock.json
+
+=== golden/benchmark sha256 (must match B2-02 baseline) ===
+dea9aa829548f28a0af19dad66ca5e71db183d332607b289dc993403860271fe *tests/golden/PHYS-001-baseline.json
+8868bd19d0339aa84dad0df7b466a497649b1926b56c401a813748cbb95acc06 *tests/golden/PHYS-002-baseline.json
+EXIT_CODE=0
+END_TIME=2026-12-10 17:01:12 +0800
