@@ -63,12 +63,14 @@ function build(ir: ProblemIR) { return buildSceneConfig(ir); }
 - **预期**：上滑 force id=`force.myFriction`，返回派生=`force.myFriction.return`，`coefficient` 均为 `mu`；`stage[incline].forceIds` 含上滑 id，`stage[slide_down_return].forceIds` 含派生 id。
 - **当前实测**：forceIds 不变（M3）→ **FAIL（设计缺口）**。
 
-## T5 — theta / sin_theta / cos_theta 一致性与冲突
+## T5 — theta / sin_theta / cos_theta 一致性与冲突（三层口径，eps=1e-6）
 
-- **输入 1（一致）**：默认 `theta=37, sin=0.6, cos=0.8`（sinθ≈0.6018 与 0.6 在容差外但题面给定优先），构建通过，`slopeAngle=asin(0.6)≈0.6435`。
-- **输入 2（sin 冲突）**：`sin_theta=0.5`，theta/cos 不变。
-- **输入 3（cos 冲突）**：`cos_theta=0.9`，theta/sin 不变。
-- **预期**：输入 2/3 均 `ProblemBuildError(reason="invalid_geometry")`，错误信息含冲突字段两侧值与容差；默认样例用 `givens.sin_theta=0.6` 作权威（B2-02 D-1），`asin(0.6)`。
+- **口径（映射 G6 / OQ-E / OQ-H 冻结）**：①权威值优先取题面显式给定的 sinθ/cosθ；②自洽门控 `|sinθ²+cosθ²−1|≤eps` 恒生效；③与 theta 的比对仅当题面同时显式给出 theta 与三角给定值时执行。
+- **输入 1（一致，题面显式给 sin/cos）**：默认 `theta=37, sin=0.6, cos=0.8`。`0.6²+0.8²=1.0` 通过②；theta 比对③按题意跳过（sin37°≈0.6018 与给定 0.6 是题面显式近似，不判冲突）。构建通过，`slopeAngle=asin(0.6)≈0.6435`。
+- **输入 2（sin 冲突）**：`sin_theta=0.5`，cos=0.8 → `0.25+0.64=0.89`，`|0.89−1|=0.11>1e-6`，②失败。
+- **输入 3（cos 冲突，原 M5）**：`cos_theta=0.9`，sin=0.6 → `0.36+0.81=1.17`，`|1.17−1|=0.17>1e-6`，②失败。
+- **输入 4（仅三角给定、无 theta，验证③豁免）**：删 theta，`sin=0.6, cos=0.8` → ②通过、③跳过，构建通过，`asin(0.6)`。
+- **预期**：输入 2/3 均 `ProblemBuildError(reason="invalid_geometry")`，信息含冲突字段两侧值与容差 1e-6；输入 1/4 通过。
 - **当前实测**：冲突被静默接受（M4/M5）→ **FAIL（设计缺口）**。
 
 ## T6 — 改 mu，两个摩擦力 coefficient 同步
@@ -77,12 +79,16 @@ function build(ir: ProblemIR) { return buildSceneConfig(ir); }
 - **预期**：`forces[friction].coefficient=0.3` 且 `forces[friction.return].coefficient=0.3`（同一 givens 权威，R-1）；数值答案随之变化（`max_distance=100/(20*(0.6+0.3*0.8))≈5.88`）。
 - **当前状态**：同步逻辑已正确（两处同源 mu），建议作为 PASS 回归锁定。
 
-## T7 — 改 v0，初速、q.v、最大距离变化
+## T7 — Assembly 生成合法初速向量，权威消费与 q.v / 最大距离联动
 
-- **输入变异**：`v0=5`（其余不变）。
-- **预期**：`config.initial.q.v=-5`、`initial.body.velocity=(-4,3)`（`5×(-0.8,0.6)`）；仿真 `max_distance=25/(20*1.0)=1.25`。
-- **当前实测**：`q.v=-5`、`velocity=(-4,3)`（M7）→ PASS；`max_distance` 派生正确（计算式见映射 G5）。
-- **注意**：若按 D-2 改为 `bodies[].initial.velocity` 权威，本测试需同步改变异点（见 open-questions OQ-B）。
+- **数据权威口径（D-2 已冻结，不再讨论归属）**：运行时速度权威 = `bodies[].initial.velocity`，由 Parser/Assembly 阶段从 `givens.v0` + 三角给定值生成合法世界向量（`velocity = −v0×tangent`，见映射 §4.1）；`q.v = velocity·tangent` 为派生投影，`initialConditions[].velocity` 为兼容投影。`buildFriction` 直接消费权威，不自行按 givens 硬编码。
+- **输入变异**：`v0=5`（其余不变，**在 givens 上变异，经 parse 走 Assembly 生成**）。
+- **预期**：
+  - `ir.bodies[0].initial.velocity = (−4, 3)`（`5×(−0.8, 0.6)`），`ir.initialConditions[0].velocity` 同步；
+  - `config.initial.q.v = −5`、`config.initial.body.velocity = (−4, 3)` 逐分量等于权威向量；`|velocity·normal| ≤ 1e-6`（零法向）；
+  - 仿真 `max_distance = 25/(20×1.0) = 1.25`。
+- **当前实测**：`q.v=-5`、`velocity=(-4,3)`（M7）→ 数值 PASS，但当前由 build 阶段硬编码产出，非 Assembly 写入权威 → 结构断言 FAIL（实施目标）。
+- **验证方法**：断言“权威字段由 parse 产出且 build 不再重算”——可直接对 `parseInc02()` 变异 givens 后检查 IR 的 `bodies[].initial.velocity`，而不只检查 Config。
 
 ## T8 — 缺失 / 重复 / 额外 Force 显式失败
 
@@ -125,17 +131,21 @@ function build(ir: ProblemIR) { return buildSceneConfig(ir); }
   - `bottom.terminal=true`，仿真在 maxDuration 内终止且 `result.frames` 末帧 `stageId="bottom"`
 - **当前状态**：默认 IR PASS；T2/T3/T4 变异因 ID 硬编码不会破坏引用完整性（但 ID 未同步本身失败）→ 需在实施后重跑。
 
-## T14 — TURN_AT_REST 前后位置和速度连续性
+## T14 — TURN_AT_REST 前后位置和速度连续性（recipe-only 方案）
 
 - **输入**：默认 IR，`runModelConfigSimulation(config,{dt:0.001})`。
 - **验证**：找到 `TURN_AT_REST` 事件帧 `i`：
   - `|pos(frame[i]) − pos(frame[i-1])| ≤ 1e-6`（上滑末连续）
-  - `|pos(frame[i+1]) − pos(frame[i])| ≤ 1e-6`（返回首帧连续）
-  - `frame[i].q = {s:0, v:0}` 且 `frame[i].body.velocity=(0,0)`
+  - `|pos(frame[i+1]) − pos(frame[i])| ≤ 1e-6·max(1,|pos|)`（返回首帧连续，判据见映射 §7）
+  - `frame[i].q = {s:0, v:0}` 且 `frame[i].body.velocity=(0,0)`（action 只重置 q/velocity，保持不变）
   - `frame[i].scalars.max_distance ≈ 5`
   - `frame[i+1].stageId = "slide_down_return"`
-- **当前实测**（阻断）：`pre→turn=0.000005`（PASS），**`turn→post=5.000001`（FAIL）**，见 `event-transition-evidence.log`。
-- **阻断说明**：修复需修改 `inclineEvents.ts` 或 `src/model/**`，超出 B2-04-02 纯 mapping 范围；须人工决策（§7/OQ-A）。本测试在修复前标记 `CAPTURED_WITH_BLOCKER`，不得为通过而放宽判据或改物理。
+- **recipe-only 附加断言（验证机制而非放宽判据）**：
+  - 返回几何 `config.geometry[returnId].from` 等于上滑顶点 `P_turn = up.from − max_distance×tangent`（映射 G5；标准样例 `(0,0)−5×(0.8,−0.6)=(−4,3)`），而非世界原点；
+  - `frame[i].body.position` 与 `config.geometry[returnId].from` 逐分量相等（返回首帧由此保证连续）；
+  - 不改 `inclineEvents.ts` / `src/model/**` 即得连续——若实现试图改 action 写 position 或改 q.s 语义，判为偏离冻结方案。
+- **当前实测**（阻断）：`pre→turn=0.000005`（PASS），**`turn→post=5.000001`（FAIL）**，见 `event-transition-evidence.log`；原因是 `return.from=(0,0)`。
+- **阻断说明**：实施路径已收敛为 recipe-only（§7/OQ-A），在 B2-04-02 的纯 mapping 范围内闭合，不需内核改造；机制已静态证实，**运行判据待实施后实测**。实施前本测试标记 `CAPTURED_WITH_BLOCKER`，不得为通过而放宽判据、改物理或改 Golden/Benchmark。
 
 ## T15 — 正常 INC-02 端到端答案
 
@@ -156,8 +166,8 @@ function build(ir: ProblemIR) { return buildSceneConfig(ir); }
 
 | 类别 | 测试 | 当前结果 |
 |---|---|---|
-| 已 PASS（可作回归锁定） | T1(结构/数值部分)、T6、T7、T10、T15、T16 | 保持 |
-| 设计缺口（B2-04-02 实施目标） | T2、T3、T4、T5、T8、T9、T11、T12 | 需实施后转 PASS |
-| **阻断（超范围，需人工决策）** | **T14** | 5 m 位置跳变，修复触及 `inclineEvents.ts`/`src/model/**` |
+| 已 PASS（可作回归锁定） | T1(结构/数值部分)、T6、T10、T15、T16 | 保持 |
+| 设计缺口（B2-04-02 实施目标） | T2、T3、T4、T5、T8、T9、T11、T12、T7（结构断言：权威由 Assembly 生成） | 需实施后转 PASS |
+| **阻断（方案已定，待实施后实测）** | **T14** | 5 m 位置跳变；修复收敛为 recipe-only（返回几何 `from=P_turn`），不触及 `inclineEvents.ts`/`src/model/**`；机制静态证实、运行判据待 T14 实测 |
 
 不得为通过 T14 而修改 Golden/Benchmark、物理公式、容差或放宽判据。

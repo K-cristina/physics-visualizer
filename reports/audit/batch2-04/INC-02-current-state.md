@@ -182,9 +182,11 @@ RuleProblemParser.parse()  [src/problem/parser/rule.ts]
 - `turnAtRestEvent.action`（`inclineEvents.ts:94-103`）重置 `q.s=0`，但 `body.position` 仍保留在上滑顶点 `(-4,3)`；
 - `simulateConfig` 事件帧生成（`:229-256`）用 `applyModelPatch`（`:87-136`）只更新 patch 中声明的字段，不重算位置；
 - 返回阶段 `inclineMotionModel.integrate`（`motions.ts:224-270`）按 `position = line.from + tangent×s` 重算，返回几何 `from=(0,0)`、`s` 从 0 开始，于是首帧落回原点；
-- 二者之间的 5 m 跳变无法由当前 Config 或事件 action 消除，属于**模型内核/事件适配层问题**。
+- 真正根因是**返回几何的 `from` 被 recipe 设为世界原点**，而 `position = from + tangent×q.s` 完全由几何起点与广义坐标决定（`motions.ts:233`）。
 
-这命中任务卡 §12 Stop Condition 1：**返回阶段位置连续性无法从当前代码中证明**。本任务按约束停止在实施层面前，不修改 `src/model/**` 或 `inclineEvents.ts`，将该问题作为阻断项写入 `open-questions.md` 与 `decision-log.md`，交人工决策。
+**修订后的定性（本轮收敛）**：该跳变不是物理内核缺陷，而是 recipe 派生几何起点的错误；把返回几何 `from` 设为上滑顶点 `P_turn`（映射 G5）即可在纯 recipe 层消除，不需改 `inclineEvents.ts` 或 `src/model/**`（详见 `INC-02-ir-to-model-mapping.md` §7、`open-questions.md` OQ-A）。原“属于模型内核/事件适配层问题”的定性已撤销。
+
+这仍命中任务卡 §12 Stop Condition 1：**返回阶段位置连续性在当前代码中尚未被证明**（方案的机制已静态证实，运行值待实施后 T14 实测）。本任务按约束停止在实施层面前，不修改代码，将该问题作为阻断项登记；方案已收敛为 recipe-only，交 B2-04-02 实施。
 
 ### 6.3 初值权威（违反 B2-02 D-2）
 
@@ -212,7 +214,7 @@ RuleProblemParser.parse()  [src/problem/parser/rule.ts]
 ## 7. 未解决项摘要
 
 详见 `open-questions.md`。关键阻断：
-1. **返回阶段 5 m 位置跳变**（§6.2）——需人工决策是否进入 B2-04-02 之外的内核/事件层改造。
+1. **返回阶段 5 m 位置跳变**（§6.2）——方案已收敛为 recipe-only（返回几何 `from=P_turn`），不需内核/事件层改造；运行判据待 B2-04-02 的 T14 实测。
 2. 一对多 force/event 的 ID 派生规则，当前无任何显式登记。
 3. `bodies[].initial` 权威被 givens 硬编码覆盖（违反 D-2）。
 4. `cos_theta` 与 `theta/sin_theta` 多重声明无一致性校验。
