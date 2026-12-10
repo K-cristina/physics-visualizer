@@ -1,0 +1,13 @@
+B2-01 Independent Review - scope check (read-only)
+START_TIME=2026-12-10 15:20:24 +0800
+$ git diff --name-status f65a413 -- src
+EXIT_CODE=0
+$ git diff --name-status f65a413 -- tests/golden tests/benchmark
+EXIT_CODE=0
+$ sha256sum golden/benchmark baseline files
+dea9aa829548f28a0af19dad66ca5e71db183d332607b289dc993403860271fe *tests/golden/PHYS-001-baseline.json
+8868bd19d0339aa84dad0df7b466a497649b1926b56c401a813748cbb95acc06 *tests/golden/PHYS-002-baseline.json
+f0fdc5899a85d9a0224e562b614f2d8c9e488e59123659807923b23edbf6309f *tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.jsonl
+a2c9ed6d9496e9cf65774cad68b9e52e1e900a0cecf68ff8d686b7ebc4b3e9b9 *tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.schema.json
+EXIT_CODE=0
+END_TIME=2026-12-10 15:20:24 +0800

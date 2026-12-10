@@ -1,0 +1,250 @@
+B2-01 Independent Review - call-chain verification
+START_TIME=2026-12-10 15:22:45 +0800
+REVIEW_SHA=f65a4134318f443710f787bc33c5cadd55c4de2b
+
+=== Q1: recipe.outputs() runtime consumers ===
+grep '.outputs(' over src => NO runtime invocation found
+Only: capability.ts:86 comment; recipe definitions; build uses outputsOf/outputsFor directly
+Runtime consumer: src/render/problemPage.ts:506 config.outputs ?? [] -> solveTargets
+
+=== Q2: build() 内部重复构造 outputs ===
+incline.ts: buildSmooth:254 / buildFriction:352 / buildApplied:416 each call outputsFor(ir,{...})
+incline.ts:449/490/529 recipe.outputs=(ir)=>outputsFor(ir,{...}) - same mapping duplicated
+projectile.ts:422/spring.ts:281/connection.ts:310 build calls outputsOf(ir)
+=> outputs defined twice in incline recipe (build + outputs), build's copy is what reaches config
+
+=== Q3: ModelOutputSource.order runtime use ===
+src/problem/solve.ts:44:  order: "first" | "last" = "first",
+src/problem/solve.ts:50:  return order === "last" ? matched[matched.length - 1] : matched[0];
+src/problem/solve.ts:108:      const event = eventOf(result, source.eventType, source.order);
+src/problem/solve.ts:142:      const { frame, basis } = frameOf(result, source.eventType, source.order);
+src/problem/solve.ts:154:      const { frame, basis } = frameOf(result, source.eventType, source.order);
+src/problem/solve.ts:166:      const { frame, basis } = frameOf(result, source.eventType, source.order);
+src/render/modelPlayback.ts:80:  seekToEvent(type: string, order: "first" | "last" = "first"): void {
+src/render/modelPlayback.ts:83:    const event = order === "last" ? matched[matched.length - 1] : matched[0];
+
+=== Q4-Q5: per-field reads in src (non-declaration) ===
+--- relations ---
+src/problem/validate.ts:506:      const path = `$.relations[${index}]`;
+--- motionStages ---
+src/problem/validate.ts:558:      const path = `$.motionStages[${index}]`;
+--- initialConditions ---
+src/problem/corrections.ts:126:  const initialConditions = ir.initialConditions.map((initial) =>
+src/problem/validate.ts:548:      const ic = expectInitialCondition(item, `$.initialConditions[${index}]`, issues);
+src/problem/validate.ts:550:        issue(issues, `$.initialConditions[${index}].objectId`, `引用了不存在的物体 ${ic.objectId}`);
+--- candidateEvents ---
+src/problem/bridge.ts:198:  for (const event of ir.candidateEvents) {
+src/problem/scenarios/connection.ts:206:  const releaseIr = ir.candidateEvents.find((item) => item.type === "release");
+src/problem/scenarios/projectile.ts:271:  const event = ir.candidateEvents.find((item) => item.type === "landing");
+src/problem/validate.ts:570:      const event = expectCandidateEvent(item, `$.candidateEvents[${index}]`, issues);
+src/problem/validate.ts:572:        issue(issues, `$.candidateEvents[${index}].objectId`, `引用了不存在的物体 ${event.objectId}`);
+--- assumptions ---
+src/problem/parser/llm.ts:227:  const assumptions = requirement.assumptions.join(" / ");
+src/problem/parser/llm.ts:231:  const exampleAssumption = requirement.assumptions[0] ?? "";
+src/problem/parser/llm.ts:471:  const assumptionsRaw = Array.isArray(record.assumptions)
+src/problem/parser/llm.ts:472:    ? record.assumptions
+src/problem/validate.ts:592:      expectAssumption(item, `$.assumptions[${index}]`, issues);
+src/problem/validate.ts:714:    ir.assumptions.flatMap((a) => [a.field, String(a.value)]),
+--- unknowns ---
+src/problem/corrections.ts:139:  const remainingUnknowns = ir.unknowns.filter((unknown) => {
+src/problem/corrections.ts:158:    unknowns: assessment.unknowns,
+src/problem/parser/assemble.ts:84:    unknowns: assessment.unknowns,
+src/problem/unknowns.ts:43:  return ir.unknowns
+src/problem/validate.ts:581:      const unknown = expectUnknown(item, `$.unknowns[${index}]`, issues);
+src/problem/validate.ts:710:  const unknowns: UnknownIR[] = [...ir.unknowns];
+src/render/problemPage.ts:485:          (parsed.unknowns.length > 0
+src/render/problemPage.ts:486:            ? parsed.unknowns
+--- revisions ---
+src/problem/corrections.ts:50:  const revisions: SceneRevisionIR[] = [...(ir.revisions ?? [])];
+src/problem/validate.ts:655:  if (root.revisions !== undefined) {
+src/problem/validate.ts:659:        const path = `$.revisions[${index}]`;
+src/render/problemPage.ts:512:        parsed.revisions && parsed.revisions.length > 0
+src/render/problemPage.ts:513:          ? `　补参 ${parsed.revisions.length} 处`
+--- status ---
+src/problem/corrections.ts:157:    status: assessment.status,
+src/problem/corrections.ts:161:      parametersComplete: assessment.status === "ready_for_simulation",
+src/problem/parser/assemble.ts:83:    status: assessment.status,
+src/problem/parser/assemble.ts:87:      parametersComplete: assessment.status === "ready_for_simulation",
+src/problem/validate.ts:585:      issue(issues, "$.status", "ready_for_simulation 不能存在 required 未知量");
+src/render/problemPage.ts:481:    if (parsed.status !== "ready_for_simulation") {
+src/render/problemPage.ts:484:        `<b>信息不完整，暂不能求解</b>（status = ${parsed.status}）<br>` +
+--- geometry ---
+src/legacy/simulator.ts:57:  const line = scene.geometry.find((g) => g.kind === "line");
+src/model/constraints.ts:48:  const geometry = ctx.geometry[id];
+src/model/events.ts:55:  const geometry = ctx.geometry[geometryId];
+src/model/events.ts:103:  const geometry = ctx.geometry[id];
+src/model/events.ts:111:  const geometry = ctx.geometry[id];
+src/model/events.ts:147:  return ctx.geometry[id]?.kind === "circle";
+src/model/events.ts:421:    return geometryId !== undefined && ctx.geometry[geometryId] !== undefined;
+src/model/events.ts:451:  return ctx.geometry[geometryId]?.kind === "spring";
+src/model/events.ts:472:  const geometry = ctx.geometry[geometryId];
+src/model/forces.ts:30:  const geometry = ctx.geometry[id];
+src/model/forces.ts:110:  const circle = scene.geometry.find(
+src/model/motions.ts:73:  const geometry = scene.geometry.find(
+src/model/motions.ts:83:  const geometry = scene.geometry.find(
+src/model/motions.ts:100:  const geometry = scene.geometry.find(
+src/model/motions.ts:148:  const geometry = scene.geometry.find((item) => item.id === geometryId);
+--- forces ---
+src/legacy/adapters.ts:332:      gravity: toModelVec(state.forces.gravity),
+src/legacy/adapters.ts:333:      ...(state.forces.normal ? { normal: toModelVec(state.forces.normal) } : {}),
+src/legacy/adapters.ts:334:      ...(state.forces.friction ? { friction: toModelVec(state.forces.friction) } : {}),
+src/legacy/adapters.ts:341:  const gravity = state.forces.gravity;
+src/legacy/adapters.ts:352:      ...(state.forces.normal
+src/legacy/adapters.ts:353:        ? { normal: fromModelVec(state.forces.normal) }
+src/legacy/adapters.ts:355:      ...(state.forces.friction
+src/legacy/adapters.ts:356:        ? { friction: fromModelVec(state.forces.friction) }
+src/model/contact.ts:27:  return ctx.scene.forces
+src/model/contact.ts:76:  const frictionDef = ctx.scene.forces.find(
+src/model/forces.ts:351:  const def = ctx.scene.forces.find(
+src/model/motions.ts:135:  const def = scene.forces.find(
+src/model/motions.ts:151:  return scene.forces
+src/model/motions.ts:242:    const appliedForce = ctx.scene.forces
+src/model/motions.ts:254:    if (ctx.scene.forces.some((def) => def.kind === "applied")) {
+--- constraints ---
+src/model/events.ts:45:    ctx.scene.constraints.find((constraint) => constraint.geometryId === geometryId)
+src/model/events.ts:462:  return ctx.scene.constraints
+src/model/events.ts:625:  const def = ctx.scene.constraints.find(
+src/model/events.ts:714:  guard: (ctx) => ctx.scene.constraints.some((def) => def.kind === "contact"),
+src/model/forces.ts:54:  const constraint = ctx.scene.constraints.find(
+src/model/forces.ts:328:  const side = ctx.scene.constraints.find(
+src/model/motions.ts:114:    scene.constraints.find((constraint) => constraint.geometryId === geometryId)
+src/model/motions.ts:616:  const def = scene.constraints.find((constraint) => constraint.kind === "rope");
+src/model/motions.ts:757:  const def = scene.constraints.find((constraint) => constraint.kind === "contact");
+src/problem/bridge.ts:188:  for (const constraint of ir.constraints) {
+src/problem/capability.ts:128:      constraints: [...(input.primitives?.constraints ?? [])],
+src/problem/scenarios/connection.ts:203:  const ropeIr = ir.constraints.find((item) => item.type === "rope_constraint");
+src/problem/scenarios/projectile.ts:269:  const constraint = ir.constraints.find((item) => item.geometryId === ground.id);
+src/problem/scenarios/spring.ts:186:  const constraintIr = ir.constraints.find((item) => item.type === "spring_constraint");
+src/problem/validate.ts:523:      const path = `$.constraints[${index}]`;
+--- bodies ---
+src/model/constraints.ts:42:  const body = ctx.scene.bodies[0];
+src/model/constraints.ts:105:  const bodyId = def.bodyId ?? ctx.scene.bodies[0]?.id ?? ctx.state.body.id;
+src/model/constraints.ts:106:  const otherBodyId = def.otherBodyId ?? ctx.scene.bodies[1]?.id;
+src/model/constraints.ts:110:  const body = ctx.scene.bodies.find((item) => item.id === bodyId);
+src/model/constraints.ts:111:  const other = ctx.scene.bodies.find((item) => item.id === otherBodyId);
+src/model/constraints.ts:124:  return ctx.state.bodies?.[id] ?? ctx.scene.bodies.find((body) => body.id === id) ?? ctx.state.body;
+src/model/constraints.ts:400:        ctx.scene.bodies.find((item) => item.id === bodyId)?.position ??
+src/model/contact.ts:44:  const bodyId = def.bodyId ?? ctx.scene.bodies[0]?.id ?? ctx.state.body.id;
+src/model/contact.ts:45:  const otherBodyId = def.otherBodyId ?? ctx.scene.bodies[1]?.id;
+src/model/contact.ts:159:      const a = ctx.state.bodies?.[bodyId]?.position ?? ctx.state.body.position;
+src/model/contact.ts:161:        ctx.state.bodies?.[otherBodyId]?.position ?? ctx.scene.bodies[1]?.position;
+src/model/contact.ts:163:      const baseA = ctx.scene.bodies.find((item) => item.id === bodyId)?.position ?? a;
+src/model/contact.ts:164:      const baseB = ctx.scene.bodies.find((item) => item.id === otherBodyId)?.position ?? b;
+src/model/contact.ts:172:      const a = ctx.state.bodies?.[bodyId] ?? ctx.scene.bodies.find((item) => item.id === bodyId);
+src/model/contact.ts:174:        ctx.state.bodies?.[otherBodyId] ?? ctx.scene.bodies.find((item) => item.id === otherBodyId);
+--- targets ---
+src/problem/parser/llm.ts:466:  const targetsRaw = Array.isArray(record.targets) ? record.targets : [];
+src/problem/scenarios/connection.ts:319:  return ir.targets.flatMap((target) => {
+src/problem/scenarios/incline.ts:201:  return ir.targets.flatMap((target) => {
+src/problem/scenarios/incline.ts:211:  return makeSkeleton(ID_SMOOTH, givens, input.extraction.targets, true, false);
+src/problem/scenarios/incline.ts:266:  return makeSkeleton(ID_FRICTION, givens, input.extraction.targets, false, true);
+src/problem/scenarios/incline.ts:364:  return makeSkeleton(ID_APPLIED, givens, input.extraction.targets, false, false);
+src/problem/scenarios/projectile.ts:428:  return ir.targets.flatMap((target) => {
+src/problem/scenarios/spring.ts:286:  return ir.targets
+src/problem/solve.ts:198:  return ir.targets.map((target) => {
+src/problem/validate.ts:599:    if (targets.length === 0) issue(issues, "$.targets", "不能为空");
+src/problem/validate.ts:601:      const path = `$.targets[${index}]`;
+src/problem/validate.ts:712:  const targetIds = new Set(ir.targets.map((t) => t.id));
+src/render/problemPage.ts:518:          `问项 ${parsed.targets.length} 个${revised}　` +
+--- givens ---
+src/problem/answerFormat.ts:107:  if (ir.givens.length === 0) {
+src/problem/answerFormat.ts:115:  const digits = Math.min(...ir.givens.map(quantityDigits));
+src/problem/corrections.ts:49:  const givens: Quantity[] = ir.givens.map((given) => ({ ...given }));
+src/problem/parser/llm.ts:226:  const givens = requirement.givens.join(" / ");
+src/problem/parser/llm.ts:460:  const givensRaw = record.givens;
+src/problem/scenarios/connection.ts:173:  const given = ir.givens.find((item) => item.id === id);
+src/problem/scenarios/connection.ts:182:  return ir.givens.find((item) => item.id === id)?.unit;
+src/problem/scenarios/incline.ts:79:  return ir.givens.find((given) => given.id === id)?.unit;
+src/problem/scenarios/incline.ts:83:  const given = ir.givens.find((item) => item.id === id);
+src/problem/scenarios/incline.ts:272:  const sinTheta = valueOf(ir.givens, "sin_theta");
+src/problem/scenarios/projectile.ts:205:  const given = ir.givens.find((item) => item.id === id);
+src/problem/scenarios/projectile.ts:216:  return ir.givens.find((item) => item.id === id)?.unit;
+src/problem/scenarios/spring.ts:158:  const given = ir.givens.find((item) => item.id === id);
+src/problem/scenarios/spring.ts:167:  return ir.givens.find((item) => item.id === id)?.unit;
+src/problem/validate.ts:447:    if (givens.length === 0) issue(issues, "$.givens", "不能为空");
+--- outputSpec ---
+src/problem/answerFormat.ts:89:  const declared = ir.outputSpec.answerFormat;
+src/problem/validate.ts:615:  const outputSpec = expectObject(root.outputSpec, "$.outputSpec", issues);
+src/problem/validate.ts:618:      issue(issues, "$.outputSpec.showEventCoordinates", "必须为 true");
+src/problem/validate.ts:621:      issue(issues, "$.outputSpec.accelerationMode", "必须为 magnitude");
+src/problem/validate.ts:624:      issue(issues, "$.outputSpec.showVectorArrows", "必须是布尔值");
+src/problem/validate.ts:626:    expectPositiveInt(outputSpec, "precision", "$.outputSpec", issues);
+src/problem/validate.ts:628:      const format = expectObject(outputSpec.answerFormat, "$.outputSpec.answerFormat", issues);
+src/problem/validate.ts:630:        expectPositiveInt(format, "significantDigits", "$.outputSpec.answerFormat", issues);
+src/problem/validate.ts:636:          issue(issues, "$.outputSpec.answerFormat.decimalPlaces", "必须是非负整数");
+src/problem/validate.ts:639:          issue(issues, "$.outputSpec.answerFormat.source", "必须是 explicit 或 inferred");
+--- frame ---
+src/problem/scenarios/connection.ts:288:      origin: ir.frame.origin ?? { x: 0, y: 0 },
+src/problem/scenarios/connection.ts:290:      gravityDirection: ir.frame.gravityDirection,
+src/problem/scenarios/incline.ts:186:    origin: ir.frame.origin ?? { x: 0, y: 0 },
+src/problem/scenarios/incline.ts:188:    gravityDirection: ir.frame.gravityDirection,
+src/problem/scenarios/projectile.ts:243:    origin: ir.frame.origin ?? ORIGIN,
+src/problem/scenarios/projectile.ts:245:    gravityDirection: ir.frame.gravityDirection,
+src/problem/scenarios/projectile.ts:249:    anchorReason: `以${ir.frame.originAnchor}为原点，x 轴沿${ir.frame.xAxis}，y 轴沿${ir.frame.yAxis}`,
+src/problem/scenarios/spring.ts:259:      origin: ir.frame.origin ?? { x: 0, y: 0 },
+src/problem/scenarios/spring.ts:261:      gravityDirection: ir.frame.gravityDirection,
+src/problem/solve.ts:197:  const origin = ir.frame.origin ?? { x: 0, y: 0 };
+src/problem/validate.ts:433:  const frame = expectObject(root.frame, "$.frame", issues);
+src/problem/validate.ts:435:    if (frame.units !== "SI") issue(issues, "$.frame.units", "必须是 SI");
+src/problem/validate.ts:436:    expectString(frame, "originAnchor", "$.frame", issues);
+src/problem/validate.ts:437:    expectString(frame, "xAxis", "$.frame", issues);
+src/problem/validate.ts:438:    expectString(frame, "yAxis", "$.frame", issues);
+
+=== initialConditions consumer in corrections.ts 115-170 ===
+      ? {
+          ...body,
+          initial: {
+            ...body.initial,
+            velocity:
+              v0 !== undefined ? { x: v0, y: 0 } : (body.initial?.velocity ?? null),
+          },
+        }
+      : body,
+  );
+
+  const initialConditions = ir.initialConditions.map((initial) =>
+    initial.objectId === "ball_001" && v0 !== undefined
+      ? { ...initial, velocity: { x: v0, y: 0 } }
+      : initial,
+  );
+
+  const geometry = ir.geometry.map((item) =>
+    item.id === "ground" && h !== undefined
+      ? { ...item, params: { ...item.params, y: -h } }
+      : item,
+  );
+
+  const givenIds = new Set(givens.map((given) => given.id));
+  const remainingUnknowns = ir.unknowns.filter((unknown) => {
+    if (!unknown.field.startsWith("givens.")) return true;
+    return !givenIds.has(unknown.field.slice("givens.".length));
+  });
+
+  const draft: ProblemIR = {
+    ...ir,
+    givens,
+    bodies,
+    initialConditions,
+    geometry,
+    unknowns: remainingUnknowns,
+    revisions,
+  };
+
+  const assessment = assessProblemIR(draft);
+  const result: ProblemIR = {
+    ...draft,
+    status: assessment.status,
+    unknowns: assessment.unknowns,
+    validation: {
+      ...ir.validation,
+      parametersComplete: assessment.status === "ready_for_simulation",
+      geometryValid: h !== undefined,
+      issues: assessment.issues,
+    },
+    parseMeta: {
+      ...ir.parseMeta,
+      unresolved: assessment.issues,
+    },
+  };
+
+END_TIME=2026-12-10 15:22:48 +0800
