@@ -1,0 +1,14 @@
+final-build.log final evidence
+START_TIME=2026-12-10 16:47:35 +0800
+HEAD=41b18271f4b3e3cea161a655671c6fd9768b015c
+BRANCH=batch2
+NOTE=rerun after fixing TS18048 in T1 (geom.slopeAngle possibly undefined); first failed run preserved in git-untracked history only
+
+$ npm run build
+
+> physics-visualizer-phase1@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+EXIT_CODE=0
+END_TIME=2026-12-10 16:47:39 +0800

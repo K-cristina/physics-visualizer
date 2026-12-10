@@ -1,0 +1,13 @@
+baseline-build.log baseline evidence
+START_TIME=2026-12-10 16:41:22 +0800
+HEAD=41b18271f4b3e3cea161a655671c6fd9768b015c
+BRANCH=batch2
+
+$ npm run build
+
+> physics-visualizer-phase1@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+EXIT_CODE=0
+END_TIME=2026-12-10 16:41:28 +0800

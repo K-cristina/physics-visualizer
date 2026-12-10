@@ -1,0 +1,46 @@
+B2-03 diff & scope verification
+START_TIME=2026-12-10 16:47:51 +0800
+HEAD=41b18271f4b3e3cea161a655671c6fd9768b015c
+BRANCH=batch2
+
+=== diff-check.log content follows (also saved separately) ===
+
+$ git diff --check
+EXIT_CODE=0
+
+$ git diff --name-status
+M	src/problem/buildError.ts
+M	src/problem/scenarios/incline.ts
+EXIT_CODE=0
+
+$ git status --short
+ M src/problem/buildError.ts
+ M src/problem/scenarios/incline.ts
+?? .ignore/
+?? .workbuddy/
+?? "B2-03\357\274\232Incline Block Slide \346\234\200\345\260\217\347\272\265\345\220\221\345\210\207\347\211\207\346\224\271\351\200\240.md"
+?? tests/inclineBlockSlideContract.test.ts
+EXIT_CODE=0
+
+$ git diff --name-status -- src tests/golden tests/benchmark src/problem/types.ts src/problem/bridge.ts src/problem/scenarios/registry.ts src/problem/scenarios/projectile.ts src/problem/scenarios/spring.ts src/problem/scenarios/connection.ts src/problem/scenarios/inclineEvents.ts package.json package-lock.json
+M	src/problem/buildError.ts
+M	src/problem/scenarios/incline.ts
+EXIT_CODE=0
+
+FORBIDDEN_PATH_CHANGES_ABOVE (expect only incline.ts + buildError.ts + new test + implementation dir)
+
+END_TIME=2026-12-10 16:47:52 +0800
+
+
+=== precise forbidden-path check (appended) ===
+TIME=2026-12-10 16:48:06 +0800
+$ git diff --name-status -- <explicit forbidden files only>
+EXIT_CODE=0
+NOTE=empty output above means no forbidden file changed
+$ git diff --numstat (authorized files only)
+5	1	src/problem/buildError.ts
+228	28	src/problem/scenarios/incline.ts
+EXIT_CODE=0
+
+$ golden/benchmark file integrity (git diff empty expected)
+GOLDEN_BENCHMARK_UNCHANGED_EXIT=0
