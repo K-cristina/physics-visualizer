@@ -1,0 +1,11 @@
+=== B2-04-01 typecheck baseline ===
+Timestamp: 2026-12-10T18:00:20+08:00
+Command: npm run typecheck
+--- OUTPUT ---
+
+> physics-visualizer-phase1@0.1.0 typecheck
+> tsc -p tsconfig.json
+
+--- END OUTPUT ---
+Exit Code: 0
+Timestamp: 2026-12-10T18:00:24+08:00

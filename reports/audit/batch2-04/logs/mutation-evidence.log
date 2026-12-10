@@ -1,0 +1,29 @@
+=== Timestamp: 2026-12-10T18:05:06+08:00 ===
+=== Command: node --import tsx reports/audit/batch2-04/logs/inc02-mutation.mts ===
+config.geometry ids=["geometry.incline","geometry.incline_return"] stageGeometry=["geometry.incline","geometry.incline_return",null] forceGeometry=[null,"geometry.incline","geometry.incline_return"] eventGeometry=[null,"geometry.incline_return"]
+M1-geometry-id: OK
+config.forceIds=["force.gravity","force.friction","force.friction.return"] stageForceIds=[["force.gravity","force.friction"],["force.gravity","force.friction.return"],[]]
+M2-gravity-id: OK
+config.forceIds=["force.gravity","force.friction","force.friction.return"] stageForceIds=[["force.gravity","force.friction"],["force.gravity","force.friction.return"],[]]
+M3-friction-id: OK
+slopeAngle=0.5235987755982989 (theta still 37, sin_theta=0.5 -> asin=0.5236)
+M4-sin-conflict: OK
+slopeAngle=0.6435011087932844 (cos_theta=0.9 被忽略?)
+M5-cos-conflict: OK
+M6-mu-boundary: ProblemBuildError reason=invalid_geometry msg=sinθ≤μcosθ，物块不会返回
+initial.q={"s":0,"v":-5} initial.velocity={"x":-4,"y":3}
+M7-v0-change: OK
+built config forces=["force.gravity","force.friction","force.friction.return"]
+M8-extra-force: OK
+built config forces=["force.gravity","force.friction","force.friction.return"]
+M9-missing-gravity: OK
+config.events=["event.turnAtRest","event.lineEnd"]
+M10-turning-point-candidate: OK
+config.events=["event.turnAtRest","event.lineEnd"]
+M11-reach-position-candidate: OK
+config.outputs=["max_distance","returns","bottom_speed"]
+M12-unknown-target: OK
+config.outputs=["max_distance","returns","bottom_speed","max_distance"]
+M13-duplicate-target: OK
+Exit Code: 0
+=== Timestamp: 2026-12-10T18:05:06+08:00 ===

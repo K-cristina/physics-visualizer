@@ -1,0 +1,467 @@
+=== IR-CAPTURE: task-card text (questionId=INC-02) ===
+{
+  "scenario": {
+    "kind": "incline.block_slide_with_friction_reversal",
+    "confidence": 1,
+    "evidence": [
+      "m/s的初速度沿倾角37°的粗糙斜面向上滑动"
+    ]
+  },
+  "status": "ready_for_simulation",
+  "givens": [
+    {
+      "id": "theta",
+      "label": "斜面倾角",
+      "value": 37,
+      "unit": "degree",
+      "rawValue": 37,
+      "rawUnit": "°",
+      "sourceType": "explicit",
+      "sourceText": "倾角37°",
+      "span": [
+        14,
+        19
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "sin_theta",
+      "label": "sinθ",
+      "value": 0.6,
+      "unit": "dimensionless",
+      "rawValue": 0.6,
+      "rawUnit": "dimensionless",
+      "sourceType": "explicit",
+      "sourceText": "sin37°=0.6",
+      "span": [
+        31,
+        41
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "cos_theta",
+      "label": "cosθ",
+      "value": 0.8,
+      "unit": "dimensionless",
+      "rawValue": 0.8,
+      "rawUnit": "dimensionless",
+      "sourceType": "explicit",
+      "sourceText": "cos37°=0.8",
+      "span": [
+        42,
+        52
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "mu",
+      "label": "动摩擦因数",
+      "value": 0.5,
+      "unit": "dimensionless",
+      "rawValue": 0.5,
+      "rawUnit": "dimensionless",
+      "sourceType": "explicit",
+      "sourceText": "μ=0.5",
+      "span": [
+        58,
+        63
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "v0",
+      "label": "初速度",
+      "value": 10,
+      "unit": "m/s",
+      "rawValue": 10,
+      "rawUnit": "m/s",
+      "sourceType": "explicit",
+      "sourceText": "10 m/s的初速度",
+      "span": [
+        3,
+        13
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "g",
+      "label": "重力加速度",
+      "value": 10,
+      "unit": "m/s^2",
+      "rawValue": 10,
+      "rawUnit": "m/s^2",
+      "sourceType": "explicit",
+      "sourceText": "g取10",
+      "span": [
+        64,
+        68
+      ],
+      "confidence": 1
+    }
+  ],
+  "bodies": [
+    {
+      "id": "block",
+      "type": "block",
+      "mass": null,
+      "initial": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "sourceType": "inferred",
+      "confidence": 0.9
+    }
+  ],
+  "geometry": [
+    {
+      "id": "incline",
+      "kind": "incline",
+      "params": {
+        "angle": 37,
+        "angleUnit": "degree"
+      },
+      "sourceType": "explicit"
+    }
+  ],
+  "forces": [
+    {
+      "id": "force.gravity",
+      "type": "gravity",
+      "targetObject": "block",
+      "sourceType": "physical_model"
+    },
+    {
+      "id": "force.friction",
+      "type": "friction",
+      "targetObject": "block",
+      "sourceType": "physical_model"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "constraint.incline",
+      "type": "surface_constraint",
+      "objectId": "block",
+      "geometryId": "incline",
+      "contactSide": "unilateral-outer",
+      "sourceType": "physical_model"
+    }
+  ],
+  "candidateEvents": [
+    {
+      "id": "event.release",
+      "type": "release",
+      "objectId": "block",
+      "sourceType": "inferred",
+      "verification": "pending_physics"
+    }
+  ],
+  "motionStages": [
+    {
+      "id": "slide_down",
+      "objectId": "block",
+      "motionType": "uniform_acceleration",
+      "sourceType": "inferred"
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_block_incline",
+      "type": "lies_on",
+      "sourceId": "block",
+      "targetId": "incline",
+      "sourceType": "inferred"
+    }
+  ],
+  "initialConditions": [
+    {
+      "objectId": "block",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0
+      },
+      "sourceType": "explicit"
+    }
+  ],
+  "targets": [
+    {
+      "id": "max_distance",
+      "label": "最大上滑距离",
+      "unit": "m"
+    },
+    {
+      "id": "returns",
+      "label": "是否返回",
+      "unit": "boolean"
+    },
+    {
+      "id": "bottom_speed",
+      "label": "滑回底端的速度",
+      "unit": "m/s"
+    }
+  ],
+  "frame": {
+    "units": "SI",
+    "originAnchor": "incline_top",
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "xAxis": "horizontal_right",
+    "yAxis": "up",
+    "gravityDirection": {
+      "x": 0,
+      "y": -1
+    },
+    "groundYExpr": "-inf"
+  },
+  "unknowns": []
+}
+=== IR-CAPTURE: benchmark text (questionId=INC-02-BENCH) ===
+{
+  "scenario": {
+    "kind": "incline.block_slide_with_friction_reversal",
+    "confidence": 1,
+    "evidence": [
+      "m/s的初速度沿倾角37°的粗糙斜面向上滑动"
+    ]
+  },
+  "status": "ready_for_simulation",
+  "givens": [
+    {
+      "id": "theta",
+      "label": "斜面倾角",
+      "value": 37,
+      "unit": "degree",
+      "rawValue": 37,
+      "rawUnit": "°",
+      "sourceType": "explicit",
+      "sourceText": "倾角37°",
+      "span": [
+        14,
+        19
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "sin_theta",
+      "label": "sinθ",
+      "value": 0.6,
+      "unit": "dimensionless",
+      "rawValue": 0.6,
+      "rawUnit": "dimensionless",
+      "sourceType": "explicit",
+      "sourceText": "sin37°=0.6",
+      "span": [
+        31,
+        41
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "cos_theta",
+      "label": "cosθ",
+      "value": 0.8,
+      "unit": "dimensionless",
+      "rawValue": 0.8,
+      "rawUnit": "dimensionless",
+      "sourceType": "explicit",
+      "sourceText": "cos37°=0.8",
+      "span": [
+        42,
+        52
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "mu",
+      "label": "动摩擦因数",
+      "value": 0.5,
+      "unit": "dimensionless",
+      "rawValue": 0.5,
+      "rawUnit": "dimensionless",
+      "sourceType": "explicit",
+      "sourceText": "μ=0.5",
+      "span": [
+        58,
+        63
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "v0",
+      "label": "初速度",
+      "value": 10,
+      "unit": "m/s",
+      "rawValue": 10,
+      "rawUnit": "m/s",
+      "sourceType": "explicit",
+      "sourceText": "10 m/s的初速度",
+      "span": [
+        3,
+        13
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "g",
+      "label": "重力加速度",
+      "value": 10,
+      "unit": "m/s^2",
+      "rawValue": 10,
+      "rawUnit": "m/s^2",
+      "sourceType": "explicit",
+      "sourceText": "g取10",
+      "span": [
+        64,
+        68
+      ],
+      "confidence": 1
+    }
+  ],
+  "bodies": [
+    {
+      "id": "block",
+      "type": "block",
+      "mass": null,
+      "initial": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "sourceType": "inferred",
+      "confidence": 0.9
+    }
+  ],
+  "geometry": [
+    {
+      "id": "incline",
+      "kind": "incline",
+      "params": {
+        "angle": 37,
+        "angleUnit": "degree"
+      },
+      "sourceType": "explicit"
+    }
+  ],
+  "forces": [
+    {
+      "id": "force.gravity",
+      "type": "gravity",
+      "targetObject": "block",
+      "sourceType": "physical_model"
+    },
+    {
+      "id": "force.friction",
+      "type": "friction",
+      "targetObject": "block",
+      "sourceType": "physical_model"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "constraint.incline",
+      "type": "surface_constraint",
+      "objectId": "block",
+      "geometryId": "incline",
+      "contactSide": "unilateral-outer",
+      "sourceType": "physical_model"
+    }
+  ],
+  "candidateEvents": [
+    {
+      "id": "event.release",
+      "type": "release",
+      "objectId": "block",
+      "sourceType": "inferred",
+      "verification": "pending_physics"
+    }
+  ],
+  "motionStages": [
+    {
+      "id": "slide_down",
+      "objectId": "block",
+      "motionType": "uniform_acceleration",
+      "sourceType": "inferred"
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_block_incline",
+      "type": "lies_on",
+      "sourceId": "block",
+      "targetId": "incline",
+      "sourceType": "inferred"
+    }
+  ],
+  "initialConditions": [
+    {
+      "objectId": "block",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0
+      },
+      "sourceType": "explicit"
+    }
+  ],
+  "targets": [
+    {
+      "id": "max_distance",
+      "label": "最大上滑距离",
+      "unit": "m"
+    },
+    {
+      "id": "returns",
+      "label": "是否返回",
+      "unit": "boolean"
+    },
+    {
+      "id": "bottom_speed",
+      "label": "滑回底端的速度",
+      "unit": "m/s"
+    }
+  ],
+  "frame": {
+    "units": "SI",
+    "originAnchor": "incline_top",
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "xAxis": "horizontal_right",
+    "yAxis": "up",
+    "gravityDirection": {
+      "x": 0,
+      "y": -1
+    },
+    "groundYExpr": "-inf"
+  },
+  "unknowns": []
+}
+=== IR-EQUALITY (task-card vs benchmark, ignore questionId/sceneId/source.text) ===
+givens: SAME
+bodies: SAME
+geometry: SAME
+forces: SAME
+candidateEvents: SAME
+targets: SAME

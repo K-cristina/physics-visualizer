@@ -1,0 +1,326 @@
+=== Timestamp: 2026-12-10T18:04:29+08:00 ===
+=== Command: node --import tsx reports/audit/batch2-04/logs/inc02-probe.mts config ===
+=== CONFIG-CAPTURE: buildSceneConfig(IR) ===
+{
+  "id": "scene_INC-02",
+  "units": "SI",
+  "frame": {
+    "id": "world-xy-y-up",
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "basis": {
+      "x": {
+        "x": 1,
+        "y": 0
+      },
+      "y": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    "gravityDirection": {
+      "x": 0,
+      "y": -1
+    },
+    "plane": "vertical",
+    "gravityInPlane": true,
+    "units": {
+      "length": "m",
+      "mass": "kg",
+      "time": "s",
+      "angle": "rad",
+      "force": "N",
+      "energy": "J"
+    },
+    "anchorReason": "以斜面顶端为原点，x 水平向右，y 向上",
+    "ambiguous": false
+  },
+  "environment": {
+    "gravity": 10,
+    "airResistance": false,
+    "groundY": -1000000
+  },
+  "bodies": [
+    {
+      "id": "block",
+      "mass": 1,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "velocity": {
+        "x": -8,
+        "y": 6
+      },
+      "acceleration": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  ],
+  "geometry": [
+    {
+      "kind": "line",
+      "id": "geometry.incline",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 800000,
+        "y": -600000
+      },
+      "tangent": {
+        "x": 0.8,
+        "y": -0.6
+      },
+      "normal": {
+        "x": 0.6,
+        "y": 0.8
+      },
+      "slopeAngle": 0.6435011087932844
+    },
+    {
+      "kind": "line",
+      "id": "geometry.incline_return",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 4,
+        "y": -3
+      },
+      "tangent": {
+        "x": 0.8,
+        "y": -0.6
+      },
+      "normal": {
+        "x": 0.6,
+        "y": 0.8
+      },
+      "slopeAngle": 0.6435011087932844
+    }
+  ],
+  "forces": [
+    {
+      "id": "force.gravity",
+      "kind": "gravity",
+      "dependsOn": []
+    },
+    {
+      "id": "force.friction",
+      "kind": "friction",
+      "dependsOn": [],
+      "geometryId": "geometry.incline",
+      "coefficient": 0.5
+    },
+    {
+      "id": "force.friction.return",
+      "kind": "friction",
+      "dependsOn": [],
+      "geometryId": "geometry.incline_return",
+      "coefficient": 0.5
+    }
+  ],
+  "constraints": [],
+  "initial": {
+    "stageId": "incline",
+    "body": {
+      "id": "block",
+      "mass": 1,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "velocity": {
+        "x": -8,
+        "y": 6
+      },
+      "acceleration": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "q": {
+      "s": 0,
+      "v": -10
+    },
+    "activeConstraints": []
+  },
+  "stageGraph": [
+    {
+      "id": "incline",
+      "motionId": "motion.incline",
+      "forceIds": [
+        "force.gravity",
+        "force.friction"
+      ],
+      "constraintIds": [],
+      "eventIds": [
+        "event.turnAtRest"
+      ],
+      "geometryId": "geometry.incline"
+    },
+    {
+      "id": "slide_down_return",
+      "motionId": "motion.incline",
+      "forceIds": [
+        "force.gravity",
+        "force.friction.return"
+      ],
+      "constraintIds": [],
+      "eventIds": [
+        "event.lineEnd"
+      ],
+      "geometryId": "geometry.incline_return"
+    },
+    {
+      "id": "bottom",
+      "motionId": "motion.none",
+      "forceIds": [],
+      "constraintIds": [],
+      "eventIds": [],
+      "terminal": true
+    }
+  ],
+  "events": [
+    {
+      "id": "event.turnAtRest",
+      "type": "TURN_AT_REST",
+      "priority": 35,
+      "fromStages": [
+        "incline"
+      ],
+      "nextStageId": "slide_down_return"
+    },
+    {
+      "id": "event.lineEnd",
+      "type": "LINE_END",
+      "priority": 25,
+      "fromStages": [
+        "slide_down_return"
+      ],
+      "geometryId": "geometry.incline_return",
+      "nextStageId": "bottom",
+      "mark": "returns"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "max_distance",
+      "label": "最大上滑距离",
+      "unit": "m",
+      "source": {
+        "kind": "scalar",
+        "key": "max_distance",
+        "eventType": "TURN_AT_REST"
+      }
+    },
+    {
+      "id": "returns",
+      "label": "是否返回",
+      "unit": "boolean",
+      "source": {
+        "kind": "scalar",
+        "key": "returns",
+        "eventType": "LINE_END",
+        "cast": "boolean"
+      }
+    },
+    {
+      "id": "bottom_speed",
+      "label": "滑回底端的速度",
+      "unit": "m/s",
+      "source": {
+        "kind": "event_speed",
+        "eventType": "LINE_END"
+      }
+    }
+  ]
+}
+=== OUTPUTS: recipe.outputs(ir) ===
+[
+  {
+    "id": "max_distance",
+    "label": "最大上滑距离",
+    "unit": "m",
+    "source": {
+      "kind": "scalar",
+      "key": "max_distance",
+      "eventType": "TURN_AT_REST"
+    }
+  },
+  {
+    "id": "returns",
+    "label": "是否返回",
+    "unit": "boolean",
+    "source": {
+      "kind": "scalar",
+      "key": "returns",
+      "eventType": "LINE_END",
+      "cast": "boolean"
+    }
+  },
+  {
+    "id": "bottom_speed",
+    "label": "滑回底端的速度",
+    "unit": "m/s",
+    "source": {
+      "kind": "event_speed",
+      "eventType": "LINE_END"
+    }
+  }
+]
+=== OUTPUTS: config.outputs ===
+[
+  {
+    "id": "max_distance",
+    "label": "最大上滑距离",
+    "unit": "m",
+    "source": {
+      "kind": "scalar",
+      "key": "max_distance",
+      "eventType": "TURN_AT_REST"
+    }
+  },
+  {
+    "id": "returns",
+    "label": "是否返回",
+    "unit": "boolean",
+    "source": {
+      "kind": "scalar",
+      "key": "returns",
+      "eventType": "LINE_END",
+      "cast": "boolean"
+    }
+  },
+  {
+    "id": "bottom_speed",
+    "label": "滑回底端的速度",
+    "unit": "m/s",
+    "source": {
+      "kind": "event_speed",
+      "eventType": "LINE_END"
+    }
+  }
+]
+=== OUTPUTS-EQUALITY (recipe.outputs vs config.outputs) ===
+SAME
+=== Command: node --import tsx reports/audit/batch2-04/logs/inc02-probe.mts chain ===
+=== CALL-CHAIN: bridge translation on real IR ===
+geometry id=incline kind=incline -> toModelId=geometry.incline toModelGeometryKind=line
+force id=force.gravity type=gravity -> toModelId=force.gravity toModelForceKind=gravity
+force id=force.friction type=friction -> toModelId=force.friction toModelForceKind=friction
+candidateEvent id=event.release type=release -> toModelId=event.release toModelEventType=RELEASE
+inspectBridge(ir) = {"ok":true,"issues":[]}
+=== CALL-CHAIN: config ids actually produced ===
+config.geometry ids: ["geometry.incline","geometry.incline_return"]
+config.forces ids: ["force.gravity","force.friction","force.friction.return"]
+config.events: [{"id":"event.turnAtRest","type":"TURN_AT_REST","priority":35,"fromStages":["incline"],"nextStageId":"slide_down_return"},{"id":"event.lineEnd","type":"LINE_END","priority":25,"fromStages":["slide_down_return"],"geometryId":"geometry.incline_return","nextStageId":"bottom","mark":"returns"}]
+config.stageGraph: [{"id":"incline","motionId":"motion.incline","forceIds":["force.gravity","force.friction"],"constraintIds":[],"eventIds":["event.turnAtRest"],"geometryId":"geometry.incline"},{"id":"slide_down_return","motionId":"motion.incline","forceIds":["force.gravity","force.friction.return"],"constraintIds":[],"eventIds":["event.lineEnd"],"geometryId":"geometry.incline_return"},{"id":"bottom","motionId":"motion.none","forceIds":[],"constraintIds":[],"eventIds":[],"terminal":true}]
+config.initial: {"stageId":"incline","body":{"id":"block","mass":1,"position":{"x":0,"y":0},"velocity":{"x":-8,"y":6},"acceleration":{"x":0,"y":0}},"q":{"s":0,"v":-10},"activeConstraints":[]}
+=== Exit codes: captured in stderr-free stdout; see probe wrapper ===
+=== Timestamp: 2026-12-10T18:04:29+08:00 ===

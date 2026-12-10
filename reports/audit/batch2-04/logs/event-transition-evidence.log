@@ -1,0 +1,90 @@
+=== Timestamp: 2026-12-10T18:04:34+08:00 ===
+=== Command: node --import tsx reports/audit/batch2-04/logs/inc02-probe.mts events ===
+=== EVENT-TRANSITION: event list ===
+[
+  {
+    "id": "TURN_AT_REST_0",
+    "type": "TURN_AT_REST",
+    "time": 1.0000000000000007,
+    "position": {
+      "x": -4.000000000000082,
+      "y": 3.0000000000000613
+    },
+    "velocity": {
+      "x": 0,
+      "y": 0
+    },
+    "previousStage": "incline",
+    "nextStage": "slide_down_return"
+  },
+  {
+    "id": "LINE_END_1",
+    "type": "LINE_END",
+    "time": 3.2360679785328865,
+    "position": {
+      "x": 4.000000003696865,
+      "y": -3.0000000027726488
+    },
+    "velocity": {
+      "x": 3.577708765652795,
+      "y": -2.683281574239596
+    },
+    "previousStage": "slide_down_return",
+    "nextStage": "bottom"
+  }
+]
+=== EVENT-TRANSITION: timing ===
+{
+  "turn": {
+    "id": "TURN_AT_REST_0",
+    "type": "TURN_AT_REST",
+    "time": 1.0000000000000007,
+    "position": {
+      "x": -4.000000000000082,
+      "y": 3.0000000000000613
+    },
+    "velocity": {
+      "x": 0,
+      "y": 0
+    },
+    "previousStage": "incline",
+    "nextStage": "slide_down_return"
+  },
+  "lineEnd": {
+    "id": "LINE_END_1",
+    "type": "LINE_END",
+    "time": 3.2360679785328865,
+    "position": {
+      "x": 4.000000003696865,
+      "y": -3.0000000027726488
+    },
+    "velocity": {
+      "x": 3.577708765652795,
+      "y": -2.683281574239596
+    },
+    "previousStage": "slide_down_return",
+    "nextStage": "bottom"
+  }
+}
+=== EVENT-TRANSITION: key frames ===
+frame[0]: {"time":0,"body":{"id":"block","mass":1,"position":{"x":0,"y":0},"velocity":{"x":-8,"y":6},"acceleration":{"x":8,"y":-6}},"stageId":"incline","q":{"s":0,"v":-10},"activeConstraints":[],"forces":{"gravity":{"x":0,"y":-10},"normal":{"x":4.8,"y":6.4},"friction":{"x":3.2,"y":-2.4}},"scalars":{}}
+TURN frame index=1000 time=1.0000000000000007: {"time":1.0000000000000007,"body":{"id":"block","mass":1,"position":{"x":-4.000000000000082,"y":3.0000000000000613},"velocity":{"x":0,"y":0},"acceleration":{"x":8,"y":-6}},"stageId":"slide_down_return","q":{"s":0,"v":0},"activeConstraints":[],"forces":{"gravity":{"x":0,"y":-10},"normal":{"x":4.8,"y":6.4},"friction":{"x":3.2,"y":-2.4}},"scalars":{"max_distance":5.000000000000102}}
+PRE-TURN frame index=999: {"time":0.9990000000000008,"body":{"id":"block","mass":1,"position":{"x":-3.999996000000082,"y":2.9999970000000613},"velocity":{"x":-0.008000000000135113,"y":0.006000000000101333},"acceleration":{"x":8,"y":-6}},"stageId":"incline","q":{"s":-4.999995000000102,"v":-0.01000000000016889},"activeConstraints":[],"forces":{"gravity":{"x":0,"y":-10},"normal":{"x":4.8,"y":6.4},"friction":{"x":3.2,"y":-2.4}},"scalars":{}}
+POST-TURN(frame idx=1001): {"time":1.0010000000000006,"body":{"id":"block","mass":1,"position":{"x":7.999999999999999e-7,"y":-5.999999999999999e-7},"velocity":{"x":0.0015999999999999994,"y":-0.0011999999999999995},"acceleration":{"x":1.5999999999999996,"y":-1.1999999999999997}},"stageId":"slide_down_return","q":{"s":9.999999999999997e-7,"v":0.001999999999999999},"activeConstraints":[],"forces":{"gravity":{"x":0,"y":-10},"normal":{"x":4.8,"y":6.4},"friction":{"x":-3.2,"y":2.4}},"scalars":{"max_distance":5.000000000000102}}
+=== EVENT-TRANSITION: position continuity (world xy) ===
+pre->turn distance = 0.000004999999999721893
+turn->post distance = 5.000001000000101
+positions: {"pPre":{"x":-3.999996000000082,"y":2.9999970000000613},"pAt":{"x":-4.000000000000082,"y":3.0000000000000613},"pPost":{"x":7.999999999999999e-7,"y":-5.999999999999999e-7}}
+LAST frame: {"time":3.2360679785328865,"body":{"id":"block","mass":1,"position":{"x":4.000000003696865,"y":-3.0000000027726488},"velocity":{"x":3.577708765652795,"y":-2.683281574239596},"acceleration":{"x":1.5999999999999996,"y":-1.1999999999999997}},"stageId":"bottom","q":{"s":5.000000004621081,"v":4.472135957065993},"activeConstraints":[],"forces":{"gravity":{"x":0,"y":-10},"normal":{"x":4.8,"y":6.4},"friction":{"x":-3.2,"y":2.4}},"scalars":{"max_distance":5.000000000000102,"returns":1}}
+LINE_END frame index=3237: {"time":3.2360679785328865,"body":{"id":"block","mass":1,"position":{"x":4.000000003696865,"y":-3.0000000027726488},"velocity":{"x":3.577708765652795,"y":-2.683281574239596},"acceleration":{"x":1.5999999999999996,"y":-1.1999999999999997}},"stageId":"bottom","q":{"s":5.000000004621081,"v":4.472135957065993},"activeConstraints":[],"forces":{"gravity":{"x":0,"y":-10},"normal":{"x":4.8,"y":6.4},"friction":{"x":-3.2,"y":2.4}},"scalars":{"max_distance":5.000000000000102,"returns":1}}
+=== EVENT-TRANSITION: q.s trajectory samples ===
+frame[0] stage=incline t=0.000000 q.s=0.000000 pos=(0.000000,0.000000)
+frame[404] stage=incline t=0.404000 q.s=-3.223920 pos=(-2.579136,1.934352)
+frame[808] stage=incline t=0.808000 q.s=-4.815680 pos=(-3.852544,2.889408)
+frame[1212] stage=slide_down_return t=1.212000 q.s=0.044944 pos=(0.035955,-0.026966)
+frame[1616] stage=slide_down_return t=1.616000 q.s=0.379456 pos=(0.303565,-0.227674)
+frame[2020] stage=slide_down_return t=2.020000 q.s=1.040400 pos=(0.832320,-0.624240)
+frame[2424] stage=slide_down_return t=2.424000 q.s=2.027776 pos=(1.622221,-1.216666)
+frame[2828] stage=slide_down_return t=2.828000 q.s=3.341584 pos=(2.673267,-2.004950)
+frame[3232] stage=slide_down_return t=3.232000 q.s=4.981824 pos=(3.985459,-2.989094)
+=== Timestamp: 2026-12-10T18:04:35+08:00 ===
