@@ -49,7 +49,7 @@ Phase 1 未发现已跟踪文件的未提交修改，因此未触发“停止并
 | 全量测试 | npm test | 1 | 失败：240 tests / 238 pass / 2 fail |
 | 构建 | npm run build | 0 | 通过，无诊断输出 |
 
-`npm ci` 环境备注：会话默认 HTTP 代理访问 `registry.npmjs.org` 返回 502 Bad Gateway（直接连接验证为 HTTP 200）。首次尝试失败，审计采用清空代理环境变量后重新执行，最终退出码 0；`logs/npm-ci.log` 记录了实际生效命令与该说明。此问题属环境网络层，非项目依赖缺陷。`package.json` 与 `package-lock.json` 哈希前后未变。
+`npm ci` 环境备注：会话默认 HTTP 代理访问 `registry.npmjs.org` 返回 502 Bad Gateway（直接连接验证为 HTTP 200）。首次尝试失败，审计采用清空代理环境变量后重新执行，最终退出码 0；`logs/baseline-freeze/npm-ci.log` 记录了实际生效命令与该说明。此问题属环境网络层，非项目依赖缺陷。`package.json` 与 `package-lock.json` 哈希前后未变。
 
 ## 5. 测试统计
 
@@ -71,7 +71,7 @@ Phase 1 未发现已跟踪文件的未提交修改，因此未触发“停止并
 | GOLDEN-1 (not ok 32) | PHYS-001 canonical SHA 漂移：expected `ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3`, actual `4df2d20254a2f339ab5316f9d986f15200f0e17b6e82e36e0956f3be591398c0` | Golden 基线漂移 | `tests/golden.test.ts:20` |
 | E7-1 (not ok 88) | 模型驱动主循环与冻结基线逐字节一致：同一 SHA 漂移（expected `ceeea14e...`, actual `4df2d202...`） | Golden 基线漂移（同源） | `tests/milestoneE-step7.test.ts:32` |
 
-两个失败为同一根因。其余 238 项（含 Benchmark 6 项、Batch0 5 项、模型库重构、题面解析、场景端到端等）全部通过。原始输出见 `logs/test.log`。
+两个失败为同一根因。其余 238 项（含 Benchmark 6 项、Batch0 5 项、模型库重构、题面解析、场景端到端等）全部通过。原始输出见 `logs/baseline-freeze/test.log`。
 
 ## 6. Golden 基线
 
@@ -88,7 +88,7 @@ PHYS-002 Answers:
 - horizontal_range: 0.8 m (`LANDING@(0.8, -0.8)`) — 与基线一致
 - impact_speed: 4.47213595499958 m/s (`LANDING@v=(2, -4)`) — 与基线一致
 
-重复执行结果是否一致：一致。`node --import tsx --test tests/golden.test.ts` 连续两轮均为 1 pass / 1 fail，失败点与 SHA 实测值完全相同（退出码均为 1）。因 GOLDEN-1 在 PHYS-001 断言处中断，另以只读诊断脚本分别运行两个场景取得实际值（见 `logs/golden-repeat.log` 的 SUPPLEMENTARY DIAGNOSTIC 段）：PHYS-001 SHA 漂移但帧/事件数一致，PHYS-002 三项答案数值与单位全部正确。未更新 Golden 文件。
+重复执行结果是否一致：一致。`node --import tsx --test tests/golden.test.ts` 连续两轮均为 1 pass / 1 fail，失败点与 SHA 实测值完全相同（退出码均为 1）。因 GOLDEN-1 在 PHYS-001 断言处中断，另以只读诊断脚本分别运行两个场景取得实际值（见 `logs/baseline-freeze/golden-repeat.log` 的 SUPPLEMENTARY DIAGNOSTIC 段）：PHYS-001 SHA 漂移但帧/事件数一致，PHYS-002 三项答案数值与单位全部正确。未更新 Golden 文件。
 
 ## 7. Benchmark 基线
 
@@ -112,15 +112,15 @@ PHYS-002 Answers:
 | Vocabulary Mapping | PASS（B-03 数据词汇可被 Builder 映射覆盖） |
 | PRO-01 End-to-End | PASS（B-06 基准 gold 端到端求解并对齐答案） |
 
-Benchmark 测试统计：6 tests / 6 pass / 0 fail，duration_ms 281.3514。原始输出见 `logs/benchmark.log`。
+Benchmark 测试统计：6 tests / 6 pass / 0 fail，duration_ms 281.3514。原始输出见 `logs/baseline-freeze/benchmark.log`。
 
 ## 8. 已知问题
 
 | ID | 问题 | 严重程度 | 证据 | 后续批次 |
 |---|---|---|---|---|
-| B0-01 | PHYS-001 Canonical SHA 漂移：帧数 3336、事件数 4 与基线一致，但 `{frames,events}` 序列化 SHA 从 `ceeea14e...` 变为 `4df2d202...`。疑为帧/事件内某字段数值或结构变化，需逐字段 diff 定位。 | High（Golden 基线失守，阻塞 Batch 1） | `logs/golden-repeat.log`、`logs/test.log` (not ok 32 / not ok 88) | Batch 1 前必须定位并判定是代码回归还是基线过期；禁止直接更新 Golden 消除失败 |
-| B0-02 | E7-1 失败与 B0-01 同源，模型驱动主循环不再与冻结基线逐字节一致。 | Medium（同一根因的二次表现） | `logs/test.log` (not ok 88) | 随 B0-01 一并处理 |
-| B0-03 | 会话默认 HTTP 代理访问 npm registry 返回 502，需清空代理环境变量才能完成 `npm ci`。 | Low（环境层，不影响项目文件） | `logs/npm-ci.log` 头部说明与安装输出 | CI 环境需确认 registry 可达性；无需改代码 |
+| B0-01 | PHYS-001 Canonical SHA 漂移：帧数 3336、事件数 4 与基线一致，但 `{frames,events}` 序列化 SHA 从 `ceeea14e...` 变为 `4df2d202...`。疑为帧/事件内某字段数值或结构变化，需逐字段 diff 定位。 | High（Golden 基线失守，阻塞 Batch 1） | `logs/baseline-freeze/golden-repeat.log`、`logs/baseline-freeze/test.log` (not ok 32 / not ok 88) | Batch 1 前必须定位并判定是代码回归还是基线过期；禁止直接更新 Golden 消除失败 |
+| B0-02 | E7-1 失败与 B0-01 同源，模型驱动主循环不再与冻结基线逐字节一致。 | Medium（同一根因的二次表现） | `logs/baseline-freeze/test.log` (not ok 88) | 随 B0-01 一并处理 |
+| B0-03 | 会话默认 HTTP 代理访问 npm registry 返回 502，需清空代理环境变量才能完成 `npm ci`。 | Low（环境层，不影响项目文件） | `logs/baseline-freeze/npm-ci.log` 头部说明与安装输出 | CI 环境需确认 registry 可达性；无需改代码 |
 
 ## 9. 当前工程限制
 
@@ -183,14 +183,14 @@ CAPTURED_WITH_FAILURES
 
 | 检查项目 | 命令 | 退出码 | 结果 | 日志 |
 |---|---|---:|---|---|
-| 类型检查 | npm run typecheck | 0 | 通过 | `logs/typecheck-after-b.log` |
-| Golden 专项 | node --import tsx --test tests/golden.test.ts | 0 | 2/2 通过 | `logs/golden-after-b.log` |
-| E7 专项 | node --import tsx --test tests/milestoneE-step7.test.ts | 0 | 2/2 通过 | `logs/e7-after-b.log` |
-| 全量测试 | npm test | 0 | **240/240 通过，0 失败** | `logs/test-after-b.log` |
-| 构建 | npm run build | 0 | 通过 | `logs/build-after-b.log` |
-| Benchmark | node --import tsx --test tests/benchmark.test.ts | 0 | 6/6 通过 | `logs/benchmark-after-b.log` |
+| 类型检查 | npm run typecheck | 0 | 通过 | `logs/plan-b-verification/typecheck-after-b.log` |
+| Golden 专项 | node --import tsx --test tests/golden.test.ts | 0 | 2/2 通过 | `logs/plan-b-verification/golden-after-b.log` |
+| E7 专项 | node --import tsx --test tests/milestoneE-step7.test.ts | 0 | 2/2 通过 | `logs/plan-b-verification/e7-after-b.log` |
+| 全量测试 | npm test | 0 | **240/240 通过，0 失败** | `logs/plan-b-verification/test-after-b.log` |
+| 构建 | npm run build | 0 | 通过 | `logs/plan-b-verification/build-after-b.log` |
+| Benchmark | node --import tsx --test tests/benchmark.test.ts | 0 | 6/6 通过 | `logs/plan-b-verification/benchmark-after-b.log` |
 
-数值比较留痕（摘自 `logs/golden-after-b.log`）：
+数值比较留痕（摘自 `logs/plan-b-verification/golden-after-b.log`）：
 
 ```
 [GOLDEN-PHYS-001] sha256=4df2d202... baselineSha=ceeea14e... shaMatch=false frames=3336 events=4
@@ -217,3 +217,115 @@ CAPTURED_WITH_FAILURES
 - B0-01 / B0-02 已关闭：PHYS-001 在数值容差内与基线一致，物理结果无回归。
 - 残余说明：PHYS-001 的 Canonical SHA 仍与基线不同（跨平台浮点末位差异），已明确降级为观测指标；若未来要求字节级一致，需改用方案 C（锁定环境）。
 - Batch 1 准入：**具备条件**。
+
+---
+
+## 13. 追加记录 — B0-REVIEW-01 审计补充（2026-12-10）
+
+> 第 1~11 节保留为 2026-12-09 冻结结论，第 12 节保留为 2026-12-10 方案 B 记录。本节为补充任务的新增记录，不覆盖前两处历史证据。文档 `B0-REVIEW-01-Batch 0 审计补充.md` 明确禁止自动提交、合并或推送，因此本次改动留在工作树，未创建 Commit。
+
+### 13.1 版本追溯（任务 A）
+
+| 角色 | 完整 Commit SHA | 日期 |  Subject | 说明 |
+|---|---|---|---|---|
+| `baselineCommit` | `657fbf1b6a1f86da9ecc1b46976b8a4f362d5314` | 2026-12-09T17:32:36+08:00 | feat(scenarios): onboard incline family recipes (batch A) | **唯一冻结版本**；无后缀的原始日志均针对该提交采集 |
+| `remediationCommit` | `79f0f67d944c2599be29dff55f089c27a1cd4765` | 2026-12-10T11:18:24+08:00 | fix(test): replace byte-exact golden SHA assertion with numeric tolerance comparison | 首次引入 `tests/goldenCompare.ts`（方案 B） |
+| `auditEvidenceCommit` | `e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89` | 2026-12-10T11:18:39+08:00 | docs(audit): add Batch 0 baseline evidence and plan B remediation record | 将报告、清单、根因文档与全部日志纳入版本控制 |
+| `auditReportCommit` | **未提供（PENDING_USER_COMMIT）** | — | — | 本次补充报告尚未提交；预期父提交为 `e9e24eb...`，由用户提交后回填 SHA |
+
+两点必须说明：
+
+1. 任务文档第 14 行写的 `657fbf1b6a1f86da9ecc1b46976a4f362d5314` 在仓库中**不存在**（`git cat-file -t` 报 `Not a valid object name`），实际 SHA 含 `...976b8a4f...` 段。按文档"必须核对并使用实际 SHA"的要求，本报告与清单一律使用实测值 `657fbf1b6a1f86da9ecc1b46976b8a4f362d5314`。
+2. 当前 `HEAD` 是 `e9e24eb...`，**不是**原始冻结版本。任何把 HEAD 当作冻结基线的说法都是错误的。
+
+### 13.2 三个版本之间的文件差异
+
+| 区间 | 差异统计 | 文件 |
+|---|---|---|
+| `657fbf1` → `79f0f67` | 4 files changed, 208 insertions(+), 10 deletions(-) | `tests/goldenCompare.ts` (+158 新增)、`tests/golden.test.ts` (+27/-7)、`tests/goldenScenarios.ts` (+3)、`tests/milestoneE-step7.test.ts` (+20/-3)；仅测试侧 |
+| `79f0f67` → `e9e24eb` | 18 files changed, 4628 insertions(+), 0 deletions(-) | `PHYS-001-drift-root-cause.md` (+171)、`baseline-report.md` (+219)、`baseline-manifest.json` (+267)、`artifacts.sha256` (+10)、`logs/` 14 份日志 (+3927)；仅审计证据 |
+| `e9e24eb` → 待用户提交 | 工作树改动 | `tests/goldenCompare.ts`（边界规则）、`tests/goldenCompare.test.ts`（新增 11 测）、本报告与清单、`logs/` 新增 7 份 `-review.log` |
+
+逐次修改日期与原因：
+
+| 日期 | Commit | 原因 |
+|---|---|---|
+| 2026-12-09 | `657fbf1...` | 冻结 Batch 0 基线，记录 `CAPTURED_WITH_FAILURES`（238/240） |
+| 2026-12-10 | `79f0f67...` | 用户选择方案 B，逐字节 SHA 断言改为数值容差比较，epsilon 保持 1e-6 |
+| 2026-12-10 | `e9e24eb...` | 提交审计证据，使结论可追溯到真实命令日志 |
+| 2026-12-10 | 未提交 | B0-REVIEW-01 补充：完善版本追溯、修复比较器边界、新增测试、重新验收 |
+
+### 13.3 边界修复与新增测试（任务 B / C）
+
+| 文件 | 变更 |
+|---|---|
+| `tests/goldenCompare.ts` | 移除会提前放行 NaN 的 `baseline === actual` 短路；数值/非数值分支显式分离；NaN、Infinity、null/undefined、对象字段缺失、数组长度与顺序均显式处理；`goldenEpsilon` 与 1e-6 未改 |
+| `tests/goldenCompare.test.ts`（新增） | 11 个测试，覆盖文档要求的 10 项场景，并额外覆盖 NaN vs NaN、同符号 Infinity、epsilon 来源校验 |
+
+采用的显式规则：
+
+| 情况 | 规则 |
+|---|---|
+| NaN vs 有限数 / NaN vs NaN | **均不相等**。Golden 数据中出现 NaN 一律视为缺陷，不允许因两侧同时为 NaN 而放行 |
+| Infinity vs -Infinity / Infinity vs 有限数 | 不相等；Infinity 只与同符号 Infinity 相等 |
+| null vs undefined | 不相等；各只与自身相等 |
+| 对象字段缺失 | 在 `$.field` 记录差异并判失败 |
+| 数组长度 / 顺序不同 | 分别记录 `$.length` 与逐索引差异并判失败 |
+| 两个有限数值 | 继续用 `absDiff <= epsilon`，epsilon 仍为基线自带 1e-6 |
+
+### 13.4 重新验收（任务 D）
+
+| 检查项目 | 命令 | 退出码 | 结果 | 日志 |
+|---|---|---:|---|---|
+| 类型检查 | `npm run typecheck` | 0 | 通过，无诊断 | `logs/b0-review-01/typecheck-review.log` |
+| 全量测试 | `npm test` | 0 | **251 tests / 251 pass / 0 fail**，duration_ms 6860.943 | `logs/b0-review-01/test-review.log` |
+| 构建 | `npm run build` | 0 | 通过 | `logs/b0-review-01/build-review.log` |
+| Golden 专项 | `node --import tsx --test tests/golden.test.ts` | 0 | 2/2 通过 | `logs/b0-review-01/golden-review.log` |
+| Benchmark 专项 | `node --import tsx --test tests/benchmark.test.ts` | 0 | 6/6 通过 | `logs/b0-review-01/benchmark-review.log` |
+| 新增边界测试 | `node --import tsx --test tests/goldenCompare.test.ts` | 0 | 11/11 通过 | `logs/b0-review-01/golden-compare-review.log` |
+
+原始输出摘录（完整内容见对应日志）：
+
+```
+# --- logs/b0-review-01/test-review.log ---
+# tests 251
+# pass 251
+# fail 0
+# duration_ms 6860.943
+
+# --- logs/b0-review-01/golden-review.log ---
+#   [GOLDEN-PHYS-001] sha256=4df2d202... baselineSha=ceeea14e... shaMatch=false frames=3336 events=4
+#   [GOLDEN-PHYS-001] frames numericCompare: equal=true leaves=41514 diffs=0 maxAbsDiff=3.552714e-15 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-001] events numericCompare: equal=true leaves=36 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-002] sha256=e030495e... baselineSha=e030495e... shaMatch=true frames=401 events=1
+#   [GOLDEN-PHYS-002] frames numericCompare: equal=true leaves=6817 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+ok 2 - GOLDEN-1 PHYS-001 与 PHYS-002 必须同时在数值容差内对齐 golden
+```
+
+`leaves` 从方案 B 日志的 38178 变为 41514，原因是本次把叶节点计数从"仅数值"扩展为"全部标量（含字符串/布尔/null）"，属于日志指标口径变化，不是 Golden 数据变化——`sha256sum -c artifacts.sha256` 仍全部 OK。`shaMatch=false` 继续如实输出，仅作为观测，不参与断言。
+
+### 13.5 完整性复核
+
+- `sha256sum -c reports/audit/batch0-baseline/artifacts.sha256`：PHYS-001、PHYS-002、Benchmark JSONL、Benchmark schema 四项全部 `OK`（`logs/b0-review-01/integrity-review.log`）。
+- `git diff --stat -- src/ tests/golden/ tests/benchmark/`：空，`src/`、Golden JSON、Benchmark 数据零改动。
+- epsilon 仍为 `1e-6`，未放宽；未新增依赖。
+- 未执行 commit / merge / push；工作树保留本次全部改动供用户确认。
+
+**补充任务结论：PASS。** 251/251 测试通过，五个指定命令全部退出码 0，Golden 两场景在原有容差内通过，边界规则已显式化并有 11 个专项测试覆盖，版本追溯区分了冻结提交、修复提交、证据提交与待提交报告。
+
+---
+
+## 14. 日志归档（2026-12-10）
+
+`logs/` 下原平铺的 21 份日志按任务阶段归入四个子目录，**仅移动文件，内容字节不变**：
+
+| 子目录 | 文件数 | 内容 | 对应阶段 |
+|---|---:|---|---|
+| `logs/baseline-freeze/` | 6 | `npm-ci.log`、`typecheck.log`、`test.log`、`build.log`、`golden-repeat.log`、`benchmark.log` | 2026-12-09 原始冻结审计（`657fbf1`） |
+| `logs/drift-diagnosis/` | 2 | `phys001-diff-probe.log`、`phys001-field-diff.log` | 2026-12-10 PHYS-001 字段级漂移诊断 |
+| `logs/plan-b-verification/` | 6 | `typecheck-after-b.log`、`golden-after-b.log`、`e7-after-b.log`、`test-after-b.log`、`build-after-b.log`、`benchmark-after-b.log` | 2026-12-10 方案 B 实施后复验（`79f0f67`） |
+| `logs/b0-review-01/` | 7 | `typecheck-review.log`、`test-review.log`、`build-review.log`、`golden-review.log`、`benchmark-review.log`、`golden-compare-review.log`、`integrity-review.log` | 2026-12-10 B0-REVIEW-01 补充验收 |
+
+归档前后对 21 份日志逐份计算 SHA-256 并比对（按文件名归一化路径），**全部一致**；未编辑任何日志内容。本报告与 `baseline-manifest.json` 中的日志路径引用已同步更新（报告 24 处、清单 32 处），旧路径全部失效，追溯请按新路径查找。任务文档 `TASK PSP-B0-00-Baseline Freeze.md` 与仓库根目录的模板文件属于历史材料，未作修改。
+
+未执行 commit / merge / push。归档后的日志仍受 `.gitignore` 的 `*.log` 规则约束，后续提交时需显式强制加入。

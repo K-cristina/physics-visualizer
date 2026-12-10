@@ -1,0 +1,86 @@
+# Command: node --import tsx --test tests/goldenCompare.test.ts
+# Started: 2026-12-10T03:38:27Z
+# Node: v22.23.4  npm: 10.9.9
+# CWD: /e/Github/physics-visualizer
+# NOTE: B0-REVIEW-01 verification (2026-12-10)
+--- OUTPUT BEGIN ---
+TAP version 13
+# Subtest: C-01 两个数值完全相等时通过
+ok 1 - C-01 两个数值完全相等时通过
+  ---
+  duration_ms: 1.5694
+  type: 'test'
+  ...
+# Subtest: C-02 浮点误差小于 epsilon 时通过
+ok 2 - C-02 浮点误差小于 epsilon 时通过
+  ---
+  duration_ms: 0.327
+  type: 'test'
+  ...
+# Subtest: C-03 浮点误差超过 epsilon 时失败
+ok 3 - C-03 浮点误差超过 epsilon 时失败
+  ---
+  duration_ms: 0.2329
+  type: 'test'
+  ...
+# Subtest: C-04 NaN 与有限数值不相等，NaN 与 NaN 也不相等
+ok 4 - C-04 NaN 与有限数值不相等，NaN 与 NaN 也不相等
+  ---
+  duration_ms: 0.2768
+  type: 'test'
+  ...
+# Subtest: C-05 Infinity 与 -Infinity 不相等，Infinity 与有限数值不相等
+ok 5 - C-05 Infinity 与 -Infinity 不相等，Infinity 与有限数值不相等
+  ---
+  duration_ms: 0.3785
+  type: 'test'
+  ...
+# Subtest: C-06 null 与 undefined 不相等
+ok 6 - C-06 null 与 undefined 不相等
+  ---
+  duration_ms: 0.1846
+  type: 'test'
+  ...
+# Subtest: C-07 对象字段缺失必须失败
+ok 7 - C-07 对象字段缺失必须失败
+  ---
+  duration_ms: 0.3797
+  type: 'test'
+  ...
+# Subtest: C-08 数组长度不同必须失败
+ok 8 - C-08 数组长度不同必须失败
+  ---
+  duration_ms: 0.1962
+  type: 'test'
+  ...
+# Subtest: C-09 数组顺序不同必须失败
+ok 9 - C-09 数组顺序不同必须失败
+  ---
+  duration_ms: 1.554
+  type: 'test'
+  ...
+# Subtest: C-10 嵌套结构递归比较：容差内通过，越界失败并给出路径
+ok 10 - C-10 嵌套结构递归比较：容差内通过，越界失败并给出路径
+  ---
+  duration_ms: 0.978
+  type: 'test'
+  ...
+# Subtest: C-11 epsilon 来源保持 1e-6，不因补充任务被放宽
+ok 11 - C-11 epsilon 来源保持 1e-6，不因补充任务被放宽
+  ---
+  duration_ms: 0.2999
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 255.8537
+--- OUTPUT END ---
+# ExitCode: 0
+# DurationSeconds: 1
+# Finished: 2026-12-10T03:38:29Z

@@ -9,6 +9,15 @@
  * 本工具按字段递归做数值容差比较，容差取基线自带的
  * tolerances.goldenNumericEpsilon。Canonical SHA 仍由调用方计算并记录，
  * 但不作为 pass/fail 条件。
+ *
+ * 非有限值与特殊值的显式规则（B0-REVIEW-01, 2026-12-10）：
+ * - NaN 与任何值都不相等，包括 NaN 与 NaN：Golden 数据中出现 NaN 一律视为缺陷，
+ *   不允许因为两侧同时为 NaN 而放行。
+ * - Infinity 只与同符号的 Infinity 相等；Infinity 与 -Infinity、Infinity 与
+ *   有限数值均不相等。
+ * - null 与 undefined 不相等；它们只与自身相等。
+ * - 对象缺失字段、数组长度变化、数组顺序变化均判为差异。
+ * - 只有两个有限数值才参与 epsilon 容差比较，epsilon 不做任何放宽。
  */
 
 export interface GoldenTolerances {
@@ -72,24 +81,50 @@ function compareValue(
   path: string,
   state: CompareState,
 ): void {
-  // 数值按容差比较；NaN 与 NaN 视为相等。
-  if (typeof baseline === "number" && typeof actual === "number") {
+  const baselineIsNumber = typeof baseline === "number";
+  const actualIsNumber = typeof actual === "number";
+
+  // 数值（或一侧为数值）走专属分支，避免 === 提前放行 NaN。
+  if (baselineIsNumber || actualIsNumber) {
     state.leafCount += 1;
-    if (Number.isNaN(baseline) && Number.isNaN(actual)) return;
+    if (!baselineIsNumber || !actualIsNumber) {
+      recordDiff(state, path, baseline, actual);
+      return;
+    }
+    // 显式规则：NaN 与任何值都不相等，包括 NaN 与 NaN。
+    if (Number.isNaN(baseline) || Number.isNaN(actual)) {
+      recordDiff(state, path, baseline, actual);
+      return;
+    }
+    // Infinity 只与同符号 Infinity 相等；不与有限数值或其他符号相等。
+    if (!Number.isFinite(baseline) || !Number.isFinite(actual)) {
+      if (baseline !== actual) recordDiff(state, path, baseline, actual);
+      return;
+    }
     const absDiff = Math.abs(baseline - actual);
     if (absDiff > state.maxAbsDiff) state.maxAbsDiff = absDiff;
     if (absDiff > state.epsilon) recordDiff(state, path, baseline, actual, absDiff);
     return;
   }
 
-  if (baseline === actual) return;
-
-  if (typeof baseline !== typeof actual) {
-    recordDiff(state, path, baseline, actual);
+  // null / undefined 严格区分：null !== undefined。
+  if (
+    baseline === null ||
+    actual === null ||
+    baseline === undefined ||
+    actual === undefined
+  ) {
+    state.leafCount += 1;
+    if (baseline !== actual) recordDiff(state, path, baseline, actual);
     return;
   }
 
-  if (Array.isArray(baseline) && Array.isArray(actual)) {
+  if (Array.isArray(baseline) || Array.isArray(actual)) {
+    if (!Array.isArray(baseline) || !Array.isArray(actual)) {
+      state.leafCount += 1;
+      recordDiff(state, path, baseline, actual);
+      return;
+    }
     if (baseline.length !== actual.length) {
       recordDiff(state, `${path}.length`, baseline.length, actual.length);
       return;
@@ -100,10 +135,16 @@ function compareValue(
     return;
   }
 
-  if (isRecord(baseline) && isRecord(actual)) {
+  if (isRecord(baseline) || isRecord(actual)) {
+    if (!isRecord(baseline) || !isRecord(actual)) {
+      state.leafCount += 1;
+      recordDiff(state, path, baseline, actual);
+      return;
+    }
     const keys = new Set([...Object.keys(baseline), ...Object.keys(actual)]);
     for (const key of keys) {
       if (!(key in baseline) || !(key in actual)) {
+        state.leafCount += 1;
         recordDiff(state, `${path}.${key}`, baseline[key], actual[key]);
         continue;
       }
@@ -112,8 +153,9 @@ function compareValue(
     return;
   }
 
-  // 字符串、布尔、null、undefined 等非数值标量：严格相等。
-  recordDiff(state, path, baseline, actual);
+  // 字符串、布尔、bigint 等其他标量：严格相等。
+  state.leafCount += 1;
+  if (baseline !== actual) recordDiff(state, path, baseline, actual);
 }
 
 /**

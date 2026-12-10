@@ -1,0 +1,22 @@
+# Command: sha256sum -c reports/audit/batch0-baseline/artifacts.sha256; git status --short; git diff --stat -- src/ tests/golden/ tests/benchmark/; git rev-parse HEAD
+# Started: 2026-12-10T03:38:34Z
+--- OUTPUT BEGIN ---
+== sha256sum -c artifacts.sha256 ==
+tests/golden/PHYS-001-baseline.json: OK
+tests/golden/PHYS-002-baseline.json: OK
+tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.jsonl: OK
+tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.schema.json: OK
+SHA_CHECK_EXIT=0
+== git status --short ==
+ M tests/goldenCompare.ts
+?? .workbuddy/
+?? "B0-REVIEW-01-Batch 0 \345\256\241\350\256\241\350\241\245\345\205\205.md"
+?? "TASK PSP-B0-00-Baseline Freeze.md"
+?? baseline-manifest.json
+?? baseline-report.md
+?? tests/goldenCompare.test.ts
+== git diff --stat -- src/ tests/golden/ tests/benchmark/ ==
+(empty above = no changes to src/golden/benchmark)
+== HEAD ==
+e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89
+--- OUTPUT END ---

@@ -34,44 +34,44 @@
       "effectiveCommand": "env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy npm ci",
       "exitCode": 0,
       "durationSeconds": 30,
-      "log": "logs/npm-ci.log",
+      "log": "logs/baseline-freeze/npm-ci.log",
       "note": "Default session proxy returned HTTP 502 for registry.npmjs.org; proxy env cleared after verifying direct access HTTP 200. added 6 packages, audited 7 packages, found 0 vulnerabilities."
     },
     {
       "name": "npm run typecheck",
       "exitCode": 0,
       "durationSeconds": 4,
-      "log": "logs/typecheck.log"
+      "log": "logs/baseline-freeze/typecheck.log"
     },
     {
       "name": "npm test",
       "exitCode": 1,
       "durationSeconds": 10,
-      "log": "logs/test.log"
+      "log": "logs/baseline-freeze/test.log"
     },
     {
       "name": "npm run build",
       "exitCode": 0,
       "durationSeconds": 4,
-      "log": "logs/build.log"
+      "log": "logs/baseline-freeze/build.log"
     },
     {
       "name": "node --import tsx --test tests/golden.test.ts (round 1)",
       "exitCode": 1,
       "durationSeconds": 0,
-      "log": "logs/golden-repeat.log"
+      "log": "logs/baseline-freeze/golden-repeat.log"
     },
     {
       "name": "node --import tsx --test tests/golden.test.ts (round 2)",
       "exitCode": 1,
       "durationSeconds": 1,
-      "log": "logs/golden-repeat.log"
+      "log": "logs/baseline-freeze/golden-repeat.log"
     },
     {
       "name": "node --import tsx --test tests/benchmark.test.ts",
       "exitCode": 0,
       "durationSeconds": 1,
-      "log": "logs/benchmark.log"
+      "log": "logs/baseline-freeze/benchmark.log"
     }
   ],
 
@@ -148,7 +148,7 @@
       { "round": 2, "exitCode": 1, "tests": 2, "passed": 1, "failed": 1, "skipped": 0, "todo": 0 }
     ],
     "consistentAcrossRounds": true,
-    "supplementaryDiagnostic": "Read-only introspection captured actual values for both scenarios because GOLDEN-1 aborts at PHYS-001; see SUPPLEMENTARY DIAGNOSTIC section in logs/golden-repeat.log.",
+    "supplementaryDiagnostic": "Read-only introspection captured actual values for both scenarios because GOLDEN-1 aborts at PHYS-001; see SUPPLEMENTARY DIAGNOSTIC section in logs/baseline-freeze/golden-repeat.log.",
     "goldenFilesUpdated": false
   },
 
@@ -199,21 +199,21 @@
       "id": "B0-01",
       "severity": "High",
       "issue": "PHYS-001 Canonical SHA drift: frames/events counts match baseline but SHA changed from ceeea14e... to 4df2d202...",
-      "evidence": ["logs/golden-repeat.log", "logs/test.log (not ok 32)"],
+      "evidence": ["logs/baseline-freeze/golden-repeat.log", "logs/baseline-freeze/test.log (not ok 32)"],
       "nextBatchAction": "Locate content-level diff before Batch 1; do not update Golden to suppress failure."
     },
     {
       "id": "B0-02",
       "severity": "Medium",
       "issue": "E7-1 fails from the same PHYS-001 SHA drift",
-      "evidence": ["logs/test.log (not ok 88)"],
+      "evidence": ["logs/baseline-freeze/test.log (not ok 88)"],
       "nextBatchAction": "Resolve together with B0-01."
     },
     {
       "id": "B0-03",
       "severity": "Low",
       "issue": "Session HTTP proxy returns 502 for npm registry; npm ci requires proxy env cleared.",
-      "evidence": ["logs/npm-ci.log"],
+      "evidence": ["logs/baseline-freeze/npm-ci.log"],
       "nextBatchAction": "Verify registry reachability in CI environment; no code change needed."
     }
   ],
@@ -251,17 +251,203 @@
     ],
     "unchanged": ["src/** (business code)", "golden JSON files", "benchmark files", "tolerance values", "physical computation"],
     "postFixCommands": [
-      { "name": "npm run typecheck", "exitCode": 0, "log": "logs/typecheck-after-b.log" },
-      { "name": "node --import tsx --test tests/golden.test.ts", "exitCode": 0, "log": "logs/golden-after-b.log" },
-      { "name": "node --import tsx --test tests/milestoneE-step7.test.ts", "exitCode": 0, "log": "logs/e7-after-b.log" },
-      { "name": "npm test", "exitCode": 0, "tests": 240, "passed": 240, "failed": 0, "log": "logs/test-after-b.log" },
-      { "name": "npm run build", "exitCode": 0, "log": "logs/build-after-b.log" },
-      { "name": "node --import tsx --test tests/benchmark.test.ts", "exitCode": 0, "passed": 6, "log": "logs/benchmark-after-b.log" }
+      { "name": "npm run typecheck", "exitCode": 0, "log": "logs/plan-b-verification/typecheck-after-b.log" },
+      { "name": "node --import tsx --test tests/golden.test.ts", "exitCode": 0, "log": "logs/plan-b-verification/golden-after-b.log" },
+      { "name": "node --import tsx --test tests/milestoneE-step7.test.ts", "exitCode": 0, "log": "logs/plan-b-verification/e7-after-b.log" },
+      { "name": "npm test", "exitCode": 0, "tests": 240, "passed": 240, "failed": 0, "log": "logs/plan-b-verification/test-after-b.log" },
+      { "name": "npm run build", "exitCode": 0, "log": "logs/plan-b-verification/build-after-b.log" },
+      { "name": "node --import tsx --test tests/benchmark.test.ts", "exitCode": 0, "passed": 6, "log": "logs/plan-b-verification/benchmark-after-b.log" }
     ],
     "artifactIntegrityRecheck": "sha256sum -c artifacts.sha256 -> all 4 baseline data files OK",
     "shaStillDiffers": "PHYS-001 canonical SHA remains 4df2d202... vs baseline ceeea14e...; kept in logs as observation only, not hidden.",
     "blockersResolved": ["B0-01", "B0-02"],
     "finalVerdict": "PASS",
     "batch1AdmissionAfterFix": { "ready": true, "note": "All 240 tests pass; Golden compared numerically within unchanged 1e-6 tolerance; byte-level SHA drift remains as documented observation." }
+  },
+
+  "versionTraceability": {
+    "note": "Only baselineCommit is the frozen Batch 0 baseline. Later commits are remediation/evidence and must NOT be presented as the freeze point.",
+    "documentedBaselineShaInTaskDoc": "657fbf1b6a1f86da9ecc1b46976a4f362d5314",
+    "documentedShaValid": false,
+    "documentedShaDiscrepancy": "B0-REVIEW-01 line 14 lists 657fbf1b6a1f86da9ecc1b46976a4f362d5314; git cat-file -t confirms that object does not exist. Actual SHA contains the 'b8' segment. Per the document's instruction to verify and use the real SHA, the actual value below is used.",
+    "actualBaselineSha": "657fbf1b6a1f86da9ecc1b46976b8a4f362d5314",
+    "commits": {
+      "baselineCommit": {
+        "sha": "657fbf1b6a1f86da9ecc1b46976b8a4f362d5314",
+        "short": "657fbf1",
+        "date": "2026-12-09T17:32:36+08:00",
+        "author": "K-cristina <54261640+K-cristina@users.noreply.github.com>",
+        "subject": "feat(scenarios): onboard incline family recipes (batch A)",
+        "role": "Batch 0 freeze point; all original logs in logs/*.log without suffix were captured against this commit."
+      },
+      "remediationCommit": {
+        "sha": "79f0f67d944c2599be29dff55f089c27a1cd4765",
+        "short": "79f0f67",
+        "date": "2026-12-10T11:18:24+08:00",
+        "subject": "fix(test): replace byte-exact golden SHA assertion with numeric tolerance comparison",
+        "role": "First commit introducing tests/goldenCompare.ts (plan B)."
+      },
+      "auditEvidenceCommit": {
+        "sha": "e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89",
+        "short": "e9e24eb",
+        "date": "2026-12-10T11:18:39+08:00",
+        "subject": "docs(audit): add Batch 0 baseline evidence and plan B remediation record",
+        "role": "Adds report/manifest/root-cause doc/artifacts.sha256/all original and post-B logs to version control."
+      },
+      "auditReportCommit": {
+        "sha": null,
+        "short": null,
+        "status": "PENDING_USER_COMMIT",
+        "parentExpected": "e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89",
+        "note": "B0-REVIEW-01 forbids automatic commit/merge/push. This supplemental report is intentionally left uncommitted in the working tree; fill sha/short/date after the user commits it. Do not substitute HEAD e9e24eb for this value."
+      }
+    },
+    "fileDifferences": [
+      {
+        "from": "657fbf1b6a1f86da9ecc1b46976b8a4f362d5314",
+        "to": "79f0f67d944c2599be29dff55f089c27a1cd4765",
+        "stat": "4 files changed, 208 insertions(+), 10 deletions(-)",
+        "files": [
+          "tests/goldenCompare.ts (new, +158)",
+          "tests/golden.test.ts (+27/-7)",
+          "tests/goldenScenarios.ts (+3)",
+          "tests/milestoneE-step7.test.ts (+20/-3)"
+        ],
+        "scope": "test-side only; no src/, Golden JSON or Benchmark data touched"
+      },
+      {
+        "from": "79f0f67d944c2599be29dff55f089c27a1cd4765",
+        "to": "e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89",
+        "stat": "18 files changed, 4628 insertions(+), 0 deletions(-)",
+        "files": [
+          "reports/audit/batch0-baseline/PHYS-001-drift-root-cause.md (new, +171)",
+          "reports/audit/batch0-baseline/baseline-report.md (new, +219)",
+          "reports/audit/batch0-baseline/baseline-manifest.json (new, +267)",
+          "reports/audit/batch0-baseline/artifacts.sha256 (new, +10)",
+          "reports/audit/batch0-baseline/logs/ (14 log files added, +3927)"
+        ],
+        "scope": "audit evidence only; no source or baseline data modified"
+      },
+      {
+        "from": "e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89",
+        "to": "PENDING_USER_COMMIT",
+        "stat": "working tree: 3 tracked paths modified/added (goldenCompare.ts, goldenCompare.test.ts, this report/manifest) + 7 new review logs",
+        "files": [
+          "tests/goldenCompare.ts (edge-case rules added)",
+          "tests/goldenCompare.test.ts (new, 11 tests)",
+          "reports/audit/batch0-baseline/baseline-report.md (section 13 added)",
+          "reports/audit/batch0-baseline/baseline-manifest.json (versionTraceability + b0Review added)",
+          "reports/audit/batch0-baseline/logs/b0-review-01/typecheck-review.log (new)",
+          "reports/audit/batch0-baseline/logs/b0-review-01/test-review.log (new)",
+          "reports/audit/batch0-baseline/logs/b0-review-01/build-review.log (new)",
+          "reports/audit/batch0-baseline/logs/b0-review-01/golden-review.log (new)",
+          "reports/audit/batch0-baseline/logs/b0-review-01/benchmark-review.log (new)",
+          "reports/audit/batch0-baseline/logs/b0-review-01/golden-compare-review.log (new)",
+          "reports/audit/batch0-baseline/logs/b0-review-01/integrity-review.log (new)"
+        ],
+        "scope": "test comparator edge cases + audit traceability only"
+      }
+    ],
+    "changeLog": [
+      {
+        "date": "2026-12-09",
+        "commit": "657fbf1b6a1f86da9ecc1b46976b8a4f362d5314",
+        "reason": "Batch 0 baseline frozen; audit captured CAPTURED_WITH_FAILURES (238/240, PHYS-001 SHA drift)."
+      },
+      {
+        "date": "2026-12-10",
+        "commit": "79f0f67d944c2599be29dff55f089c27a1cd4765",
+        "reason": "User selected plan B after root-cause analysis; byte-exact SHA assertion replaced by numeric tolerance comparison using unchanged epsilon=1e-6."
+      },
+      {
+        "date": "2026-12-10",
+        "commit": "e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89",
+        "reason": "Audit evidence and remediation record committed so results trace to real command logs rather than report prose."
+      },
+      {
+        "date": "2026-12-10",
+        "commit": null,
+        "reason": "B0-REVIEW-01 supplemental review: version traceability completed and comparator boundary conditions fixed; commit deliberately deferred to the user per no-auto-commit rule."
+      }
+    ]
+  },
+
+  "b0Review": {
+    "date": "2026-12-10",
+    "document": "B0-REVIEW-01-Batch 0 审计补充.md",
+    "commitPolicy": "No automatic commit, merge or push; changes left in working tree for the user.",
+    "tasks": {
+      "A": "COMPLETED - versionTraceability section added above",
+      "B": "COMPLETED - goldenCompare.ts boundary rules made explicit",
+      "C": "COMPLETED - tests/goldenCompare.test.ts added with 11 tests",
+      "D": "COMPLETED - five required commands re-run with logs"
+    },
+    "edgeCaseRules": {
+      "nanVsFinite": "unequal",
+      "nanVsNan": "unequal by explicit rule (any NaN is a defect)",
+      "infinityVsNegativeInfinity": "unequal",
+      "infinityVsFinite": "unequal",
+      "infinityVsSameSignInfinity": "equal",
+      "nullVsUndefined": "unequal",
+      "missingObjectField": "diff recorded at $.field; compare fails",
+      "arrayLengthMismatch": "diff recorded at $.length; compare fails",
+      "arrayOrderMismatch": "diff recorded per index; compare fails",
+      "finiteNumbers": "absDiff <= epsilon passes; epsilon remains 1e-6"
+    },
+    "commands": [
+      { "name": "npm run typecheck", "exitCode": 0, "log": "logs/b0-review-01/typecheck-review.log" },
+      { "name": "npm test", "exitCode": 0, "tests": 251, "passed": 251, "failed": 0, "durationMs": 6860.943, "log": "logs/b0-review-01/test-review.log" },
+      { "name": "npm run build", "exitCode": 0, "log": "logs/b0-review-01/build-review.log" },
+      { "name": "node --import tsx --test tests/golden.test.ts", "exitCode": 0, "tests": 2, "passed": 2, "failed": 0, "log": "logs/b0-review-01/golden-review.log" },
+      { "name": "node --import tsx --test tests/benchmark.test.ts", "exitCode": 0, "tests": 6, "passed": 6, "failed": 0, "log": "logs/b0-review-01/benchmark-review.log" },
+      { "name": "node --import tsx --test tests/goldenCompare.test.ts", "exitCode": 0, "tests": 11, "passed": 11, "failed": 0, "log": "logs/b0-review-01/golden-compare-review.log" }
+    ],
+    "golden": {
+      "PHYS-001": { "numericCompare": "PASS", "frames": "equal=true diffs=0 maxAbsDiff=3.552714e-15", "events": "equal=true diffs=0", "canonicalSha": "still 4df2d202... vs baseline ceeea14e... (shaMatch=false, observation only)" },
+      "PHYS-002": { "numericCompare": "PASS", "frames": "equal=true diffs=0", "events": "equal=true diffs=0", "canonicalSha": "e030495e... matches (shaMatch=true)" }
+    },
+    "leafCountNote": "Numeric comparator leaf counting was broadened from numeric-only leaves to all scalar leaves (strings/booleans/null included), so logged leaves rose from 38178 to 41514 for PHYS-001 frames. This is a logging metric change, not a data change; sha256sum -c artifacts.sha256 still passes.",
+    "integrity": {
+      "sha256sumCheck": "all 4 baseline data files OK (logs/b0-review-01/integrity-review.log)",
+      "gitDiffStatForSrcGoldenBenchmark": "",
+      "epsilon": 1e-6,
+      "epsilonWidened": false,
+      "sourceCodeChanged": false,
+      "goldenChanged": false,
+      "benchmarkChanged": false
+    },
+    "finalVerdict": "PASS"
+  },
+
+  "logArchive": {
+    "date": "2026-12-10",
+    "note": "All 21 logs moved from a flat logs/ directory into four task-scoped subdirectories. Files were moved only; byte content unchanged (SHA-256 verified before/after for all 21 files). Report and manifest path references updated accordingly.",
+    "layout": {
+      "logs/baseline-freeze/": {
+        "count": 6,
+        "stage": "2026-12-09 original freeze audit (657fbf1)",
+        "files": ["npm-ci.log", "typecheck.log", "test.log", "build.log", "golden-repeat.log", "benchmark.log"]
+      },
+      "logs/drift-diagnosis/": {
+        "count": 2,
+        "stage": "2026-12-10 PHYS-001 field-level drift diagnosis",
+        "files": ["phys001-diff-probe.log", "phys001-field-diff.log"]
+      },
+      "logs/plan-b-verification/": {
+        "count": 6,
+        "stage": "2026-12-10 post-plan-B verification (79f0f67)",
+        "files": ["typecheck-after-b.log", "golden-after-b.log", "e7-after-b.log", "test-after-b.log", "build-after-b.log", "benchmark-after-b.log"]
+      },
+      "logs/b0-review-01/": {
+        "count": 7,
+        "stage": "2026-12-10 B0-REVIEW-01 supplemental verification",
+        "files": ["typecheck-review.log", "test-review.log", "build-review.log", "golden-review.log", "benchmark-review.log", "golden-compare-review.log", "integrity-review.log"]
+      }
+    },
+    "totalFiles": 21,
+    "bytesPreserved": true,
+    "referencesUpdated": { "baseline-report.md": 24, "baseline-manifest.json": 32 },
+    "stalePathsRemaining": 0,
+    "committed": false
   }
 }

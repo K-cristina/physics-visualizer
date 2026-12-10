@@ -1,0 +1,56 @@
+# Command: node --import tsx --test tests/benchmark.test.ts
+# Started: 2026-12-10T03:38:25Z
+# Node: v22.23.4  npm: 10.9.9
+# CWD: /e/Github/physics-visualizer
+# NOTE: B0-REVIEW-01 verification (2026-12-10)
+--- OUTPUT BEGIN ---
+TAP version 13
+# Subtest: B-01 benchmark 结构、状态与题号分布
+ok 1 - B-01 benchmark 结构、状态与题号分布
+  ---
+  duration_ms: 2.017
+  type: 'test'
+  ...
+# Subtest: B-02 每题 targets/answers 一致且 exact 与 value 不冲突
+ok 2 - B-02 每题 targets/answers 一致且 exact 与 value 不冲突
+  ---
+  duration_ms: 1.7612
+  type: 'test'
+  ...
+# Subtest: B-03 数据词汇可被 Builder 映射覆盖
+ok 3 - B-03 数据词汇可被 Builder 映射覆盖
+  ---
+  duration_ms: 0.7889
+  type: 'test'
+  ...
+# Subtest: B-04 精确式求值支持数值式并识别符号式
+ok 4 - B-04 精确式求值支持数值式并识别符号式
+  ---
+  duration_ms: 0.2314
+  type: 'test'
+  ...
+# Subtest: B-05 符号答案题保持符号，不伪造数值
+ok 5 - B-05 符号答案题保持符号，不伪造数值
+  ---
+  duration_ms: 0.3139
+  type: 'test'
+  ...
+# Subtest: B-06 PRO-01 可用基准 gold 端到端求解并对齐答案
+ok 6 - B-06 PRO-01 可用基准 gold 端到端求解并对齐答案
+  ---
+  duration_ms: 12.4901
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 324.1722
+--- OUTPUT END ---
+# ExitCode: 0
+# DurationSeconds: 1
+# Finished: 2026-12-10T03:38:27Z
