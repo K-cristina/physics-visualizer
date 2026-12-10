@@ -1,0 +1,44 @@
+B1-REVIEW-01 scope and frozen-artifact check
+captured_at=2026-12-10T13:16:46+0800
+
+=== git -C E:/Github/physics-visualizer status --short ===
+ M AGENTS.md
+ M docs/project-context/TESTING.md
+?? .ignore/
+?? .workbuddy/
+?? "B1-REVIEW-01-Batch 1 \346\224\266\345\260\276\344\270\216\345\267\245\347\250\213\346\262\273\347\220\206\350\241\245\351\275\220.md"
+?? docs/project-context/REVIEW-CHECKLIST.md
+?? docs/project-context/TASK-TEMPLATE.md
+?? reports/audit/batch1-review-01/
+?? tests/architectureBoundary.test.ts
+exit_code=0
+
+=== git -C E:/Github/physics-visualizer diff --name-only -- src tests/golden tests/benchmark ===
+exit_code=0
+
+=== git -C E:/Github/physics-visualizer diff --name-only -- package.json package-lock.json ===
+exit_code=0
+
+=== git -C E:/Github/physics-visualizer diff --stat ===
+warning: in the working copy of 'AGENTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/project-context/TESTING.md', LF will be replaced by CRLF the next time Git touches it
+ AGENTS.md                       |  8 ++++++++
+ docs/project-context/TESTING.md | 17 +++++++++++++++++
+ 2 files changed, 25 insertions(+)
+exit_code=0
+
+=== git -C E:/Github/physics-visualizer diff --name-status ===
+warning: in the working copy of 'AGENTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/project-context/TESTING.md', LF will be replaced by CRLF the next time Git touches it
+M	AGENTS.md
+M	docs/project-context/TESTING.md
+exit_code=0
+
+=== sha256sum -c reports/audit/batch0-baseline/artifacts.sha256 ===
+tests/golden/PHYS-001-baseline.json: OK
+tests/golden/PHYS-002-baseline.json: OK
+tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.jsonl: OK
+tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.schema.json: OK
+exit_code=0
+
+captured_at_end=2026-12-10T13:16:46+0800

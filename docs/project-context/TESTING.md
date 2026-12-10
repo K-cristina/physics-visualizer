@@ -104,3 +104,21 @@
 2. 改 `src/**` / `tests/**` 后执行 `npm run typecheck`、`npm test` 及最小覆盖测试；有构建影响再执行 `npm run build`（`AGENTS.md` 第五节）。
 3. 日志与报告/JSON 各司其职：报告总结结论，JSON 存可机器读取数据，日志保留完整 stdout/stderr、退出码与时间戳。
 4. 验证失败时如实写 `FAIL` 或 `CAPTURED_WITH_FAILURES`，不得删除失败日志。
+
+## 十、测试结果的可信边界（B1-REVIEW-01 / R03 补充）
+
+本节限定「通过」一词的可解释范围；**不删除、不缩小**第四节已登记的任何测试缺口。
+
+| 结论 | 可信范围与不可外推的部分 |
+|---|---|
+| `251/251`（历史轮次） | 是 B1-05 在代码审计基线下，用 `node --import tsx --test tests/*.test.ts --test-reporter=tap` 得到的该版本、该命令、该环境结果。它证明当时 251 条断言通过，**不代表完整产品质量**，也不覆盖本次收尾新增的架构边界测试。 |
+| `260/260`（本轮） | `npm test` 在本次收尾代码状态下 `exit_code=0`，`tests 260 / pass 260 / fail 0`；原始日志 `reports/audit/batch1-review-01/logs/npm-test.log`。260 = 251 条原有断言 + 9 条新增架构边界测试。结果只代表该命令、该环境、该代码状态。 |
+| 架构边界 | `tests/architectureBoundary.test.ts` 新增 9 条测试，用 TypeScript AST 覆盖 ARCH-001~ARCH-005（import / import type / export-from / 动态 import / require，另含 `import = require`），含 REV-1~REV-3 反向/误报用例与 DOC-1 已知环登记；定向日志 `reports/audit/batch1-review-01/logs/architecture-boundary-targeted.log`（9/9，exit 0）。ARCH-006（render 展示职责）不能由依赖测试替代，须按 `REVIEW-CHECKLIST.md` 人工核查。 |
+| 页面 DOM 行为 | `src/main.ts`、`src/problemMain.ts`、`render/pageRenderer.ts`、`render/problemPage.ts` 仍无直接 DOM 断言；选择器、按钮事件、localStorage、FileReader、URL 参数、RAF 循环尚未充分测试。 |
+| 真实浏览器 / Canvas 像素 | 现有 Canvas 相关测试使用 mock，只记录调用名；未在真实浏览器验证像素输出、布局与交互。 |
+| LLM 网络失败路径 | `createFetchTransport` / `LlmProblemParser` 的成功路径有覆盖；HTTP 4xx/5xx、超时、空 `choices`、非字符串 `content` 等失败路径仍有覆盖缺口。 |
+| HTTP 边界情况 | `server/api.ts` 的本地代理与静态托管已测基本路径；上游非 2xx、超时、异常 `Content-Type`、超大请求体、非 POST 方法、编码穿越变体、MIME 回退等尚未充分测试。 |
+| Benchmark 广度 | 32 条题主要做结构与词汇检查；只有 PRO-01、INC-01/02/03、SPR-01、CON-01 等完成数值端到端验证，**并非所有题目都完成数值端到端验证**。 |
+| PHYS-001 Canonical SHA | 数值容差比较通过（`equal=true`、`epsilon=1e-6`、`maxAbsDiff=3.552714e-15`），但 `shaMatch=false`（实测 `4df2d202…` vs 基线 `ceeea14e…`）仍是已知观察项，**不得表述为 SHA 已一致或漂移已解决**。 |
+
+> 以上边界用于审查时判断“哪些结论可以被测试日志支持”；任何未执行的命令、未读取的页面行为、未验证的运行期环都保持 UNKNOWN，不因文档更新而自动转化为事实。

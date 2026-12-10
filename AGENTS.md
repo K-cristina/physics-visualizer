@@ -24,6 +24,14 @@
 2. 范围不清时先询问用户，不用「顺手修一下」扩大解释。
 3. 验收标准必须可追溯：命令 + 原始日志 + 退出码；不得只写「测试通过」。
 4. 涉及 Golden / Benchmark / 容差时，验收标准必须明确是否属于正式审批范围。
+5. 每次任务开始必须读取当前 HEAD 与分支（`git rev-parse HEAD`、`git rev-parse --abbrev-ref HEAD`），并把任务开始时点写入证据日志；同时读取本文件顶部登记的“证据基线”commit。
+6. 必须检查当前代码与审计基线的差异（至少 `git diff <审计基线>..HEAD --name-status -- src tests/golden tests/benchmark`），结果写入任务证据日志；发现业务代码或冻结证据变化时先报告，不默认沿用旧结论。
+7. 必须识别 Context 是否过时：若 HEAD 相对 Context 登记基线出现业务代码、接口或契约变化，先标记旧文档为“过时/待刷新”，不得把历史文档直接当作当前代码事实。
+8. 历史文档只能代表其生成时点；文档与当前代码冲突时以 `src/**` 实际代码为事实来源，按第六节记录冲突，不自行修改架构。
+9. 每个开发任务必须有 Task Card（模板见 `docs/project-context/TASK-TEMPLATE.md`），至少写清任务 ID、目标、范围、禁止事项、验收、验证、交付物、风险、回滚与批准。
+10. Coding Agent 交付时必须同时提供变更清单、测试/验证日志（命令 + 原始输出 + 退出码）和未解决风险报告；不得用自评代替独立 Review。
+11. Reviewer 必须按 `docs/project-context/REVIEW-CHECKLIST.md` 独立检查 Git Diff、实际变更范围、领域约束、接口契约、测试日志、Golden/Benchmark、未解决风险与验收条件。
+12. Coding Agent 不允许批准自己的交付；独立 Reviewer 的 PASS 与人工批准是两件事，两者都未完成前不得表述为“已获批准”。
 
 ## 三、不得扩大修改范围
 

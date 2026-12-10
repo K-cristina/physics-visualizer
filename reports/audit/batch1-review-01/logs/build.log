@@ -1,0 +1,12 @@
+B1-REVIEW-01 verification: build
+captured_at=2026-12-10T13:16:28+0800
+command: npm --prefix E:/Github/physics-visualizer run build
+
+=== output ===
+
+> physics-visualizer-phase1@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+exit_code=0
+captured_at_end=2026-12-10T13:16:33+0800
