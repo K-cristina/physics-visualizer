@@ -222,7 +222,7 @@ CAPTURED_WITH_FAILURES
 
 ## 13. 追加记录 — B0-REVIEW-01 审计补充（2026-12-10）
 
-> 第 1~11 节保留为 2026-12-09 冻结结论，第 12 节保留为 2026-12-10 方案 B 记录。本节为补充任务的新增记录，不覆盖前两处历史证据。文档 `B0-REVIEW-01-Batch 0 审计补充.md` 明确禁止自动提交、合并或推送，因此本次改动留在工作树，未创建 Commit。
+> 第 1~11 节保留为 2026-12-09 冻结结论，第 12 节保留为 2026-12-10 方案 B 记录。本节为补充任务的新增记录，不覆盖前两处历史证据。B0-REVIEW-01 文档禁止 AI 自动提交；本次改动经用户明确指令提交为 `55e6bceeb031bb18fdeb29e62219d193ba0b0cc0`，推送前仍须人工确认。
 
 ### 13.1 版本追溯（任务 A）
 
@@ -231,12 +231,12 @@ CAPTURED_WITH_FAILURES
 | `baselineCommit` | `657fbf1b6a1f86da9ecc1b46976b8a4f362d5314` | 2026-12-09T17:32:36+08:00 | feat(scenarios): onboard incline family recipes (batch A) | **唯一冻结版本**；无后缀的原始日志均针对该提交采集 |
 | `remediationCommit` | `79f0f67d944c2599be29dff55f089c27a1cd4765` | 2026-12-10T11:18:24+08:00 | fix(test): replace byte-exact golden SHA assertion with numeric tolerance comparison | 首次引入 `tests/goldenCompare.ts`（方案 B） |
 | `auditEvidenceCommit` | `e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89` | 2026-12-10T11:18:39+08:00 | docs(audit): add Batch 0 baseline evidence and plan B remediation record | 将报告、清单、根因文档与全部日志纳入版本控制 |
-| `auditReportCommit` | **未提供（PENDING_USER_COMMIT）** | — | — | 本次补充报告尚未提交；预期父提交为 `e9e24eb...`，由用户提交后回填 SHA |
+| `auditReportCommit` | `55e6bceeb031bb18fdeb29e62219d193ba0b0cc0` | 2026-12-10 | — | 承载本次补充报告内容的提交；因提交无法包含自身 SHA，该字段由后续提交回填 |
 
 两点必须说明：
 
 1. 任务文档第 14 行写的 `657fbf1b6a1f86da9ecc1b46976a4f362d5314` 在仓库中**不存在**（`git cat-file -t` 报 `Not a valid object name`），实际 SHA 含 `...976b8a4f...` 段。按文档"必须核对并使用实际 SHA"的要求，本报告与清单一律使用实测值 `657fbf1b6a1f86da9ecc1b46976b8a4f362d5314`。
-2. 当前 `HEAD` 是 `e9e24eb...`，**不是**原始冻结版本。任何把 HEAD 当作冻结基线的说法都是错误的。
+2. 当前 `HEAD` 已前移至本次补充提交，**不是**原始冻结版本。任何把 HEAD 当作冻结基线的说法都是错误的。
 
 ### 13.2 三个版本之间的文件差异
 
@@ -253,7 +253,7 @@ CAPTURED_WITH_FAILURES
 | 2026-12-09 | `657fbf1...` | 冻结 Batch 0 基线，记录 `CAPTURED_WITH_FAILURES`（238/240） |
 | 2026-12-10 | `79f0f67...` | 用户选择方案 B，逐字节 SHA 断言改为数值容差比较，epsilon 保持 1e-6 |
 | 2026-12-10 | `e9e24eb...` | 提交审计证据，使结论可追溯到真实命令日志 |
-| 2026-12-10 | 未提交 | B0-REVIEW-01 补充：完善版本追溯、修复比较器边界、新增测试、重新验收 |
+| 2026-12-10 | `55e6bce` | B0-REVIEW-01 补充：完善版本追溯、修复比较器边界、新增测试、重新验收 |
 
 ### 13.3 边界修复与新增测试（任务 B / C）
 
@@ -309,7 +309,7 @@ ok 2 - GOLDEN-1 PHYS-001 与 PHYS-002 必须同时在数值容差内对齐 golde
 - `sha256sum -c reports/audit/batch0-baseline/artifacts.sha256`：PHYS-001、PHYS-002、Benchmark JSONL、Benchmark schema 四项全部 `OK`（`logs/b0-review-01/integrity-review.log`）。
 - `git diff --stat -- src/ tests/golden/ tests/benchmark/`：空，`src/`、Golden JSON、Benchmark 数据零改动。
 - epsilon 仍为 `1e-6`，未放宽；未新增依赖。
-- 未执行 commit / merge / push；工作树保留本次全部改动供用户确认。
+- 已在用户指令下提交为 `55e6bce`，未 push；提交前已展示 diff 供确认。
 
 **补充任务结论：PASS。** 251/251 测试通过，五个指定命令全部退出码 0，Golden 两场景在原有容差内通过，边界规则已显式化并有 11 个专项测试覆盖，版本追溯区分了冻结提交、修复提交、证据提交与待提交报告。
 
@@ -328,4 +328,4 @@ ok 2 - GOLDEN-1 PHYS-001 与 PHYS-002 必须同时在数值容差内对齐 golde
 
 归档前后对 21 份日志逐份计算 SHA-256 并比对（按文件名归一化路径），**全部一致**；未编辑任何日志内容。本报告与 `baseline-manifest.json` 中的日志路径引用已同步更新（报告 24 处、清单 32 处），旧路径全部失效，追溯请按新路径查找。任务文档 `TASK PSP-B0-00-Baseline Freeze.md` 与仓库根目录的模板文件属于历史材料，未作修改。
 
-未执行 commit / merge / push。归档后的日志仍受 `.gitignore` 的 `*.log` 规则约束，后续提交时需显式强制加入。
+归档已提交为 `55e6bce`，**尚未 push**。日志已通过 `git add -f` 入库；后续若再次移动仍需强制加入。

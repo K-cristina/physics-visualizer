@@ -295,11 +295,12 @@
         "role": "Adds report/manifest/root-cause doc/artifacts.sha256/all original and post-B logs to version control."
       },
       "auditReportCommit": {
-        "sha": null,
-        "short": null,
-        "status": "PENDING_USER_COMMIT",
-        "parentExpected": "e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89",
-        "note": "B0-REVIEW-01 forbids automatic commit/merge/push. This supplemental report is intentionally left uncommitted in the working tree; fill sha/short/date after the user commits it. Do not substitute HEAD e9e24eb for this value."
+        "sha": "55e6bceeb031bb18fdeb29e62219d193ba0b0cc0",
+        "short": "55e6bce",
+        "date": "2026-12-10",
+        "status": "RECORDED_IN_FOLLOWUP_COMMIT",
+        "parent": "e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89",
+        "note": "This field is backfilled in a follow-up commit because a commit cannot contain its own SHA. The value above is the commit that introduced the B0-REVIEW-01 report content. It is not the freeze baseline and not the evidence commit."
       }
     },
     "fileDifferences": [
@@ -330,7 +331,7 @@
       },
       {
         "from": "e9e24ebd44bdeba51e6d5b7ee9e6da38bc342e89",
-        "to": "PENDING_USER_COMMIT",
+        "to": "55e6bceeb031bb18fdeb29e62219d193ba0b0cc0",
         "stat": "working tree: 3 tracked paths modified/added (goldenCompare.ts, goldenCompare.test.ts, this report/manifest) + 7 new review logs",
         "files": [
           "tests/goldenCompare.ts (edge-case rules added)",
@@ -366,8 +367,8 @@
       },
       {
         "date": "2026-12-10",
-        "commit": null,
-        "reason": "B0-REVIEW-01 supplemental review: version traceability completed and comparator boundary conditions fixed; commit deliberately deferred to the user per no-auto-commit rule."
+        "commit": "55e6bceeb031bb18fdeb29e62219d193ba0b0cc0",
+        "reason": "B0-REVIEW-01 supplemental review: version traceability completed and comparator boundary conditions fixed; committed on explicit user instruction after review."
       }
     ]
   },
@@ -448,6 +449,7 @@
     "bytesPreserved": true,
     "referencesUpdated": { "baseline-report.md": 24, "baseline-manifest.json": 32 },
     "stalePathsRemaining": 0,
-    "committed": false
+    "committed": true,
+    "commit": "55e6bceeb031bb18fdeb29e62219d193ba0b0cc0"
   }
 }
