@@ -1,0 +1,1211 @@
+B2-01 call-chain trace evidence
+START_TIME=2026-12-10 15:09:19 +0800
+METHOD=verbatim source slices with line numbers
+
+
+--- IR 装配总入口 :: problem/parser/assemble.ts:24-99 ---
+  24 | export function assembleProblemIR(
+  25 |   request: ParseRequest,
+  26 |   extraction: ProblemExtraction,
+  27 | ): ProblemIR {
+  28 |   const recipe = requireScenarioRecipe(extraction.scenarioKind);
+  29 |   const { geometryValid, ...skeleton } = recipe.assemble({ request, extraction });
+  30 |   const { givens, targets, assumptions } = extraction;
+  31 | 
+  32 |   const draft: ProblemIR = {
+  33 |     schemaVersion: "1.0",
+  34 |     sceneId: `scene_${request.questionId}`,
+  35 |     questionId: request.questionId,
+  36 |     status: "parsing",
+  37 |     source: {
+  38 |       kind: "gaokao_text",
+  39 |       // 纯图片输入时 text 为空，但契约要求非空；用占位符说明来源。
+  40 |       // images 是 source 的预留字段，模型与页面都按 data URL 传入。
+  41 |       text: request.text.trim() || "[题面截图]",
+  42 |       ...(request.images && request.images.length > 0
+  43 |         ? { images: [...request.images] }
+  44 |         : {}),
+  45 |     },
+  46 |     scenario: {
+  47 |       kind: extraction.scenarioKind,
+  48 |       confidence: extraction.confidence,
+  49 |       evidence: extraction.evidence,
+  50 |     },
+  51 |     ...skeleton,
+  52 |     givens,
+  53 |     assumptions,
+  54 |     targets,
+  55 |     unknowns: [],
+  56 |     outputSpec: {
+  57 |       showEventCoordinates: true,
+  58 |       accelerationMode: "magnitude",
+  59 |       showVectorArrows: true,
+  60 |       precision: 6,
+  61 |       ...(extraction.answerFormat
+  62 |         ? { answerFormat: { ...extraction.answerFormat, source: "explicit" as const } }
+  63 |         : {}),
+  64 |     },
+  65 |     validation: {
+  66 |       schemaValid: true,
+  67 |       parametersComplete: false,
+  68 |       geometryValid,
+  69 |       constraintsValid: true,
+  70 |       issues: [],
+  71 |     },
+  72 |     parseMeta: {
+  73 |       parser: extraction.parser,
+  74 |       confidence: extraction.confidence,
+  75 |       unresolved: [],
+  76 |       warnings: extraction.warnings,
+  77 |     },
+  78 |   };
+  79 | 
+  80 |   const assessment = assessProblemIR(draft);
+  81 |   const result: ProblemIR = {
+  82 |     ...draft,
+  83 |     status: assessment.status,
+  84 |     unknowns: assessment.unknowns,
+  85 |     validation: {
+  86 |       schemaValid: true,
+  87 |       parametersComplete: assessment.status === "ready_for_simulation",
+  88 |       geometryValid,
+  89 |       constraintsValid: true,
+  90 |       issues: assessment.issues,
+  91 |     },
+  92 |     parseMeta: {
+  93 |       ...draft.parseMeta,
+  94 |       unresolved: assessment.issues,
+  95 |     },
+  96 |   };
+  97 | 
+  98 |   validateProblemIR(result);
+  99 |   return result;
+
+--- assessProblemIR: capability -> unknowns/status :: problem/validate.ts:709-766 ---
+ 709 | export function assessProblemIR(ir: ProblemIR): ProblemAssessment {
+ 710 |   const unknowns: UnknownIR[] = [...ir.unknowns];
+ 711 |   const givenIds = new Set(ir.givens.map((g) => g.id));
+ 712 |   const targetIds = new Set(ir.targets.map((t) => t.id));
+ 713 |   const assumptionKeys = new Set(
+ 714 |     ir.assumptions.flatMap((a) => [a.field, String(a.value)]),
+ 715 |   );
+ 716 | 
+ 717 |   const capability = getScenarioRecipe(ir.scenario.kind)?.capability;
+ 718 |   if (capability) {
+ 719 |     // 已存在的未知量要按 field 去重：补参后会重新评估，
+ 720 |     // 若不去重，targets/assumptions 这类会被重复追加一遍。
+ 721 |     const known = new Set(unknowns.map((u) => u.field));
+ 722 |     const add = (unknown: UnknownIR): void => {
+ 723 |       if (known.has(unknown.field)) return;
+ 724 |       known.add(unknown.field);
+ 725 |       unknowns.push(unknown);
+ 726 |     };
+ 727 | 
+ 728 |     for (const id of capability.requiredGivens) {
+ 729 |       if (!givenIds.has(id)) {
+ 730 |         add({
+ 731 |           field: `givens.${id}`,
+ 732 |           reason: "missing_parameter",
+ 733 |           importance: "required",
+ 734 |           questionToUser: `请提供参数 ${id}`,
+ 735 |         });
+ 736 |       }
+ 737 |     }
+ 738 |     for (const id of capability.requiredTargets) {
+ 739 |       if (!targetIds.has(id)) {
+ 740 |         add({ field: `targets.${id}`, reason: "missing_target", importance: "required" });
+ 741 |       }
+ 742 |     }
+ 743 |     for (const id of capability.requiredAssumptions) {
+ 744 |       if (!assumptionKeys.has(id)) {
+ 745 |         add({
+ 746 |           field: `assumptions.${id}`,
+ 747 |           reason: "missing_assumption",
+ 748 |           importance: "required",
+ 749 |         });
+ 750 |       }
+ 751 |     }
+ 752 |   }
+ 753 | 
+ 754 |   const hasRequired = unknowns.some((u) => u.importance === "required");
+ 755 |   const status: SceneStatus = hasRequired
+ 756 |     ? "missing_information"
+ 757 |     : unknowns.length > 0
+ 758 |       ? "needs_confirmation"
+ 759 |       : "ready_for_simulation";
+ 760 | 
+ 761 |   return {
+ 762 |     status,
+ 763 |     unknowns,
+ 764 |     issues: unknowns.map((u) => `${u.field}: ${u.reason}`),
+ 765 |   };
+ 766 | }
+
+--- buildSceneConfig: recipe 分派与 bridge 检查 :: problem/builder.ts:19-35 ---
+  19 | export function buildSceneConfig(ir: ProblemIR): ModelSceneConfig {
+  20 |   const recipe = getScenarioRecipe(ir.scenario.kind);
+  21 |   if (!recipe) {
+  22 |     throw new ProblemBuildError(
+  23 |       `当前 Builder 不支持场景 ${ir.scenario.kind}，已注册：${supportedScenarioIds().join("、")}`,
+  24 |       "unsupported_scenario",
+  25 |     );
+  26 |   }
+  27 |   const bridge = inspectBridge(ir);
+  28 |   if (!bridge.ok) {
+  29 |     throw new ProblemBuildError(
+  30 |       `IR 声明无法翻译：${bridge.issues.join("；")}`,
+  31 |       "invalid_geometry",
+  32 |     );
+  33 |   }
+  34 |   return recipe.build(ir);
+  35 | }
+
+--- inspectBridge: 四类声明可翻译性检查 :: problem/bridge.ts:181-204 ---
+ 181 | export function inspectBridge(ir: ProblemIR): BridgeReport {
+ 182 |   const issues: string[] = [];
+ 183 |   for (const geometry of ir.geometry) {
+ 184 |     if (!toModelGeometryKind(geometry.kind)) {
+ 185 |       issues.push(`geometry.${geometry.id}: ${geometry.kind} 没有模型层对应类型`);
+ 186 |     }
+ 187 |   }
+ 188 |   for (const constraint of ir.constraints) {
+ 189 |     if (!toModelConstraintKind(constraint.type)) {
+ 190 |       issues.push(`constraint.${constraint.id}: ${constraint.type} 没有模型层对应类型`);
+ 191 |     }
+ 192 |   }
+ 193 |   for (const force of ir.forces) {
+ 194 |     if (!toModelForceKind(force.type)) {
+ 195 |       issues.push(`force.${force.id}: ${force.type} 没有模型层对应类型`);
+ 196 |     }
+ 197 |   }
+ 198 |   for (const event of ir.candidateEvents) {
+ 199 |     if (!toModelEventType(event.type)) {
+ 200 |       issues.push(`event.${event.id}: ${event.type} 没有模型层对应事件`);
+ 201 |     }
+ 202 |   }
+ 203 |   return { ok: issues.length === 0, issues };
+ 204 | }
+
+--- 补参回写 bodies/initialConditions/geometry + 重评估 :: problem/corrections.ts:108-172 ---
+ 108 |   const valueOf = (id: string): number | undefined =>
+ 109 |     givens.find((given) => given.id === id)?.value;
+ 110 |   const h = valueOf("h");
+ 111 |   const v0 = valueOf("v0");
+ 112 | 
+ 113 |   const bodies = ir.bodies.map((body) =>
+ 114 |     body.id === "ball_001"
+ 115 |       ? {
+ 116 |           ...body,
+ 117 |           initial: {
+ 118 |             ...body.initial,
+ 119 |             velocity:
+ 120 |               v0 !== undefined ? { x: v0, y: 0 } : (body.initial?.velocity ?? null),
+ 121 |           },
+ 122 |         }
+ 123 |       : body,
+ 124 |   );
+ 125 | 
+ 126 |   const initialConditions = ir.initialConditions.map((initial) =>
+ 127 |     initial.objectId === "ball_001" && v0 !== undefined
+ 128 |       ? { ...initial, velocity: { x: v0, y: 0 } }
+ 129 |       : initial,
+ 130 |   );
+ 131 | 
+ 132 |   const geometry = ir.geometry.map((item) =>
+ 133 |     item.id === "ground" && h !== undefined
+ 134 |       ? { ...item, params: { ...item.params, y: -h } }
+ 135 |       : item,
+ 136 |   );
+ 137 | 
+ 138 |   const givenIds = new Set(givens.map((given) => given.id));
+ 139 |   const remainingUnknowns = ir.unknowns.filter((unknown) => {
+ 140 |     if (!unknown.field.startsWith("givens.")) return true;
+ 141 |     return !givenIds.has(unknown.field.slice("givens.".length));
+ 142 |   });
+ 143 | 
+ 144 |   const draft: ProblemIR = {
+ 145 |     ...ir,
+ 146 |     givens,
+ 147 |     bodies,
+ 148 |     initialConditions,
+ 149 |     geometry,
+ 150 |     unknowns: remainingUnknowns,
+ 151 |     revisions,
+ 152 |   };
+ 153 | 
+ 154 |   const assessment = assessProblemIR(draft);
+ 155 |   const result: ProblemIR = {
+ 156 |     ...draft,
+ 157 |     status: assessment.status,
+ 158 |     unknowns: assessment.unknowns,
+ 159 |     validation: {
+ 160 |       ...ir.validation,
+ 161 |       parametersComplete: assessment.status === "ready_for_simulation",
+ 162 |       geometryValid: h !== undefined,
+ 163 |       issues: assessment.issues,
+ 164 |     },
+ 165 |     parseMeta: {
+ 166 |       ...ir.parseMeta,
+ 167 |       unresolved: assessment.issues,
+ 168 |     },
+ 169 |   };
+ 170 | 
+ 171 |   validateProblemIR(result);
+ 172 |   return result;
+
+--- projectile: givenValue/launchVelocity/buildFrame :: problem/scenarios/projectile.ts:204-252 ---
+ 204 | function givenValue(ir: ProblemIR, id: string): number {
+ 205 |   const given = ir.givens.find((item) => item.id === id);
+ 206 |   if (!given) {
+ 207 |     throw new ProblemBuildError(`缺少参数 ${id}，无法构建可执行场景`, "missing_parameter");
+ 208 |   }
+ 209 |   if (!Number.isFinite(given.value)) {
+ 210 |     throw new ProblemBuildError(`参数 ${id} 不是有限数字`, "missing_parameter");
+ 211 |   }
+ 212 |   return given.value;
+ 213 | }
+ 214 | 
+ 215 | function unitOf(ir: ProblemIR, id: string): SIUnit | undefined {
+ 216 |   return ir.givens.find((item) => item.id === id)?.unit;
+ 217 | }
+ 218 | 
+ 219 | function groundGeometryOf(ir: ProblemIR) {
+ 220 |   const ground = ir.geometry.find((item) => item.kind === "ground");
+ 221 |   if (!ground) {
+ 222 |     throw new ProblemBuildError("IR 缺少 kind=ground 的几何声明", "invalid_geometry");
+ 223 |   }
+ 224 |   return ground;
+ 225 | }
+ 226 | 
+ 227 | function groundYOf(ir: ProblemIR, h: number): number {
+ 228 |   const raw = groundGeometryOf(ir).params.y;
+ 229 |   if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+ 230 |   return -h;
+ 231 | }
+ 232 | 
+ 233 | function launchVelocity(ir: ProblemIR, v0: number) {
+ 234 |   const body = ir.bodies.find((item) => item.id === BALL_ID) ?? ir.bodies[0];
+ 235 |   const velocity = body?.initial?.velocity;
+ 236 |   if (velocity) return { x: velocity.x, y: velocity.y };
+ 237 |   return { x: v0, y: 0 };
+ 238 | }
+ 239 | 
+ 240 | function buildFrame(ir: ProblemIR, groundY: number): ModelFrame {
+ 241 |   return {
+ 242 |     id: "world-xy-y-up",
+ 243 |     origin: ir.frame.origin ?? ORIGIN,
+ 244 |     basis: { x: { x: 1, y: 0 }, y: { x: 0, y: 1 } },
+ 245 |     gravityDirection: ir.frame.gravityDirection,
+ 246 |     plane: "vertical",
+ 247 |     gravityInPlane: true,
+ 248 |     units: { length: "m", mass: "kg", time: "s", angle: "rad", force: "N", energy: "J" },
+ 249 |     anchorReason: `以${ir.frame.originAnchor}为原点，x 轴沿${ir.frame.xAxis}，y 轴沿${ir.frame.yAxis}`,
+ 250 |     ambiguous: false,
+ 251 |   };
+ 252 | }
+
+--- projectile: bindingsOf IR 声明绑定 :: problem/scenarios/projectile.ts:267-293 ---
+ 267 | function bindingsOf(ir: ProblemIR): ProjectileBindings {
+ 268 |   const ground = groundGeometryOf(ir);
+ 269 |   const constraint = ir.constraints.find((item) => item.geometryId === ground.id);
+ 270 |   const force = ir.forces.find((item) => item.type === "gravity");
+ 271 |   const event = ir.candidateEvents.find((item) => item.type === "landing");
+ 272 |   const groundKind = toModelGeometryKind(ground.kind);
+ 273 |   const forceKind = force && toModelForceKind(force.type);
+ 274 |   const constraintKind = constraint && toModelConstraintKind(constraint.type);
+ 275 |   const eventType = event && toModelEventType(event.type);
+ 276 |   if (!constraint || !force || !event || !groundKind || !forceKind || !constraintKind || !eventType) {
+ 277 |     throw new ProblemBuildError(
+ 278 |       "IR 声明不足以构建平抛场景：需要 ground 几何、surface 约束、gravity 受力与 landing 事件",
+ 279 |       "invalid_geometry",
+ 280 |     );
+ 281 |   }
+ 282 |   return {
+ 283 |     groundId: toModelId("geometry", ground.id),
+ 284 |     groundKind,
+ 285 |     forceId: toModelId("force", force.id),
+ 286 |     forceKind,
+ 287 |     constraintId: toModelId("constraint", constraint.id),
+ 288 |     constraintKind,
+ 289 |     constraintSide: toModelSide(constraint.contactSide),
+ 290 |     eventId: toModelId("event", event.id),
+ 291 |     eventType,
+ 292 |   };
+ 293 | }
+
+--- projectile: buildConfig + outputsOf :: problem/scenarios/projectile.ts:368-432 ---
+ 368 | function buildConfig(ir: ProblemIR): ModelSceneConfig {
+ 369 |   const bridge = inspectBridge(ir);
+ 370 |   if (!bridge.ok) {
+ 371 |     throw new ProblemBuildError(
+ 372 |       `IR 声明无法翻译：${bridge.issues.join("；")}`,
+ 373 |       "invalid_geometry",
+ 374 |     );
+ 375 |   }
+ 376 | 
+ 377 |   const h = givenValue(ir, "h");
+ 378 |   const v0 = givenValue(ir, "v0");
+ 379 |   const g = givenValue(ir, "g");
+ 380 | 
+ 381 |   if (!(h > 0)) {
+ 382 |     throw new ProblemBuildError(`桌面离地高度 h=${h} 必须大于 0`, "invalid_geometry");
+ 383 |   }
+ 384 |   if (!(g > 0)) {
+ 385 |     throw new ProblemBuildError(`重力加速度 g=${g} 必须大于 0`, "invalid_geometry");
+ 386 |   }
+ 387 |   if (unitOf(ir, "h") !== "m" || unitOf(ir, "g") !== "m/s^2") {
+ 388 |     throw new ProblemBuildError("h 与 g 必须为 SI 单位 m 与 m/s^2", "missing_parameter");
+ 389 |   }
+ 390 | 
+ 391 |   const bindings = bindingsOf(ir);
+ 392 |   const groundY = groundYOf(ir, h);
+ 393 |   const velocity = launchVelocity(ir, v0);
+ 394 |   const massGiven = ir.bodies[0]?.mass;
+ 395 |   const mass = massGiven && massGiven.value > 0 ? massGiven.value : 1;
+ 396 | 
+ 397 |   const body = {
+ 398 |     id: BALL_ID,
+ 399 |     mass,
+ 400 |     position: { ...ORIGIN },
+ 401 |     velocity: { ...velocity },
+ 402 |     acceleration: { x: 0, y: -g },
+ 403 |   };
+ 404 | 
+ 405 |   return {
+ 406 |     id: ir.sceneId,
+ 407 |     units: "SI",
+ 408 |     frame: buildFrame(ir, groundY),
+ 409 |     environment: { gravity: g, airResistance: false, groundY },
+ 410 |     bodies: [body],
+ 411 |     geometry: buildGeometry(bindings, groundY),
+ 412 |     forces: buildForces(bindings),
+ 413 |     constraints: buildConstraints(bindings),
+ 414 |     initial: {
+ 415 |       stageId: "projectile",
+ 416 |       body: { ...body, position: { ...body.position }, velocity: { ...body.velocity } },
+ 417 |       q: { t: 0 },
+ 418 |       activeConstraints: [],
+ 419 |     },
+ 420 |     stageGraph: buildStageGraph(bindings),
+ 421 |     events: buildEvents(bindings),
+ 422 |     outputs: outputsOf(ir),
+ 423 |   };
+ 424 | }
+ 425 | 
+ 426 | function outputsOf(ir: ProblemIR): ModelOutputDef[] {
+ 427 |   const sources = outputSources(bindingsOf(ir).eventType);
+ 428 |   return ir.targets.flatMap((target) => {
+ 429 |     const source = sources[target.id];
+ 430 |     return source ? [{ id: target.id, label: target.label, unit: target.unit, source }] : [];
+ 431 |   });
+ 432 | }
+
+--- spring: buildConfig + outputsOf :: problem/scenarios/spring.ts:170-294 ---
+ 170 | function buildConfig(ir: ProblemIR): ModelSceneConfig {
+ 171 |   const k = givenValue(ir, "k");
+ 172 |   const m = givenValue(ir, "m");
+ 173 |   const g = givenValue(ir, "g");
+ 174 |   if (!(k > 0)) throw new ProblemBuildError(`k=${k} 必须大于 0`, "invalid_geometry");
+ 175 |   if (!(m > 0)) throw new ProblemBuildError(`m=${m} 必须大于 0`, "invalid_geometry");
+ 176 |   if (!(g > 0)) throw new ProblemBuildError(`g=${g} 必须大于 0`, "invalid_geometry");
+ 177 |   if (
+ 178 |     unitOf(ir, "k") !== "N/m" ||
+ 179 |     unitOf(ir, "m") !== "kg" ||
+ 180 |     unitOf(ir, "g") !== "m/s^2"
+ 181 |   ) {
+ 182 |     throw new ProblemBuildError("k/m/g 必须使用 SI 单位 N/m、kg、m/s^2", "missing_parameter");
+ 183 |   }
+ 184 | 
+ 185 |   const geometryIr = ir.geometry.find((item) => item.kind === "spring");
+ 186 |   const constraintIr = ir.constraints.find((item) => item.type === "spring_constraint");
+ 187 |   const gravityIr = ir.forces.find((item) => item.type === "gravity");
+ 188 |   const springIr = ir.forces.find((item) => item.type === "spring_force");
+ 189 |   const geometryKind = geometryIr && toModelGeometryKind(geometryIr.kind);
+ 190 |   const constraintKind = constraintIr && toModelConstraintKind(constraintIr.type);
+ 191 |   const gravityKind = gravityIr && toModelForceKind(gravityIr.type);
+ 192 |   const springKind = springIr && toModelForceKind(springIr.type);
+ 193 |   if (
+ 194 |     !geometryIr || !constraintIr || !gravityIr || !springIr ||
+ 195 |     !geometryKind || !constraintKind || !gravityKind || !springKind
+ 196 |   ) {
+ 197 |     throw new ProblemBuildError(
+ 198 |       "IR 声明不足以构建竖直弹簧场景：需要 spring 几何、spring_constraint 与 gravity/spring_force",
+ 199 |       "invalid_geometry",
+ 200 |     );
+ 201 |   }
+ 202 | 
+ 203 |   const extension = (m * g) / k;
+ 204 |   const geometryId = toModelId("geometry", geometryIr.id);
+ 205 |   const constraintId = toModelId("constraint", constraintIr.id);
+ 206 |   const gravityId = toModelId("force", gravityIr.id);
+ 207 |   const springForceId = toModelId("force", springIr.id);
+ 208 |   const body = {
+ 209 |     id: BODY_ID,
+ 210 |     mass: m,
+ 211 |     position: { x: 0, y: -extension },
+ 212 |     velocity: { x: 0, y: 0 },
+ 213 |     acceleration: { x: 0, y: 0 },
+ 214 |   };
+ 215 | 
+ 216 |   const geometry: ModelGeometryDef = {
+ 217 |     kind: geometryKind,
+ 218 |     id: geometryId,
+ 219 |     anchor: { x: 0, y: 0 },
+ 220 |     axis: { x: 0, y: -1 },
+ 221 |     restLength: 0,
+ 222 |   } as ModelGeometryDef;
+ 223 |   const forces: ModelForceDef[] = [
+ 224 |     { id: gravityId, kind: gravityKind, dependsOn: [], bodyId: BODY_ID } as ModelForceDef,
+ 225 |     {
+ 226 |       id: springForceId,
+ 227 |       kind: springKind,
+ 228 |       dependsOn: [],
+ 229 |       geometryId,
+ 230 |       springConstant: k,
+ 231 |     } as ModelForceDef,
+ 232 |   ];
+ 233 |   const constraints: ModelConstraintDef[] = [
+ 234 |     {
+ 235 |       id: constraintId,
+ 236 |       kind: constraintKind,
+ 237 |       side: toModelSide(constraintIr.contactSide),
+ 238 |       geometryId,
+ 239 |       bodyId: BODY_ID,
+ 240 |     } as ModelConstraintDef,
+ 241 |   ];
+ 242 |   const stageGraph: ModelStageDef[] = [
+ 243 |     {
+ 244 |       id: "equilibrium",
+ 245 |       motionId: "motion.spring",
+ 246 |       forceIds: [gravityId, springForceId],
+ 247 |       constraintIds: [constraintId],
+ 248 |       eventIds: [],
+ 249 |       geometryId,
+ 250 |       terminal: true,
+ 251 |     },
+ 252 |   ];
+ 253 | 
+ 254 |   return {
+ 255 |     id: ir.sceneId,
+ 256 |     units: "SI",
+ 257 |     frame: {
+ 258 |       id: "world-xy-y-up",
+ 259 |       origin: ir.frame.origin ?? { x: 0, y: 0 },
+ 260 |       basis: { x: { x: 1, y: 0 }, y: { x: 0, y: 1 } },
+ 261 |       gravityDirection: ir.frame.gravityDirection,
+ 262 |       plane: "vertical",
+ 263 |       gravityInPlane: true,
+ 264 |       units: { length: "m", mass: "kg", time: "s", angle: "rad", force: "N", energy: "J" },
+ 265 |       anchorReason: "以弹簧上端固定点为原点，x 向右，y 向上，弹簧沿 -y 方向",
+ 266 |       ambiguous: false,
+ 267 |     },
+ 268 |     environment: { gravity: g, airResistance: false, groundY: -100 },
+ 269 |     bodies: [body],
+ 270 |     geometry: [geometry],
+ 271 |     forces,
+ 272 |     constraints,
+ 273 |     initial: {
+ 274 |       stageId: "equilibrium",
+ 275 |       body: { ...body, position: { ...body.position }, velocity: { ...body.velocity } },
+ 276 |       q: { x: extension, v: 0 },
+ 277 |       activeConstraints: [constraintId],
+ 278 |     },
+ 279 |     stageGraph,
+ 280 |     events: [],
+ 281 |     outputs: outputsOf(ir),
+ 282 |   };
+ 283 | }
+ 284 | 
+ 285 | function outputsOf(ir: ProblemIR): ModelOutputDef[] {
+ 286 |   return ir.targets
+ 287 |     .filter((target) => target.id === "extension")
+ 288 |     .map((target) => ({
+ 289 |       id: target.id,
+ 290 |       label: target.label,
+ 291 |       unit: target.unit,
+ 292 |       source: { kind: "state_q", key: "x" },
+ 293 |     }));
+ 294 | }
+
+--- connection: buildConfig + outputsOf :: problem/scenarios/connection.ts:185-323 ---
+ 185 | function buildConfig(ir: ProblemIR): ModelSceneConfig {
+ 186 |   const mA = givenValue(ir, "m_A");
+ 187 |   const mB = givenValue(ir, "m_B");
+ 188 |   const g = givenValue(ir, "g");
+ 189 |   if (!(mA > 0)) throw new ProblemBuildError(`m_A=${mA} 必须大于 0`, "invalid_geometry");
+ 190 |   if (!(mB > 0)) throw new ProblemBuildError(`m_B=${mB} 必须大于 0`, "invalid_geometry");
+ 191 |   if (!(g > 0)) throw new ProblemBuildError(`g=${g} 必须大于 0`, "invalid_geometry");
+ 192 |   for (const id of ["m_A", "m_B"]) {
+ 193 |     if (unitOf(ir, id) !== "kg") {
+ 194 |       throw new ProblemBuildError(`${id} 必须使用 SI 单位 kg`, "missing_parameter");
+ 195 |     }
+ 196 |   }
+ 197 |   if (unitOf(ir, "g") !== "m/s^2") {
+ 198 |     throw new ProblemBuildError("g 必须使用 SI 单位 m/s^2", "missing_parameter");
+ 199 |   }
+ 200 | 
+ 201 |   const pulleyIr = ir.geometry.find((item) => item.kind === "pulley");
+ 202 |   const tableIr = ir.geometry.find((item) => item.kind === "ground");
+ 203 |   const ropeIr = ir.constraints.find((item) => item.type === "rope_constraint");
+ 204 |   const gravityIr = ir.forces.find((item) => item.type === "gravity");
+ 205 |   const tensionIr = ir.forces.find((item) => item.type === "tension");
+ 206 |   const releaseIr = ir.candidateEvents.find((item) => item.type === "release");
+ 207 |   const pulleyKind = pulleyIr && toModelGeometryKind(pulleyIr.kind);
+ 208 |   const tableKind = tableIr && toModelGeometryKind(tableIr.kind);
+ 209 |   const ropeKind = ropeIr && toModelConstraintKind(ropeIr.type);
+ 210 |   const gravityKind = gravityIr && toModelForceKind(gravityIr.type);
+ 211 |   const tensionKind = tensionIr && toModelForceKind(tensionIr.type);
+ 212 |   if (
+ 213 |     !pulleyIr || !tableIr || !ropeIr || !gravityIr || !tensionIr ||
+ 214 |     !pulleyKind || !tableKind || !ropeKind || !gravityKind || !tensionKind
+ 215 |   ) {
+ 216 |     throw new ProblemBuildError(
+ 217 |       "IR 声明不足以构建连接体场景：需要 pulley/ground 几何、rope_constraint 与 gravity/tension",
+ 218 |       "invalid_geometry",
+ 219 |     );
+ 220 |   }
+ 221 | 
+ 222 |   const pulleyId = toModelId("geometry", pulleyIr.id);
+ 223 |   const tableId = toModelId("geometry", tableIr.id);
+ 224 |   const ropeId = toModelId("constraint", ropeIr.id);
+ 225 |   const gravityId = toModelId("force", gravityIr.id);
+ 226 |   const tensionId = toModelId("force", tensionIr.id);
+ 227 |   const releaseId = toModelId("event", releaseIr?.id ?? "release");
+ 228 | 
+ 229 |   const geometry: ModelGeometryDef[] = [
+ 230 |     {
+ 231 |       kind: pulleyKind,
+ 232 |       id: pulleyId,
+ 233 |       center: { x: 1, y: 0 },
+ 234 |       radius: 0.1,
+ 235 |       axle: "fixed",
+ 236 |     } as ModelGeometryDef,
+ 237 |     { kind: tableKind, id: tableId, y: 0 } as ModelGeometryDef,
+ 238 |   ];
+ 239 |   const forces: ModelForceDef[] = [
+ 240 |     { id: gravityId, kind: gravityKind, dependsOn: [], bodyId: "B" } as ModelForceDef,
+ 241 |     {
+ 242 |       id: tensionId,
+ 243 |       kind: tensionKind,
+ 244 |       dependsOn: [],
+ 245 |       bodyId: "B",
+ 246 |       direction: { x: 0, y: 1 },
+ 247 |     } as ModelForceDef,
+ 248 |   ];
+ 249 |   const constraints: ModelConstraintDef[] = [
+ 250 |     {
+ 251 |       id: ropeId,
+ 252 |       kind: ropeKind,
+ 253 |       side: toModelSide(ropeIr.contactSide ?? "bilateral"),
+ 254 |       geometryId: pulleyId,
+ 255 |       bodyId: "A",
+ 256 |       otherBodyId: "B",
+ 257 |       direction: { x: 1, y: 0 },
+ 258 |       otherDirection: { x: 0, y: -1 },
+ 259 |     } as ModelConstraintDef,
+ 260 |   ];
+ 261 |   const events: ModelEventDef[] = [
+ 262 |     {
+ 263 |       id: releaseId,
+ 264 |       type: "RELEASE",
+ 265 |       priority: 5,
+ 266 |       fromStages: ["joint_acceleration"],
+ 267 |     },
+ 268 |   ];
+ 269 |   const stageGraph: ModelStageDef[] = [
+ 270 |     {
+ 271 |       id: "joint_acceleration",
+ 272 |       motionId: "motion.rope_link",
+ 273 |       forceIds: [gravityId, tensionId],
+ 274 |       constraintIds: [ropeId],
+ 275 |       eventIds: [releaseId],
+ 276 |       geometryId: pulleyId,
+ 277 |       terminal: true,
+ 278 |     },
+ 279 |   ];
+ 280 |   const bodyA = { id: "A", mass: mA, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }, acceleration: { x: 0, y: 0 } };
+ 281 |   const bodyB = { id: "B", mass: mB, position: { x: 0, y: -1 }, velocity: { x: 0, y: 0 }, acceleration: { x: 0, y: 0 } };
+ 282 | 
+ 283 |   return {
+ 284 |     id: ir.sceneId,
+ 285 |     units: "SI",
+ 286 |     frame: {
+ 287 |       id: "world-xy-y-up",
+ 288 |       origin: ir.frame.origin ?? { x: 0, y: 0 },
+ 289 |       basis: { x: { x: 1, y: 0 }, y: { x: 0, y: 1 } },
+ 290 |       gravityDirection: ir.frame.gravityDirection,
+ 291 |       plane: "vertical",
+ 292 |       gravityInPlane: true,
+ 293 |       units: { length: "m", mass: "kg", time: "s", angle: "rad", force: "N", energy: "J" },
+ 294 |       anchorReason: "以桌面边缘为原点，x 沿绳指向滑轮，y 向上",
+ 295 |       ambiguous: false,
+ 296 |     },
+ 297 |     environment: { gravity: g, airResistance: false, groundY: 0 },
+ 298 |     bodies: [bodyA, bodyB],
+ 299 |     geometry,
+ 300 |     forces,
+ 301 |     constraints,
+ 302 |     initial: {
+ 303 |       stageId: "joint_acceleration",
+ 304 |       body: { ...bodyB, position: { ...bodyB.position }, velocity: { ...bodyB.velocity } },
+ 305 |       q: {},
+ 306 |       activeConstraints: [ropeId],
+ 307 |     },
+ 308 |     stageGraph,
+ 309 |     events,
+ 310 |     outputs: outputsOf(ir),
+ 311 |   };
+ 312 | }
+ 313 | 
+ 314 | function outputsOf(ir: ProblemIR): ModelOutputDef[] {
+ 315 |   const sources: Record<string, ModelOutputDef["source"]> = {
+ 316 |     acceleration: { kind: "scalar", key: "a" },
+ 317 |     tension: { kind: "state_q", key: "T" },
+ 318 |   };
+ 319 |   return ir.targets.flatMap((target) => {
+ 320 |     const source = sources[target.id];
+ 321 |     return source ? [{ id: target.id, label: target.label, unit: target.unit, source }] : [];
+ 322 |   });
+ 323 | }
+
+--- incline smooth: buildConfig :: problem/scenarios/incline.ts:214-260 ---
+ 214 | function buildSmooth(ir: ProblemIR): ModelSceneConfig {
+ 215 |   const angle = slopeRadians(ir);
+ 216 |   const length = givenValue(ir, "L");
+ 217 |   requireUnit(ir, "L", "m");
+ 218 |   if (!(length > 0)) throw new ProblemBuildError(`斜面长 ${length} 必须为正`, "invalid_geometry");
+ 219 |   const g = givenValue(ir, "g");
+ 220 |   requireUnit(ir, "g", "m/s^2");
+ 221 |   if (!(g > 0)) throw new ProblemBuildError(`g=${g} 必须为正`, "invalid_geometry");
+ 222 | 
+ 223 |   const geomId = toModelId("geometry", ir.geometry.find((item) => item.kind === "incline")?.id ?? "incline");
+ 224 |   const geometry: ModelGeometryDef = {
+ 225 |     kind: "line" as const,
+ 226 |     id: geomId,
+ 227 |     ...inclineGeometry(geomId, angle, length),
+ 228 |   } as ModelGeometryDef;
+ 229 |   const body = { id: "block", mass: 1, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }, acceleration: { x: 0, y: 0 } };
+ 230 |   const lineEnd: ModelEventDef = {
+ 231 |     id: LINE_END_EVENT_ID,
+ 232 |     type: LINE_END_TYPE,
+ 233 |     priority: 25,
+ 234 |     fromStages: ["slide_down"],
+ 235 |     geometryId: geomId,
+ 236 |     nextStageId: "bottom",
+ 237 |   };
+ 238 |   const stageGraph: ModelStageDef[] = [
+ 239 |     { id: "slide_down", motionId: "motion.incline", forceIds: ["force.gravity"], constraintIds: [], eventIds: [lineEnd.id], geometryId: geomId },
+ 240 |     { id: "bottom", motionId: "motion.none", forceIds: [], constraintIds: [], eventIds: [], terminal: true },
+ 241 |   ];
+ 242 |   return {
+ 243 |     id: ir.sceneId,
+ 244 |     units: "SI",
+ 245 |     frame: frameOf(ir),
+ 246 |     environment: { gravity: g, airResistance: false, groundY: -1e6 },
+ 247 |     bodies: [body],
+ 248 |     geometry: [geometry],
+ 249 |     forces: [{ id: "force.gravity", kind: "gravity", dependsOn: [] }],
+ 250 |     constraints: [],
+ 251 |     initial: { stageId: "slide_down", body: { ...body }, q: { s: 0, v: 0 }, activeConstraints: [] },
+ 252 |     stageGraph,
+ 253 |     events: [lineEnd],
+ 254 |     outputs: outputsFor(ir, {
+ 255 |       acceleration: { kind: "event_acceleration_magnitude", eventType: LINE_END_TYPE },
+ 256 |       slide_time: { kind: "event_time", eventType: LINE_END_TYPE },
+ 257 |       bottom_speed: { kind: "event_speed", eventType: LINE_END_TYPE },
+ 258 |     }),
+ 259 |   };
+ 260 | }
+
+--- incline friction: buildConfig :: problem/scenarios/incline.ts:269-358 ---
+ 269 | function buildFriction(ir: ProblemIR): ModelSceneConfig {
+ 270 |   // 题面显式给出 sinθ/cosθ 时，用 asin(sinθ) 作为内核斜率角，
+ 271 |   // 使内核 Math.sin/Math.cos 取到题面精确值（而非 sin37°≈0.6018 的近似）。
+ 272 |   const sinTheta = valueOf(ir.givens, "sin_theta");
+ 273 |   const angle = sinTheta !== undefined && sinTheta > 0 && sinTheta < 1
+ 274 |     ? Math.asin(sinTheta)
+ 275 |     : slopeRadians(ir);
+ 276 |   const mu = givenValue(ir, "mu");
+ 277 |   requireUnit(ir, "mu", DIMENSIONLESS_UNIT);
+ 278 |   if (!(mu >= 0)) throw new ProblemBuildError(`μ=${mu} 不能为负`, "invalid_geometry");
+ 279 |   const v0 = givenValue(ir, "v0");
+ 280 |   requireUnit(ir, "v0", "m/s");
+ 281 |   const g = givenValue(ir, "g");
+ 282 |   requireUnit(ir, "g", "m/s^2");
+ 283 |   if (!(g > 0)) throw new ProblemBuildError(`g=${g} 必须为正`, "invalid_geometry");
+ 284 |   if (!(v0 > 0)) throw new ProblemBuildError(`初速 ${v0} 必须为正`, "invalid_geometry");
+ 285 |   if (Math.sin(angle) <= mu * Math.cos(angle)) {
+ 286 |     throw new ProblemBuildError("sinθ≤μcosθ，物块不会返回", "invalid_geometry");
+ 287 |   }
+ 288 | 
+ 289 |   // 内核 inclineAcceleration 约定 tangent 指向下坡、slopeAngle=θ。
+ 290 |   // 上滑时 q.v 为负（沿 tangent 反向），减速度 a_up = g(sinθ + μcosθ)。
+ 291 |   const incline = inclineGeometry("geometry.incline", angle, 1e6);
+ 292 |   const upGeometry: ModelGeometryDef = { kind: "line", id: "geometry.incline", ...incline };
+ 293 |   const maxDistance = (v0 * v0) / (2 * g * (Math.sin(angle) + mu * Math.cos(angle)));
+ 294 |   // 返回阶段：from 设在顶点，tangent 指向下坡，s=0 对应顶点，滑行 maxDistance 到底端。
+ 295 |   const returnGeometry: ModelGeometryDef = {
+ 296 |     kind: "line",
+ 297 |     id: "geometry.incline_return",
+ 298 |     from: { x: 0, y: 0 },
+ 299 |     to: { x: maxDistance * incline.tangent.x, y: maxDistance * incline.tangent.y },
+ 300 |     tangent: incline.tangent,
+ 301 |     normal: incline.normal,
+ 302 |     slopeAngle: angle,
+ 303 |   };
+ 304 | 
+ 305 |   // 上滑初速指向上坡 = -tangent（沿斜面向上），故 q.v=-v0。
+ 306 |   const bodyUp = {
+ 307 |     id: "block",
+ 308 |     mass: 1,
+ 309 |     position: { x: 0, y: 0 },
+ 310 |     velocity: { x: -v0 * incline.tangent.x, y: -v0 * incline.tangent.y },
+ 311 |     acceleration: { x: 0, y: 0 },
+ 312 |   };
+ 313 |   const turn: ModelEventDef = {
+ 314 |     id: TURN_AT_REST_EVENT_ID,
+ 315 |     type: TURN_AT_REST_TYPE,
+ 316 |     priority: 35,
+ 317 |     fromStages: ["incline"],
+ 318 |     nextStageId: "slide_down_return",
+ 319 |   };
+ 320 |   const lineEnd: ModelEventDef = {
+ 321 |     id: LINE_END_EVENT_ID,
+ 322 |     type: LINE_END_TYPE,
+ 323 |     priority: 25,
+ 324 |     fromStages: ["slide_down_return"],
+ 325 |     geometryId: "geometry.incline_return",
+ 326 |     nextStageId: "bottom",
+ 327 |     mark: "returns",
+ 328 |   } as ModelEventDef;
+ 329 | 
+ 330 |   const stageGraph: ModelStageDef[] = [
+ 331 |     { id: "incline", motionId: "motion.incline", forceIds: ["force.gravity", "force.friction"], constraintIds: [], eventIds: [turn.id], geometryId: upGeometry.id },
+ 332 |     { id: "slide_down_return", motionId: "motion.incline", forceIds: ["force.gravity", "force.friction.return"], constraintIds: [], eventIds: [lineEnd.id], geometryId: returnGeometry.id },
+ 333 |     { id: "bottom", motionId: "motion.none", forceIds: [], constraintIds: [], eventIds: [], terminal: true },
+ 334 |   ];
+ 335 | 
+ 336 |   return {
+ 337 |     id: ir.sceneId,
+ 338 |     units: "SI",
+ 339 |     frame: frameOf(ir),
+ 340 |     environment: { gravity: g, airResistance: false, groundY: -1e6 },
+ 341 |     bodies: [bodyUp],
+ 342 |     geometry: [upGeometry, returnGeometry],
+ 343 |     forces: [
+ 344 |       { id: "force.gravity", kind: "gravity", dependsOn: [] },
+ 345 |       { id: "force.friction", kind: "friction", dependsOn: [], geometryId: "geometry.incline", coefficient: mu },
+ 346 |       { id: "force.friction.return", kind: "friction", dependsOn: [], geometryId: "geometry.incline_return", coefficient: mu },
+ 347 |     ],
+ 348 |     constraints: [],
+ 349 |     initial: { stageId: "incline", body: { ...bodyUp }, q: { s: 0, v: -v0 }, activeConstraints: [] },
+ 350 |     stageGraph,
+ 351 |     events: [turn, lineEnd],
+ 352 |     outputs: outputsFor(ir, {
+ 353 |       max_distance: { kind: "scalar", key: "max_distance", eventType: TURN_AT_REST_TYPE },
+ 354 |       returns: { kind: "scalar", key: "returns", eventType: LINE_END_TYPE, cast: "boolean" },
+ 355 |       bottom_speed: { kind: "event_speed", eventType: LINE_END_TYPE },
+ 356 |     }),
+ 357 |   };
+ 358 | }
+
+--- incline applied: buildConfig :: problem/scenarios/incline.ts:367-420 ---
+ 367 | function buildApplied(ir: ProblemIR): ModelSceneConfig {
+ 368 |   const angle = slopeRadians(ir);
+ 369 |   const F = givenValue(ir, "F");
+ 370 |   requireUnit(ir, "F", "N");
+ 371 |   const m = givenValue(ir, "m");
+ 372 |   requireUnit(ir, "m", "kg");
+ 373 |   if (!(m > 0)) throw new ProblemBuildError(`质量 ${m} 必须为正`, "invalid_geometry");
+ 374 |   const g = givenValue(ir, "g");
+ 375 |   requireUnit(ir, "g", "m/s^2");
+ 376 |   if (!(g > 0)) throw new ProblemBuildError(`g=${g} 必须为正`, "invalid_geometry");
+ 377 | 
+ 378 |   // tangent 指向上坡（运动方向），slopeAngle 取负使重力沿 tangent 减速；
+ 379 |   // applied 沿 tangent（向上），合力 a = F/m − g·sinθ = 10 − 5 = 5 m/s² 向上。
+ 380 |   const geomId = "geometry.incline";
+ 381 |   const up = inclineGeometry(geomId, Math.PI - angle, 1);
+ 382 |   const geometry: ModelGeometryDef = {
+ 383 |     kind: "line",
+ 384 |     id: geomId,
+ 385 |     ...up,
+ 386 |     slopeAngle: angle - Math.PI,
+ 387 |   } as ModelGeometryDef;
+ 388 |   const body = { id: "block", mass: m, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }, acceleration: { x: 0, y: 0 } };
+ 389 |   const lineEnd: ModelEventDef = {
+ 390 |     id: LINE_END_EVENT_ID,
+ 391 |     type: LINE_END_TYPE,
+ 392 |     priority: 25,
+ 393 |     fromStages: ["slide_up"],
+ 394 |     geometryId: geomId,
+ 395 |     nextStageId: "top",
+ 396 |   };
+ 397 |   const stageGraph: ModelStageDef[] = [
+ 398 |     { id: "slide_up", motionId: "motion.incline", forceIds: ["force.gravity", "force.applied"], constraintIds: [], eventIds: [lineEnd.id], geometryId: geomId },
+ 399 |     { id: "top", motionId: "motion.none", forceIds: [], constraintIds: [], eventIds: [], terminal: true },
+ 400 |   ];
+ 401 |   return {
+ 402 |     id: ir.sceneId,
+ 403 |     units: "SI",
+ 404 |     frame: frameOf(ir),
+ 405 |     environment: { gravity: g, airResistance: false, groundY: -1e6 },
+ 406 |     bodies: [body],
+ 407 |     geometry: [geometry],
+ 408 |     forces: [
+ 409 |       { id: "force.gravity", kind: "gravity", dependsOn: [] },
+ 410 |       { id: "force.applied", kind: "applied", dependsOn: [], geometryId: geomId, directionMode: "tangent", magnitude: F },
+ 411 |     ],
+ 412 |     constraints: [],
+ 413 |     initial: { stageId: "slide_up", body: { ...body }, q: { s: 0, v: 0 }, activeConstraints: [] },
+ 414 |     stageGraph,
+ 415 |     events: [lineEnd],
+ 416 |     outputs: outputsFor(ir, {
+ 417 |       acceleration: { kind: "event_acceleration_magnitude", eventType: LINE_END_TYPE },
+ 418 |     }),
+ 419 |   };
+ 420 | }
+
+--- answerOf + solveTargets: outputs -> TargetAnswer :: problem/solve.ts:100-205 ---
+ 100 | function answerOf(
+ 101 |   output: ModelOutputDef,
+ 102 |   result: ModelSimulationResult,
+ 103 |   origin: { x: number; y: number },
+ 104 | ): TargetAnswer {
+ 105 |   const source = output.source;
+ 106 |   switch (source.kind) {
+ 107 |     case "event_time": {
+ 108 |       const event = eventOf(result, source.eventType, source.order);
+ 109 |       return makeAnswer(output, event.time, output.unit, `${source.eventType}@t=${event.time}`);
+ 110 |     }
+ 111 |     case "event_position": {
+ 112 |       const event = eventOf(result, source.eventType);
+ 113 |       const value =
+ 114 |         source.component === "x"
+ 115 |           ? event.position.x
+ 116 |           : source.component === "y"
+ 117 |             ? event.position.y
+ 118 |             : event.position.x - origin.x;
+ 119 |       return makeAnswer(
+ 120 |         output,
+ 121 |         value,
+ 122 |         output.unit,
+ 123 |         `${source.eventType}@(${event.position.x}, ${event.position.y})`,
+ 124 |       );
+ 125 |     }
+ 126 |     case "event_speed": {
+ 127 |       const event = eventOf(result, source.eventType);
+ 128 |       const value = Math.hypot(event.velocity.x, event.velocity.y);
+ 129 |       return makeAnswer(
+ 130 |         output,
+ 131 |         value,
+ 132 |         output.unit,
+ 133 |         `${source.eventType}@v=(${event.velocity.x}, ${event.velocity.y})`,
+ 134 |       );
+ 135 |     }
+ 136 |     case "event_acceleration_magnitude": {
+ 137 |       const { frame, basis } = frameOf(result, source.eventType);
+ 138 |       const acceleration = frame.body.acceleration;
+ 139 |       return makeAnswer(output, Math.hypot(acceleration.x, acceleration.y), output.unit, `|a| at ${basis}`);
+ 140 |     }
+ 141 |     case "state_q": {
+ 142 |       const { frame, basis } = frameOf(result, source.eventType, source.order);
+ 143 |       const value = valueOf(frame.q, source.key, `${basis} q`);
+ 144 |       return makeAnswer(
+ 145 |         output,
+ 146 |         value,
+ 147 |         output.unit,
+ 148 |         `${basis} q.${source.key}=${value}`,
+ 149 |         source.cast,
+ 150 |         source.symbolic,
+ 151 |       );
+ 152 |     }
+ 153 |     case "scalar": {
+ 154 |       const { frame, basis } = frameOf(result, source.eventType, source.order);
+ 155 |       const value = valueOf(frame.scalars, source.key, `${basis} scalars`);
+ 156 |       return makeAnswer(
+ 157 |         output,
+ 158 |         value,
+ 159 |         output.unit,
+ 160 |         `${basis} scalars.${source.key}=${value}`,
+ 161 |         source.cast,
+ 162 |         source.symbolic,
+ 163 |       );
+ 164 |     }
+ 165 |     case "body_state": {
+ 166 |       const { frame, basis } = frameOf(result, source.eventType, source.order);
+ 167 |       const body =
+ 168 |         frame.bodies?.[source.bodyId] ??
+ 169 |         (frame.body.id === source.bodyId ? frame.body : undefined);
+ 170 |       if (!body) {
+ 171 |         throw new ProblemSolveError(`${basis} 中没有物体 ${source.bodyId}`, "missing_value");
+ 172 |       }
+ 173 |       const vector = body[source.field];
+ 174 |       const component = source.component ?? "magnitude";
+ 175 |       const value =
+ 176 |         component === "x"
+ 177 |           ? vector.x
+ 178 |           : component === "y"
+ 179 |             ? vector.y
+ 180 |             : Math.hypot(vector.x, vector.y);
+ 181 |       return makeAnswer(
+ 182 |         output,
+ 183 |         value,
+ 184 |         output.unit,
+ 185 |         `${basis} ${source.bodyId}.${source.field}.${component}=${value}`,
+ 186 |       );
+ 187 |     }
+ 188 |   }
+ 189 | }
+ 190 | 
+ 191 | /** 把模拟结果映射成题目问项答案，顺序与 targets 一致 */
+ 192 | export function solveTargets(
+ 193 |   ir: ProblemIR,
+ 194 |   outputs: readonly ModelOutputDef[],
+ 195 |   result: ModelSimulationResult,
+ 196 | ): TargetAnswer[] {
+ 197 |   const origin = ir.frame.origin ?? { x: 0, y: 0 };
+ 198 |   return ir.targets.map((target) => {
+ 199 |     const output = outputs.find((item) => item.id === target.id);
+ 200 |     if (!output) {
+ 201 |       throw new ProblemSolveError(`目标 ${target.id} 没有对应的输出映射`, "unsupported_target");
+ 202 |     }
+ 203 |     return answerOf(output, result, origin);
+ 204 |   });
+ 205 | }
+
+--- ModelOutputSource: order 声明位置 :: model/types.ts:171-210 ---
+ 171 | export type ModelOutputSource =
+ 172 |   | { kind: "event_time"; eventType: string; order?: "first" | "last" }
+ 173 |   | { kind: "event_position"; eventType: string; component: "x" | "y" | "horizontal_from_origin" }
+ 174 |   | { kind: "event_speed"; eventType: string }
+ 175 |   | { kind: "event_acceleration_magnitude"; eventType: string }
+ 176 |   /**
+ 177 |    * 从状态标量取值。不带 eventType 时取末帧；带 eventType 时取该事件所在帧，
+ 178 |    * 因此事件 action 写入的 scalars（如碰撞前速度、staticOk）也能被问项取到。
+ 179 |    */
+ 180 |   | {
+ 181 |       kind: "scalar";
+ 182 |       key: string;
+ 183 |       eventType?: string;
+ 184 |       order?: "first" | "last";
+ 185 |       /** 把仿真数值标注为布尔或符号答案；不填则按 number 处理 */
+ 186 |       cast?: "boolean" | "symbolic";
+ 187 |       /** cast=symbolic 时展示的精确文本，如 "√(2h/g)" */
+ 188 |       symbolic?: string;
+ 189 |     }
+ 190 |   /** 从广义坐标 q 取值，例如弹簧伸长量存在 q.x */
+ 191 |   | {
+ 192 |       kind: "state_q";
+ 193 |       key: string;
+ 194 |       eventType?: string;
+ 195 |       order?: "first" | "last";
+ 196 |       cast?: "boolean" | "symbolic";
+ 197 |       symbolic?: string;
+ 198 |     }
+ 199 |   /**
+ 200 |    * 从物体状态取值。多体场景用 bodyId 指定；单体场景 bodyId 与主物体 id 相同时
+ 201 |    * 回退到 state.body。component 省略时取矢量模长。
+ 202 |    */
+ 203 |   | {
+ 204 |       kind: "body_state";
+ 205 |       bodyId: string;
+ 206 |       field: "position" | "velocity" | "acceleration";
+ 207 |       component?: "x" | "y" | "magnitude";
+ 208 |       eventType?: string;
+ 209 |       order?: "first" | "last";
+ 210 |     };
+
+--- resolveAnswerFormat: outputSpec/givens -> 格式 :: problem/answerFormat.ts:87-122 ---
+  87 | /** 题目显式要求优先，否则由已知量推断并夹在 [2, 3] */
+  88 | export function resolveAnswerFormat(ir: ProblemIR): AnswerFormat {
+  89 |   const declared = ir.outputSpec.answerFormat;
+  90 |   if (declared?.source === "explicit" && declared.significantDigits !== undefined) {
+  91 |     return {
+  92 |       significantDigits: declared.significantDigits,
+  93 |       decimalPlaces: declared.decimalPlaces,
+  94 |       source: "explicit",
+  95 |       note: `题目要求保留 ${declared.significantDigits} 位有效数字`,
+  96 |     };
+  97 |   }
+  98 |   if (declared?.source === "explicit" && declared.decimalPlaces !== undefined) {
+  99 |     return {
+ 100 |       significantDigits: MAX_DIGITS,
+ 101 |       decimalPlaces: declared.decimalPlaces,
+ 102 |       source: "explicit",
+ 103 |       note: `题目要求保留 ${declared.decimalPlaces} 位小数`,
+ 104 |     };
+ 105 |   }
+ 106 | 
+ 107 |   if (ir.givens.length === 0) {
+ 108 |     return {
+ 109 |       significantDigits: MIN_DIGITS,
+ 110 |       source: "inferred",
+ 111 |       note: `无已知量可参考，默认保留 ${MIN_DIGITS} 位有效数字`,
+ 112 |     };
+ 113 |   }
+ 114 | 
+ 115 |   const digits = Math.min(...ir.givens.map(quantityDigits));
+ 116 |   const clamped = Math.min(MAX_DIGITS, Math.max(MIN_DIGITS, digits));
+ 117 |   return {
+ 118 |     significantDigits: clamped,
+ 119 |     source: "inferred",
+ 120 |     note: `由已知量推断（最少 ${digits} 位），按高考习惯取 ${clamped} 位有效数字`,
+ 121 |   };
+ 122 | }
+
+--- renderAnswers: formatAnswers 调用 :: render/problemPage.ts:207-235 ---
+ 207 |     statusBox.innerHTML = html;
+ 208 |   }
+ 209 | 
+ 210 |   function currentFormat() {
+ 211 |     return ir
+ 212 |       ? resolveAnswerFormat(ir)
+ 213 |       : { significantDigits: 2, source: "inferred" as const, note: "默认 2 位有效数字" };
+ 214 |   }
+ 215 | 
+ 216 |   /** 中间过程（事件表、读数）按阅卷习惯比最终答案多保留一位 */
+ 217 |   function intermediateFormat() {
+ 218 |     const base = currentFormat();
+ 219 |     return { ...base, significantDigits: base.significantDigits + 1 };
+ 220 |   }
+ 221 | 
+ 222 |   function renderAnswers(): void {
+ 223 |     // PHYS-001 这类无题面的场景没有问项，标题不应空挂着
+ 224 |     const heading = document.querySelector<HTMLElement>("#answersHeading");
+ 225 |     if (heading) heading.style.display = answers.length === 0 ? "none" : "";
+ 226 | 
+ 227 |     if (answers.length === 0) {
+ 228 |       answersBox.innerHTML = "";
+ 229 |       return;
+ 230 |     }
+ 231 |     const format = currentFormat();
+ 232 |     const formatted = formatAnswers(answers, format);
+ 233 | 
+ 234 |     answersBox.innerHTML = `
+ 235 |       <div class="format-note">
+
+--- applyParsed: status gate + build + solve :: render/problemPage.ts:478-529 ---
+ 478 |   function applyParsed(parsed: ProblemIR, action: string): void {
+ 479 |     ir = parsed;
+ 480 | 
+ 481 |     if (parsed.status !== "ready_for_simulation") {
+ 482 |       showStatus(
+ 483 |         "warn",
+ 484 |         `<b>信息不完整，暂不能求解</b>（status = ${parsed.status}）<br>` +
+ 485 |           (parsed.unknowns.length > 0
+ 486 |             ? parsed.unknowns
+ 487 |                 .map(
+ 488 |                   (u) =>
+ 489 |                     `· ${u.field}：${u.questionToUser ?? u.reason}` +
+ 490 |                     (u.importance === "required" ? "" : "（可选）"),
+ 491 |                 )
+ 492 |                 .join("<br>")
+ 493 |             : "未识别到可补充的参数"),
+ 494 |       );
+ 495 |       renderCorrections(parsed);
+ 496 |       render();
+ 497 |       return;
+ 498 |     }
+ 499 | 
+ 500 |     correctionsBox.innerHTML = "";
+ 501 | 
+ 502 |     try {
+ 503 |       const config = buildSceneConfig(parsed);
+ 504 |       const answersOfScene = solveTargets(
+ 505 |         parsed,
+ 506 |         config.outputs ?? [],
+ 507 |         runModelConfigSimulation(config, { dt: 0.001 }),
+ 508 |       );
+ 509 |       applyConfig(config, { ir: parsed, answers: answersOfScene });
+ 510 | 
+ 511 |       const revised =
+ 512 |         parsed.revisions && parsed.revisions.length > 0
+ 513 |           ? `　补参 ${parsed.revisions.length} 处`
+ 514 |           : "";
+ 515 |       showStatus(
+ 516 |         "ok",
+ 517 |         `${action}成功：<b>${parsed.scenario.kind}</b>　参数 ${parsed.givens.length} 个　` +
+ 518 |           `问项 ${parsed.targets.length} 个${revised}　` +
+ 519 |           `仿真 ${result!.frames.length} 帧 / ${result!.events.length} 事件`,
+ 520 |       );
+ 521 |     } catch (error) {
+ 522 |       const message =
+ 523 |         error instanceof ProblemBuildError || error instanceof Error
+ 524 |           ? error.message
+ 525 |           : String(error);
+ 526 |       showStatus("error", `<b>构建或仿真失败</b><br>${message}`);
+ 527 |       render();
+ 528 |     }
+ 529 |   }
+
+--- simulateConfig 读取 config 的字段 :: model/simulator.ts:160-180 ---
+ 160 | export function simulateConfig(
+ 161 |   config: ModelSceneConfig,
+ 162 |   options: ModelSimulationOptions,
+ 163 |   makeInitial: (
+ 164 |     config: ModelSceneConfig,
+ 165 |     motions: ReturnType<typeof createMotionRegistry>,
+ 166 |   ) => ModelPhysicsState,
+ 167 | ): ModelSimulationResult {
+ 168 |   const dt = options.dt ?? 0.001;
+ 169 |   const maxDuration = options.maxDuration ?? 20;
+ 170 |   const geometry = Object.fromEntries(
+ 171 |     config.geometry.map((item) => [item.id, item]),
+ 172 |   ) as Record<string, (typeof config.geometry)[number]>;
+ 173 |   const motions = createMotionRegistry(config);
+ 174 |   const events = createEventRegistry(config.events);
+ 175 | 
+ 176 |   let state = makeInitial(config, motions);
+ 177 |   const frames: ModelPhysicsState[] = [cloneState(state)];
+ 178 |   const modelEvents: ModelSimulationEvent[] = [];
+ 179 |   let t = 0;
+ 180 |   let iterations = 0;
+
+--- runModelConfigSimulation 产出结果 :: model/simulator.ts:281-324 ---
+ 281 | export function runModelConfigSimulation(
+ 282 |   config: ModelSceneConfig,
+ 283 |   options: ModelSimulationOptions = {},
+ 284 | ): ModelSimulationResult {
+ 285 |   return simulateConfig(config, options, (cfg, motions) =>
+ 286 |     buildInitialState(cfg, motions, (target) => {
+ 287 |       const body = target.initial.body;
+ 288 |       return {
+ 289 |         time: 0,
+ 290 |         body: {
+ 291 |           ...body,
+ 292 |           position: { ...body.position },
+ 293 |           velocity: { ...body.velocity },
+ 294 |           acceleration: { ...body.acceleration },
+ 295 |         },
+ 296 |         stageId: target.initial.stageId,
+ 297 |         q: { ...target.initial.q },
+ 298 |         activeConstraints: [...target.initial.activeConstraints],
+ 299 |         forces: {
+ 300 |           gravity: {
+ 301 |             x: 0,
+ 302 |             y: -body.mass * target.environment.gravity,
+ 303 |           },
+ 304 |         },
+ 305 |         scalars: {},
+ 306 |         ...(target.bodies.length > 1
+ 307 |           ? {
+ 308 |               bodies: Object.fromEntries(
+ 309 |                 target.bodies.map((item) => [
+ 310 |                   item.id,
+ 311 |                   {
+ 312 |                     ...item,
+ 313 |                     position: { ...item.position },
+ 314 |                     velocity: { ...item.velocity },
+ 315 |                     acceleration: { ...item.acceleration },
+ 316 |                   },
+ 317 |                 ]),
+ 318 |               ),
+ 319 |             }
+ 320 |           : {}),
+ 321 |       };
+ 322 |     }),
+ 323 |   );
+ 324 | }
+
+EXIT_CODE=0
+END_TIME=2026-12-10 15:09:19 +0800

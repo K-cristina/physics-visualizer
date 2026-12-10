@@ -1,0 +1,84 @@
+B2-01 baseline evidence
+START_TIME=2026-12-10 15:06:18 +0800
+
+
+$ git status --short
+?? .ignore/
+?? .workbuddy/
+?? "Task Card\357\274\232B2-01 ProblemIR \345\255\227\346\256\265\346\266\210\350\264\271\345\256\241\350\256\241.md"
+EXIT_CODE=0
+
+$ git rev-parse HEAD
+f65a4134318f443710f787bc33c5cadd55c4de2b
+EXIT_CODE=0
+
+$ git rev-parse --abbrev-ref HEAD
+batch2
+EXIT_CODE=0
+
+$ git log --oneline -5
+f65a413 Merge pull request #3 from K-cristina/batch1/project-context-audit
+1d59d2a docs(review): add B1-REVIEW-01-R verification logs
+f786c73 Merge pull request #2 from K-cristina/batch1/project-context-audit
+1df6936 docs(review): record human approval by ktn (2026-12-10)
+2c1edbe docs(review): append independent final review for B1-REVIEW-01-R
+EXIT_CODE=0
+
+$ git diff --check
+EXIT_CODE=0
+
+$ git diff --name-only
+EXIT_CODE=0
+
+$ git diff --name-status b41dff8d3990637380f1171033a26d1ae007cf9d..HEAD -- src tests/golden tests/benchmark
+EXIT_CODE=0
+
+$ git diff --name-status b41dff8d3990637380f1171033a26d1ae007cf9d..HEAD
+A	AGENTS.md
+A	docs/project-context/ARCHITECTURE.md
+A	docs/project-context/CONTRACTS.md
+A	docs/project-context/DATA-FLOW.md
+A	docs/project-context/DECISIONS.md
+A	docs/project-context/DEPENDENCY-RULES.md
+A	docs/project-context/DOMAIN.md
+A	docs/project-context/MODULE-RESPONSIBILITY.md
+A	docs/project-context/PRODUCT.md
+A	docs/project-context/REVIEW-CHECKLIST.md
+A	docs/project-context/TASK-TEMPLATE.md
+A	docs/project-context/TESTING.md
+A	reports/audit/batch1-review-01/baseline-manifest.json
+A	reports/audit/batch1-review-01/logs/architecture-boundary-targeted-review.log
+A	reports/audit/batch1-review-01/logs/architecture-boundary-targeted.log
+A	reports/audit/batch1-review-01/logs/build-review.log
+A	reports/audit/batch1-review-01/logs/build.log
+A	reports/audit/batch1-review-01/logs/git-diff-check-review.log
+A	reports/audit/batch1-review-01/logs/git-diff-check.log
+A	reports/audit/batch1-review-01/logs/npm-test-review.log
+A	reports/audit/batch1-review-01/logs/npm-test.log
+A	reports/audit/batch1-review-01/logs/r01-baseline-freeze.log
+A	reports/audit/batch1-review-01/logs/r02-git-diff-review.log
+A	reports/audit/batch1-review-01/logs/scope-check.log
+A	reports/audit/batch1-review-01/logs/typecheck-review.log
+A	reports/audit/batch1-review-01/logs/typecheck.log
+A	reports/audit/batch1-review-01/logs/version-chain.log
+A	reports/audit/batch1-review-01/review-record.md
+A	reports/audit/batch1-review-01/review-report.md
+A	reports/audit/batch1/B1-01-project-structure.json
+A	reports/audit/batch1/B1-01-project-structure.md
+A	reports/audit/batch1/B1-02-data-flow.md
+A	reports/audit/batch1/B1-03-contracts.json
+A	reports/audit/batch1/B1-03-contracts.md
+A	reports/audit/batch1/B1-04-module-dependencies.json
+A	reports/audit/batch1/B1-04-module-dependencies.md
+A	reports/audit/batch1/B1-05-test-map.md
+A	reports/audit/batch1/logs/B1-01-evidence.log
+A	reports/audit/batch1/logs/B1-03-evidence.log
+A	reports/audit/batch1/logs/B1-03-scan.mjs
+A	reports/audit/batch1/logs/B1-04-evidence.log
+A	reports/audit/batch1/logs/B1-05-test.junit.xml
+A	reports/audit/batch1/logs/B1-05-test.tap
+A	reports/audit/batch1/logs/npm-test-dataflow.log
+A	tests/architectureBoundary.test.ts
+EXIT_CODE=0
+
+END_TIME=2026-12-10 15:06:19 +0800

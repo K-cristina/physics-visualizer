@@ -1,0 +1,347 @@
+B2-01 field inventory evidence
+START_TIME=2026-12-10 15:08:49 +0800
+
+$ node: print src/problem/types.ts:42-313 (all IR-related type declarations)
+
+--- problem/types.ts:42-313 ---
+  42 | export interface Vec2 {
+  43 |   x: number;
+  44 |   y: number;
+  45 | }
+  46 | 
+  47 | /** §5.3：图片来源区域 */
+  48 | export interface SourceRegion {
+  49 |   page?: number;
+  50 |   bbox?: readonly [number, number, number, number];
+  51 | }
+  52 | 
+  53 | /** §4.2 / §5.2 / §5.3：统一参数量，标准化值与原始值双保留 */
+  54 | export interface Quantity {
+  55 |   id: string;
+  56 |   symbol?: string;
+  57 |   label: string;
+  58 |   value: number;
+  59 |   unit: SIUnit;
+  60 |   rawValue?: number;
+  61 |   rawUnit?: string;
+  62 |   sourceType: SourceType;
+  63 |   sourceText?: string;
+  64 |   span?: readonly [number, number];
+  65 |   sourceRegion?: SourceRegion;
+  66 |   confidence: number;
+  67 | }
+  68 | 
+  69 | /** §4.1：物理对象。首期保留 ball/block/particle，映射为引擎 point_mass */
+  70 | export interface PhysicsBodyIR {
+  71 |   id: string;
+  72 |   type: "ball" | "block" | "particle";
+  73 |   mass?: Quantity | null;
+  74 |   initial?: {
+  75 |     position?: Vec2 | null;
+  76 |     velocity?: Vec2 | null;
+  77 |     motionState?: string;
+  78 |   };
+  79 |   sourceType?: SourceType;
+  80 |   confidence?: number;
+  81 | }
+  82 | 
+  83 | export type GeometryParam = number | string | Vec2 | null;
+  84 | 
+  85 | /** §4.3：几何结构。kind 覆盖文档首期列表，引擎暂不支持的类型只做契约表达 */
+  86 | export interface GeometryIR {
+  87 |   id: string;
+  88 |   kind:
+  89 |     | "table_top"
+  90 |     | "ground"
+  91 |     | "incline"
+  92 |     | "circle"
+  93 |     | "point"
+  94 |     | "horizontal_plane"
+  95 |     | "vertical_plane"
+  96 |     | "circular_arc"
+  97 |     | "straight_track"
+  98 |     | "projectile_region"
+  99 |     | "spring"
+ 100 |     | "pulley"
+ 101 |     | "wedge";
+ 102 |   params: Record<string, GeometryParam>;
+ 103 |   orientation?: string;
+ 104 |   sourceType: SourceType;
+ 105 |   confidence?: number;
+ 106 | }
+ 107 | 
+ 108 | /** §4.4：空间关系。引擎首期支持 contacts/lies_on/connected_geometry，其余只预留 */
+ 109 | export type RelationKind =
+ 110 |   | "contacts"
+ 111 |   | "attached_to"
+ 112 |   | "connected_by_rope"
+ 113 |   | "connected_by_spring"
+ 114 |   | "lies_on"
+ 115 |   | "inside"
+ 116 |   | "above"
+ 117 |   | "below"
+ 118 |   | "adjacent_to"
+ 119 |   | "fixed_to"
+ 120 |   | "connected_geometry";
+ 121 | 
+ 122 | /** 与引擎 ModelConstraintDef.side 对齐 */
+ 123 | export type ContactSide = "unilateral-inner" | "unilateral-outer" | "bilateral";
+ 124 | 
+ 125 | export interface RelationIR {
+ 126 |   id: string;
+ 127 |   type: RelationKind;
+ 128 |   sourceId: string;
+ 129 |   targetId: string;
+ 130 |   contactSide?: ContactSide | null;
+ 131 |   properties?: Record<string, GeometryParam>;
+ 132 |   sourceType: SourceType;
+ 133 |   verification?: Verification;
+ 134 | }
+ 135 | 
+ 136 | /** §4.5：物理约束（Parser 识别层，不代表已算出支持力） */
+ 137 | export interface ConstraintIR {
+ 138 |   id: string;
+ 139 |   type:
+ 140 |     | "contact_constraint"
+ 141 |     | "fixed_constraint"
+ 142 |     | "rope_constraint"
+ 143 |     | "spring_constraint"
+ 144 |     | "track_constraint"
+ 145 |     | "surface_constraint";
+ 146 |   objectId: string;
+ 147 |   geometryId: string;
+ 148 |   contactSide?: ContactSide | null;
+ 149 |   sourceType: SourceType;
+ 150 | }
+ 151 | 
+ 152 | /** §4.6：受力条件（Parser 只识别，不填支持力大小） */
+ 153 | export interface ForceIR {
+ 154 |   id: string;
+ 155 |   type:
+ 156 |     | "gravity"
+ 157 |     | "normal_force"
+ 158 |     | "friction"
+ 159 |     | "tension"
+ 160 |     | "spring_force"
+ 161 |     | "external_force"
+ 162 |     | "air_resistance";
+ 163 |   targetObject: string;
+ 164 |   magnitude?: Quantity | null;
+ 165 |   sourceType: SourceType;
+ 166 | }
+ 167 | 
+ 168 | /** §4.7：初始条件 */
+ 169 | export interface InitialConditionIR {
+ 170 |   objectId: string;
+ 171 |   position?: Vec2 | null;
+ 172 |   velocity?: Vec2 | null;
+ 173 |   acceleration?: Vec2 | null;
+ 174 |   motionState?: string;
+ 175 |   sourceType: SourceType;
+ 176 | }
+ 177 | 
+ 178 | /** §4.8：候选运动阶段，实际是否发生由引擎判定 */
+ 179 | export interface MotionStageIR {
+ 180 |   id: string;
+ 181 |   objectId: string;
+ 182 |   motionType: string;
+ 183 |   regionId?: string;
+ 184 |   startCondition?: string;
+ 185 |   endCondition?: Record<string, GeometryParam>;
+ 186 |   sourceType: SourceType;
+ 187 | }
+ 188 | 
+ 189 | /** §4.9：候选事件，不得直接当作已发生事件 */
+ 190 | export interface CandidateEventIR {
+ 191 |   id: string;
+ 192 |   type:
+ 193 |     | "release"
+ 194 |     | "enter_track"
+ 195 |     | "reach_position"
+ 196 |     | "turning_point"
+ 197 |     | "collision"
+ 198 |     | "detachment"
+ 199 |     | "landing"
+ 200 |     | "rope_slack"
+ 201 |     | "stop";
+ 202 |   objectId: string;
+ 203 |   trigger?: Record<string, GeometryParam>;
+ 204 |   sourceType: SourceType;
+ 205 |   verification: "pending_physics";
+ 206 | }
+ 207 | 
+ 208 | /** §6.2：未知量 */
+ 209 | export interface UnknownIR {
+ 210 |   field: string;
+ 211 |   reason: string;
+ 212 |   importance: Importance;
+ 213 |   questionToUser?: string;
+ 214 | }
+ 215 | 
+ 216 | /** §6.3：结构化假设 */
+ 217 | export interface AssumptionIR {
+ 218 |   field: string;
+ 219 |   value: string | number | boolean;
+ 220 |   reason: string;
+ 221 |   sourceType: SourceType;
+ 222 | }
+ 223 | 
+ 224 | export interface TargetIR {
+ 225 |   id: string;
+ 226 |   label: string;
+ 227 |   unit: SIUnit;
+ 228 |   precision?: number;
+ 229 | }
+ 230 | 
+ 231 | /** §5.1 / §8.4：静态校验结果，不等于运动结果正确 */
+ 232 | export interface ValidationIR {
+ 233 |   schemaValid: boolean;
+ 234 |   parametersComplete: boolean;
+ 235 |   geometryValid: boolean;
+ 236 |   constraintsValid: boolean;
+ 237 |   issues: string[];
+ 238 | }
+ 239 | 
+ 240 | /** §8.3 / §11：用户修正记录，不覆盖原始识别结果 */
+ 241 | export interface SceneRevisionIR {
+ 242 |   field: string;
+ 243 |   originalValue: string | number | boolean | null;
+ 244 |   correctedValue: string | number | boolean;
+ 245 |   source: "user";
+ 246 |   correctedAt: string;
+ 247 |   note?: string;
+ 248 | }
+ 249 | 
+ 250 | export interface ProblemIR {
+ 251 |   schemaVersion: "1.0";
+ 252 |   sceneId: string;
+ 253 |   questionId: string;
+ 254 | 
+ 255 |   source: {
+ 256 |     kind: "gaokao_text";
+ 257 |     text: string;
+ 258 |     images?: string[];
+ 259 |   };
+ 260 |   scenario: {
+ 261 |     kind: string;
+ 262 |     confidence: number;
+ 263 |     evidence: string[];
+ 264 |   };
+ 265 |   frame: {
+ 266 |     units: "SI";
+ 267 |     originAnchor: string;
+ 268 |     origin?: Vec2;
+ 269 |     xAxis: string;
+ 270 |     yAxis: string;
+ 271 |     gravityDirection: Vec2;
+ 272 |     groundYExpr?: string;
+ 273 |   };
+ 274 | 
+ 275 |   givens: Quantity[];
+ 276 |   assumptions: AssumptionIR[];
+ 277 |   bodies: PhysicsBodyIR[];
+ 278 |   geometry: GeometryIR[];
+ 279 |   relations: RelationIR[];
+ 280 |   constraints: ConstraintIR[];
+ 281 |   forces: ForceIR[];
+ 282 |   initialConditions: InitialConditionIR[];
+ 283 |   motionStages: MotionStageIR[];
+ 284 |   candidateEvents: CandidateEventIR[];
+ 285 | 
+ 286 |   unknowns: UnknownIR[];
+ 287 |   targets: TargetIR[];
+ 288 | 
+ 289 |   outputSpec: {
+ 290 |     showEventCoordinates: true;
+ 291 |     accelerationMode: "magnitude";
+ 292 |     showVectorArrows?: boolean;
+ 293 |     precision?: number;
+ 294 |     /**
+ 295 |      * §5.4 答案呈现格式，按高考阅卷要求：
+ 296 |      * 有效数字位数与题目给定数据一致，题目明确要求时按要求。
+ 297 |      */
+ 298 |     answerFormat?: {
+ 299 |       significantDigits?: number;
+ 300 |       decimalPlaces?: number;
+ 301 |       source: "explicit" | "inferred";
+ 302 |     };
+ 303 |   };
+ 304 |   validation: ValidationIR;
+ 305 |   parseMeta: {
+ 306 |     parser: ParserKind;
+ 307 |     confidence: number;
+ 308 |     unresolved: string[];
+ 309 |     warnings: string[];
+ 310 |   };
+ 311 |   revisions?: SceneRevisionIR[];
+ 312 |   status: SceneStatus;
+ 313 | }
+
+PROBLEM_IR_TOP_LEVEL_FIELD_COUNT=23
+PROBLEM_IR_TOP_LEVEL_FIELDS=schemaVersion, sceneId, questionId, source, scenario, frame, givens, assumptions, bodies, geometry, relations, constraints, forces, initialConditions, motionStages, candidateEvents, unknowns, targets, outputSpec, validation, parseMeta, revisions?, status
+
+--- runtime IR object literal typing :: /:\s*ProblemIR\s*=|as ProblemIR|ProblemIR\s*=\s*\{/ ---
+problem/corrections.ts:144: const draft: ProblemIR = {
+problem/corrections.ts:155: const result: ProblemIR = {
+problem/parser/assemble.ts:32: const draft: ProblemIR = {
+problem/parser/assemble.ts:81: const result: ProblemIR = {
+MATCHES=4
+
+--- recipe skeleton / assembly entry points :: /assembleProblemIR|recipe\.assemble|assemble\(input|ScenarioSkeleton|ProblemExtraction/ ---
+problem/parser/assemble.ts:18: export interface ProblemExtraction extends ScenarioExtractionFacts {}
+problem/parser/assemble.ts:24: export function assembleProblemIR(
+problem/parser/assemble.ts:26: extraction: ProblemExtraction,
+problem/parser/assemble.ts:29: const { geometryValid, ...skeleton } = recipe.assemble({ request, extraction });
+problem/parser/llm.ts:10: *  2. 模型只负责"抽出事实"（ProblemExtraction），场景骨架由 assembleProblemIR
+problem/parser/llm.ts:16: import { assembleProblemIR, type ProblemExtraction } from "./assemble.js";
+problem/parser/llm.ts:448: /** 把模型 JSON 转成受控的 ProblemExtraction；任何越界都抛 ProblemParseError */
+problem/parser/llm.ts:449: export function toExtraction(payload: unknown, rawText: string): ProblemExtraction {
+problem/parser/llm.ts:476: let answerFormat: ProblemExtraction["answerFormat"];
+problem/parser/llm.ts:545: let extraction: ProblemExtraction;
+problem/parser/llm.ts:560: return assembleProblemIR(request, extraction);
+problem/parser/rule.ts:8: import { assembleProblemIR } from "./assemble.js";
+problem/parser/rule.ts:174: return assembleProblemIR(request, {
+problem/scenarios/connection.ts:30: ScenarioSkeleton,
+problem/scenarios/connection.ts:75: function assemble(input: ScenarioAssemblyInput): ScenarioSkeleton {
+problem/scenarios/incline.ts:25: ScenarioSkeleton,
+problem/scenarios/incline.ts:112: ): ScenarioSkeleton {
+problem/scenarios/incline.ts:209: function assembleSmooth(input: ScenarioAssemblyInput): ScenarioSkeleton {
+problem/scenarios/incline.ts:264: function assembleFriction(input: ScenarioAssemblyInput): ScenarioSkeleton {
+problem/scenarios/incline.ts:362: function assembleApplied(input: ScenarioAssemblyInput): ScenarioSkeleton {
+problem/scenarios/projectile.ts:33: ScenarioSkeleton,
+problem/scenarios/projectile.ts:96: function assemble(input: ScenarioAssemblyInput): ScenarioSkeleton {
+problem/scenarios/registry.ts:44: /** 一个场景的 ProblemIR 骨架；assembleProblemIR 负责补齐公共字段与校验 */
+problem/scenarios/registry.ts:45: export interface ScenarioSkeleton {
+problem/scenarios/registry.ts:64: assemble(input: ScenarioAssemblyInput): ScenarioSkeleton;
+problem/scenarios/spring.ts:29: ScenarioSkeleton,
+problem/scenarios/spring.ts:69: function assemble(input: ScenarioAssemblyInput): ScenarioSkeleton {
+MATCHES=27
+
+--- runtime correction producer :: /applyUserCorrections|revisions|correctedValue/ ---
+problem/corrections.ts:42: * 原始识别值不覆盖：修正写入 revisions[]，并记录时间与来源。
+problem/corrections.ts:44: export function applyUserCorrections(
+problem/corrections.ts:50: const revisions: SceneRevisionIR[] = [...(ir.revisions ?? [])];
+problem/corrections.ts:69: revisions.push({
+problem/corrections.ts:72: correctedValue: correction.value,
+problem/corrections.ts:86: revisions.push({
+problem/corrections.ts:89: correctedValue: correction.value,
+problem/corrections.ts:151: revisions,
+problem/types.ts:244: correctedValue: string | number | boolean;
+problem/types.ts:311: revisions?: SceneRevisionIR[];
+problem/unknowns.ts:6: * `UserCorrection[]`，交给 `applyUserCorrections()` 重算。
+problem/validate.ts:655: if (root.revisions !== undefined) {
+problem/validate.ts:656: const revisions = expectArray(root, "revisions", "$", issues);
+problem/validate.ts:657: if (revisions) {
+problem/validate.ts:658: revisions.forEach((item, index) => {
+problem/validate.ts:659: const path = `$.revisions[${index}]`;
+problem/validate.ts:673: if (!primitive(obj.correctedValue)) {
+problem/validate.ts:674: issue(issues, `${path}.correctedValue`, "必须是标量值");
+render/problemPage.ts:17: applyUserCorrections,
+render/problemPage.ts:512: parsed.revisions && parsed.revisions.length > 0
+render/problemPage.ts:513: ? `　补参 ${parsed.revisions.length} 处`
+render/problemPage.ts:532: * 补参表单：把 unknowns 渲染成输入框，提交后调用 applyUserCorrections 重算。
+render/problemPage.ts:579: const updated = applyUserCorrections(source, corrections);
+MATCHES=23
+
+EXIT_CODE=0
+END_TIME=2026-12-10 15:08:49 +0800
