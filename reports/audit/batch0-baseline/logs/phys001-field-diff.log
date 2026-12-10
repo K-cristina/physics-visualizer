@@ -1,0 +1,179 @@
+# PHYS-001 field-level diff: frozen baseline vs current runtime
+# Generated: 2026-12-10T03:06:09.554Z
+# Method: loadGolden("PHYS-001") vs runGoldenScenario("PHYS-001"); deep leaf comparison.
+# Frames: baseline=3336 actual=3336
+# Events: baseline=4 actual=4
+#
+=== EVENTS ===
+Events are byte-identical (0 differing leaf fields across 4 events).
+
+=== FRAMES: differing frames only ===
+--- frame[1279]  time baseline=1.27875335208473  stage=circular  (4 fields differ) ---
+  acceleration.y       - 14.607809544799938
+                       + 14.607809544799936   (rel 1.216e-16)
+  forces.normal.x      - 13.99009862831109
+                       + 13.990098628311092   (rel 1.270e-16)
+  position.x           - 0.005430396864416043
+                       + 0.005430396864415932   (rel 2.044e-14)
+  velocity.y           - -3.1159259593000694
+                       + -3.11592595930007   (rel 1.425e-16)
+--- frame[1592]  time baseline=1.5917533520846956  stage=circular  (1 fields differ) ---
+  velocity.y           - 3.0307948885176215
+                       + 3.030794888517622   (rel 1.465e-16)
+--- frame[1651]  time baseline=1.650753352084689  stage=circular  (5 fields differ) ---
+  acceleration.x       - -16.054586999159856
+                       + -16.05458699915986   (rel 2.213e-16)
+  acceleration.y       - 9.909190211306825
+                       + 9.909190211306823   (rel 1.793e-16)
+  forces.normal.x      - -16.054586999159856
+                       + -16.05458699915986   (rel 2.213e-16)
+  position.x           - 2.2631211408547567
+                       + 2.263121140854757   (rel 1.962e-16)
+  velocity.y           - 3.7706125532189727
+                       + 3.7706125532189736   (rel 2.356e-16)
+--- frame[1700]  time baseline=1.6997533520846837  stage=circular  (5 fields differ) ---
+  acceleration.x       - -16.58224665141347
+                       + -16.582246651413467   (rel 2.142e-16)
+  acceleration.y       - 5.490353517112549
+                       + 5.490353517112547   (rel 3.235e-16)
+  forces.normal.y      - 15.290353517112548
+                       + 15.290353517112546   (rel 1.162e-16)
+  position.y           - 0.37627287412189747
+                       + 0.3762728741218977   (rel 5.901e-16)
+  velocity.x           - 3.824222251310574
+                       + 3.824222251310573   (rel 2.323e-16)
+--- frame[1705]  time baseline=1.7047533520846831  stage=circular  (5 fields differ) ---
+  acceleration.x       - -16.567842540777743
+                       + -16.56784254077774   (rel 2.144e-16)
+  acceleration.y       - 5.051608820845476
+                       + 5.051608820845474   (rel 3.516e-16)
+  forces.normal.y      - 14.851608820845478
+                       + 14.851608820845474   (rel 2.392e-16)
+  position.y           - 0.3970763396276096
+                       + 0.3970763396276098   (rel 5.592e-16)
+  velocity.x           - 3.7413420870060654
+                       + 3.741342087006065   (rel 1.187e-16)
+--- frame[1733]  time baseline=1.73275335208468  stage=circular  (4 fields differ) ---
+  acceleration.y       - 2.6732387368987194
+                       + 2.673238736898721   (rel 6.645e-16)
+  forces.normal.y      - 12.47323873689872
+                       + 12.473238736898722   (rel 1.424e-16)
+  position.y           - 0.5156043235124328
+                       + 0.5156043235124326   (rel 4.306e-16)
+  velocity.x           - 3.280695235185422
+                       + 3.280695235185423   (rel 2.707e-16)
+--- frame[1734]  time baseline=1.73375335208468  stage=circular  (4 fields differ) ---
+  acceleration.y       - 2.5911660997154193
+                       + 2.591166099715421   (rel 6.855e-16)
+  forces.normal.y      - 12.39116609971542
+                       + 12.391166099715424   (rel 2.867e-16)
+  position.y           - 0.5198871408130377
+                       + 0.5198871408130374   (rel 4.271e-16)
+  velocity.x           - 3.2644251738140895
+                       + 3.26442517381409   (rel 1.360e-16)
+--- frame[2808]  time baseline=2.8073084850746164  stage=circular  (4 fields differ) ---
+  acceleration.y       - -2.301549748864753
+                       + -2.301549748864752   (rel 3.859e-16)
+  forces.normal.x      - -14.11467503687593
+                       + -14.114675036875932   (rel 1.259e-16)
+  forces.normal.y      - 7.498450251135247
+                       + 7.498450251135249   (rel 2.369e-16)
+  position.y           - 0.7937375120481477
+                       + 0.7937375120481476   (rel 1.399e-16)
+--- frame[2817]  time baseline=2.8163084850746154  stage=circular  (1 fields differ) ---
+  position.y           - 0.7557254777980441
+                       + 0.755725477798044   (rel 1.469e-16)
+--- frame[2821]  time baseline=2.820308485074615  stage=circular  (4 fields differ) ---
+  acceleration.y       - -1.4611984034866543
+                       + -1.4611984034866552   (rel 6.078e-16)
+  forces.normal.y      - 8.338801596513346
+                       + 8.338801596513344   (rel 2.130e-16)
+  position.y           - 0.7387835957941588
+                       + 0.7387835957941589   (rel 1.503e-16)
+  velocity.x           - -2.42524468328326
+                       + -2.4252446832832595   (rel 1.831e-16)
+--- frame[2851]  time baseline=2.8503084850746117  stage=circular  (4 fields differ) ---
+  acceleration.y       - 0.6596054375725773
+                       + 0.6596054375725791   (rel 2.693e-15)
+  forces.normal.y      - 10.459605437572577
+                       + 10.45960543757258   (rel 3.397e-16)
+  position.y           - 0.6112778553321145
+                       + 0.6112778553321143   (rel 3.632e-16)
+  velocity.x           - -2.8763932015924074
+                       + -2.876393201592408   (rel 1.544e-16)
+--- frame[2866]  time baseline=2.86530848507461  stage=circular  (6 fields differ) ---
+  acceleration.x       - -15.793860946232025
+                       + -15.793860946232027   (rel 1.125e-16)
+  acceleration.y       - 1.8077492554400374
+                       + 1.8077492554400392   (rel 9.826e-16)
+  forces.normal.x      - -15.793860946232023
+                       + -15.793860946232027   (rel 2.249e-16)
+  forces.normal.y      - 11.607749255440037
+                       + 11.60774925544004   (rel 3.061e-16)
+  position.y           - 0.5476265029798453
+                       + 0.547626502979845   (rel 4.055e-16)
+  velocity.x           - -3.1108878162970486
+                       + -3.110887816297049   (rel 1.428e-16)
+--- frame[2927]  time baseline=2.9263084850746033  stage=circular  (4 fields differ) ---
+  acceleration.x       - -16.216666313264177
+                       + -16.21666631326418   (rel 2.191e-16)
+  acceleration.y       - 6.932513995431799
+                       + 6.932513995431798   (rel 2.562e-16)
+  forces.normal.x      - -16.216666313264177
+                       + -16.21666631326418   (rel 2.191e-16)
+  velocity.y           - -3.9692613988099
+                       + -3.9692613988099006   (rel 1.119e-16)
+--- frame[2993]  time baseline=2.992308485074596  stage=circular  (5 fields differ) ---
+  acceleration.x       - -14.603118155689767
+                       + -14.60311815568977   (rel 2.433e-16)
+  acceleration.y       - 12.75300730944281
+                       + 12.753007309442808   (rel 1.393e-16)
+  forces.normal.x      - -14.603118155689767
+                       + -14.603118155689769   (rel 1.216e-16)
+  position.x           - 2.087026978994838
+                       + 2.0870269789948384   (rel 2.128e-16)
+  velocity.y           - -3.3187159371602197
+                       + -3.3187159371602206   (rel 2.676e-16)
+--- frame[3018]  time baseline=3.0173084850745933  stage=circular  (5 fields differ) ---
+  acceleration.x       - -13.374579517205675
+                       + -13.374579517205673   (rel 1.328e-16)
+  acceleration.y       - 14.828574097287966
+                       + 14.828574097287968   (rel 1.198e-16)
+  forces.normal.x      - -13.374579517205675
+                       + -13.374579517205673   (rel 1.328e-16)
+  position.x           - 1.9544473044713402
+                       + 1.95444730447134   (rel 1.136e-16)
+  velocity.y           - -2.973662322759601
+                       + -2.9736623227596004   (rel 1.493e-16)
+--- frame[3110]  time baseline=3.109308485074583  stage=circular  (3 fields differ) ---
+  forces.normal.x      - -6.240997063426763
+                       + -6.240997063426762   (rel 1.423e-16)
+  position.x           - 1.4028118902750284
+                       + 1.4028118902750282   (rel 1.583e-16)
+  velocity.y           - -1.3172619257615619
+                       + -1.3172619257615616   (rel 1.686e-16)
+--- frame[3287]  time baseline=3.2863084850745636  stage=circular  (4 fields differ) ---
+  acceleration.x       - 10.862305178679993
+                       + 10.862305178679991   (rel 1.635e-16)
+  forces.normal.x      - 10.862305178679993
+                       + 10.862305178679991   (rel 1.635e-16)
+  position.x           - 0.2642730854629558
+                       + 0.2642730854629559   (rel 4.201e-16)
+  velocity.y           - 2.350602445223702
+                       + 2.3506024452237018   (rel 1.889e-16)
+--- frame[3306]  time baseline=3.3053084850745615  stage=circular  (4 fields differ) ---
+  acceleration.x       - 12.2016682568641
+                       + 12.201668256864096   (rel 2.912e-16)
+  forces.normal.x      - 12.201668256864098
+                       + 12.201668256864096   (rel 1.456e-16)
+  position.x           - 0.15342238656879248
+                       + 0.1534223865687926   (rel 7.236e-16)
+  velocity.y           - 2.673572071814127
+                       + 2.6735720718141267   (rel 1.661e-16)
+
+=== SUMMARY ===
+Differing frames: 18 / 3336
+First divergence: frame 1279 (t=1.27875335208473, stage=circular)
+Last divergence:  frame 3306
+All differences are confined to the last floating-point digits of position/velocity/acceleration/forces.normal.
+Stage labels, times, force keys, frame count and ALL events are identical.

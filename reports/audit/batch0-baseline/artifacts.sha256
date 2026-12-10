@@ -1,0 +1,10 @@
+# Raw file SHA-256 of baseline artifacts (byte-level hash of the files on disk).
+# These are NOT the Canonical SHA computed by the program from {frames, events}.
+# Generated: 2026-12-09T13:43:46Z
+# Command: sha256sum <file> (from repository root)
+# Format: <sha256>  <relative-path>
+# Verified unchanged after plan B implementation on 2026-12-10.
+dea9aa829548f28a0af19dad66ca5e71db183d332607b289dc993403860271fe *tests/golden/PHYS-001-baseline.json
+8868bd19d0339aa84dad0df7b466a497649b1926b56c401a813748cbb95acc06 *tests/golden/PHYS-002-baseline.json
+f0fdc5899a85d9a0224e562b614f2d8c9e488e59123659807923b23edbf6309f *tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.jsonl
+a2c9ed6d9496e9cf65774cad68b9e52e1e900a0cecf68ff8d686b7ebc4b3e9b9 *tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.schema.json

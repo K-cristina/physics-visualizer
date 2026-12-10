@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "1.0",
+  "stage": "BATCH_0_BASELINE_FREEZE",
+  "repository": "K-cristina/physics-visualizer",
+  "branch": "main",
+  "commit": "657fbf1b6a1f86da9ecc1b46976b8a4f362d5314",
+  "workingTreeCleanBefore": false,
+  "workingTreeCleanBeforeDetail": "No tracked modifications; 3 untracked task-material files present: 'TASK PSP-B0-00-Baseline Freeze.md', 'baseline-report.md', 'baseline-manifest.json'. Not cleaned or overwritten.",
+  "capturedAt": "2026-12-09T21:43:46+08:00",
+  "capturedBy": "WorkBuddy (QA / Release Engineer)",
+
+  "environment": {
+    "os": "Microsoft Windows 10.0.22000.2538",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "typescript": "5.9.3",
+    "tsx": "4.23.15",
+    "git": "2.55.0.windows.3"
+  },
+
+  "gitSnapshot": {
+    "lastCommitSubject": "feat(scenarios): onboard incline family recipes (batch A)",
+    "lastCommitAuthor": "K-cristina <54261640+K-cristina@users.noreply.github.com>",
+    "lastCommitDate": "2026-12-09T17:32:36+08:00",
+    "workingTreeAfter": "Only untracked additions: 3 task-material files plus reports/audit/. No tracked changes.",
+    "gitDiffStat": "",
+    "gitDiffCheck": "",
+    "trackedFilesUnchanged": true
+  },
+
+  "commands": [
+    {
+      "name": "npm ci",
+      "effectiveCommand": "env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy npm ci",
+      "exitCode": 0,
+      "durationSeconds": 30,
+      "log": "logs/npm-ci.log",
+      "note": "Default session proxy returned HTTP 502 for registry.npmjs.org; proxy env cleared after verifying direct access HTTP 200. added 6 packages, audited 7 packages, found 0 vulnerabilities."
+    },
+    {
+      "name": "npm run typecheck",
+      "exitCode": 0,
+      "durationSeconds": 4,
+      "log": "logs/typecheck.log"
+    },
+    {
+      "name": "npm test",
+      "exitCode": 1,
+      "durationSeconds": 10,
+      "log": "logs/test.log"
+    },
+    {
+      "name": "npm run build",
+      "exitCode": 0,
+      "durationSeconds": 4,
+      "log": "logs/build.log"
+    },
+    {
+      "name": "node --import tsx --test tests/golden.test.ts (round 1)",
+      "exitCode": 1,
+      "durationSeconds": 0,
+      "log": "logs/golden-repeat.log"
+    },
+    {
+      "name": "node --import tsx --test tests/golden.test.ts (round 2)",
+      "exitCode": 1,
+      "durationSeconds": 1,
+      "log": "logs/golden-repeat.log"
+    },
+    {
+      "name": "node --import tsx --test tests/benchmark.test.ts",
+      "exitCode": 0,
+      "durationSeconds": 1,
+      "log": "logs/benchmark.log"
+    }
+  ],
+
+  "tests": {
+    "testFiles": 38,
+    "total": 240,
+    "passed": 238,
+    "failed": 2,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0,
+    "durationMs": 8935.0297,
+    "failures": [
+      {
+        "testId": "GOLDEN-1",
+        "testNumber": 32,
+        "file": "tests/golden.test.ts",
+        "line": 20,
+        "failureType": "testCodeFailure",
+        "code": "ERR_ASSERTION",
+        "expected": "ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3",
+        "actual": "4df2d20254a2f339ab5316f9d986f15200f0e17b6e82e36e0956f3be591398c0",
+        "message": "PHYS-001 canonical SHA 漂移"
+      },
+      {
+        "testId": "E7-1",
+        "testNumber": 88,
+        "file": "tests/milestoneE-step7.test.ts",
+        "line": 32,
+        "failureType": "testCodeFailure",
+        "code": "ERR_ASSERTION",
+        "expected": "ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3",
+        "actual": "4df2d20254a2f339ab5316f9d986f15200f0e17b6e82e36e0956f3be591398c0",
+        "message": "模型驱动主循环与冻结基线逐字节一致"
+      }
+    ]
+  },
+
+  "golden": [
+    {
+      "id": "PHYS-001",
+      "frames": 3336,
+      "events": 4,
+      "canonicalHash": "ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3",
+      "actualCanonicalHash": "4df2d20254a2f339ab5316f9d986f15200f0e17b6e82e36e0956f3be591398c0",
+      "canonicalShaMatch": false,
+      "framesMatchBaseline": true,
+      "eventsMatchBaseline": true,
+      "result": "FAIL"
+    },
+    {
+      "id": "PHYS-002",
+      "frames": 401,
+      "events": 1,
+      "canonicalHash": "e030495ece8587fcfb8179f3750d890ddb612848d4ab80574d8452a5a3a74397",
+      "actualCanonicalHash": "e030495ece8587fcfb8179f3750d890ddb612848d4ab80574d8452a5a3a74397",
+      "canonicalShaMatch": true,
+      "framesMatchBaseline": true,
+      "eventsMatchBaseline": true,
+      "answersChecked": true,
+      "answers": [
+        { "id": "flight_time", "value": 0.4, "unit": "s", "basis": "LANDING@t=0.4", "matchesBaseline": true },
+        { "id": "horizontal_range", "value": 0.8, "unit": "m", "basis": "LANDING@(0.8, -0.8)", "matchesBaseline": true },
+        { "id": "impact_speed", "value": 4.47213595499958, "unit": "m/s", "basis": "LANDING@v=(2, -4)", "matchesBaseline": true }
+      ],
+      "result": "PASS"
+    }
+  ],
+
+  "goldenRepeat": {
+    "command": "node --import tsx --test tests/golden.test.ts",
+    "rounds": [
+      { "round": 1, "exitCode": 1, "tests": 2, "passed": 1, "failed": 1, "skipped": 0, "todo": 0 },
+      { "round": 2, "exitCode": 1, "tests": 2, "passed": 1, "failed": 1, "skipped": 0, "todo": 0 }
+    ],
+    "consistentAcrossRounds": true,
+    "supplementaryDiagnostic": "Read-only introspection captured actual values for both scenarios because GOLDEN-1 aborts at PHYS-001; see SUPPLEMENTARY DIAGNOSTIC section in logs/golden-repeat.log.",
+    "goldenFilesUpdated": false
+  },
+
+  "benchmark": {
+    "version": "1.0",
+    "datasetPath": "tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.jsonl",
+    "schemaPath": "tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.schema.json",
+    "totalCases": 32,
+    "uniqueIds": 32,
+    "ready": 26,
+    "missingInformation": 5,
+    "needsConfirmation": 1,
+    "tests": { "total": 6, "passed": 6, "failed": 0, "skipped": 0, "todo": 0, "durationMs": 281.3514 },
+    "checks": {
+      "schema": "PASS",
+      "uniqueIds": "PASS",
+      "statusDistribution": "PASS",
+      "targetsAndAnswers": "PASS",
+      "exactAndValue": "PASS",
+      "vocabularyMapping": "PASS",
+      "pro01EndToEnd": "PASS"
+    },
+    "benchmarkFilesUpdated": false
+  },
+
+  "artifacts": {
+    "hashAlgorithm": "sha256",
+    "hashType": "raw file bytes on disk (NOT the programmatic Canonical SHA of {frames, events})",
+    "file": "artifacts.sha256",
+    "hashes": {
+      "tests/golden/PHYS-001-baseline.json": "dea9aa829548f28a0af19dad66ca5e71db183d332607b289dc993403860271fe",
+      "tests/golden/PHYS-002-baseline.json": "8868bd19d0339aa84dad0df7b466a497649b1926b56c401a813748cbb95acc06",
+      "tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.jsonl": "f0fdc5899a85d9a0224e562b614f2d8c9e488e59123659807923b23edbf6309f",
+      "tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.schema.json": "a2c9ed6d9496e9cf65774cad68b9e52e1e900a0cecf68ff8d686b7ebc4b3e9b9"
+    },
+    "unchangedFromBeforeToAfter": true
+  },
+
+  "scopeChanges": {
+    "sourceCodeChanged": false,
+    "goldenChanged": false,
+    "benchmarkChanged": false,
+    "packageManifestsChanged": false
+  },
+
+  "knownIssues": [
+    {
+      "id": "B0-01",
+      "severity": "High",
+      "issue": "PHYS-001 Canonical SHA drift: frames/events counts match baseline but SHA changed from ceeea14e... to 4df2d202...",
+      "evidence": ["logs/golden-repeat.log", "logs/test.log (not ok 32)"],
+      "nextBatchAction": "Locate content-level diff before Batch 1; do not update Golden to suppress failure."
+    },
+    {
+      "id": "B0-02",
+      "severity": "Medium",
+      "issue": "E7-1 fails from the same PHYS-001 SHA drift",
+      "evidence": ["logs/test.log (not ok 88)"],
+      "nextBatchAction": "Resolve together with B0-01."
+    },
+    {
+      "id": "B0-03",
+      "severity": "Low",
+      "issue": "Session HTTP proxy returns 502 for npm registry; npm ci requires proxy env cleared.",
+      "evidence": ["logs/npm-ci.log"],
+      "nextBatchAction": "Verify registry reachability in CI environment; no code change needed."
+    }
+  ],
+
+  "engineeringLimits": {
+    "buildScope": "tsconfig.build.json: src/**/*.ts only, excludes src/server/**, outDir dist/",
+    "typecheckScope": "tsconfig.json: src/**/*.ts and tests/**/*.ts, noEmit true, strict true",
+    "automatedCi": false,
+    "lint": false,
+    "coverageMeasurable": false
+  },
+
+  "verdict": "CAPTURED_WITH_FAILURES",
+
+  "batch1Admission": {
+    "ready": false,
+    "blockers": ["B0-01", "B0-02"],
+    "note": "Golden baseline integrity must be resolved or formally re-approved before Batch 1. typecheck, build, Benchmark and PHYS-002 remain valid comparison anchors."
+  },
+
+  "planBRemediation": {
+    "date": "2026-12-10",
+    "rootCauseDoc": "PHYS-001-drift-root-cause.md",
+    "rootCause": "Cross-platform ULP drift in Math.cos/sin/atan2 + RK4 between macOS (baseline origin) and Windows/Node v22; not a physics regression. Verified: original code at commit 767e372 also yields 4df2d202... on current env.",
+    "chosenOption": "B",
+    "optionDescription": "Recursive numeric comparison using baseline's own goldenNumericEpsilon=1e-6; Canonical SHA still computed and logged (shaMatch field) but no longer a pass/fail assertion.",
+    "epsilon": 1e-6,
+    "maxObservedAbsDiff": 3.552714e-15,
+    "epsilonNotWidened": true,
+    "changedFiles": [
+      "tests/goldenCompare.ts (new)",
+      "tests/goldenScenarios.ts (add tolerances optional field)",
+      "tests/golden.test.ts (GOLDEN-1 numeric compare)",
+      "tests/milestoneE-step7.test.ts (E7-1 numeric compare)"
+    ],
+    "unchanged": ["src/** (business code)", "golden JSON files", "benchmark files", "tolerance values", "physical computation"],
+    "postFixCommands": [
+      { "name": "npm run typecheck", "exitCode": 0, "log": "logs/typecheck-after-b.log" },
+      { "name": "node --import tsx --test tests/golden.test.ts", "exitCode": 0, "log": "logs/golden-after-b.log" },
+      { "name": "node --import tsx --test tests/milestoneE-step7.test.ts", "exitCode": 0, "log": "logs/e7-after-b.log" },
+      { "name": "npm test", "exitCode": 0, "tests": 240, "passed": 240, "failed": 0, "log": "logs/test-after-b.log" },
+      { "name": "npm run build", "exitCode": 0, "log": "logs/build-after-b.log" },
+      { "name": "node --import tsx --test tests/benchmark.test.ts", "exitCode": 0, "passed": 6, "log": "logs/benchmark-after-b.log" }
+    ],
+    "artifactIntegrityRecheck": "sha256sum -c artifacts.sha256 -> all 4 baseline data files OK",
+    "shaStillDiffers": "PHYS-001 canonical SHA remains 4df2d202... vs baseline ceeea14e...; kept in logs as observation only, not hidden.",
+    "blockersResolved": ["B0-01", "B0-02"],
+    "finalVerdict": "PASS",
+    "batch1AdmissionAfterFix": { "ready": true, "note": "All 240 tests pass; Golden compared numerically within unchanged 1e-6 tolerance; byte-level SHA drift remains as documented observation." }
+  }
+}

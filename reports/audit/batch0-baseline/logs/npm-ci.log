@@ -1,0 +1,15 @@
+# Command: npm ci
+# Effective command: env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy npm ci
+# Note: configured HTTP proxy returns 502 for registry.npmjs.org; proxy env cleared for direct access (verified HTTP 200).
+# Started: 2026-12-09T13:41:59Z
+# Node: v22.23.4  npm: 10.9.9
+# CWD: /e/Github/physics-visualizer
+--- OUTPUT BEGIN ---
+
+added 6 packages, and audited 7 packages in 29s
+
+found 0 vulnerabilities
+--- OUTPUT END ---
+# ExitCode: 0
+# DurationSeconds: 30
+# Finished: 2026-12-09T13:42:30Z

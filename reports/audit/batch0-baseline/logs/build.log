@@ -1,0 +1,13 @@
+# Command: npm run build
+# Started: 2026-12-09T13:42:51Z
+# Node: v22.23.4  npm: 10.9.9
+# CWD: /e/Github/physics-visualizer
+--- OUTPUT BEGIN ---
+
+> physics-visualizer-phase1@0.1.0 build
+> tsc -p tsconfig.build.json
+
+--- OUTPUT END ---
+# ExitCode: 0
+# DurationSeconds: 4
+# Finished: 2026-12-09T13:42:57Z

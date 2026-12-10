@@ -1,0 +1,38 @@
+# Command: node --import tsx --test tests/golden.test.ts
+# Started: 2026-12-10T03:16:33Z
+# Node: v22.23.4
+# CWD: /e/Github/physics-visualizer
+# NOTE: post-plan-B verification
+--- OUTPUT BEGIN ---
+TAP version 13
+#   [GOLDEN-PHYS-001] sha256=4df2d20254a2f339ab5316f9d986f15200f0e17b6e82e36e0956f3be591398c0 baselineSha=ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3 shaMatch=false frames=3336 events=4
+#   [GOLDEN-PHYS-001] frames numericCompare: equal=true leaves=38178 diffs=0 maxAbsDiff=3.552714e-15 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-001] events numericCompare: equal=true leaves=20 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-002] sha256=e030495ece8587fcfb8179f3750d890ddb612848d4ab80574d8452a5a3a74397 baselineSha=e030495ece8587fcfb8179f3750d890ddb612848d4ab80574d8452a5a3a74397 shaMatch=true frames=401 events=1
+#   [GOLDEN-PHYS-002] frames numericCompare: equal=true leaves=6015 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+#   [GOLDEN-PHYS-002] events numericCompare: equal=true leaves=5 diffs=0 maxAbsDiff=0.000000e+0 epsilon=1.000000e-6
+# Subtest: GOLDEN-0 场景组固定包含 PHYS-001 与 PHYS-002
+ok 1 - GOLDEN-0 场景组固定包含 PHYS-001 与 PHYS-002
+  ---
+  duration_ms: 1.5478
+  type: 'test'
+  ...
+# Subtest: GOLDEN-1 PHYS-001 与 PHYS-002 必须同时在数值容差内对齐 golden
+ok 2 - GOLDEN-1 PHYS-001 与 PHYS-002 必须同时在数值容差内对齐 golden
+  ---
+  duration_ms: 141.3678
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 541.4345
+--- OUTPUT END ---
+# ExitCode: 0
+# DurationSeconds: 1
+# Finished: 2026-12-10T03:16:34Z
