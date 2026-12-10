@@ -10,7 +10,9 @@
  * docs/project-context/REVIEW-CHECKLIST.md 要求 Reviewer 人工核查。
  *
  * 已知事实：src/problem/answerFormat.ts ↔ answerFormatters.ts 存在运行期文件级环；
- * 本文件只登记其可被 AST 扫描识别，不修改业务模块，也不把它当作失败。
+ * DOC-1 是针对该环的「登记性测试」，只记录能够被 AST 扫描识别的观测值，
+ * 不是循环依赖检测或防护测试，其 PASS 不代表无环/环已被防护。
+ * 本文件不修改业务模块，也不把该环当作失败。
  */
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -249,7 +251,18 @@ test("REV-3 注释中的伪 import 不应产生依赖边", () => {
   assert.deepEqual(collectDependencyEdges(rel, source), []);
 });
 
-test("DOC-1 已知 answerFormat ↔ answerFormatters 运行期环仅登记不修复", (t) => {
+/**
+ * DOC-1 是「登记性测试」（registration-only），不是循环依赖检测，也不是循环依赖防护门。
+ *
+ * - 目的：仅把 src/problem/answerFormat.ts ↔ answerFormatters.ts 这一已知运行期环
+ *   通过 AST 观察能力记录下来，证明本文件所用的扫描器「能够看见」该环；
+ * - 它不断言「无环」，也不在环出现/消失时判失败——断言只校验观察值为布尔，
+ *   因此 aToB/bToA 任一取值都不会让本测试失败；
+ * - 因此本测试的 PASS 不得被解读为“已检测到环并通过”或“代码无环/环已被防护”，
+ *   它只表示“登记信息已产出”。真实环状态以 t.diagnostic 输出的观测值为准，
+ *   并按 DEPENDENCY-RULES.md §三 / DECISIONS.md 作为已知事实登记，未在本任务修复。
+ */
+test("DOC-1 已知运行期环的登记性观察（非循环依赖检测/防护测试）", (t) => {
   const aRel = "problem/answerFormat.ts";
   const bRel = "problem/answerFormatters.ts";
   const aSource = readFileSync(path.join(SRC, aRel), "utf8");
@@ -263,7 +276,9 @@ test("DOC-1 已知 answerFormat ↔ answerFormatters 运行期环仅登记不修
   );
 
   t.diagnostic(
-    `answerFormat <-> answerFormatters: aToB=${aToB}, bToA=${bToA}；` +
+    `[登记性观察，非检测结论] answerFormat <-> answerFormatters: ` +
+      `aToB=${aToB}, bToA=${bToA}；` +
+      "PASS 仅表示登记完成，不代表环被检测通过/已防护/已修复；" +
       "依据 DEPENDENCY-RULES.md §三仅登记，本任务不修改业务模块。",
   );
   assert.equal(typeof aToB, "boolean");

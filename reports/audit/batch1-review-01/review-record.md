@@ -5,6 +5,16 @@
 - 性质：复审记录；人工批准仍为 `PENDING`
 - 说明：以下为独立 Reviewer 在本会话中给出的结论原文摘录，非 Coding Agent 自评。
 
+## 任务信息与证据索引更新（Coding Agent 填写，B1-REVIEW-01-R）
+
+> 本节仅更新任务信息与证据索引；下方 Independent Reviewer 身份、初审/复审结论与审批结论均为独立 Reviewer 原文，Coding Agent 未修改、未代签。
+
+- Review Target Commit SHA：`22e74043eb3432111ae860d6836441850b066295`（B1-REVIEW-01-R 任务起点冻结）。
+- 说明：下方初/复审结论记录的时点早于本 SHA（当时 HEAD 为 `30a1daa`）。按任务文档「HEAD 变化须重新审查」，独立 Reviewer 应以本 SHA 为准复核；本轮新证据见下表。
+- 新增复核日志（不覆盖历史）：`logs/r01-baseline-freeze.log`（含 HTTPS fetch=128 与 SSH 替代=0）、`logs/r02-git-diff-review.log`（diff 守卫均空）、`logs/architecture-boundary-targeted-review.log`（9/9，DOC-1 登记性诊断）、`logs/npm-test-review.log`（260/260，exit 0）、`logs/typecheck-review.log`、`logs/build-review.log`、`logs/git-diff-check-review.log`（后三项均 exit 0）。
+- DOC-1 定位（R-03）：`tests/architectureBoundary.test.ts` 已将 DOC-1 明确为登记性测试，非循环依赖检测或防护测试；同步见 `review-report.md` §四/§十一与 `TESTING.md` §十。
+- 完整输入包见 `review-report.md` §十一。
+
 ## 初审结论（review-report.md 生成前）
 
 ```text

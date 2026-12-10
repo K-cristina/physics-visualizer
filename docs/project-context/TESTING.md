@@ -1,7 +1,7 @@
 # TESTING.md — 测试体系与验证口径
 
 - 生成日期：2026-12-10
-- 主要证据：`reports/audit/batch1/B1-05-test-map.md`（完整逐测试映射）、`logs/B1-05-test.tap`、`logs/B1-05-test.junit.xml`、`logs/npm-test-dataflow.log`（SHA-256 `b83e4ce0e55b18516fc21493e77831b943bb5949620856237e29f45860302bd6`）
+- 主要证据：`reports/audit/batch1/B1-05-test-map.md`（完整逐测试映射）、`reports/audit/batch1/logs/B1-05-test.tap`、`reports/audit/batch1/logs/B1-05-test.junit.xml`、`reports/audit/batch1/logs/npm-test-dataflow.log`（SHA-256 `b83e4ce0e55b18516fc21493e77831b943bb5949620856237e29f45860302bd6`）
 - 代码基线：`b41dff8d3990637380f1171033a26d1ae007cf9d`（B1-05 §0 记录的 HEAD）
 
 ## 适用范围
@@ -17,7 +17,7 @@
 | 测试命令 | `node --import tsx --test tests/*.test.ts --test-reporter=tap` |
 | 完整测试运行结果 | `exit_code=0`；`tests 251` / `pass 251` / `fail 0` / `skipped 0`；`duration_ms 7167.7568` |
 | JUnit 复核 | 同一命令换 `junit` reporter，`exit_code=0`，251 个 `testcase` |
-| 原始日志 | `reports/audit/batch1/logs/B1-05-test.tap`、`logs/B1-05-test.junit.xml`；另有 B1-02 的 `logs/npm-test-dataflow.log` |
+| 原始日志 | `reports/audit/batch1/logs/B1-05-test.tap`、`reports/audit/batch1/logs/B1-05-test.junit.xml`；另有 B1-02 的 `reports/audit/batch1/logs/npm-test-dataflow.log` |
 | Golden 实际比对 | `GOLDEN-1` / `E7-1`：PHYS-001 `shaMatch=false`（实测 `4df2d202…` vs 基线 `ceeea14e…`），但 `numericCompare equal=true`、`diffs=0`、`maxAbsDiff=3.552714e-15`、`epsilon=1e-6`；PHYS-002 `shaMatch=true` |
 | 口径边界 | 251 条全通过；Canonical SHA 仍只记录、不参与 pass/fail。**不能据此声称「SHA 漂移已消失」** |
 
@@ -113,7 +113,7 @@
 |---|---|
 | `251/251`（历史轮次） | 是 B1-05 在代码审计基线下，用 `node --import tsx --test tests/*.test.ts --test-reporter=tap` 得到的该版本、该命令、该环境结果。它证明当时 251 条断言通过，**不代表完整产品质量**，也不覆盖本次收尾新增的架构边界测试。 |
 | `260/260`（本轮） | `npm test` 在本次收尾代码状态下 `exit_code=0`，`tests 260 / pass 260 / fail 0`；原始日志 `reports/audit/batch1-review-01/logs/npm-test.log`。260 = 251 条原有断言 + 9 条新增架构边界测试。结果只代表该命令、该环境、该代码状态。 |
-| 架构边界 | `tests/architectureBoundary.test.ts` 新增 9 条测试，用 TypeScript AST 覆盖 ARCH-001~ARCH-005（import / import type / export-from / 动态 import / require，另含 `import = require`），含 REV-1~REV-3 反向/误报用例与 DOC-1 已知环登记；定向日志 `reports/audit/batch1-review-01/logs/architecture-boundary-targeted.log`（9/9，exit 0）。ARCH-006（render 展示职责）不能由依赖测试替代，须按 `REVIEW-CHECKLIST.md` 人工核查。 |
+| 架构边界 | `tests/architectureBoundary.test.ts` 新增 9 条测试，用 TypeScript AST 覆盖 ARCH-001~ARCH-005（import / import type / export-from / 动态 import / require，另含 `import = require`），含 REV-1~REV-3 反向/误报用例与 DOC-1 已知环登记；定向日志 `reports/audit/batch1-review-01/logs/architecture-boundary-targeted.log`（9/9，exit 0）。DOC-1 是**登记性测试**，只用 `t.diagnostic` 记录 `answerFormat ↔ answerFormatters` 运行期环的可观测值，**不是循环依赖检测或防护测试**，其 PASS 不得作为「无环 / 环已防护」的证据，环状态以诊断输出为准并按 `DEPENDENCY-RULES.md §三` 登记。ARCH-006（render 展示职责）不能由依赖测试替代，须按 `REVIEW-CHECKLIST.md` 人工核查。 |
 | 页面 DOM 行为 | `src/main.ts`、`src/problemMain.ts`、`render/pageRenderer.ts`、`render/problemPage.ts` 仍无直接 DOM 断言；选择器、按钮事件、localStorage、FileReader、URL 参数、RAF 循环尚未充分测试。 |
 | 真实浏览器 / Canvas 像素 | 现有 Canvas 相关测试使用 mock，只记录调用名；未在真实浏览器验证像素输出、布局与交互。 |
 | LLM 网络失败路径 | `createFetchTransport` / `LlmProblemParser` 的成功路径有覆盖；HTTP 4xx/5xx、超时、空 `choices`、非字符串 `content` 等失败路径仍有覆盖缺口。 |
