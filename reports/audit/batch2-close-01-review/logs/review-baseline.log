@@ -1,0 +1,63 @@
+=== B2-03-CLOSE-01 independent review baseline ===
+TIMESTAMP: 2026-12-10T17:41:25+08:00
+CWD: /e/Github/physics-visualizer
+
+--- command: git rev-parse HEAD ---
+e3c1307a08415cf037a372466ee49382edf6dc57
+
+--- command: git rev-parse --abbrev-ref HEAD ---
+batch2
+
+--- command: git rev-parse d64f329 ---
+d64f32979cab493af0e1f312f44266151274ca38
+
+--- command: git rev-parse e3c1307 ---
+e3c1307a08415cf037a372466ee49382edf6dc57
+
+--- command: git diff --stat d64f329..e3c1307 ---
+ reports/audit/batch2-close-01/change-report.md     |   73 +
+ .../audit/batch2-close-01/contract-test-report.md  |   60 +
+ .../batch2-close-01/force-validation-evidence.md   |   42 +
+ .../audit/batch2-close-01/logs/baseline-build.log  |   14 +
+ .../audit/batch2-close-01/logs/baseline-test.log   | 1822 +++++++++++++++++++
+ .../batch2-close-01/logs/baseline-typecheck.log    |   14 +
+ reports/audit/batch2-close-01/logs/baseline.log    |   47 +
+ reports/audit/batch2-close-01/logs/diff-check.log  |   15 +
+ reports/audit/batch2-close-01/logs/final-build.log |   14 +
+ .../batch2-close-01/logs/final-targeted-test.log   |  104 ++
+ reports/audit/batch2-close-01/logs/final-test.log  | 1858 ++++++++++++++++++++
+ .../audit/batch2-close-01/logs/final-typecheck.log |   14 +
+ .../logs/position-simulation-probe.log             |   15 +
+ reports/audit/batch2-close-01/logs/scope-check.log |   55 +
+ .../position-consistency-evidence.md               |   42 +
+ src/problem/scenarios/incline.ts                   |   43 +-
+ tests/inclineBlockSlideContract.test.ts            |  104 ++
+ 17 files changed, 4328 insertions(+), 8 deletions(-)
+
+--- command: git diff --name-status d64f329..e3c1307 ---
+A	reports/audit/batch2-close-01/change-report.md
+A	reports/audit/batch2-close-01/contract-test-report.md
+A	reports/audit/batch2-close-01/force-validation-evidence.md
+A	reports/audit/batch2-close-01/logs/baseline-build.log
+A	reports/audit/batch2-close-01/logs/baseline-test.log
+A	reports/audit/batch2-close-01/logs/baseline-typecheck.log
+A	reports/audit/batch2-close-01/logs/baseline.log
+A	reports/audit/batch2-close-01/logs/diff-check.log
+A	reports/audit/batch2-close-01/logs/final-build.log
+A	reports/audit/batch2-close-01/logs/final-targeted-test.log
+A	reports/audit/batch2-close-01/logs/final-test.log
+A	reports/audit/batch2-close-01/logs/final-typecheck.log
+A	reports/audit/batch2-close-01/logs/position-simulation-probe.log
+A	reports/audit/batch2-close-01/logs/scope-check.log
+A	reports/audit/batch2-close-01/position-consistency-evidence.md
+M	src/problem/scenarios/incline.ts
+M	tests/inclineBlockSlideContract.test.ts
+
+--- command: git diff --check d64f329..e3c1307 ---
+EXIT_CODE: 0
+
+--- command: git status --short ---
+?? .ignore/
+?? .workbuddy/
+?? "B2-03-CLOSE-01\357\274\232INC-01 \346\225\260\346\215\256\345\245\221\347\272\246\351\230\273\346\226\255\351\227\256\351\242\230\344\277\256\345\244\215.md"
+?? default.jfif

@@ -1,0 +1,33 @@
+=== B2-03-CLOSE-01 independent reviewer probe ===
+TIMESTAMP: 2026-12-10T17:42:28+08:00
+TARGET_SHA: e3c1307a08415cf037a372466ee49382edf6dc57
+--- command: node --import tsx --test-independent-probe ---
+--- command: node --import tsx reports/audit/batch2-close-01-review/logs/independent-probe.mts ---
+=== BASELINE: 正常 INC-01 应允许，恰好一个 gravity ===
+PASS BASE-force-count :: IR forces=["gravity"], config.forces=1
+=== D-03 位置链：IR position=(5,7) → config.body/initial/geometry.from → 仿真 frame[0] ===
+PASS D03-position-chain :: body={"x":5,"y":7} initial.body={"x":5,"y":7} geom.from={"x":5,"y":7}
+PASS D03-geometry-to :: geom.to={"x":6.732050807568878,"y":6} 期望=(6.732050807568878,6)
+PASS D03-sim-frame0 :: frame[0].body.position={"x":5,"y":7}
+=== D-03 位置在角度扰动下仍为权威：theta 45° + position=(5,7) ===
+PASS D03-theta45 :: from={"x":5,"y":7} to={"x":6.414213562373095,"y":5.585786437626905} slope=0.785398
+=== F-01 力链（Reviewer 亲自追加）：gravity + friction 必须拒绝 ===
+PASS F01-friction :: reason=unsupported_force msg=INC-01 要求 forces 恰好包含一个 gravity（实际 2 个力：gravity、friction，其中 gravity 1 个）
+=== F-01 力链（Reviewer 亲自追加）：gravity + applied(external_force) 必须拒绝 ===
+PASS F01-applied :: reason=unsupported_force msg=INC-01 要求 forces 恰好包含一个 gravity（实际 2 个力：gravity、external_force，其中 gravity 1 个）
+=== F-01 力链：重复 gravity 必须拒绝 ===
+PASS F01-dup-gravity :: reason=unsupported_force msg=INC-01 要求 forces 恰好包含一个 gravity（实际 2 个力：gravity、gravity，其中 gravity 2 个）
+=== F-01 力链：缺失 gravity 必须拒绝 ===
+PASS F01-no-gravity :: reason=unsupported_force msg=INC-01 要求 forces 恰好包含一个 gravity（实际 0 个力：无，其中 gravity 0 个）
+=== F-01 反假阳性：追加 friction 后 outputs 不得悄悄只输出 gravity ===
+FAIL F01-no-silent-drop :: 构建是否被正确阻断: false
+=== 初速契约：切向 2 m/s → q.v=2 且原始 velocity 未被替换 ===
+PASS V-tangent :: q.v=2.000000 velocity=(1.732051,-1.000000)
+=== 初速契约：纯法向 + 超容差小法向分量必须拒绝 ===
+PASS V-pure-normal :: reason=invalid_geometry msg=body.initial.velocity 含斜面法向分量 1，INC-01 不接受
+PASS V-small-normal :: reason=invalid_geometry msg=body.initial.velocity 含斜面法向分量 0.0009999999999999454，INC-01 不接受
+=== outputs 单一来源未被破坏 ===
+PASS OUT-single-source :: build.outputs=["acceleration","slide_time","bottom_speed"]
+=== SUMMARY: PASS=13 FAIL=1 ===
+DONE
+EXIT_CODE: 0
