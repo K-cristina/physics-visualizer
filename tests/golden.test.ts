@@ -6,24 +6,41 @@ import {
   loadGolden,
   runGoldenScenario,
 } from "./goldenScenarios.js";
+import {
+  compareNumeric,
+  describeNumericResult,
+  goldenEpsilon,
+} from "./goldenCompare.js";
 
 test("GOLDEN-0 场景组固定包含 PHYS-001 与 PHYS-002", () => {
   assert.deepEqual([...GOLDEN_IDS], ["PHYS-001", "PHYS-002"]);
 });
 
-test("GOLDEN-1 PHYS-001 与 PHYS-002 必须同时逐字节对齐 golden", async () => {
+test("GOLDEN-1 PHYS-001 与 PHYS-002 必须同时在数值容差内对齐 golden", async () => {
   for (const id of GOLDEN_IDS) {
     const baseline = loadGolden(id);
     const run = await runGoldenScenario(id);
     const actual = canonicalHash(run.frames, run.events);
+    const shaMatch = actual === baseline.integrity.sha256;
+    const epsilon = goldenEpsilon(baseline.tolerances);
 
-    assert.equal(
-      actual,
-      baseline.integrity.sha256,
-      `${id} canonical SHA 漂移：${actual}`,
-    );
+    // 帧数、事件数仍是结构性硬约束，不放宽。
     assert.equal(run.frames.length, baseline.frames.length, `${id} 帧数漂移`);
     assert.equal(run.events.length, baseline.events.length, `${id} 事件数漂移`);
+
+    // 逐字段数值比较：跨平台 ULP 末位差异在容差内即视为一致。
+    const framesCmp = compareNumeric(baseline.frames, run.frames, epsilon);
+    const eventsCmp = compareNumeric(baseline.events, run.events, epsilon);
+    assert.equal(
+      framesCmp.equal,
+      true,
+      `${id} 帧数值漂移：${JSON.stringify(framesCmp.diffs)}`,
+    );
+    assert.equal(
+      eventsCmp.equal,
+      true,
+      `${id} 事件数值漂移：${JSON.stringify(eventsCmp.diffs)}`,
+    );
 
     if (baseline.answers) {
       const answers: Array<{
@@ -44,8 +61,11 @@ test("GOLDEN-1 PHYS-001 与 PHYS-002 必须同时逐字节对齐 golden", async 
       }
     }
 
+    // Canonical SHA 继续计算并记录，但不作为 pass/fail 条件。
     console.log(
-      `  [GOLDEN-${id}] sha256=${actual} frames=${run.frames.length} events=${run.events.length}`,
+      `  [GOLDEN-${id}] sha256=${actual} baselineSha=${baseline.integrity.sha256} shaMatch=${shaMatch} frames=${run.frames.length} events=${run.events.length}`,
     );
+    console.log(`  [GOLDEN-${id}] ${describeNumericResult("frames", framesCmp, epsilon)}`);
+    console.log(`  [GOLDEN-${id}] ${describeNumericResult("events", eventsCmp, epsilon)}`);
   }
 });

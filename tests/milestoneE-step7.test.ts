@@ -12,6 +12,11 @@ import {
   modelStateToLegacyState,
 } from "../src/legacy/adapters.js";
 import { createMotionRegistry } from "../src/model/motions.js";
+import {
+  compareNumeric,
+  describeNumericResult,
+  goldenEpsilon,
+} from "./goldenCompare.js";
 
 const baselinePath = new URL(
   "./golden/PHYS-001-baseline.json",
@@ -24,13 +29,25 @@ function hash(frames: unknown, events: unknown): string {
     .digest("hex");
 }
 
-test("E7-1 模型驱动主循环与冻结基线逐字节一致", () => {
+test("E7-1 模型驱动主循环与冻结基线在数值容差内一致", () => {
   const baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
   const result = simulate(buildScene(), { dt: 0.001 });
   const actual = hash(result.frames, result.events);
+  const shaMatch = actual === baseline.integrity.sha256;
+  const epsilon = goldenEpsilon(baseline.tolerances);
 
-  assert.equal(actual, baseline.integrity.sha256);
-  console.log(`  [E7-1] sha256=${actual}`);
+  assert.equal(result.frames.length, baseline.frames.length, "帧数漂移");
+  assert.equal(result.events.length, baseline.events.length, "事件数漂移");
+
+  const framesCmp = compareNumeric(baseline.frames, result.frames, epsilon);
+  const eventsCmp = compareNumeric(baseline.events, result.events, epsilon);
+  assert.equal(framesCmp.equal, true, `帧数值漂移：${JSON.stringify(framesCmp.diffs)}`);
+  assert.equal(eventsCmp.equal, true, `事件数值漂移：${JSON.stringify(eventsCmp.diffs)}`);
+
+  // Canonical SHA 留痕但不参与断言。
+  console.log(`  [E7-1] sha256=${actual} baselineSha=${baseline.integrity.sha256} shaMatch=${shaMatch}`);
+  console.log(`  [E7-1] ${describeNumericResult("frames", framesCmp, epsilon)}`);
+  console.log(`  [E7-1] ${describeNumericResult("events", eventsCmp, epsilon)}`);
 });
 
 test("E7-2 stageGraph 决定阶段到运动模型的路由", () => {

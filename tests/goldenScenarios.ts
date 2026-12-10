@@ -16,6 +16,9 @@ export interface GoldenBaseline {
   schemaVersion: number;
   sceneId: string;
   questionId: string | null;
+  tolerances?: {
+    goldenNumericEpsilon?: number;
+  };
   integrity: {
     algorithm: string;
     hashInput: string;
