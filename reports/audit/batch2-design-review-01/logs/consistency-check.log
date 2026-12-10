@@ -1,0 +1,34 @@
+B2-02 Independent Review - design consistency check
+START_TIME=2026-12-10 16:05:31 +0800
+DESIGN_COMMIT_SHA=033634fd15c0bd95a89274327ee7d6683c189156
+
+$ node -e objective coverage/consistency assertions
+JSON_VALID=true
+recipeIds= 6 ["projectile.horizontal_launch","spring.vertical_static_equilibrium","connection.fixed_pulley_horizontal_hanging","incline.block_slide","incline.block_slide_with_friction_reversal","incline.block_slide_with_applied_force"]
+commonMappings= 6 recipes= 6 proposedTargetMappings= 8 globalNonMappedFields= 10
+REGISTERED_RECIPE_VARS= 7 recipe,projectileRecipe,springRecipe,connectionRecipe,smoothInclineRecipe,frictionInclineRecipe,appliedInclineRecipe
+ALL_6_RECIPES_IN_JSON= true
+IR_TOPLEVEL_FIELDS= 23 DESIGN_MD_MISSING= []
+IR_FIELDS_NOT_IN_TS= ["schemaVersion","sceneId","questionId","source","scenario","frame","givens","assumptions","bodies","geometry","relations","constraints","forces","initialConditions","motionStages","candidateEvents","unknowns","targets","outputSpec","validation","parseMeta","revisions","status"]
+CONFIG_FIELDS= 12 DESIGN_MD_MISSING= []
+CONFIG_FIELDS_NOT_IN_TS= []
+MATRIX_HEADER_FOUND= true
+MATRIX_HEADER= | Mapping ID | Scenario | Source of Truth | Unit Conversion | Coordinate Transformation | Default / Fallback | Validation / Error | Status |
+TOTAL_MAPPING_ENTRIES_JSON= 63 (expected 63)
+MAPPINGS_MISSING_ATTRS= ["C-1:sourceOfTruth,unitConversion,coordinateTransformation,defaultFallback,validationError","C-2:sourceOfTruth,unitConversion,coordinateTransformation,defaultFallback,validationError","C-3:sourceOfTruth,unitConversion,coordinateTransformation,defaultFallback,validationError","C-4:sourceOfTruth,unitConversion,coordinateTransformation,defaultFallback,validationError","C-5:sourceOfTruth,unitConversion,coordinateTransformation,defaultFallback,validationError","C-6:sourceOfTruth,unitConversion,coordinateTransformation,defaultFallback,validationError","undefined/PRO-01:sourceOfTruth,unitConversion,coordinateTransformation,defaultFallback,validationError","undefined/PRO-02:sourceOfTruth,unitConversion,coordinateTransformation,defaultFallback,validationError","undefined/PRO-03:sourceOfTruth,unitConversion,coordinateTransformation,defaultFallback,validationError","undefined/PRO-04:sourceOfTruth,unitConversion,coordinateTransformation,defaultFallback,validationError"] COUNT= 63
+MD_MATRIX_ROWS= 63
+DECISIONS_FOUND= 6/6
+OPEN_QUESTIONS= 9
+FAILURES= []
+EXIT_CODE=0
+END_TIME=2026-12-10 16:05:31 +0800
+
+=== CORRECTION: re-run with correct JSON schema (attributes nested) and fixed regex ===
+IR_FIELDS_IN_TS= 23/23 MISSING= []
+REGISTERED_RECIPES= 6 projectileRecipe,springRecipe,connectionRecipe,smoothInclineRecipe,frictionInclineRecipe,appliedInclineRecipe
+MAPPINGS_CHECKED= 63 MAPPINGS_MISSING_ANY_ATTR= 0 []
+STATE_vs_mappingStatus_MISMATCH= 0 []
+COMMON_SCOPE_ALL_6= true
+CORRECTED_FAILURES= []
+EXIT_CODE=0
+END=2026-12-10 16:05:48 +0800
