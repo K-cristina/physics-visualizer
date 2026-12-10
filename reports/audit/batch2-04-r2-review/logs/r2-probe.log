@@ -1,0 +1,42 @@
+=== B2-04-01-R2 independent reviewer probe ===
+TIMESTAMP: 2026-12-10T19:09:22+08:00
+TARGET_SHA: b7c9ad5d846fcdd32d7824318f27b0fd41f0eda6
+--- command: node --import tsx reports/audit/batch2-04-r2-review/logs/r2-probe.mts ---
+=== 0. 基线事实（设计稿 [CURRENT]） ===
+PASS 0-max-distance :: max_distance=5.000000000000102
+PASS 0-gup-from-origin :: up.from={"x":0,"y":0}
+PASS 0-gret-from-origin-CURRENT :: return.from={"x":0,"y":0}（设计稿称当前错设为原点，导致 5m 跳变）
+PASS 0-pTurn-expected :: P_turn_expected=up.from−max_distance×tangent={"x":-4.000000000000082,"y":3.0000000000000613}
+=== 1. T14 六条判据在 [CURRENT] 下逐条实测 ===
+PASS T14-2-turn-pos-eq-pturn-CURRENT :: frame[turn].position={"x":-4.000000000000082,"y":3.0000000000000613} vs P_turn={"x":-4.000000000000082,"y":3.0000000000000613}
+PASS T14-2-turn-q-reset :: frame[turn].q={"s":0,"v":0} velocity={"x":0,"y":0}（action 只重置 q/velocity）
+PASS T14-2-turn-maxdist-scalar :: frame[turn].scalars.max_distance=5.000000000000102（action 写入）
+PASS T14-3-gret-from-eq-pturn-CURRENT :: [CURRENT] return.from={"x":0,"y":0} ≠ P_turn={"x":-4.000000000000082,"y":3.0000000000000613}（设计稿判为阻断缺口，实测确认）
+PASS T14-4-post-frame-formula-CURRENT :: post.position={"x":7.999999999999999e-7,"y":-5.999999999999999e-7} vs return.from+tangent×q.s={"x":7.999999999999999e-7,"y":-5.999999999999999e-7} q.s=9.999999999999997e-7
+PASS T14-evidence-5m-jump-CURRENT :: turn→post 相邻帧位移=5.000e+0 m（根因证据，R2 已删除此判据形式）
+=== 2. 判据 4/5 在 recipe-only [TARGET]（内存克隆改写 from/to）下逐帧实测 ===
+PASS T14-3-gret-from-eq-pturn-TARGET :: [TARGET] return.from={"x":-4.000000000000082,"y":3.0000000000000613} == P_turn={"x":-4.000000000000082,"y":3.0000000000000613}
+PASS T14-4-post-frame-formula-TARGET :: post.position={"x":-3.9999992000000817,"y":2.9999994000000614} vs return.from+tangent×q.s={"x":-3.9999992000000817,"y":2.9999994000000614} q.s=9.999999999999997e-7
+PASS T14-5-all-return-frames-formula-TARGET :: 返回阶段逐帧检验 2237 帧，违背 position=from+tangent×q.s 的帧数=0
+PASS T14-6-return-to-eq-up-from :: return.to={"x":0,"y":0} vs up.from={"x":0,"y":0}
+PASS T14-6-last-stage-bottom :: 末帧 stageId=bottom（LINE_END.action 写 nextStageId=bottom）
+PASS T14-6-lineend-fired :: LINE_END 事件触发=true stageId=?
+PASS T14-target-continuity :: recipe-only 后 turn→post=1.000e-6 m（当前为 5.000e+0 m）
+=== 3. R2-02 三角数值权威判据算术自检（Five rules） ===
+PASS R2-02-std-sample :: sin=0.6,cos=0.8：单位圆 OK、均>0 第一象限 OK
+PASS R2-02-unit-circle-fail :: sin=0.5/cos=0.8→0.89、sin=0.6/cos=0.9→1.17 均超差
+PASS R2-02-quadrant-fail-despite-unit :: sin=-0.6,cos=0.8：平方和=1 但 sin<0 非第一象限 → 必须失败（不得只看平方和）
+PASS R2-02-theta-nominal-not-compared :: sin37°=0.601815 与给定 0.6 差 0.001815 > eps（R2 冻结为不判冲突）
+PASS R2-02-slopeAngle-atan2-consistent :: atan2(0.6,0.8)=0.6435011088 与内核 atan2(-t.y,t.x)=0.6435011088 一致
+=== 4. R2-03 Event ID 三层与 mark 扩展真实取值 ===
+PASS R2-03-registry-ids :: config.events=[{"id":"event.turnAtRest","type":"TURN_AT_REST"},{"id":"event.lineEnd","type":"LINE_END"}]（registry id 为实际值，非 toModelId 派生）
+PASS R2-03-mark-extension :: LINE_END.mark=returns（incline.ts:557 as ModelEventDef 断言式扩展，未入公共类型）
+PASS R2-03-returns-boolean :: returns=true（scalars.returns 经 cast:boolean 转布尔，solve.ts:153-164）
+PASS R2-03-ir-id-semantic-source :: IR candidateEvents ids=["event.release"]（语义来源，仅存 IR）
+=== 5. 亲自追加 friction / applied：验证 [CURRENT] 静默（[TARGET] 才拒绝） ===
+PASS reviewer-add-friction-CURRENT-silent :: 亲自追加 friction → threw=false（[CURRENT] 静默；[TARGET] DD-3 才 unsupported_force）
+PASS reviewer-add-applied-CURRENT-silent :: 亲自追加 applied(external_force) → threw=false（[CURRENT] 静默）
+PASS reviewer-dup-gravity-CURRENT-silent :: 亲自追加重复 gravity → threw=false（[CURRENT] 静默）
+=== SUMMARY: PASS=29 FAIL=0 ===
+DONE
+EXIT_CODE: 0

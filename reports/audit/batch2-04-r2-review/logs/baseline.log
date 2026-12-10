@@ -1,0 +1,54 @@
+=== B2-04-01-R2 independent review baseline ===
+TIMESTAMP: 2026-12-10T19:07:30+08:00
+CWD: /e/Github/physics-visualizer
+
+--- command: git rev-parse HEAD ---
+b7c9ad5d846fcdd32d7824318f27b0fd41f0eda6
+EXIT_CODE: 0
+
+--- command: git rev-parse --abbrev-ref HEAD ---
+batch2
+
+--- command: git rev-parse 2d20a8e (expected start) ---
+2d20a8eaf347308ffa18259967016907e41a90b4
+
+--- command: git rev-parse b41dff8 (audit baseline) ---
+b41dff8d3990637380f1171033a26d1ae007cf9d
+
+--- command: git diff --stat 2d20a8e..b7c9ad5 ---
+ reports/audit/batch2-04-r2-change-report.md        | 132 +++++++++++++++++++++
+ .../audit/batch2-04/INC-02-ir-to-model-mapping.md  |  47 ++++----
+ reports/audit/batch2-04/INC-02-test-plan.md        |  46 +++----
+ reports/audit/batch2-04/decision-log.md            |  14 +--
+ reports/audit/batch2-04/logs/r2-scope-check.log    |  50 ++++++++
+ reports/audit/batch2-04/open-questions.md          |  74 +++++++-----
+ 6 files changed, 283 insertions(+), 80 deletions(-)
+
+--- command: git diff --name-status 2d20a8e..b7c9ad5 ---
+A	reports/audit/batch2-04-r2-change-report.md
+M	reports/audit/batch2-04/INC-02-ir-to-model-mapping.md
+M	reports/audit/batch2-04/INC-02-test-plan.md
+M	reports/audit/batch2-04/decision-log.md
+A	reports/audit/batch2-04/logs/r2-scope-check.log
+M	reports/audit/batch2-04/open-questions.md
+
+--- command: git diff --check 2d20a8e..b7c9ad5 ---
+EXIT_CODE: 0
+
+--- command: git diff b41dff8..HEAD --name-status -- src tests/golden tests/benchmark (should be empty) ---
+M	src/problem/buildError.ts
+M	src/problem/scenarios/incline.ts
+SRC_DIFF_EXIT: 0
+
+--- command: git status --short ---
+?? .ignore/
+?? .workbuddy/
+?? "B2-04-01-R2 \342\200\224 INC-02 \345\245\221\347\272\246\346\226\207\346\241\243\346\234\200\347\273\210\346\224\266\346\225\233.md"
+?? reports/audit/batch2-04-review-01/
+
+--- command: sha256sum 4 changed md (raw bytes) ---
+b7969bfca052408c13fb0f54c7846894a150c479df3c9166b7a66c4e57b14811 *reports/audit/batch2-04/INC-02-ir-to-model-mapping.md
+e31f6ec3c50aadf34769de5d4edc2b60b9b75b9898f699a5f88277c5a7080c51 *reports/audit/batch2-04/INC-02-test-plan.md
+8f3cab1388e12371c03a142dafd089fad9af63ce56064aed7d6cf1e74c441492 *reports/audit/batch2-04/decision-log.md
+d50cb442338857f8d097cf168a014343ca7aece3bd0591a2727e38b2bebd493f *reports/audit/batch2-04/open-questions.md
+c948b13e568ea0a743d94209bc964a6ed760eba7134212ab5b5e7959091111b2 *reports/audit/batch2-04-r2-change-report.md
