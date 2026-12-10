@@ -1,0 +1,122 @@
+B1-03 contract audit evidence
+start=2026-12-10T12:17:05+08:00
+--- cmd: node reports/audit/batch1/logs/B1-03-scan.mjs ---
+=== DECLARATIONS ===
+DECL|ProblemIR|src/problem/types.ts:250|export interface ProblemIR {
+DECL|Quantity|src/problem/types.ts:54|export interface Quantity {
+file:///E:/Github/physics-visualizer/reports/audit/batch1/logs/B1-03-scan.mjs:54
+  const idx = lines.findIndex((line) => re.test(line));
+                                           ^
+
+TypeError: re.test is not a function
+    at file:///E:/Github/physics-visualizer/reports/audit/batch1/logs/B1-03-scan.mjs:54:44
+    at Array.findIndex (<anonymous>)
+    at file:///E:/Github/physics-visualizer/reports/audit/batch1/logs/B1-03-scan.mjs:54:21
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.4
+exit=1
+--- cmd: git status --short ---
+?? .workbuddy/
+?? "B0-REVIEW-01-Batch 0 \345\256\241\350\256\241\350\241\245\345\205\205.md"
+?? "TASK PSP-B0-00-Baseline Freeze.md"
+?? baseline-manifest.json
+?? baseline-report.md
+?? batch1/
+?? reports/audit/batch1/
+exit=0
+end=2026-12-10T12:17:05+08:00
+=== rerun after fixing scan script ===
+start=2026-12-10T12:17:18+08:00
+--- cmd: node reports/audit/batch1/logs/B1-03-scan.mjs ---
+=== DECLARATIONS ===
+DECL|ProblemIR|src/problem/types.ts:250|export interface ProblemIR {
+DECL|Quantity|src/problem/types.ts:54|export interface Quantity {
+DECL|GeometryIR|src/problem/types.ts:86|export interface GeometryIR {
+DECL|ConstraintIR|src/problem/types.ts:137|export interface ConstraintIR {
+DECL|ForceIR|src/problem/types.ts:153|export interface ForceIR {
+DECL|CandidateEventIR|src/problem/types.ts:190|export interface CandidateEventIR {
+DECL|TargetIR|src/problem/types.ts:224|export interface TargetIR {
+DECL|TargetAnswer|src/problem/solve.ts:20|export interface TargetAnswer {
+DECL|AnswerValue|src/problem/answerValue.ts:20|export type AnswerValue = number | boolean | SymbolicValue | VectorValue;
+DECL|ScenarioRecipe|src/problem/scenarios/registry.ts:59|export interface ScenarioRecipe {
+DECL|ScenarioSkeleton|src/problem/scenarios/registry.ts:45|export interface ScenarioSkeleton {
+DECL|ModelSceneConfig|src/model/types.ts:219|export interface ModelSceneConfig {
+DECL|ModelFrame|src/model/types.ts:8|export interface ModelFrame {
+DECL|ModelPhysicsState|src/model/types.ts:37|export interface ModelPhysicsState {
+DECL|ModelStatePatch|src/model/types.ts:293|export interface ModelStatePatch {
+DECL|ModelOutputDef|src/model/types.ts:212|export interface ModelOutputDef {
+DECL|ModelOutputSource|src/model/types.ts:171|export type ModelOutputSource =
+DECL|ModelSimulationEvent|src/model/types.ts:330|export interface ModelSimulationEvent {
+DECL|PhysicsState|src/legacy/types.ts:17|export interface PhysicsState {
+DECL|SimulationFrame|src/legacy/types.ts:30|export interface SimulationFrame extends PhysicsState {}
+DECL|SimulationEvent|src/legacy/types.ts:32|export interface SimulationEvent {
+DECL|PhysicsScene|src/scene/types.ts:33|export interface PhysicsScene {
+=== CONSUMERS (src/**/*.ts; line-level matches, max 8 per pattern) ===
+CONSUMER|IR.geometry|total=7|src\problem\bridge.ts:183,src\problem\corrections.ts:132,src\problem\scenarios\connection.ts:201,src\problem\scenarios\connection.ts:202,src\problem\scenarios\incline.ts:223,src\problem\scenarios\projectile.ts:220,src\problem\scenarios\spring.ts:185
+CONSUMER|IR.constraints|total=4|src\problem\bridge.ts:188,src\problem\scenarios\connection.ts:203,src\problem\scenarios\projectile.ts:269,src\problem\scenarios\spring.ts:186
+CONSUMER|IR.forces|total=6|src\problem\bridge.ts:193,src\problem\scenarios\connection.ts:204,src\problem\scenarios\connection.ts:205,src\problem\scenarios\projectile.ts:270,src\problem\scenarios\spring.ts:187,src\problem\scenarios\spring.ts:188
+CONSUMER|IR.candidateEvents|total=3|src\problem\bridge.ts:198,src\problem\scenarios\connection.ts:206,src\problem\scenarios\projectile.ts:271
+CONSUMER|IR.relations|total=0|
+CONSUMER|IR.initialConditions|total=1|src\problem\corrections.ts:126
+CONSUMER|IR.motionStages|total=0|
+CONSUMER|IR.bodies|total=3|src\problem\corrections.ts:113,src\problem\scenarios\projectile.ts:234,src\problem\scenarios\projectile.ts:394
+CONSUMER|IR.targets|total=6|src\problem\scenarios\connection.ts:319,src\problem\scenarios\incline.ts:201,src\problem\scenarios\projectile.ts:428,src\problem\scenarios\spring.ts:286,src\problem\solve.ts:198,src\problem\validate.ts:712
+CONSUMER|IR.outputSpec.answerFormat|total=1|src\problem\answerFormat.ts:89
+CONSUMER|ModelFrame.origin|total=2|src\render\modelScene.ts:62,src\render\modelScene.ts:63
+CONSUMER|ModelFrame.gravityDirection|total=5|src\problem\scenarios\connection.ts:290,src\problem\scenarios\incline.ts:188,src\problem\scenarios\projectile.ts:245,src\problem\scenarios\spring.ts:261,src\problem\validate.ts:439
+CONSUMER|ModelFrame.basis|total=1|src\render\problemPage.ts:252
+CONSUMER|ModelFrame.plane|total=0|
+CONSUMER|ModelFrame.gravityInPlane|total=0|
+CONSUMER|ModelFrame.candidates|total=0|
+CONSUMER|recipe.outputs()|total=1|src\problem\capability.ts:86
+CONSUMER|Scene JSON stringify|total=4|src\problem\parser\llm.ts:91,src\render\problemPage.ts:150,src\server\api.ts:66,src\server\api.ts:83
+=== TEST REFERENCES (tests/**/*.ts, file counts) ===
+TESTREF|ProblemIR|files=15|tests\answerValues.test.ts,tests\benchmark.test.ts,tests\bridgeContract.test.ts,tests\capabilityContract.test.ts,tests\inclineEndToEnd.test.ts,tests\llmTwoStage.test.ts,tests\milestoneP-step0.test.ts,tests\milestoneP-step1.test.ts,tests\milestoneP-step15.test.ts,tests\milestoneP-step2.test.ts,tests\milestoneP-step4-llm.test.ts,tests\outputSources.test.ts,tests\p1b-rope.test.ts,tests\p1b-spring.test.ts,tests\scenarioContract.test.ts
+TESTREF|ScenarioRecipe|files=2|tests\inclineEndToEnd.test.ts,tests\scenarioContract.test.ts
+TESTREF|ModelSceneConfig|files=14|tests\batch0.test.ts,tests\bridgeContract.test.ts,tests\fixtures\extensionPrimitives.ts,tests\geometryAdapter.test.ts,tests\milestoneE-step4.test.ts,tests\milestoneE-step5.test.ts,tests\milestoneP-step2.test.ts,tests\p1a.test.ts,tests\p1b-contact.test.ts,tests\p1b-rope.test.ts,tests\p1b-spring.test.ts,tests\p1b-xtra.test.ts,tests\scenarioContract.test.ts,tests\scenarioEndToEnd.test.ts
+TESTREF|ModelPhysicsState|files=10|tests\batch0.test.ts,tests\fixtures\extensionPrimitives.ts,tests\milestoneB.test.ts,tests\milestoneE-step3.test.ts,tests\milestoneE-step5.test.ts,tests\outputSources.test.ts,tests\p1a.test.ts,tests\p1b-contact.test.ts,tests\p1b-rope.test.ts,tests\p1b-spring.test.ts
+TESTREF|ModelOutputSource|files=4|tests\answerValues.test.ts,tests\outputSources.test.ts,tests\p1b-rope.test.ts,tests\p1b-spring.test.ts
+TESTREF|TargetAnswer|files=13|tests\answerValues.test.ts,tests\benchmark.test.ts,tests\goldenScenarios.ts,tests\inclineEndToEnd.test.ts,tests\llmTwoStage.test.ts,tests\milestoneP-step2.test.ts,tests\milestoneP-step3.test.ts,tests\milestoneP-step4-llm.test.ts,tests\milestoneP-step4.test.ts,tests\outputSources.test.ts,tests\p1b-rope.test.ts,tests\p1b-spring.test.ts,tests\scenarioEndToEnd.test.ts
+TESTREF|SimulationFrame/legacy|files=13|tests\batch0.test.ts,tests\fixtures\extensionPrimitives.ts,tests\legacyBoundary.test.ts,tests\milestoneB.test.ts,tests\milestoneE-step3.test.ts,tests\milestoneE-step4.test.ts,tests\milestoneE-step5.test.ts,tests\milestoneE-step6.test.ts,tests\outputSources.test.ts,tests\p1a.test.ts,tests\p1b-contact.test.ts,tests\p1b-rope.test.ts,tests\p1b-spring.test.ts
+TESTREF|golden frames/events|files=25|tests\answerValues.test.ts,tests\batch0.test.ts,tests\benchmarkSupport.ts,tests\bridgeContract.test.ts,tests\fixtures\extensionPrimitives.ts,tests\generatedContracts.test.ts,tests\golden.test.ts,tests\goldenCompare.test.ts,tests\goldenScenarios.ts,tests\legacyBoundary.test.ts,tests\milestoneB.test.ts,tests\milestoneC.test.ts,tests\milestoneE-step6.test.ts,tests\milestoneE-step7.test.ts,tests\milestoneE-step8.test.ts,tests\milestoneP-step2.test.ts,tests\milestoneP-step3.test.ts,tests\outputSources.test.ts,tests\p1a.test.ts,tests\p1b-contact.test.ts,tests\p1b-rope.test.ts,tests\p1b-spring.test.ts,tests\p1b-xtra.test.ts,tests\primitiveRegistry.test.ts,tests\scenarioContract.test.ts
+TESTREF|benchmark schema/gold|files=1|tests\benchmarkSupport.ts
+=== GOLDEN JSON SHAPES ===
+GOLDEN|tests/golden/PHYS-001-baseline.json|root=schemaVersion,sceneId,coordinateSystem,source,tolerances,integrity,keyframes,frames,events|frames=3336|events=4
+GOLDEN|tests/golden/PHYS-001-baseline.json|frame0={"time":0,"position":{"x":-3.4641016151377544,"y":1.999999999999999},"velocity":{"x":0,"y":0},"acceleration":{"x":0,"y":0},"stage":"incline","forces":{"gravity":{"x":0,"y":-9.8},"normal":{"x":4.243524478543749,"y":7.350000000000002},"friction":{"x":0,"y":0}}}
+GOLDEN|tests/golden/PHYS-001-baseline.json|event0={"id":"ENTER_CIRCULAR_TRACK_0","type":"ENTER_CIRCULAR_TRACK","time":1.2777533520847302,"position":{"x":0.0000012041838325371756,"y":-6.952353017730672e-7},"velocity":{"x":5.422179803542909,"y":-3.1304919429146265},"previousStage":"incline","nextStage":"circular"}
+GOLDEN|tests/golden/PHYS-002-baseline.json|root=schemaVersion,sceneId,questionId,source,coordinateSystem,parameters,tolerances,integrity,answers,frames,events|frames=401|events=1
+GOLDEN|tests/golden/PHYS-002-baseline.json|frame0={"time":0,"body":{"id":"ball_001","mass":1,"position":{"x":0,"y":0},"velocity":{"x":2,"y":0},"acceleration":{"x":0,"y":-10}},"stageId":"projectile","q":{"t":0,"x0":0,"y0":0,"vx0":2,"vy0":0},"activeConstraints":[],"forces":{"gravity":{"x":0,"y":-10}},"scalars":{}}
+GOLDEN|tests/golden/PHYS-002-baseline.json|event0={"id":"LANDING_0","type":"LANDING","time":0.4,"position":{"x":0.8,"y":-0.8},"velocity":{"x":2,"y":-4},"previousStage":"projectile","nextStage":"landed"}
+exit=0
+--- cmd: git status --short ---
+?? .workbuddy/
+?? "B0-REVIEW-01-Batch 0 \345\256\241\350\256\241\350\241\245\345\205\205.md"
+?? "TASK PSP-B0-00-Baseline Freeze.md"
+?? baseline-manifest.json
+?? baseline-report.md
+?? batch1/
+?? reports/audit/batch1/
+exit=0
+end=2026-12-10T12:17:19+08:00
+=== deliverable verification ===
+start=2026-12-10T12:19:21+08:00
+--- cmd: node -e JSON.parse(B1-03-contracts.json) ---
+json=OK findings=18 definitions=22 categories={"UNCONFIRMED_SEMANTIC":4,"DECLARED_NO_CONSUMER":7,"CONFIRMED_CONTRACT":6,"IMPLICIT_DEFAULT":1}
+exit=0
+--- cmd: wc -l report/json/log ---
+  304 reports/audit/batch1/B1-03-contracts.md
+   92 reports/audit/batch1/B1-03-contracts.json
+  111 reports/audit/batch1/logs/B1-03-evidence.log
+  507 total
+exit=0
+--- cmd: sha256sum deliverables ---
+9af655e6f7997e921a1105c3ed01058be2a4d0e60a99379fd8a4648eed5017a7 *reports/audit/batch1/B1-03-contracts.md
+e3ca8950e9568dc7bb347ba32026ece45b92a20c531cc74b7b9ba1b30a0c6020 *reports/audit/batch1/B1-03-contracts.json
+2015842b16098447fe0b1522a6d9754a53ed413be9153e11d53c46135a69ed70 *reports/audit/batch1/logs/B1-03-scan.mjs
+exit=0
+--- cmd: git status --porcelain src tests package.json package-lock.json ---
+exit=0
+end=2026-12-10T12:19:21+08:00

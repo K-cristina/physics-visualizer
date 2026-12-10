@@ -1,0 +1,930 @@
+B1-01 project structure audit evidence
+captured_at=2026-12-10T12:14:12+0800
+cwd=/e/Github/physics-visualizer
+
+=== [1] git status --short ===
+?? .workbuddy/
+?? "B0-REVIEW-01-Batch 0 \345\256\241\350\256\241\350\241\245\345\205\205.md"
+?? "TASK PSP-B0-00-Baseline Freeze.md"
+?? baseline-manifest.json
+?? baseline-report.md
+?? batch1/
+exit_code=0
+
+=== [2] git ls-files ===
+.env.example
+.gitignore
+index.html
+package-lock.json
+package.json
+problem.html
+"reports/PHYS-001_\345\234\272\346\231\257\351\252\214\346\224\266/\351\207\214\347\250\213\347\242\221A_\346\265\213\350\257\225\346\212\245\345\221\212.md"
+"reports/PHYS-001_\345\234\272\346\231\257\351\252\214\346\224\266/\351\207\214\347\250\213\347\242\221B_\346\265\213\350\257\225\346\212\245\345\221\212.md"
+"reports/PHYS-001_\345\234\272\346\231\257\351\252\214\346\224\266/\351\207\214\347\250\213\347\242\221C_\346\265\213\350\257\225\346\212\245\345\221\212.md"
+reports/audit/batch0-baseline/PHYS-001-drift-root-cause.md
+reports/audit/batch0-baseline/artifacts.sha256
+reports/audit/batch0-baseline/baseline-manifest.json
+reports/audit/batch0-baseline/baseline-report.md
+reports/audit/batch0-baseline/logs/b0-review-01/benchmark-review.log
+reports/audit/batch0-baseline/logs/b0-review-01/build-review.log
+reports/audit/batch0-baseline/logs/b0-review-01/golden-compare-review.log
+reports/audit/batch0-baseline/logs/b0-review-01/golden-review.log
+reports/audit/batch0-baseline/logs/b0-review-01/integrity-review.log
+reports/audit/batch0-baseline/logs/b0-review-01/test-review.log
+reports/audit/batch0-baseline/logs/b0-review-01/typecheck-review.log
+reports/audit/batch0-baseline/logs/baseline-freeze/benchmark.log
+reports/audit/batch0-baseline/logs/baseline-freeze/build.log
+reports/audit/batch0-baseline/logs/baseline-freeze/golden-repeat.log
+reports/audit/batch0-baseline/logs/baseline-freeze/npm-ci.log
+reports/audit/batch0-baseline/logs/baseline-freeze/test.log
+reports/audit/batch0-baseline/logs/baseline-freeze/typecheck.log
+reports/audit/batch0-baseline/logs/drift-diagnosis/phys001-diff-probe.log
+reports/audit/batch0-baseline/logs/drift-diagnosis/phys001-field-diff.log
+reports/audit/batch0-baseline/logs/plan-b-verification/benchmark-after-b.log
+reports/audit/batch0-baseline/logs/plan-b-verification/build-after-b.log
+reports/audit/batch0-baseline/logs/plan-b-verification/e7-after-b.log
+reports/audit/batch0-baseline/logs/plan-b-verification/golden-after-b.log
+reports/audit/batch0-baseline/logs/plan-b-verification/test-after-b.log
+reports/audit/batch0-baseline/logs/plan-b-verification/typecheck-after-b.log
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/P1a_\345\215\225\347\211\251\344\275\223\346\250\241\345\236\213\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/P1b-1_\345\274\271\347\260\247\345\255\220\347\263\273\347\273\237\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/P1b-2_\347\273\263\346\273\221\350\275\256\344\270\216\350\277\236\346\216\245\344\275\223\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/P1b-3_\346\216\245\350\247\246\346\221\251\346\223\246\344\270\216\347\242\260\346\222\236\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/P1b-4_XTRA\344\270\216\346\200\273\351\252\214\346\224\266\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/Step2_\347\261\273\345\236\213\345\244\226\345\243\263\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/Step3_\344\272\213\344\273\266\347\263\273\347\273\237\345\217\202\346\225\260\345\214\226\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/Step4_\345\212\233\346\250\241\345\236\213\346\263\250\345\206\214\350\241\250\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/Step5_\347\272\246\346\235\237\346\250\241\345\236\213\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/Step6_\344\272\213\344\273\266\345\243\260\346\230\216\345\214\226\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/Step7_\344\270\273\345\276\252\347\216\257\350\267\257\347\224\261\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/Step8_\346\270\262\346\237\223\350\247\243\350\200\246\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/\345\237\272\347\272\277\345\206\273\347\273\223\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/\346\211\271\346\254\2410_\345\216\273\347\211\271\345\214\226\346\212\245\345\221\212.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/\350\247\243\346\236\220\345\261\202\344\270\216\346\250\241\345\236\213\345\261\202\346\216\245\345\217\243\346\242\263\347\220\206.md"
+"reports/\346\250\241\345\236\213\345\272\223\351\207\215\346\236\204/\350\277\207\346\270\241\345\261\202\346\270\205\347\220\206\346\212\245\345\221\212.md"
+"reports/\351\242\230\351\235\242\350\247\243\346\236\220/StepP05_\345\245\221\347\272\246\345\257\271\351\275\220\346\212\245\345\221\212.md"
+"reports/\351\242\230\351\235\242\350\247\243\346\236\220/StepP0_\345\217\202\346\225\260\345\245\221\347\272\246\346\212\245\345\221\212.md"
+"reports/\351\242\230\351\235\242\350\247\243\346\236\220/StepP15_\347\224\250\346\210\267\350\241\245\345\217\202\346\212\245\345\221\212.md"
+"reports/\351\242\230\351\235\242\350\247\243\346\236\220/StepP1_\350\247\204\345\210\231\350\247\243\346\236\220\345\231\250\346\212\245\345\221\212.md"
+"reports/\351\242\230\351\235\242\350\247\243\346\236\220/StepP2_Builder\346\212\245\345\221\212.md"
+"reports/\351\242\230\351\235\242\350\247\243\346\236\220/StepP3_\345\261\225\347\244\272\345\261\202\346\212\245\345\221\212.md"
+"reports/\351\242\230\351\235\242\350\247\243\346\236\220/StepP4_\350\241\245\345\217\202\344\270\216LLM\350\247\243\346\236\220\346\212\245\345\221\212.md"
+src/legacy/adapters.ts
+src/legacy/index.ts
+src/legacy/integrator.ts
+src/legacy/simulator.ts
+src/legacy/types.ts
+src/main.ts
+src/model/constraints.ts
+src/model/contact.ts
+src/model/energy.ts
+src/model/eventSystem.ts
+src/model/events.ts
+src/model/forces.ts
+src/model/index.ts
+src/model/motions.ts
+src/model/primitiveExtensions.ts
+src/model/simulator.ts
+src/model/types.ts
+src/problem/answerFormat.ts
+src/problem/answerFormatters.ts
+src/problem/answerValue.ts
+src/problem/bridge.ts
+src/problem/buildError.ts
+src/problem/builder.ts
+src/problem/capability.ts
+src/problem/contractCases.ts
+src/problem/corrections.ts
+src/problem/exactForm.ts
+src/problem/index.ts
+src/problem/parser/assemble.ts
+src/problem/parser/catalog.ts
+src/problem/parser/chain.ts
+src/problem/parser/index.ts
+src/problem/parser/llm.ts
+src/problem/parser/rule.ts
+src/problem/parser/types.ts
+src/problem/parser/units.ts
+src/problem/scenarios/connection.ts
+src/problem/scenarios/incline.ts
+src/problem/scenarios/inclineEvents.ts
+src/problem/scenarios/projectile.ts
+src/problem/scenarios/registry.ts
+src/problem/scenarios/spring.ts
+src/problem/solve.ts
+src/problem/types.ts
+src/problem/unknowns.ts
+src/problem/validate.ts
+src/problemMain.ts
+src/render/adapters/circle.ts
+src/render/adapters/ground.ts
+src/render/adapters/line.ts
+src/render/adapters/pulley.ts
+src/render/adapters/spring.ts
+src/render/adapters/wedge.ts
+src/render/dynamicScene.ts
+src/render/eventTable.ts
+src/render/frameInterpolation.ts
+src/render/geometryAdapter.ts
+src/render/geometryAdapters.ts
+src/render/labels.ts
+src/render/modelFrame.ts
+src/render/modelPlayback.ts
+src/render/modelScene.ts
+src/render/pageRenderer.ts
+src/render/playback.ts
+src/render/problemPage.ts
+src/render/renderConfig.ts
+src/render/staticScene.ts
+src/scene/sceneConfig.ts
+src/scene/types.ts
+src/scene/validate.ts
+src/server/api.ts
+tests/answerValues.test.ts
+tests/batch0.test.ts
+tests/benchmark.test.ts
+tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.jsonl
+tests/benchmark/PhysicsSceneParser-Benchmark-V1.0.schema.json
+tests/benchmarkSupport.ts
+tests/bridgeContract.test.ts
+tests/capabilityContract.test.ts
+tests/fixtures/extensionPrimitives.ts
+tests/generatedContracts.test.ts
+tests/geometryAdapter.test.ts
+tests/golden.test.ts
+tests/golden/PHYS-001-baseline.json
+tests/golden/PHYS-002-baseline.json
+tests/goldenCompare.test.ts
+tests/goldenCompare.ts
+tests/goldenScenarios.ts
+tests/inclineEndToEnd.test.ts
+tests/legacyBoundary.test.ts
+tests/llmTwoStage.test.ts
+tests/milestone-A-raw.log
+tests/milestone-B-raw.log
+tests/milestone-C-raw.log
+tests/milestoneA.test.ts
+tests/milestoneB.test.ts
+tests/milestoneC.test.ts
+tests/milestoneE-step3.test.ts
+tests/milestoneE-step4.test.ts
+tests/milestoneE-step5.test.ts
+tests/milestoneE-step6.test.ts
+tests/milestoneE-step7.test.ts
+tests/milestoneE-step8.test.ts
+tests/milestoneP-step0.test.ts
+tests/milestoneP-step1.test.ts
+tests/milestoneP-step15.test.ts
+tests/milestoneP-step2.test.ts
+tests/milestoneP-step3.test.ts
+tests/milestoneP-step4-llm.test.ts
+tests/milestoneP-step4.test.ts
+tests/milestoneP-step5-image.test.ts
+tests/milestoneP-step5-proxy.test.ts
+tests/outputSources.test.ts
+tests/p1a.test.ts
+tests/p1b-contact.test.ts
+tests/p1b-rope.test.ts
+tests/p1b-spring.test.ts
+tests/p1b-xtra.test.ts
+tests/primitiveRegistry.test.ts
+tests/scenarioContract.test.ts
+tests/scenarioEndToEnd.test.ts
+tsconfig.build.json
+tsconfig.json
+exit_code=0
+
+=== [3] static analysis (Python) ===
+package.json scripts: {"build": "tsc -p tsconfig.build.json", "serve": "node --import tsx src/server/api.ts", "test": "node --import tsx --test tests/*.test.ts", "typecheck": "tsc -p tsconfig.json"}
+package.json devDependencies: {"@types/node": "^22.10.0", "tsx": "^4.19.2", "typescript": "^5.7.2"}
+html script tags:
+  index.html:108: <script type="module" src="./dist/main.js"></script>
+  problem.html:226: <script type="module" src="./dist/problemMain.js"></script>
+directory counts:
+  src: files=2, ts=2
+  src/model: files=11, ts=11
+  src/problem: files=15, ts=15
+  src/problem/parser: files=8, ts=8
+  src/problem/scenarios: files=6, ts=6
+  src/scene: files=3, ts=3
+  src/render: files=14, ts=14
+  src/render/adapters: files=6, ts=6
+  src/server: files=1, ts=1
+  src/legacy: files=5, ts=5
+  tests: files=45, ts=42
+  tests/golden: files=2, ts=0
+  tests/benchmark: files=2, ts=0
+  tests/fixtures: files=1, ts=1
+  reports: files=0, ts=0
+test entry files (*.test.ts):
+  tests/answerValues.test.ts
+  tests/batch0.test.ts
+  tests/benchmark.test.ts
+  tests/bridgeContract.test.ts
+  tests/capabilityContract.test.ts
+  tests/generatedContracts.test.ts
+  tests/geometryAdapter.test.ts
+  tests/golden.test.ts
+  tests/goldenCompare.test.ts
+  tests/inclineEndToEnd.test.ts
+  tests/legacyBoundary.test.ts
+  tests/llmTwoStage.test.ts
+  tests/milestoneA.test.ts
+  tests/milestoneB.test.ts
+  tests/milestoneC.test.ts
+  tests/milestoneE-step3.test.ts
+  tests/milestoneE-step4.test.ts
+  tests/milestoneE-step5.test.ts
+  tests/milestoneE-step6.test.ts
+  tests/milestoneE-step7.test.ts
+  tests/milestoneE-step8.test.ts
+  tests/milestoneP-step0.test.ts
+  tests/milestoneP-step1.test.ts
+  tests/milestoneP-step15.test.ts
+  tests/milestoneP-step2.test.ts
+  tests/milestoneP-step3.test.ts
+  tests/milestoneP-step4-llm.test.ts
+  tests/milestoneP-step4.test.ts
+  tests/milestoneP-step5-image.test.ts
+  tests/milestoneP-step5-proxy.test.ts
+  tests/outputSources.test.ts
+  tests/p1a.test.ts
+  tests/p1b-contact.test.ts
+  tests/p1b-rope.test.ts
+  tests/p1b-spring.test.ts
+  tests/p1b-xtra.test.ts
+  tests/primitiveRegistry.test.ts
+  tests/scenarioContract.test.ts
+  tests/scenarioEndToEnd.test.ts
+src import edges:
+  src/legacy/adapters.ts -> ../scene/types.js
+  src/legacy/adapters.ts -> ./types.js
+  src/legacy/adapters.ts -> ../model/types.js
+  src/legacy/index.ts -> ./types.js
+  src/legacy/index.ts -> ./integrator.js
+  src/legacy/index.ts -> ./adapters.js
+  src/legacy/index.ts -> ./simulator.js
+  src/legacy/integrator.ts -> ../scene/types.js
+  src/legacy/simulator.ts -> ../scene/types.js
+  src/legacy/simulator.ts -> ../model/simulator.js
+  src/legacy/simulator.ts -> ../model/types.js
+  src/legacy/simulator.ts -> ./types.js
+  src/legacy/simulator.ts -> ./integrator.js
+  src/legacy/simulator.ts -> ./adapters.js
+  src/legacy/simulator.ts -> ../model/types.js
+  src/legacy/types.ts -> ../scene/types.js
+  src/main.ts -> ./render/pageRenderer.js
+  src/model/constraints.ts -> ./types.js
+  src/model/constraints.ts -> ./contact.js
+  src/model/constraints.ts -> ./forces.js
+  src/model/contact.ts -> ./types.js
+  src/model/energy.ts -> ./types.js
+  src/model/events.ts -> ./types.js
+  src/model/events.ts -> ./constraints.js
+  src/model/events.ts -> ./contact.js
+  src/model/events.ts -> ./forces.js
+  src/model/events.ts -> ./motions.js
+  src/model/events.ts -> ./eventSystem.js
+  src/model/eventSystem.ts -> ./types.js
+  src/model/forces.ts -> ./types.js
+  src/model/index.ts -> ./types.js
+  src/model/index.ts -> ./eventSystem.js
+  src/model/index.ts -> ./forces.js
+  src/model/index.ts -> ./constraints.js
+  src/model/index.ts -> ./contact.js
+  src/model/index.ts -> ./energy.js
+  src/model/index.ts -> ./events.js
+  src/model/index.ts -> ./motions.js
+  src/model/index.ts -> ./primitiveExtensions.js
+  src/model/index.ts -> ./simulator.js
+  src/model/motions.ts -> ./forces.js
+  src/model/motions.ts -> ./contact.js
+  src/model/motions.ts -> ./constraints.js
+  src/model/motions.ts -> ./types.js
+  src/model/primitiveExtensions.ts -> ./constraints.js
+  src/model/primitiveExtensions.ts -> ./events.js
+  src/model/primitiveExtensions.ts -> ./forces.js
+  src/model/primitiveExtensions.ts -> ./motions.js
+  src/model/simulator.ts -> ./eventSystem.js
+  src/model/simulator.ts -> ./events.js
+  src/model/simulator.ts -> ./motions.js
+  src/model/simulator.ts -> ./types.js
+  src/problem/answerFormat.ts -> ./types.js
+  src/problem/answerFormat.ts -> ./solve.js
+  src/problem/answerFormat.ts -> ./exactForm.js
+  src/problem/answerFormat.ts -> ./answerFormatters.js
+  src/problem/answerFormatters.ts -> ./solve.js
+  src/problem/answerFormatters.ts -> ./answerValue.js
+  src/problem/answerFormatters.ts -> ./answerFormat.js
+  src/problem/bridge.ts -> ../model/types.js
+  src/problem/bridge.ts -> ./types.js
+  src/problem/builder.ts -> ../model/types.js
+  src/problem/builder.ts -> ./buildError.js
+  src/problem/builder.ts -> ./bridge.js
+  src/problem/builder.ts -> ./scenarios/registry.js
+  src/problem/builder.ts -> ./types.js
+  src/problem/builder.ts -> ./buildError.js
+  src/problem/capability.ts -> ../model/types.js
+  src/problem/capability.ts -> ./types.js
+  src/problem/contractCases.ts -> ./capability.js
+  src/problem/contractCases.ts -> ./scenarios/registry.js
+  src/problem/corrections.ts -> ./types.js
+  src/problem/corrections.ts -> ./validate.js
+  src/problem/index.ts -> ./types.js
+  src/problem/index.ts -> ./validate.js
+  src/problem/index.ts -> ./corrections.js
+  src/problem/index.ts -> ./unknowns.js
+  src/problem/index.ts -> ./builder.js
+  src/problem/index.ts -> ./solve.js
+  src/problem/index.ts -> ./answerValue.js
+  src/problem/index.ts -> ./answerFormatters.js
+  src/problem/index.ts -> ./answerFormat.js
+  src/problem/index.ts -> ./contractCases.js
+  src/problem/index.ts -> ./exactForm.js
+  src/problem/index.ts -> ./parser/index.js
+  src/problem/parser/assemble.ts -> ../scenarios/registry.js
+  src/problem/parser/assemble.ts -> ../validate.js
+  src/problem/parser/assemble.ts -> ../types.js
+  src/problem/parser/assemble.ts -> ./types.js
+  src/problem/parser/catalog.ts -> ../scenarios/registry.js
+  src/problem/parser/catalog.ts -> ../capability.js
+  src/problem/parser/chain.ts -> ../types.js
+  src/problem/parser/chain.ts -> ./types.js
+  src/problem/parser/index.ts -> ./types.js
+  src/problem/parser/index.ts -> ./catalog.js
+  src/problem/parser/index.ts -> ./units.js
+  src/problem/parser/index.ts -> ./assemble.js
+  src/problem/parser/index.ts -> ./rule.js
+  src/problem/parser/index.ts -> ./llm.js
+  src/problem/parser/index.ts -> ./chain.js
+  src/problem/parser/llm.ts -> ../types.js
+  src/problem/parser/llm.ts -> ./assemble.js
+  src/problem/parser/llm.ts -> ./catalog.js
+  src/problem/parser/llm.ts -> ../scenarios/registry.js
+  src/problem/parser/llm.ts -> ./types.js
+  src/problem/parser/llm.ts -> ./units.js
+  src/problem/parser/rule.ts -> ../index.js
+  src/problem/parser/rule.ts -> ./assemble.js
+  src/problem/parser/rule.ts -> ./catalog.js
+  src/problem/parser/rule.ts -> ../scenarios/registry.js
+  src/problem/parser/rule.ts -> ./types.js
+  src/problem/parser/rule.ts -> ./units.js
+  src/problem/parser/types.ts -> ../types.js
+  src/problem/parser/units.ts -> ../types.js
+  src/problem/scenarios/connection.ts -> ../buildError.js
+  src/problem/scenarios/connection.ts -> ../capability.js
+  src/problem/scenarios/connection.ts -> ../bridge.js
+  src/problem/scenarios/connection.ts -> ../../model/types.js
+  src/problem/scenarios/connection.ts -> ../capability.js
+  src/problem/scenarios/connection.ts -> ../types.js
+  src/problem/scenarios/connection.ts -> ./registry.js
+  src/problem/scenarios/incline.ts -> ../buildError.js
+  src/problem/scenarios/incline.ts -> ../capability.js
+  src/problem/scenarios/incline.ts -> ../bridge.js
+  src/problem/scenarios/incline.ts -> ../../model/types.js
+  src/problem/scenarios/incline.ts -> ../capability.js
+  src/problem/scenarios/incline.ts -> ../types.js
+  src/problem/scenarios/incline.ts -> ./registry.js
+  src/problem/scenarios/incline.ts -> ./inclineEvents.js
+  src/problem/scenarios/inclineEvents.ts -> ../../model/events.js
+  src/problem/scenarios/inclineEvents.ts -> ../../model/types.js
+  src/problem/scenarios/projectile.ts -> ../buildError.js
+  src/problem/scenarios/projectile.ts -> ../capability.js
+  src/problem/scenarios/projectile.ts -> ../bridge.js
+  src/problem/scenarios/projectile.ts -> ../../model/types.js
+  src/problem/scenarios/projectile.ts -> ../capability.js
+  src/problem/scenarios/projectile.ts -> ../types.js
+  src/problem/scenarios/projectile.ts -> ./registry.js
+  src/problem/scenarios/registry.ts -> ../../model/types.js
+  src/problem/scenarios/registry.ts -> ../capability.js
+  src/problem/scenarios/registry.ts -> ../parser/types.js
+  src/problem/scenarios/registry.ts -> ../types.js
+  src/problem/scenarios/registry.ts -> ../capability.js
+  src/problem/scenarios/registry.ts -> ./projectile.js
+  src/problem/scenarios/registry.ts -> ./spring.js
+  src/problem/scenarios/registry.ts -> ./connection.js
+  src/problem/scenarios/registry.ts -> ./incline.js
+  src/problem/scenarios/spring.ts -> ../buildError.js
+  src/problem/scenarios/spring.ts -> ../capability.js
+  src/problem/scenarios/spring.ts -> ../bridge.js
+  src/problem/scenarios/spring.ts -> ../../model/types.js
+  src/problem/scenarios/spring.ts -> ../capability.js
+  src/problem/scenarios/spring.ts -> ../types.js
+  src/problem/scenarios/spring.ts -> ./registry.js
+  src/problem/solve.ts -> ../model/types.js
+  src/problem/solve.ts -> ./types.js
+  src/problem/solve.ts -> ./answerValue.js
+  src/problem/unknowns.ts -> ./corrections.js
+  src/problem/unknowns.ts -> ./types.js
+  src/problem/validate.ts -> ./types.js
+  src/problem/validate.ts -> ./scenarios/registry.js
+  src/problemMain.ts -> ./render/problemPage.js
+  src/render/adapters/circle.ts -> ../../model/types.js
+  src/render/adapters/circle.ts -> ../geometryAdapter.js
+  src/render/adapters/ground.ts -> ../../model/types.js
+  src/render/adapters/ground.ts -> ../geometryAdapter.js
+  src/render/adapters/line.ts -> ../../model/types.js
+  src/render/adapters/line.ts -> ../geometryAdapter.js
+  src/render/adapters/pulley.ts -> ../../model/types.js
+  src/render/adapters/pulley.ts -> ../geometryAdapter.js
+  src/render/adapters/spring.ts -> ../../model/types.js
+  src/render/adapters/spring.ts -> ../geometryAdapter.js
+  src/render/adapters/wedge.ts -> ../../model/types.js
+  src/render/adapters/wedge.ts -> ../geometryAdapter.js
+  src/render/dynamicScene.ts -> ../scene/types.js
+  src/render/dynamicScene.ts -> ../legacy/types.js
+  src/render/dynamicScene.ts -> ../scene/types.js
+  src/render/dynamicScene.ts -> ./frameInterpolation.js
+  src/render/dynamicScene.ts -> ./renderConfig.js
+  src/render/eventTable.ts -> ../problem/index.js
+  src/render/frameInterpolation.ts -> ../scene/types.js
+  src/render/frameInterpolation.ts -> ../legacy/types.js
+  src/render/geometryAdapter.ts -> ../model/types.js
+  src/render/geometryAdapters.ts -> ./geometryAdapter.js
+  src/render/labels.ts -> ../model/types.js
+  src/render/modelFrame.ts -> ../model/types.js
+  src/render/modelPlayback.ts -> ../model/types.js
+  src/render/modelPlayback.ts -> ./modelFrame.js
+  src/render/modelScene.ts -> ../model/types.js
+  src/render/modelScene.ts -> ./modelFrame.js
+  src/render/modelScene.ts -> ./geometryAdapter.js
+  src/render/modelScene.ts -> ./geometryAdapter.js
+  src/render/pageRenderer.ts -> ../scene/sceneConfig.js
+  src/render/pageRenderer.ts -> ../legacy/simulator.js
+  src/render/pageRenderer.ts -> ./staticScene.js
+  src/render/pageRenderer.ts -> ./playback.js
+  src/render/pageRenderer.ts -> ./dynamicScene.js
+  src/render/pageRenderer.ts -> ./renderConfig.js
+  src/render/pageRenderer.ts -> ../legacy/types.js
+  src/render/pageRenderer.ts -> ../scene/types.js
+  src/render/playback.ts -> ../legacy/types.js
+  src/render/playback.ts -> ./frameInterpolation.js
+  src/render/playback.ts -> ./renderConfig.js
+  src/render/problemPage.ts -> ../model/simulator.js
+  src/render/problemPage.ts -> ../legacy/adapters.js
+  src/render/problemPage.ts -> ../scene/sceneConfig.js
+  src/render/problemPage.ts -> ../model/types.js
+  src/render/problemPage.ts -> ../problem/index.js
+  src/render/problemPage.ts -> ./modelScene.js
+  src/render/problemPage.ts -> ./modelPlayback.js
+  src/render/problemPage.ts -> ./eventTable.js
+  src/render/problemPage.ts -> ./labels.js
+  src/render/renderConfig.ts -> ../legacy/types.js
+  src/render/renderConfig.ts -> ../scene/types.js
+  src/render/staticScene.ts -> ../scene/types.js
+  src/render/staticScene.ts -> ./renderConfig.js
+  src/scene/sceneConfig.ts -> ./types.js
+  src/scene/sceneConfig.ts -> ./validate.js
+  src/scene/validate.ts -> ./types.js
+  src/server/api.ts -> node:http
+  src/server/api.ts -> node:fs/promises
+  src/server/api.ts -> node:path
+  src/server/api.ts -> ../problem/parser/llm.js
+export declarations in src:
+  src/legacy/adapters.ts:252: export function legacySceneToModelConfig(scene: PhysicsScene): ModelSceneConfig {
+  src/legacy/adapters.ts:313: export function legacyStateToModelState(
+  src/legacy/adapters.ts:340: export function modelStateToLegacyState(state: ModelPhysicsState): PhysicsState {
+  src/legacy/index.ts:2: export * from "./types.js";
+  src/legacy/index.ts:3: export * from "./integrator.js";
+  src/legacy/index.ts:4: export * from "./adapters.js";
+  src/legacy/index.ts:5: export * from "./simulator.js";
+  src/legacy/integrator.ts:3: export type Pair = [number, number];
+  src/legacy/integrator.ts:5: export function rk4Step(
+  src/legacy/integrator.ts:21: export function vec(x: number, y: number): Vector2 {
+  src/legacy/integrator.ts:25: export function add(a: Vector2, b: Vector2): Vector2 {
+  src/legacy/integrator.ts:29: export function scale(a: Vector2, factor: number): Vector2 {
+  src/legacy/integrator.ts:33: export function length(a: Vector2): number {
+  src/legacy/integrator.ts:37: export function distance(a: Vector2, b: Vector2): number {
+  src/legacy/simulator.ts:32: export function initialState(scene: PhysicsScene): PhysicsState {
+  src/legacy/simulator.ts:90: export function runModelSimulation(
+  src/legacy/simulator.ts:118: export function simulateModel(
+  src/legacy/simulator.ts:126: export function simulate(
+  src/legacy/types.ts:3: export type StageName =
+  src/legacy/types.ts:10: export type EventType =
+  src/legacy/types.ts:17: export interface PhysicsState {
+  src/legacy/types.ts:30: export interface SimulationFrame extends PhysicsState {}
+  src/legacy/types.ts:32: export interface SimulationEvent {
+  src/legacy/types.ts:42: export interface SimulationResult {
+  src/legacy/types.ts:52: export interface InclineVars {
+  src/legacy/types.ts:57: export interface CircularVars {
+  src/legacy/types.ts:64: export interface ProjectileVars {
+  src/legacy/types.ts:72: export type StageVars = InclineVars | CircularVars | ProjectileVars;
+  src/legacy/types.ts:74: export interface StepResult {
+  src/legacy/types.ts:79: export interface SimulationOptions {
+  src/model/constraints.ts:91: export interface RopeEndpoints {
+  src/model/constraints.ts:101: export function ropeEndpoints(
+  src/model/constraints.ts:123: export function bodyInContext(ctx: ModelContext, id: string) {
+  src/model/constraints.ts:127: export function circleResidual(
+  src/model/constraints.ts:135: export function lineResidual(
+  src/model/constraints.ts:143: export function createLineConstraintModel(
+  src/model/constraints.ts:183: export const lineConstraintModel = createLineConstraintModel({
+  src/model/constraints.ts:202: export function createCircleConstraintModel(
+  src/model/constraints.ts:262: export const circleConstraintModel = createCircleConstraintModel({
+  src/model/constraints.ts:269: export function createGroundConstraintModel(
+  src/model/constraints.ts:298: export const groundConstraintModel = createGroundConstraintModel({
+  src/model/constraints.ts:306: export function createSpringConstraintModel(
+  src/model/constraints.ts:349: export function createRopeConstraintModel(
+  src/model/constraints.ts:389: export function createContactConstraintModel(
+  src/model/constraints.ts:424: export type ModelConstraintFactory = (
+  src/model/constraints.ts:430: export function registerConstraintFactory(
+  src/model/constraints.ts:440: export function registeredConstraintKinds(): string[] {
+  src/model/constraints.ts:451: export interface ModelConstraintRegistry {
+  src/model/constraints.ts:458: export function createConstraintRegistry(
+  src/model/contact.ts:8: export function unitAxis(vector: ModelVec2 | undefined): ModelVec2 {
+  src/model/contact.ts:40: export function contactBodyIds(
+  src/model/contact.ts:52: export interface ContactAcceleration {
+  src/model/contact.ts:64: export function contactAccelerations(
+  src/model/contact.ts:148: export function contactConstraintModel(
+  src/model/energy.ts:3: export interface EnergySample {
+  src/model/energy.ts:11: export interface EnergyReport {
+  src/model/energy.ts:25: export function energyOf(
+  src/model/energy.ts:45: export function analyzeEnergy(
+  src/model/events.ts:150: export const enterCircularEvent: ModelEventModel = {
+  src/model/events.ts:191: export const detachTrackEvent: ModelEventModel = {
+  src/model/events.ts:239: export const recontactTrackEvent: ModelEventModel = {
+  src/model/events.ts:317: export const exitTrackEndEvent: ModelEventModel = {
+  src/model/events.ts:362: export const landingEvent: ModelEventModel = {
+  src/model/events.ts:384: export const turningPointEvent: ModelEventModel = {
+  src/model/events.ts:414: export const reachSurfaceEvent: ModelEventModel = {
+  src/model/events.ts:478: export const springContactEvent: ModelEventModel = {
+  src/model/events.ts:509: export const springSeparationEvent: ModelEventModel = {
+  src/model/events.ts:545: export const springEquilibriumEvent: ModelEventModel = {
+  src/model/events.ts:576: export const springTurningPointEvent: ModelEventModel = {
+  src/model/events.ts:605: export const ropeReleaseEvent: ModelEventModel = {
+  src/model/events.ts:667: export const relativeRestEvent: ModelEventModel = {
+  src/model/events.ts:709: export const collisionEvent: ModelEventModel = {
+  src/model/events.ts:774: export const launchEvent: ModelEventModel = {
+  src/model/events.ts:787: export const MODEL_EVENTS: ModelEventModel[] = [
+  src/model/events.ts:795: export interface ModelEventRegistry {
+  src/model/events.ts:805: export const MODEL_EVENT_BY_ID = new Map<string, ModelEventModel>();
+  src/model/events.ts:807: export function registerEventModel(model: ModelEventModel): void {
+  src/model/events.ts:814: export function registeredEventIds(): string[] {
+  src/model/events.ts:854: export function createEventRegistry(
+  src/model/eventSystem.ts:10: export function createEventProbe(
+  src/model/eventSystem.ts:17: export function locateEventTime(
+  src/model/eventSystem.ts:39: export function eventShouldTrigger(
+  src/model/eventSystem.ts:46: export function estimateEventTime(
+  src/model/eventSystem.ts:53: export function buildEvent(
+  src/model/forces.ts:102: export function circleNormalForceFor(
+  src/model/forces.ts:120: export function circularNormalForce(
+  src/model/forces.ts:129: export function circularNormalScalar(ctx: ModelContext): number {
+  src/model/forces.ts:133: export function circleNormalScalarFor(
+  src/model/forces.ts:141: export const gravityForceModel: ModelForceModel = {
+  src/model/forces.ts:150: export function createNormalForceModel(def: ModelForceDef): ModelForceModel {
+  src/model/forces.ts:176: export const inclineNormalForceModel: ModelForceModel = {
+  src/model/forces.ts:188: export function createFrictionForceModel(def: ModelForceDef): ModelForceModel {
+  src/model/forces.ts:227: export const createInclineFrictionForceModel = createFrictionForceModel;
+  src/model/forces.ts:230: export function appliedForceVector(
+  src/model/forces.ts:274: export function createAppliedForceModel(def: ModelForceDef): ModelForceModel {
+  src/model/forces.ts:294: export type SpringGeometry = Extract<ModelGeometryDef, { kind: "spring" }>;
+  src/model/forces.ts:296: export function springAxis(geometry: SpringGeometry): ModelVec2 {
+  src/model/forces.ts:304: export function springDeformation(
+  src/model/forces.ts:323: export function springForceActive(
+  src/model/forces.ts:336: export function springForceVector(
+  src/model/forces.ts:347: export function springConstantFor(
+  src/model/forces.ts:361: export function springAngularFrequency(
+  src/model/forces.ts:369: export function springPeriod(springConstant: number, mass: number): number {
+  src/model/forces.ts:374: export function createSpringForceModel(def: ModelForceDef): ModelForceModel {
+  src/model/forces.ts:402: export function createTensionForceModel(def: ModelForceDef): ModelForceModel {
+  src/model/forces.ts:418: export const circularNormalForceModel: ModelForceModel = {
+  src/model/forces.ts:428: export type ModelForceFactory = (def: ModelForceDef) => ModelForceModel | undefined;
+  src/model/forces.ts:433: export function registerForceFactory(kind: string, factory: ModelForceFactory): void {
+  src/model/forces.ts:440: export function registeredForceKinds(): string[] {
+  src/model/forces.ts:458: export interface ModelForceRegistry {
+  src/model/forces.ts:468: export function createForceRegistry(
+  src/model/index.ts:1: export * from "./types.js";
+  src/model/index.ts:2: export * from "./eventSystem.js";
+  src/model/index.ts:3: export * from "./forces.js";
+  src/model/index.ts:4: export * from "./constraints.js";
+  src/model/index.ts:5: export * from "./contact.js";
+  src/model/index.ts:6: export * from "./energy.js";
+  src/model/index.ts:7: export * from "./events.js";
+  src/model/index.ts:8: export * from "./motions.js";
+  src/model/index.ts:9: export * from "./primitiveExtensions.js";
+  src/model/index.ts:10: export * from "./simulator.js";
+  src/model/motions.ts:164: export function inclineAcceleration(
+  src/model/motions.ts:207: export const inclineMotionModel: ModelMotionModel = {
+  src/model/motions.ts:276: export const circularMotionModel: ModelMotionModel = {
+  src/model/motions.ts:361: export const projectileMotionModel: ModelMotionModel = {
+  src/model/motions.ts:451: export function springEquilibriumDeformation(
+  src/model/motions.ts:470: export const springLinearMotionModel: ModelMotionModel = {
+  src/model/motions.ts:560: export const freeAxisMotionModel: ModelMotionModel = {
+  src/model/motions.ts:668: export const ropeMotionModel: ModelMotionModel = {
+  src/model/motions.ts:763: export const contactPairMotionModel: ModelMotionModel = {
+  src/model/motions.ts:882: export function wedgeAccelerations(
+  src/model/motions.ts:898: export const wedgeMotionModel: ModelMotionModel = {
+  src/model/motions.ts:1007: export const settledMotionModel: ModelMotionModel = {
+  src/model/motions.ts:1025: export const linearMotionModel: ModelMotionModel = {
+  src/model/motions.ts:1030: export interface ModelMotionRegistry {
+  src/model/motions.ts:1038: export function registerMotionModel(model: ModelMotionModel): void {
+  src/model/motions.ts:1045: export function registeredMotionIds(): string[] {
+  src/model/motions.ts:1065: export function createMotionRegistry(
+  src/model/primitiveExtensions.ts:13: export interface PrimitiveExtensionClaims {
+  src/model/primitiveExtensions.ts:20: export interface PrimitiveExtensionIssue {
+  src/model/primitiveExtensions.ts:25: export function checkPrimitiveExtensions(
+  src/model/simulator.ts:87: export function applyModelPatch(
+  src/model/simulator.ts:160: export function simulateConfig(
+  src/model/simulator.ts:281: export function runModelConfigSimulation(
+  src/model/types.ts:1: export interface ModelVec2 {
+  src/model/types.ts:6: export type ModelUnitSystem = "SI";
+  src/model/types.ts:8: export interface ModelFrame {
+  src/model/types.ts:29: export interface ModelBody {
+  src/model/types.ts:37: export interface ModelPhysicsState {
+  src/model/types.ts:49: export type ModelGeometryDef =
+  src/model/types.ts:106: export interface ModelForceDef {
+  src/model/types.ts:129: export interface ModelConstraintDef {
+  src/model/types.ts:143: export interface ModelStageDef {
+  src/model/types.ts:155: export interface ModelEventDef {
+  src/model/types.ts:171: export type ModelOutputSource =
+  src/model/types.ts:212: export interface ModelOutputDef {
+  src/model/types.ts:219: export interface ModelSceneConfig {
+  src/model/types.ts:240: export interface ModelPreviousContext {
+  src/model/types.ts:245: export interface ModelContext {
+  src/model/types.ts:254: export interface ModelStepResult {
+  src/model/types.ts:259: export interface ModelForceModel {
+  src/model/types.ts:267: export interface ModelConstraintModel {
+  src/model/types.ts:279: export interface ModelMotionModel {
+  src/model/types.ts:288: export interface ModelEventProbe {
+  src/model/types.ts:293: export interface ModelStatePatch {
+  src/model/types.ts:314: export interface ModelEventModel {
+  src/model/types.ts:330: export interface ModelSimulationEvent {
+  src/model/types.ts:340: export interface ModelSimulationResult {
+  src/model/types.ts:352: export interface ModelSimulationOptions {
+  src/problem/answerFormat.ts:19: export interface AnswerFormat {
+  src/problem/answerFormat.ts:29: export interface FormattedValue {
+  src/problem/answerFormat.ts:45: export interface ExactFormatOptions {
+  src/problem/answerFormat.ts:60: export function countSignificantDigits(value: number): number {
+  src/problem/answerFormat.ts:88: export function resolveAnswerFormat(ir: ProblemIR): AnswerFormat {
+  src/problem/answerFormat.ts:189: export function formatValue(
+  src/problem/answerFormat.ts:212: export function formatExactAnswer(
+  src/problem/answerFormat.ts:250: export interface FormattedAnswer extends TargetAnswer {
+  src/problem/answerFormat.ts:258: export function formatAnswers(
+  src/problem/answerFormatters.ts:20: export interface AnswerFormatter {
+  src/problem/answerFormatters.ts:31: export function registerAnswerFormatter(formatter: AnswerFormatter): void {
+  src/problem/answerFormatters.ts:38: export function formatterFor(kind: AnswerValueKind): AnswerFormatter | undefined {
+  src/problem/answerFormatters.ts:42: export function registeredAnswerValueKinds(): AnswerValueKind[] {
+  src/problem/answerFormatters.ts:96: export function formatTypedAnswer(
+  src/problem/answerValue.ts:8: export interface SymbolicValue {
+  src/problem/answerValue.ts:15: export interface VectorValue {
+  src/problem/answerValue.ts:20: export type AnswerValue = number | boolean | SymbolicValue | VectorValue;
+  src/problem/answerValue.ts:21: export type AnswerValueKind = "number" | "boolean" | "symbolic" | "vector";
+  src/problem/answerValue.ts:23: export function isSymbolicValue(value: unknown): value is SymbolicValue {
+  src/problem/answerValue.ts:29: export function isVectorValue(value: unknown): value is VectorValue {
+  src/problem/answerValue.ts:38: export function answerValueKind(value: AnswerValue): AnswerValueKind {
+  src/problem/answerValue.ts:46: export function castAnswerValue(
+  src/problem/bridge.ts:26: export const IR_GEOMETRY_KINDS: readonly GeometryIR["kind"][] = [
+  src/problem/bridge.ts:31: export const IR_CONSTRAINT_KINDS: readonly ConstraintIR["type"][] = [
+  src/problem/bridge.ts:35: export const IR_FORCE_KINDS: readonly ForceIR["type"][] = [
+  src/problem/bridge.ts:39: export const IR_EVENT_KINDS: readonly CandidateEventIR["type"][] = [
+  src/problem/bridge.ts:45: export const BENCHMARK_SIDE_MAP: Record<string, string> = {
+  src/problem/bridge.ts:51: export const BENCHMARK_FORCE_TYPE_MAP: Record<string, string> = {
+  src/problem/bridge.ts:62: export const BENCHMARK_EVENT_TYPE_MAP: Record<string, string | undefined> = {
+  src/problem/bridge.ts:76: export const BENCHMARK_ANSWER_UNIT_MAP: Record<string, string> = {
+  src/problem/bridge.ts:84: export const GEOMETRY_KIND_MAP: Record<
+  src/problem/bridge.ts:103: export const CONSTRAINT_KIND_MAP: Record<
+  src/problem/bridge.ts:115: export const FORCE_KIND_MAP: Record<
+  src/problem/bridge.ts:128: export const EVENT_TYPE_MAP: Record<CandidateEventIR["type"], string | undefined> = {
+  src/problem/bridge.ts:140: export const SIDE_MAP: Record<ContactSide, ModelConstraintDef["side"]> = {
+  src/problem/bridge.ts:146: export function toModelGeometryKind(kind: GeometryIR["kind"]): ModelGeometryDef["kind"] | undefined {
+  src/problem/bridge.ts:150: export function toModelConstraintKind(type: ConstraintIR["type"]): ModelConstraintDef["kind"] | undefined {
+  src/problem/bridge.ts:154: export function toModelForceKind(type: ForceIR["type"]): ModelForceDef["kind"] | undefined {
+  src/problem/bridge.ts:158: export function toModelEventType(type: CandidateEventIR["type"]): string | undefined {
+  src/problem/bridge.ts:162: export function toModelSide(side: ContactSide | null | undefined): ModelConstraintDef["side"] {
+  src/problem/bridge.ts:166: export function toModelUnit(unit: SIUnit): string {
+  src/problem/bridge.ts:171: export function toModelId(prefix: "geometry" | "force" | "constraint" | "event", id: string): string {
+  src/problem/bridge.ts:175: export interface BridgeReport {
+  src/problem/bridge.ts:181: export function inspectBridge(ir: ProblemIR): BridgeReport {
+  src/problem/builder.ts:13: export { ProblemBuildError } from "./buildError.js";
+  src/problem/builder.ts:19: export function buildSceneConfig(ir: ProblemIR): ModelSceneConfig {
+  src/problem/buildError.ts:2: export class ProblemBuildError extends Error {
+  src/problem/capability.ts:18: export interface TargetSpec {
+  src/problem/capability.ts:26: export interface QuantityHint {
+  src/problem/capability.ts:36: export interface CapabilityPrimitives {
+  src/problem/capability.ts:48: export interface CapabilityExtensions {
+  src/problem/capability.ts:60: export const EMPTY_EXTENSIONS: CapabilityExtensions = {
+  src/problem/capability.ts:73: export interface ScenarioCapability {
+  src/problem/capability.ts:114: export function defineCapability(input: CapabilityInput): ScenarioCapability {
+  src/problem/capability.ts:151: export function mergeCapabilityExtensions(
+  src/problem/contractCases.ts:14: export interface ContractCase {
+  src/problem/contractCases.ts:24: export type ContractCheckName =
+  src/problem/contractCases.ts:32: export const ALL_CONTRACT_CHECKS: readonly ContractCheckName[] = [
+  src/problem/contractCases.ts:45: export function contractCasesFor(
+  src/problem/contractCases.ts:57: export function contractCasesFromRegistry(): ContractCase[] {
+  src/problem/contractCases.ts:65: export function contractCompleteness(capability: ScenarioCapability): string[] {
+  src/problem/contractCases.ts:80: export function allContractGaps(): Record<string, string[]> {
+  src/problem/corrections.ts:5: export interface UserCorrection {
+  src/problem/corrections.ts:25: export function normalizeField(field: string): string {
+  src/problem/corrections.ts:30: export function defaultUnitFor(field: string): SIUnit | undefined {
+  src/problem/corrections.ts:35: export function labelFor(field: string): string {
+  src/problem/corrections.ts:44: export function applyUserCorrections(
+  src/problem/exactForm.ts:13: export type ExactKind = "decimal" | "fraction" | "radical";
+  src/problem/exactForm.ts:15: export interface ExactForm {
+  src/problem/exactForm.ts:33: export interface ExactFormOptions {
+  src/problem/exactForm.ts:55: export const NUMERIC_EXACT_OPTIONS: ExactFormOptions = {
+  src/problem/exactForm.ts:108: export function rationalize(
+  src/problem/exactForm.ts:132: export function simplifyRadical(n: number): { outside: number; inside: number } {
+  src/problem/exactForm.ts:156: export function toExactForm(
+  src/problem/index.ts:1: export * from "./types.js";
+  src/problem/index.ts:2: export * from "./validate.js";
+  src/problem/index.ts:3: export * from "./corrections.js";
+  src/problem/index.ts:4: export * from "./unknowns.js";
+  src/problem/index.ts:5: export * from "./builder.js";
+  src/problem/index.ts:6: export * from "./solve.js";
+  src/problem/index.ts:7: export * from "./answerValue.js";
+  src/problem/index.ts:8: export * from "./answerFormatters.js";
+  src/problem/index.ts:9: export * from "./answerFormat.js";
+  src/problem/index.ts:10: export * from "./contractCases.js";
+  src/problem/index.ts:11: export * from "./exactForm.js";
+  src/problem/index.ts:12: export * from "./parser/index.js";
+  src/problem/parser/assemble.ts:18: export interface ProblemExtraction extends ScenarioExtractionFacts {}
+  src/problem/parser/assemble.ts:24: export function assembleProblemIR(
+  src/problem/parser/catalog.ts:14: export type { TargetSpec } from "../capability.js";
+  src/problem/parser/catalog.ts:16: export const SUPPORTED_SCENARIOS: readonly string[] = supportedScenarioIds();
+  src/problem/parser/catalog.ts:17: export type SupportedScenario = string;
+  src/problem/parser/catalog.ts:19: export const TARGET_CATALOG: Record<string, TargetSpec[]> = Object.fromEntries(
+  src/problem/parser/catalog.ts:27: export function requirementOf(scenario: string): {
+  src/problem/parser/catalog.ts:42: export function targetSpecsOf(scenario: string): TargetSpec[] {
+  src/problem/parser/chain.ts:11: export interface ChainAttempt {
+  src/problem/parser/chain.ts:18: export interface ChainOutcome {
+  src/problem/parser/chain.ts:25: export class ParserChain implements ProblemParser {
+  src/problem/parser/index.ts:1: export * from "./types.js";
+  src/problem/parser/index.ts:2: export * from "./catalog.js";
+  src/problem/parser/index.ts:3: export * from "./units.js";
+  src/problem/parser/index.ts:4: export * from "./assemble.js";
+  src/problem/parser/index.ts:5: export * from "./rule.js";
+  src/problem/parser/index.ts:6: export * from "./llm.js";
+  src/problem/parser/index.ts:7: export * from "./chain.js";
+  src/problem/parser/llm.ts:26: export interface LlmRequest {
+  src/problem/parser/llm.ts:37: export type LlmTransport = (request: LlmRequest) => Promise<string>;
+  src/problem/parser/llm.ts:39: export interface LlmParserOptions {
+  src/problem/parser/llm.ts:48: export interface FetchTransportOptions {
+  src/problem/parser/llm.ts:62: export function isImageDataUrl(value: unknown): value is string {
+  src/problem/parser/llm.ts:67: export function buildUserContent(user: string, images: readonly string[] | undefined) {
+  src/problem/parser/llm.ts:75: export function createFetchTransport(
+  src/problem/parser/llm.ts:137: export function buildClassificationPrompt(): string {
+  src/problem/parser/llm.ts:160: export function buildExtractionPrompt(scenarioId: string): string {
+  src/problem/parser/llm.ts:209: export function buildSystemPrompt(): string {
+  src/problem/parser/llm.ts:289: export function extractJsonObject(raw: string): unknown {
+  src/problem/parser/llm.ts:449: export function toExtraction(payload: unknown, rawText: string): ProblemExtraction {
+  src/problem/parser/llm.ts:514: export class LlmProblemParser implements ProblemParser {
+  src/problem/parser/rule.ts:123: export class RuleProblemParser implements ProblemParser {
+  src/problem/parser/types.ts:4: export interface ParseRequest {
+  src/problem/parser/types.ts:14: export interface ProblemParser {
+  src/problem/parser/types.ts:19: export class ProblemParseError extends Error {
+  src/problem/parser/units.ts:9: export type UnitRule = { unit: SIUnit; factor: number };
+  src/problem/parser/units.ts:11: export const UNIT_RULES: Record<string, UnitRule> = {
+  src/problem/parser/units.ts:32: export function cleanUnit(raw?: string): string | undefined {
+  src/problem/parser/units.ts:45: export function normalizeUnit(
+  src/problem/scenarios/connection.ts:325: export const connectionRecipe: ScenarioRecipe = {
+  src/problem/scenarios/incline.ts:422: export const smoothInclineRecipe: ScenarioRecipe = {
+  src/problem/scenarios/incline.ts:456: export const frictionInclineRecipe: ScenarioRecipe = {
+  src/problem/scenarios/incline.ts:497: export const appliedInclineRecipe: ScenarioRecipe = {
+  src/problem/scenarios/inclineEvents.ts:28: export const lineEndEvent: ModelEventModel = {
+  src/problem/scenarios/inclineEvents.ts:72: export const turnAtRestEvent: ModelEventModel = {
+  src/problem/scenarios/inclineEvents.ts:109: export const TURN_AT_REST_TYPE = "TURN_AT_REST";
+  src/problem/scenarios/inclineEvents.ts:110: export const TURN_AT_REST_EVENT_ID = "event.turnAtRest";
+  src/problem/scenarios/inclineEvents.ts:111: export const LINE_END_TYPE = "LINE_END";
+  src/problem/scenarios/inclineEvents.ts:112: export const LINE_END_EVENT_ID = "event.lineEnd";
+  src/problem/scenarios/inclineEvents.ts:115: export function inclineGeometry(
+  src/problem/scenarios/projectile.ts:434: export const projectileRecipe: ScenarioRecipe = {
+  src/problem/scenarios/registry.ts:24: export type { CapabilityExtensions, QuantityHint, ScenarioCapability, TargetSpec } from "../capability.js";
+  src/problem/scenarios/registry.ts:27: export interface ScenarioExtractionFacts {
+  src/problem/scenarios/registry.ts:39: export interface ScenarioAssemblyInput {
+  src/problem/scenarios/registry.ts:45: export interface ScenarioSkeleton {
+  src/problem/scenarios/registry.ts:59: export interface ScenarioRecipe {
+  src/problem/scenarios/registry.ts:71: export function registerScenario(recipe: ScenarioRecipe): void {
+  src/problem/scenarios/registry.ts:87: export function getScenarioRecipe(id: string): ScenarioRecipe | undefined {
+  src/problem/scenarios/registry.ts:91: export function requireScenarioRecipe(id: string): ScenarioRecipe {
+  src/problem/scenarios/registry.ts:101: export function supportedScenarioIds(): string[] {
+  src/problem/scenarios/registry.ts:105: export function allCapabilities(): ScenarioCapability[] {
+  src/problem/scenarios/registry.ts:110: export function capabilityExtensions(): CapabilityExtensions {
+  src/problem/scenarios/registry.ts:114: export function allTargetSpecs(): TargetSpec[] {
+  src/problem/scenarios/registry.ts:118: export function allQuantityHints(): QuantityHint[] {
+  src/problem/scenarios/spring.ts:296: export const springRecipe: ScenarioRecipe = {
+  src/problem/solve.ts:20: export interface TargetAnswer {
+  src/problem/solve.ts:31: export class ProblemSolveError extends Error {
+  src/problem/solve.ts:192: export function solveTargets(
+  src/problem/types.ts:11: export type SIUnit =
+  src/problem/types.ts:23: export type SourceType = "explicit" | "inferred" | "default" | "derived" | "physical_model";
+  src/problem/types.ts:26: export type SceneStatus =
+  src/problem/types.ts:35: export type Importance = "required" | "optional" | "conditional";
+  src/problem/types.ts:38: export type Verification = "pending_physics" | "confirmed" | "not_applicable";
+  src/problem/types.ts:40: export type ParserKind = "rule" | "llm" | "manual";
+  src/problem/types.ts:42: export interface Vec2 {
+  src/problem/types.ts:48: export interface SourceRegion {
+  src/problem/types.ts:54: export interface Quantity {
+  src/problem/types.ts:70: export interface PhysicsBodyIR {
+  src/problem/types.ts:83: export type GeometryParam = number | string | Vec2 | null;
+  src/problem/types.ts:86: export interface GeometryIR {
+  src/problem/types.ts:109: export type RelationKind =
+  src/problem/types.ts:123: export type ContactSide = "unilateral-inner" | "unilateral-outer" | "bilateral";
+  src/problem/types.ts:125: export interface RelationIR {
+  src/problem/types.ts:137: export interface ConstraintIR {
+  src/problem/types.ts:153: export interface ForceIR {
+  src/problem/types.ts:169: export interface InitialConditionIR {
+  src/problem/types.ts:179: export interface MotionStageIR {
+  src/problem/types.ts:190: export interface CandidateEventIR {
+  src/problem/types.ts:209: export interface UnknownIR {
+  src/problem/types.ts:217: export interface AssumptionIR {
+  src/problem/types.ts:224: export interface TargetIR {
+  src/problem/types.ts:232: export interface ValidationIR {
+  src/problem/types.ts:241: export interface SceneRevisionIR {
+  src/problem/types.ts:250: export interface ProblemIR {
+  src/problem/types.ts:315: export class ProblemIRValidationError extends Error {
+  src/problem/unknowns.ts:13: export interface UnknownField {
+  src/problem/unknowns.ts:28: export class UnknownInputError extends Error {
+  src/problem/unknowns.ts:42: export function buildUnknownFields(ir: ProblemIR): UnknownField[] {
+  src/problem/unknowns.ts:59: export function hasRequiredBlanks(
+  src/problem/unknowns.ts:72: export function parseUnknownInputs(
+  src/problem/validate.ts:685: export function validateProblemIR(value: unknown): value is ProblemIR {
+  src/problem/validate.ts:691: export function isProblemIR(value: unknown): value is ProblemIR {
+  src/problem/validate.ts:699: export interface ProblemAssessment {
+  src/problem/validate.ts:709: export function assessProblemIR(ir: ProblemIR): ProblemAssessment {
+  src/render/adapters/circle.ts:6: export const circleGeometryAdapter: GeometryAdapter = {
+  src/render/adapters/ground.ts:6: export const groundGeometryAdapter: GeometryAdapter = {
+  src/render/adapters/line.ts:6: export const lineGeometryAdapter: GeometryAdapter = {
+  src/render/adapters/pulley.ts:6: export const pulleyGeometryAdapter: GeometryAdapter = {
+  src/render/adapters/spring.ts:7: export const springGeometryAdapter: GeometryAdapter = {
+  src/render/adapters/wedge.ts:7: export const wedgeGeometryAdapter: GeometryAdapter = {
+  src/render/dynamicScene.ts:7: export interface LayerOptions {
+  src/render/dynamicScene.ts:14: export interface ArrowSpec {
+  src/render/dynamicScene.ts:22: export const DEFAULT_LAYERS: LayerOptions = {
+  src/render/dynamicScene.ts:52: export function buildArrows(
+  src/render/dynamicScene.ts:115: export function buildTrail(
+  src/render/dynamicScene.ts:158: export function drawDynamicScene(
+  src/render/eventTable.ts:22: export const COORD_ZERO_TOLERANCE = 1e-5;
+  src/render/eventTable.ts:23: export const SCALAR_ZERO_TOLERANCE = 1e-9;
+  src/render/eventTable.ts:25: export interface FormattedEventRow {
+  src/render/eventTable.ts:41: export interface EventRowInput {
+  src/render/eventTable.ts:51: export function formatEventRow(
+  src/render/eventTable.ts:87: export function eventCellText(formatted: FormattedValue): string {
+  src/render/eventTable.ts:99: export function renderEventTableHtml(
+  src/render/frameInterpolation.ts:9: export interface RenderState {
+  src/render/frameInterpolation.ts:44: export function snapshotFrame(frame: SimulationFrame): RenderState {
+  src/render/frameInterpolation.ts:61: export function frameIndexAt(result: SimulationResult, t: number): number {
+  src/render/frameInterpolation.ts:79: export function frameAt(result: SimulationResult, t: number): RenderState {
+  src/render/frameInterpolation.ts:103: export function stateFromFrame(frame: PhysicsState): RenderState {
+  src/render/geometryAdapter.ts:10: export interface ModelViewTransform {
+  src/render/geometryAdapter.ts:17: export interface GeometryPaint {
+  src/render/geometryAdapter.ts:27: export interface GeometryStyle {
+  src/render/geometryAdapter.ts:33: export interface GeometryAdapter {
+  src/render/geometryAdapter.ts:41: export function registerGeometryAdapter(adapter: GeometryAdapter): void {
+  src/render/geometryAdapter.ts:48: export function registeredGeometryKinds(): string[] {
+  src/render/geometryAdapter.ts:52: export function geometryAdapterFor(kind: string): GeometryAdapter | undefined {
+  src/render/geometryAdapter.ts:57: export function drawGeometry(config: { geometry: readonly ModelGeometryDef[] }, paint: GeometryPaint): void {
+  src/render/geometryAdapters.ts:5: export * from "./geometryAdapter.js";
+  src/render/labels.ts:9: export const STAGE_LABELS: Record<string, string> = {
+  src/render/labels.ts:17: export const EVENT_LABELS: Record<string, string> = {
+  src/render/labels.ts:25: export function eventLabel(type: string): string {
+  src/render/labels.ts:29: export function stageLabel(stageId: string): string {
+  src/render/labels.ts:34: export function uniqueEventTypes(
+  src/render/modelFrame.ts:9: export interface ModelRenderState {
+  src/render/modelFrame.ts:44: export function snapshotModelFrame(frame: ModelPhysicsState): ModelRenderState {
+  src/render/modelFrame.ts:58: export function modelFrameIndexAt(result: ModelSimulationResult, t: number): number {
+  src/render/modelFrame.ts:76: export function modelFrameAt(result: ModelSimulationResult, t: number): ModelRenderState {
+  src/render/modelFrame.ts:97: export function modelDuration(result: ModelSimulationResult): number {
+  src/render/modelPlayback.ts:15: export interface ModelPlaybackSnapshot {
+  src/render/modelPlayback.ts:25: export class ModelPlaybackController {
+  src/render/modelScene.ts:21: export type { ModelViewTransform } from "./geometryAdapter.js";
+  src/render/modelScene.ts:23: export interface ModelLayerOptions {
+  src/render/modelScene.ts:30: export const DEFAULT_MODEL_LAYERS: ModelLayerOptions = {
+  src/render/modelScene.ts:37: export interface ModelArrowSpec {
+  src/render/modelScene.ts:56: export function buildModelViewTransform(
+  src/render/modelScene.ts:105: export function buildModelArrows(
+  src/render/modelScene.ts:142: export function buildModelTrail(
+  src/render/modelScene.ts:252: export function drawModelGeometry(
+  src/render/modelScene.ts:264: export function drawModelFrame(
+  src/render/modelScene.ts:285: export function drawModelEvents(
+  src/render/modelScene.ts:305: export function drawModelScene(
+  src/render/pageRenderer.ts:102: export function mountPage(
+  src/render/playback.ts:5: export interface PlaybackSnapshot {
+  src/render/playback.ts:13: export class PlaybackController {
+  src/render/problemPage.ts:76: export interface ProblemPageHandle {
+  src/render/problemPage.ts:82: export function mountProblemPage(): ProblemPageHandle {
+  src/render/renderConfig.ts:4: export interface ArrowStyle {
+  src/render/renderConfig.ts:10: export interface RenderConfig {
+  src/render/renderConfig.ts:45: export function defaultStaticLabels(scene: PhysicsScene): {
+  src/render/renderConfig.ts:58: export const DEFAULT_RENDER_CONFIG: RenderConfig = {
+  src/render/staticScene.ts:27: export function buildViewTransform(
+  src/render/staticScene.ts:71: export function buildStaticDrawPlan(
+  src/scene/sceneConfig.ts:4: export const DEFAULT_PARAMETERS = {
+  src/scene/sceneConfig.ts:22: export type SceneParameters = typeof DEFAULT_PARAMETERS;
+  src/scene/sceneConfig.ts:24: export function deg2rad(degrees: number): number {
+  src/scene/sceneConfig.ts:28: export function buildScene(
+  src/scene/types.ts:1: export interface Vector2 {
+  src/scene/types.ts:6: export interface InclineConfig {
+  src/scene/types.ts:12: export interface CircularTrackConfig {
+  src/scene/types.ts:20: export interface EnvironmentConfig {
+  src/scene/types.ts:25: export interface DerivedGeometry {
+  src/scene/types.ts:33: export interface PhysicsScene {
+  src/scene/types.ts:44: export interface ViewTransform {
+  src/scene/types.ts:50: export interface StaticDrawPlan {
+  src/scene/validate.ts:27: export function validateScene(scene: PhysicsScene): void {
+  src/server/api.ts:17: export interface ProxyEnv {
+  src/server/api.ts:23: export interface ChatPayload {
+  src/server/api.ts:40: export function buildProxyRequest(env: ProxyEnv, body: ChatPayload): {
+  src/server/api.ts:87: export async function handleChat(
+  src/server/api.ts:153: export function createApiServer(options: {
+exit_code=0
+
+captured_at_end=2026-12-10T12:14:13+0800
