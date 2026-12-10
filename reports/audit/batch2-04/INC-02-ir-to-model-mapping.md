@@ -15,10 +15,10 @@
 |---|---|---|---|---|---|
 | G1 | `geometry[kind=incline].id`（唯一一条） | 上滑 geometry id | `upId = toModelId("geometry", irGeometry.id)`，即 `geometry.<IR id>` | 硬编码 `geometry.incline`，改 IR id 不生效（M1） | 原始→转换 |
 | G2 | 同一 `irGeometry.id` | 返回 geometry id | `returnId = upId + ".return"`；显式登记为一对多派生 | 硬编码 `geometry.incline_return` | 派生 |
-| G3 | `givens.sin_theta`（权威）或 `givens.theta` | 两条 geometry 的 `slopeAngle/tangent/normal` | `angle = asin(sin_theta)`（0<sin<1），否则 `theta*π/180`；`tangent={cosθ,-sinθ}`、`normal={sinθ,cosθ}`、`slopeAngle=θ`。`cos_theta` 必须参与一致性校验（见 G6） | `buildFriction:502-505` + `inclineGeometry:115-134` | 派生 |
+| G3 | `givens.sin_theta` + `givens.cos_theta`（并存时为**几何数值权威**，R2-02）；缺值时才用 `givens.theta` | 两条 geometry 的 `slopeAngle/tangent/normal` | **权威口径**：两三角值均显式存在时，`tangent={cosθ,−sinθ}`、`normal={sinθ,cosθ}` 的两个分量**直接取给定值**（不再由 `asin` 反算 cos，避免污染 `cos=0.8`）；`slopeAngle=atan2(sinθ,cosθ)`（内核 `motions.ts:120` 亦由 tangent 派生 `atan2(−t.y,t.x)`，一致）。theta 此时仅名义，`sin(theta°)/cos(theta°)` 不参与构造或比对（见 G6）。**派生口径**：仅缺值时按 G6 第 5 条从 theta 派生，且不得与显式值静默混合 | `buildFriction:502-505`（仅 `asin(sin)`）+ `inclineGeometry:115-134` | 派生 |
 | G4 | 上滑 line 几何形状 | 上滑 `from/to` | `from = bodies[].initial.position`（权威）；`to = from + L_up×tangent`，`L_up` 取 IR `geometry.params.length` 或具名派生上限 | `from=(0,0)`，`to=(1e6·cosθ,-1e6·sinθ)`（哨兵 1e6） | 派生 |
 | G5 | 派生 `max_distance` | 返回 line `from/to` | `max_distance = v0²/(2g(sinθ+μcosθ))`；上滑初速沿 `−tangent`，`q.s` 由 0 递减到 `−max_distance`，故上滑顶点 `P_turn = up.from + tangent×(−max_distance) = up.from − max_distance×tangent`（标准样例 `(−4,3)`）；`return.from = P_turn`（**连续性关键：不得为世界原点**）；返回阶段 `q.s` 被 action 重置为 0 后递增到 `+max_distance`，`return.to = return.from + max_distance×tangent = up.from`（滑回底端世界原点 `(0,0)`） | `max_distance=5`，`return.from=(0,0)`、`to=(4,-3)`（`from` 错设为原点导致 5 m 跳变；修正后应为 `from=(−4,3)`、`to=(0,0)`） | 派生 |
-| G6 | `theta/sin_theta/cos_theta` 三角一致性 | 构建门禁 | 三层口径（`eps=1e-6`，与 OQ-E/OQ-H 冻结一致）：①权威：sinθ/cosθ 优先取题面显式给定的 `givens.sin_theta/cos_theta`，缺失才由 `theta` 派生；②自洽门控（恒生效）：`|sinθ²+cosθ²−1|≤eps`；③与 theta 比对（仅题面同时显式给出 theta 与三角给定值时）：`|sinθ−sin(theta°)|≤eps` 且 `|cosθ−cos(theta°)|≤eps`。任一失败 `ProblemBuildError("invalid_geometry")` 列出各侧值。标准样例 `0.6²+0.8²=1` 通过；仅有三角给定值/theta 为展示角时跳过③，故 `asin(0.6)` 行为保留 | 无校验，cos_theta 被静默忽略（M4/M5） | `[TARGET]` 新增 |
+| G6 | `theta/sin_theta/cos_theta` 三角数值权威与校验 | 构建门禁 | **R2-02 冻结口径（eps=1e-6，不放宽、不改比较规则）**：①**数值权威**：题面同时显式给出 `sin_theta` 与 `cos_theta` 时，两者即几何数值权威，`theta` 退化为名义角度信息；②**单位圆校验（必须有）**：`abs(sinθ²+cosθ²−1)≤eps`，不满足 → `invalid_geometry`；③**角度范围与方向校验（必须有）**：校验当前斜面场景允许的角度范围与方向（第一象限：`sinθ>0`、`cosθ>0`、对应 `θ∈(0,π/2)`），不得只校验平方和而忽略象限；④**theta 不再参与精度比对**：两三角值均存在时，**不使用** `sin(theta°)/cos(theta°)` 与近似三角值做 `1e-6` 精度比较（标准样例 sin37°≈0.6018 vs 给定 0.6 属题面显式近似，不判冲突）；⑤**派生规则**：缺少三角值时按明确规则从 `theta` 派生（`sinθ=sin(theta°)`、`cosθ=cos(theta°)`），再走②③；不得静默混合不相容的显式值与派生值（例如仅给 sin、cos 由 theta 派生，但派生后与给定 sin 不满足单位圆 → 同样 `invalid_geometry`）。任一失败 `ProblemBuildError("invalid_geometry")` 并列出各侧值 | 无校验，cos_theta 被静默忽略（M4/M5） | `[TARGET]` 新增 |
 | G7 | `geometry.params.angle/angleUnit` | 派生视图校验 | `angle` 与 `givens.theta` 一致、`angleUnit=degree`，否则冲突失败（R-2） | INC-02 未做（INC-01 `buildSmoothGeometry:286-309` 已做） | `[TARGET]` 对齐 INC-01 |
 
 ### 1.1 改 `geometry.id` 时的同步清单（T2）
@@ -67,30 +67,29 @@ IR：`force.gravity/gravity`、`force.friction/friction`
 
 ## 3. CandidateEvent 映射（IR 语义 → 运行时事件）
 
-任务卡指定：
+**R2-03 统一 Event ID 契约（唯一口径，禁止再出现第二种写法）**：
 
-| IR CandidateEvent | Runtime Event | 语义 |
+| IR CandidateEvent | Runtime Type | Runtime Registry ID |
 |---|---|---|
-| `release` | 不映射 | 初始释放语义（仅表示 t=0 释放，不产生运行时事件定义） |
-| `turning_point` | `TURN_AT_REST` | 上滑速度由负到 0 的转折点 |
-| `reach_position` | `LINE_END` | 返回到斜面底端 |
+| `release` | 不映射 | 不生成 |
+| `turning_point` | `TURN_AT_REST` | `event.turnAtRest` |
+| `reach_position` | `LINE_END` | `event.lineEnd` |
+
+三层定义（不得混用）：
+- **IR ID**：`candidateEvents[].id`，是**语义来源**，仅存在于 IR。
+- **Runtime Type**：`TURN_AT_REST` / `LINE_END`，事件模型类型。
+- **Runtime Registry ID**：`ModelSceneConfig.events[].id` 的**实际值**，即 `event.turnAtRest` / `event.lineEnd`（`inclineEvents.ts:109-112` 注册常量）。
+- `toModelId("event", …)` 生成的派生 ID **不得冒充** Runtime Registry ID。
+- `sourceEventId` 只能作为映射审计/追溯信息，**不得声称它已存在于 ModelSceneConfig**。
+- 本契约不改 `inclineEvents.ts`、不改 `src/model/events.ts`、不改 `src/model/types.ts`（Registry 机制冻结）。
 
 关键问题（bridge 词表不一致）：`bridge.EVENT_TYPE_MAP.turning_point = "TURNING_POINT"`，`reach_position = "REACH_SURFACE"`（`bridge.ts:128-138`），但运行时斜面自定义事件是 `TURN_AT_REST`/`LINE_END`（`inclineEvents.ts:74,30`）。**不能直接调用通用 bridge 输出**，必须使用显式事件映射表。
 
-**两套 Event ID 的分层（本轮修订重点，禁止混用）**：
+上述统一表即 §3 唯一的 Event ID 契约，下方 E1~E8 与 §1.1、OQ-D、DD-4 均引用它，不再另立映射表。补充两点定义（不构成第二套口径）：
+- `toModelId("event", irEvent.id)` 只在 IR 侧派生**追溯 id**（如 `sourceEventId`，示例 `event.turning_point`），仅存在 IR/映射审计中，**不得**写入 `config.events[].id`。
+- Model Event Registry id 的注册常量定义在 `inclineEvents.ts:109-112`（注册调用在 `:106-107`），仿真器按它查注册表并触发 guard/action（`:13,24,59,95`）。
 
-| ID 类别 | 定义 / 生成处 | 示例 | 用途 |
-|---|---|---|---|
-| IR 声明 id | `candidateEvents[].id`（IR 输入）；或 `toModelId("event", irEvent.id)` 的派生（`bridge.ts:171-173`） | `event.release`、`event.reachBottom`、`event.turning_point` | 仅在 IR / 映射表内标识语义来源与追溯 |
-| Model Event Registry id | `registerEventModel()` 注册常量的 `id` 字段（`inclineEvents.ts:106-107`） | `event.turnAtRest`、`event.lineEnd` | `config.events[].id` 的取值；仿真器按它查注册表并触发 guard/action（`inclineEvents.ts:13,24,59,95`） |
-
-`[TARGET]`：registry id 是**冻结常量**（现有运行时值），不随 IR id 改名；IR id → registry id 由下表 `registryId` 列显式绑定。`toModelId` 只用于 IR 侧派生 id，**不得**直接作为 `config.events[].id`。这样改 IR event id 只影响映射表输入，不需要改 `inclineEvents.ts`，也不构成内核阻断。
-
-| IR CandidateEvent 语义 | Runtime type | `config.events[].id`（registry id，冻结） | IR 侧派生 id（追溯用） |
-|---|---|---|---|
-| `release` | 不映射 | — | `event.release` |
-| `turning_point` | `TURN_AT_REST` | `event.turnAtRest` | `toModelId("event", irEvent.id)` |
-| `reach_position` | `LINE_END` | `event.lineEnd` | `toModelId("event", irEvent.id)` |
+`[TARGET]`：registry id 是**冻结常量**，不随 IR id 改名；IR id → registry id 由上表三列显式绑定。改 IR event id 只影响映射表输入，不需要改 `inclineEvents.ts`，不构成内核阻断。
 
 `[TARGET]` 冻结规则：
 - E1：`release` → 不生成事件；仅作为初始条件语义标记，登记为“不映射”。
@@ -100,7 +99,7 @@ IR：`force.gravity/gravity`、`force.friction/friction`
 - E5：显式 event mapping table 必须存在（映射字段：IR type → runtime type、**registryId（冻结）**、IR 侧派生 id、fromStages、nextStageId、geometryId 来源），不得用 bridge 通用词表代替。
 - E6：错误规则：缺失 `turning_point`/`reach_position` → `ProblemBuildError("unsupported_event")`；重复同类 → 显式拒绝；未知 type → `ProblemBuildError("unsupported_event")`；`release` 多于一条 → 允许但登记不映射（或按人工决策收紧）。
 - E7：`fromStages/nextStageId/geometryId` 来源：`turning_point.fromStages=["incline"]`（上滑阶段），`nextStageId="slide_down_return"`，`geometryId=upId`；`reach_position.fromStages=["slide_down_return"]`，`nextStageId="bottom"`，`geometryId=returnId`。
-- E8：`mark="returns"` 继续作为接口外扩展记录（`incline.ts:557` 的 `as ModelEventDef`），由 `LINE_END.action` 写 `scalars.returns=1`（`inclineEvents.ts:56-65`）供 boolean 答案取值；映射表中登记为派生扩展，不写入 `ModelEventDef` 类型。
+- E8（R2-04 关闭 OQ-G）：`mark="returns"` 保留现有接口外扩展方式（`incline.ts:557` 的 `as ModelEventDef` 断言），由 `LINE_END`（registry id `event.lineEnd`）的 `markOf()`（`inclineEvents.ts:23-25`）读取、`LINE_END.action` 写 `scalars.returns=1`（`:56-65`），再经 O2 的 `{kind:"scalar",key:"returns",eventType:"LINE_END",cast:"boolean"}` 由 `castAnswerValue` 转 boolean。映射表中登记为派生扩展，**不新增** `ModelEventDef.mark` 字段、**不改** `src/model/types.ts`；状态 `DESIGN RESOLVED — retain existing extension`，不再列为实施阻断。
 
 ---
 
@@ -173,7 +172,7 @@ IR：`force.gravity/gravity`、`force.friction/friction`
 
 **已删除的方案（不再列为候选）**：原方案 B「保持 `return.from=(0,0)`，在 action 中不重置 `q.s`、保留 `-max_distance` 连续积分」需改事件 action 与 `src/model/**` 的 s 语义，超出纯 recipe 范围且与 D-2 的 `q.s` 重置约定冲突，**删除**。
 
-**误差口径**：连续性判据 `|pos(post) − pos(turn)| ≤ 1e-6·max(1,|pos|)`；数值容差沿用 `1e-6`，不放宽、不改 Golden/Benchmark。本轮不实施；方案的机制已静态证实，**运行数值须待 B2-04-02 由 T14 实测**，实施前仍登记为阻断。
+**判据口径（R2-01 修订）**：不采用相邻帧位置差判定（正常运动相邻帧位移非零）。改用几何坐标关系断言：`P_turn_expected = up.from − max_distance×tangent`；TURN 帧位置、返回几何 `from` 均逐分量等于该顶点；返回阶段每一帧满足 `position = return.from + tangent×q.s`；终点 `return.to == up.from`、`q.s ≈ max_distance` 且触发 LINE_END 进入 bottom。全部位置向量比较沿用现有 epsilon `1e-6`，不放宽、不改 Golden/Benchmark。可直接转断言的 6 条清单见 `INC-02-test-plan.md` T14。本轮不实施；方案的机制已静态证实，**运行数值须待 B2-04-02 由 T14 实测**，实施前仍登记为阻断。
 
 ---
 
@@ -182,13 +181,13 @@ IR：`force.gravity/gravity`、`force.friction/friction`
 | 场景 | reason | 当前 `[CURRENT]` |
 |---|---|---|
 | 缺 `givens`（mu/v0/g/sin_theta 等） | `missing_parameter` | `givenValue` 抛 missing_parameter（已符合） |
-| `cos_theta` 与 theta/sin 冲突 | `invalid_geometry` | 未校验（M5） |
+| 三角数值权威冲突：不满足单位圆 / 非法象限（非第一象限）/ 缺省派生后与显式值混合不相容 | `invalid_geometry` | 未校验（M4/M5），cos_theta 被静默忽略 |
 | `sinθ≤μcosθ`（不返回） | `invalid_geometry`（保留当前 reason） | 已抛 invalid_geometry（M6） |
 | 力缺失/重复/额外/未知 type | `unsupported_force` | 静默构建（M8/M9），与 INC-01 严格校验不一致 |
 | 候选事件缺失/重复/未知 type | `unsupported_event` | 静默（M10/M11） |
 | 未知/重复 target | `unsupported_target` | 静默跳过（M12/M13） |
 | 几何 kind 不可翻译 | `invalid_geometry` | `inspectBridge` 已拒绝 |
-| 位置不连续 | recipe 期按 G5 把 `return.from=P_turn` 消除；运行期由 T14 判据 `|pos(post)−pos(turn)|≤1e-6·max(1,|pos|)` 校验 | 实测 5 m 跳变（`return.from` 错设为原点），recipe-only 方案待实施 |
+| 位置不连续 | recipe 期按 G5 把 `return.from=P_turn` 消除；运行期由 T14 几何坐标关系断言校验（顶点/起点/逐帧 `position=from+tangent×q.s`/终点，eps=1e-6；不检查相邻帧位移） | 实测 5 m 跳变（`return.from` 错设为原点），recipe-only 方案待实施 |
 
 ---
 

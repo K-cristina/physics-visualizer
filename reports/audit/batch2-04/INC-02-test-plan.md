@@ -49,7 +49,7 @@ function build(ir: ProblemIR) { return buildSceneConfig(ir); }
   - `events[lineEnd].geometryId="geometry.rampX.return"`
   - `events[turn].geometryId`（若声明）=`geometry.rampX`
 - **当前实测**：全部仍为 `geometry.incline*`（日志 `mutation-evidence.log` M1）→ **FAIL（设计缺口）**
-- **阻断**：`inclineEvents.ts:13,24,59` 硬编码 `"event.lineEnd"` 查 geometryId，需 id 绑定改造。
+- **非阻断说明（R2-03）**：`inclineEvents.ts:13,24,59` 用冻结的 runtime registry id `event.lineEnd` 查事件再取 `geometryId`；该 registry id 不随 IR id 改名而变，IR→Runtime 由显式 mapping table 绑定（映射 §3、R2-03）。因此改 IR geometry/event id 时只需在 mapping 输出中同步 geometryId（recipe 层），**不需 id 绑定改造、不改 `inclineEvents.ts`**。
 
 ## T3 — 改 gravity ID，两个阶段引用同步
 
@@ -63,15 +63,16 @@ function build(ir: ProblemIR) { return buildSceneConfig(ir); }
 - **预期**：上滑 force id=`force.myFriction`，返回派生=`force.myFriction.return`，`coefficient` 均为 `mu`；`stage[incline].forceIds` 含上滑 id，`stage[slide_down_return].forceIds` 含派生 id。
 - **当前实测**：forceIds 不变（M3）→ **FAIL（设计缺口）**。
 
-## T5 — theta / sin_theta / cos_theta 一致性与冲突（三层口径，eps=1e-6）
+## T5 — 三角函数数值权威与校验（R2-02 冻结口径，eps=1e-6）
 
-- **口径（映射 G6 / OQ-E / OQ-H 冻结）**：①权威值优先取题面显式给定的 sinθ/cosθ；②自洽门控 `|sinθ²+cosθ²−1|≤eps` 恒生效；③与 theta 的比对仅当题面同时显式给出 theta 与三角给定值时执行。
-- **输入 1（一致，题面显式给 sin/cos）**：默认 `theta=37, sin=0.6, cos=0.8`。`0.6²+0.8²=1.0` 通过②；theta 比对③按题意跳过（sin37°≈0.6018 与给定 0.6 是题面显式近似，不判冲突）。构建通过，`slopeAngle=asin(0.6)≈0.6435`。
-- **输入 2（sin 冲突）**：`sin_theta=0.5`，cos=0.8 → `0.25+0.64=0.89`，`|0.89−1|=0.11>1e-6`，②失败。
-- **输入 3（cos 冲突，原 M5）**：`cos_theta=0.9`，sin=0.6 → `0.36+0.81=1.17`，`|1.17−1|=0.17>1e-6`，②失败。
-- **输入 4（仅三角给定、无 theta，验证③豁免）**：删 theta，`sin=0.6, cos=0.8` → ②通过、③跳过，构建通过，`asin(0.6)`。
-- **预期**：输入 2/3 均 `ProblemBuildError(reason="invalid_geometry")`，信息含冲突字段两侧值与容差 1e-6；输入 1/4 通过。
-- **当前实测**：冲突被静默接受（M4/M5）→ **FAIL（设计缺口）**。
+- **口径（映射 G6 / OQ-E / OQ-H / DD-7 冻结）**：①sin/cos 并存即为几何数值权威、theta 退化为名义；②单位圆校验 `abs(sinθ²+cosθ²−1)≤eps`；③角度范围与方向校验（第一象限 `sinθ>0, cosθ>0`，θ∈(0,π/2)），不得只看平方和忽略象限；④两值并存时**不做** `sin(theta°)/cos(theta°)` 与近似三角值的 1e-6 比对；⑤缺值时从 theta 派生且不与显式值静默混合。
+- **输入 1（标准样例，通过）**：`theta=37, sin=0.6, cos=0.8`。`0.6²+0.8²=1.0` 过②；`sin>0,cos>0` 过③；theta 仅名义，sin37°≈0.6018 vs 0.6 按④不判冲突。预期构建通过，`tangent=(0.8,−0.6)`、`slopeAngle=atan2(0.6,0.8)≈0.6435`。
+- **输入 2（不满足单位圆，失败）**：`sin_theta=0.5, cos_theta=0.8` → `0.25+0.64=0.89`，`|0.89−1|=0.11>1e-6` → ②失败。另一个：`sin=0.6, cos=0.9` → `1.17`，超差（原 M5）→ ②失败。
+- **输入 3（满足单位圆、名义 theta 与近似三角值不同，必须通过）**：`theta=37, sin=0.6, cos=0.8`（即输入 1 的重申断言）——`sin37°≈0.6018≠0.6`，但按④不因该差异失败；显式断言"不产生 `invalid_geometry`"。
+- **输入 4（非法象限 / 超出斜面角度范围，失败）**：（a）`sin=−0.6, cos=0.8`（`0.36+0.64=1` 过②但 `sin<0` 违③）；（b）`sin=0.6, cos=−0.8`（`cos<0` 违③）；（c）`theta=120`（派生后 `sin≈0.866, cos≈−0.5`，`cos<0` 违③）。三者均 `ProblemBuildError("invalid_geometry")`，信息说明角度范围/方向违规，**不得**因平方和=1 而通过。
+- **输入 5（只提供 theta，按派生规则生成）**：删 `sin_theta/cos_theta`，仅 `theta=37`。预期按⑤派生 `sinθ=sin(37°)≈0.6018`、`cosθ=cos(37°)≈0.7986`，再过②（`≈1.0`）、③（均>0）；`tangent≈(0.7986,−0.6018)`，`slopeAngle≈0.6458`。不得静默混合派生值与任何残留显式值。
+- **预期错误**：输入 2/4 均 `ProblemBuildError(reason="invalid_geometry")`，信息含冲突/违规字段与 eps=1e-6；输入 1/3/5 通过。
+- **当前实测**：冲突被静默接受（M4/M5）、无象限校验 → **FAIL（设计缺口）**。
 
 ## T6 — 改 mu，两个摩擦力 coefficient 同步
 
@@ -131,20 +132,23 @@ function build(ir: ProblemIR) { return buildSceneConfig(ir); }
   - `bottom.terminal=true`，仿真在 maxDuration 内终止且 `result.frames` 末帧 `stageId="bottom"`
 - **当前状态**：默认 IR PASS；T2/T3/T4 变异因 ID 硬编码不会破坏引用完整性（但 ID 未同步本身失败）→ 需在实施后重跑。
 
-## T14 — TURN_AT_REST 前后位置和速度连续性（recipe-only 方案）
+## T14 — 两阶段几何坐标关系与终点事件（recipe-only 方案）
 
 - **输入**：默认 IR，`runModelConfigSimulation(config,{dt:0.001})`。
-- **验证**：找到 `TURN_AT_REST` 事件帧 `i`：
-  - `|pos(frame[i]) − pos(frame[i-1])| ≤ 1e-6`（上滑末连续）
-  - `|pos(frame[i+1]) − pos(frame[i])| ≤ 1e-6·max(1,|pos|)`（返回首帧连续，判据见映射 §7）
-  - `frame[i].q = {s:0, v:0}` 且 `frame[i].body.velocity=(0,0)`（action 只重置 q/velocity，保持不变）
-  - `frame[i].scalars.max_distance ≈ 5`
-  - `frame[i+1].stageId = "slide_down_return"`
-- **recipe-only 附加断言（验证机制而非放宽判据）**：
-  - 返回几何 `config.geometry[returnId].from` 等于上滑顶点 `P_turn = up.from − max_distance×tangent`（映射 G5；标准样例 `(0,0)−5×(0.8,−0.6)=(−4,3)`），而非世界原点；
-  - `frame[i].body.position` 与 `config.geometry[returnId].from` 逐分量相等（返回首帧由此保证连续）；
-  - 不改 `inclineEvents.ts` / `src/model/**` 即得连续——若实现试图改 action 写 position 或改 q.s 语义，判为偏离冻结方案。
-- **当前实测**（阻断）：`pre→turn=0.000005`（PASS），**`turn→post=5.000001`（FAIL）**，见 `event-transition-evidence.log`；原因是 `return.from=(0,0)`。
+- **判据形式**：全部采用**位置/坐标与几何公式的等值断言**，逐分量比较沿用现有 epsilon `1e-6`（不放宽）。**不检查相邻帧位置差**——正常运动中相邻帧本来就位移非零，故不得出现 `|pos(frame[i]) − pos(frame[i-1])| ≤ eps` 一类判据。
+- **理论顶点**：`P_turn_expected = upGeometry.from − max_distance × tangent`（映射 G5；标准样例 `(0,0)−5×(0.8,−0.6)=(−4,3)`）。`upGeometry = config.geometry[upId]`，`tangent` 取上滑几何切向（与返回几何同一条斜面、同一切向）。
+
+- **验证（找到 TURN_AT_REST 事件帧 `i`，逐条可直接转断言）**：
+  1. **顶点理论位置**：按上式算出 `P_turn_expected`（`max_distance` 取 `frame[i].scalars.max_distance`）。
+  2. **转折点帧位置**：`frame[i].body.position` 逐分量 `== P_turn_expected`（eps=1e-6）。依据：`turnAtRestEvent.action`（`inclineEvents.ts:94-103`）不改写 position，事件帧保留触发前上滑末位置 `= up.from + tangent×q.s_at_turn = up.from − max_distance×tangent`。
+  3. **返回几何起点**：`config.geometry[returnId].from` 逐分量 `== P_turn_expected`（eps=1e-6）——这是 recipe-only 方案的修复落点，不得为世界原点。
+  4. **返回首帧**：`frame[i+1].body.position` 逐分量 `== returnGeometry.from + tangent × frame[i+1].q.s`（eps=1e-6）。依据：`motions.ts:233` 的 `position = line.from + tangent×q.s`，`frame[i+1].q.s=0` 时退化为 `returnGeometry.from`。
+  5. **返回阶段后续帧**：对返回阶段每一帧 `k ≥ i+1`，`frame[k].body.position` 逐分量 `== returnGeometry.from + tangent × frame[k].q.s`（eps=1e-6）——持续满足同一几何关系，而非仅首帧。
+  6. **终点与阶段切换**：`returnGeometry.to` 逐分量 `== upGeometry.from`（eps=1e-6）；末帧 `q.s ≈ max_distance`（`|Δ|≤1e-6`）；`LINE_END` 事件在末帧触发，`result.frames` 末帧 `stageId="bottom"`、`terminate`。依据：`lineEndEvent.condition`（`inclineEvents.ts:34-37`）以 `q.s ≥ |to−from|−1e-9` 判定，action（`:56-65`）写 `stageId=bottom`。
+
+- **事件状态断言（保持不变）**：`frame[i].q = {s:0, v:0}` 且 `frame[i].body.velocity=(0,0)`（action 只重置 q/velocity，不写 position）；`frame[i].scalars.max_distance ≈ 5`；`frame[i+1].stageId = "slide_down_return"`。
+- **方案边界**：不改 `inclineEvents.ts` / `src/model/**`；若实现试图改 action 写 position 或改 `q.s` 语义，判为偏离冻结方案。
+- **当前实测（阻断，仅作根因证据，不再作为判据）**：`event-transition-evidence.log` 记录 `pre→turn=0.000005`、`turn→post=5.000001`，且 TURN 帧 `position=(-4,3)`、返回首帧 `≈(0,0)`。该实测说明当前 `return.from=(0,0)` 违反上述第 3/4 条（首帧不等于 `P_turn_expected`）；实施 recipe-only 后应以 1~6 条重新判定，而非复用相邻帧位移。
 - **阻断说明**：实施路径已收敛为 recipe-only（§7/OQ-A），在 B2-04-02 的纯 mapping 范围内闭合，不需内核改造；机制已静态证实，**运行判据待实施后实测**。实施前本测试标记 `CAPTURED_WITH_BLOCKER`，不得为通过而放宽判据、改物理或改 Golden/Benchmark。
 
 ## T15 — 正常 INC-02 端到端答案

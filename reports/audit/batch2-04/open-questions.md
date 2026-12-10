@@ -17,7 +17,7 @@
   4. 上述改动只在 `buildFriction` 构造返回 line 时赋值 `from/to`（映射 G5 已是 `[TARGET]`），**不需要**改 `inclineEvents.ts` 的 action、**不需要**改 `src/model/**`、不需要改 q/s 语义或任何物理公式；action 继续只重置 q/velocity，位置连续性由几何起点承担。
   5. 与 B2-03-CLOSE-01 D-03 修复范式一致：那里把 `geometry.from = body.initial.position` 解决 INC-01 的起点一致性；这里是同一手法作用于返回几何（把 `from` 绑定到上滑顶点而非硬编码原点）。
 - **删除的方案（不可行 / 不必要）**：原方案 B「不重置 q.s、保留 -max_distance 连续积分」需修改事件 action 与 `src/model/**` 的 s 语义，超出纯 recipe 范围且破坏 D-2 的 `q.s` 重置约定，**删除，不再列为候选**。
-- **建议决策**：批准 recipe-only 方案（返回几何 `from = P_turn`），纳入 B2-04-02 的 T14；连续性判据 `|pos(post) − pos(turn)| ≤ 1e-6·max(1,|pos|)`，容差 1e-6 不变；实施后须全量回归，Golden/Benchmark 不变。
+- **建议决策**：批准 recipe-only 方案（返回几何 `from = P_turn`），纳入 B2-04-02 的 T14；验收改用**几何坐标关系断言**（顶点理论位置、TURN 帧与返回几何 `from` 均等于 `P_turn`、返回各帧 `position=from+tangent×q.s`、终点 `to=up.from` 且触发 LINE_END），逐分量沿用 eps=1e-6，不再检查相邻帧位移（正常运动相邻帧位移非零）；实施后须全量回归，Golden/Benchmark 不变。可直接转断言的 6 条见 `INC-02-test-plan.md` T14。
 - **状态**：`DESIGN RESOLVED（recipe-only）`；本轮不实施。注意：上述连续性的**机制**由代码静态证实（步骤 1~4），**运行数值**须待 B2-04-02 实施后由 T14 实测，不提前宣称“已修复”。
 
 ## OQ-B — `bodies[].initial` 初值生成（权威归属已由 D-2 冻结，不再讨论）
@@ -36,25 +36,37 @@
 - **建议决策**：采用映射文档 F1/F2/F3 唯一方案：gravity/friction id 经 `toModelId` 来自 IR，返回摩擦=`frictionId+".return"` 并显式登记；力集合严格校验 `unsupported_force`（对齐 INC-01）。
 - **状态**：`TO BE DECIDED`（设计已冻结方案，待 B2-04-02 实施批准）。
 
-## OQ-D — `turning_point`/`reach_position` 与 `TURN_AT_REST`/`LINE_END` 语义桥接（含 Event ID 分层）
+## OQ-D — Event ID 契约统一（R2-03 冻结）
 
-- **证据（证实）**：`bridge.ts:128-138` 通用映射为 `TURNING_POINT`/`REACH_SURFACE`，运行时自定义事件为 `TURN_AT_REST`/`LINE_END`（`inclineEvents.ts:30,74`）；`turnAtRestEvent.action:95` 与 `lineEndEvent:13,24,59` 硬编码固定 id。IR 骨架只有 release（`:494-497`）。
-- **ID 分层澄清（本轮修订重点）**：必须区分两套 id，禁止混用——
-  - **IR 声明 id**：`candidateEvents[].id`（如 `event.release`、骨架 `event.reachBottom`）与映射表为其派生的 IR 侧语义 id；这些 id 只在 IR 层标识语义来源。
-  - **Model Event Registry id**：`registerEventModel()` 注册的运行时 id，即 `event.turnAtRest` / `event.lineEnd`（`inclineEvents.ts:106-107` 注册的 `id` 字段）；`ModelSceneConfig.events[].id` 必须等于注册表 id，因为仿真器与 `lineEndEvent` 的 guard/action 按该 id 查注册表（`inclineEvents.ts:13,24,59`）。
-  - **绑定规则 `[TARGET]`**：IR id → 运行时 id 通过显式 event mapping table 的 `type` 与 `registryId` 两列指定；`toModelId("event", irEvent.id)` 只生成“IR 侧派生 id”用于追溯，**不等于**运行时 registry id；registry id 以 `inclineEvents.ts` 注册常量为准（冻结），不随 IR id 改名而变。
-- **建议决策**：采用显式 event mapping table（映射文档 E1~E8，含 `registryId` 列），`assembleFriction` 声明 turning_point/reach_position；因 registry id 冻结且由 mapping table 显式绑定，`inclineEvents.ts` 无需改动，本项不再构成 OQ-A 之外的内核阻断。
-- **状态**：`DESIGN RESOLVED（映射层）`；实施纳入 B2-04-02，不触及 `src/model/**`。
+- **证据（证实）**：`bridge.ts:128-138` 通用映射为 `TURNING_POINT`/`REACH_SURFACE`，运行时自定义事件为 `TURN_AT_REST`/`LINE_END`（`inclineEvents.ts:30,74`）；`turnAtRestEvent.action:95` 与 `lineEndEvent:13,24,59` 按 registry id 命中。IR 骨架只有 release（`:494-497`）。
+- **统一契约（R2-03，唯一口径）**：
 
-## OQ-E — `cos_theta` 一致性（精度口径已明确）
+  | IR CandidateEvent | Runtime Type | Runtime Registry ID |
+  |---|---|---|
+  | `release` | 不映射 | 不生成 |
+  | `turning_point` | `TURN_AT_REST` | `event.turnAtRest` |
+  | `reach_position` | `LINE_END` | `event.lineEnd` |
+
+- **三层定义（不得混用）**：
+  - **IR ID** = `candidateEvents[].id`，**语义来源**，仅存在于 IR。
+  - **Runtime Type** = `TURN_AT_REST` / `LINE_END`，事件模型类型。
+  - **Runtime Registry ID** = `ModelSceneConfig.events[].id` 的**实际值** `event.turnAtRest` / `event.lineEnd`（`inclineEvents.ts:109-112` 注册常量），仿真器据此查注册表并触发 guard/action。
+  - `toModelId("event", …)` 派生 ID **不得冒充** Registry ID；`sourceEventId` 仅为映射审计/追溯信息，**不得声称它已存在于 ModelSceneConfig**。
+- **范围边界**：不改 `inclineEvents.ts`、不改 `src/model/events.ts`、不改 `src/model/types.ts`（Registry 机制冻结）；实施仅在 mapping 层绑定，不构成内核阻断。
+- **建议决策**：采用映射文档 E1~E8 的显式 mapping table（含冻结的 registryId 列），`assembleFriction` 声明 turning_point/reach_position，registry id 由常量绑定，IR id 改名不影响运行时查找。
+- **状态**：`DESIGN RESOLVED（R2-03 统一契约）`；实施纳入 B2-04-02，不触及 `src/model/**`。
+
+## OQ-E — 三角函数数值权威与校验（R2-02 冻结，与 OQ-H 同一规则）
 
 - **证据（证实）**：`logs/mutation-evidence.log` M4/M5：改 sin_theta/cos_theta 后 slopeAngle 直接 `asin` 或忽略 cos，无冲突失败；`buildFriction:502-505` 从不读 cos_theta，而 capability `requiredGivens` 含 cos_theta（`incline.ts:688`）。
-- **三角精度口径（本轮修订重点，与 OQ-H 统一）**：沿用 B2-02 D-1“数值权威来自 givens”与题面给定值优先，冻结如下三层判据（容差统一 `eps=1e-6`，不新增比较规则、不改 Golden）：
-  1. **权威取值**：`sinθ`、`cosθ` 优先取题面显式给定的 `givens.sin_theta` / `givens.cos_theta`；仅当某值缺失时才由 `theta` 经 `sin/cos(theta°)` 派生（`slopeRadians:100-107` 的度数转换口径）。
-  2. **自洽门控**：当 `sinθ`、`cosθ` 同时可得（无论来自题面还是派生），校验 `|sinθ² + cosθ² − 1| ≤ eps`。标准样例 `0.6²+0.8²=1.0` 精确满足；M5 的 `sin=0.6, cos=0.9` → `1.17` 超差 → `invalid_geometry`。
-  3. **与 theta 的一致性**：**仅当题面同时显式给出 `theta` 与 `sin_theta/cos_theta` 时**才校验 `|sinθ − sin(theta°)| ≤ eps` 且 `|cosθ − cos(theta°)| ≤ eps`，冲突 `invalid_geometry` 并列出两侧值。题面未给 theta 或仅有三角给定值时，跳过该项（避免把标准样例 sin37°≈0.6018 vs 给定 0.6 判为冲突）。
-- **建议决策**：批准映射 G6 按上述三层口径落地（不是笼统“三者并存即校验”）。
-- **状态**：`DESIGN RESOLVED（口径已冻结）`；实施纳入 B2-04-02，不实施。
+- **冻结口径（R2-02，`eps=1e-6` 不放宽、不新增比较规则、不改 Golden）**：
+  1. **数值权威**：题面同时显式提供 `sin_theta` 与 `cos_theta` 时，**两者即几何数值权威**，`theta` 退化为名义角度信息（沿用 D-1「数值权威来自 givens」）。
+  2. **单位圆校验（必须有）**：`abs(sinθ² + cosθ² − 1) ≤ eps`。标准样例 `0.6²+0.8²=1.0` 通过；M5 的 `sin=0.6, cos=0.9` → `1.17` 超差 → `invalid_geometry`。
+  3. **角度范围与方向校验（必须有）**：校验斜面场景允许的角度范围与方向——第一象限 `sinθ>0`、`cosθ>0`（θ∈(0,π/2)）。**禁止只检查平方和而忽略象限**：如 `sin=−0.6, cos=0.8` 平方和=1 但 `sin<0` 仍须失败。内核 `slopeAngle` 由 tangent 派生（`motions.ts:120` `atan2(−t.y,t.x)`），该校验只在构建期门禁，不改类型/契约。
+  4. **theta 不参与精度比对**：两三角值均存在时，**不再**用 `sin(theta°)/cos(theta°)` 与近似三角值做 `1e-6` 比较；sin37°≈0.6018 vs 给定 0.6 按题意不判冲突。
+  5. **缺值派生规则**：缺少三角值时按明确规则从 `theta` 派生（`sinθ=sin(theta°)`、`cosθ=cos(theta°)`，度数转换口径 `slopeRadians:100-107`），再走第 2、3 条；不得静默混合不相容的显式值与派生值。
+- **建议决策**：批准映射 G6 按上述五项口径落地（权威 → 单位圆 → 象限 → theta 名义 → 派生）；T5 覆盖五种输入。
+- **状态**：`DESIGN RESOLVED（R2-02 口径已冻结）`；实施纳入 B2-04-02，不实施。
 
 ## OQ-F — outputs 单一来源与 target 严格性（D-3 已冻结，本项为实施对齐）
 
@@ -63,21 +75,26 @@
 - **建议决策**：实施对齐 O1~O5（复用 `recipe.outputs(ir)` 唯一映射、一一对应、未知/重复 `unsupported_target`）；属于执行既有 D-3，非新增待批事项。
 - **状态**：`ALIGNED WITH FROZEN D-3`；实施纳入 B2-04-02，不实施。
 
-## OQ-G — `mark:"returns"` 接口外扩展
+## OQ-G — `mark:"returns"` 接口外扩展（R2-04 关闭：保留现有扩展）
 
 - **证据（证实）**：`incline.ts:557` 用 `as ModelEventDef` 注入 `mark`，`ModelEventDef`（`types.ts:155-165`）无该字段；`inclineEvents.ts:23-25,56-65` 读取 mark 写 scalar。
-- **建议决策**：是否把 `mark?` 正式加入 `ModelEventDef` 类型（触及 `src/model/types.ts`）还是保留断言式扩展并登记为“有意的接口外约定”。
-- **状态**：`TO BE DECIDED`（两种方案均需人工取舍）。
+- **当前实现方式（登记，不新增类型）**：采用最小范围方案——保留 `incline.ts:557` 的 `as ModelEventDef` 断言式接口外扩展及 `INC-02-test-plan.md` 已有断言，**不新增** `ModelEventDef.mark` 字段，不改 `src/model/types.ts`。
+- **为何暂不扩展 Model 公共类型**：`mark` 是本场景 boolean 答案的派生标记，仅由 INC-02 的 LINE_END 读取；将其提升为公共 `ModelEventDef` 字段会扩大 Model 类型契约并触及内核，超出 B2-04-01/02 的 recipe 映射范围。保留断言式扩展把影响面限制在场景层，符合最小变更原则。
+- **哪个事件读取该扩展**：`LINE_END`（runtime registry id `event.lineEnd`）的 `markOf()`（`inclineEvents.ts:23-25`）用断言 `as {mark?:string}` 读取 `config.events[].mark`。
+- **`returns` 输出如何经 scalar 转 boolean**：`LINE_END.action`（`inclineEvents.ts:56-65`）在到达端点时按 mark 写 `scalars.returns=1`；`ModelOutputDef` 的 `{kind:"scalar", key:"returns", eventType:"LINE_END", cast:"boolean"}`（映射 O2）经 `solve.ts:153-164` + `castAnswerValue` 把该 scalar 转为 boolean 答案。
+- **状态**：`DESIGN RESOLVED — retain existing extension`；不再列为实施阻断，不修改 Model 类型。
 
-## OQ-H — sin_theta 与 theta 精度优先（口径已冻结，与 OQ-E 同一规则）
+## OQ-H — sin_theta 与 theta 的权威关系（R2-02 冻结，与 OQ-E 同一规则）
 
 - **证据（证实）**：`buildFriction:502-505` 当 `sin_theta∈(0,1)` 时优先 `asin`，忽略 theta 的精确度数；benchmark 给出 sin37=0.6（近似），`asin(0.6)≈36.87°` 而非 37°。
-- **冻结口径（消除“容差需人工定”）**：与 OQ-E 共用同一 `eps=1e-6` 与同一三层判据，不另设豁免规则：
-  1. **数值权威**：题面显式给定的 `sin_theta/cos_theta` 优先于 `theta` 的三角函数值（D-1）；`slopeAngle = asin(sinθ)` 用给定值（`:502-505`），该行为保留、不视为冲突。
-  2. **自洽门控恒生效**：`|sinθ²+cosθ²−1| ≤ 1e-6`（标准样例精确通过）。
-  3. **theta 比对有条件**：只有题面**同时显式给出** `theta` 与三角给定值时才比对 `|sinθ−sin(theta°)|≤1e-6`；标准样例 sin37°≈0.6018 vs 给定 0.6 差约 1.8e-3，但题面以“已知 sin37°=0.6”形式显式给定近似三角值，属于“仅有三角给定值/theta 为展示角”情形，按第 3 层的“题面未显式要求 theta 精确参与”解释跳过比对，故不判冲突。容差固定 1e-6，不再留待人工决定。
-- **建议决策**：按上述口径落地 G6；`asin(0.6)` 行为不变、答案不受影响（已由 T5/T15 覆盖）。
-- **状态**：`DESIGN RESOLVED（口径已冻结）`；与 OQ-E 合并实施，不实施。
+- **冻结口径（消除“容差需人工定”，R2-02）**：与 OQ-E 共用同一 `eps=1e-6` 与同一五项规则，不另设豁免：
+  1. **权威**：`sin_theta` 与 `cos_theta` 并存时两者是几何数值权威，`theta` 仅为名义角度信息；tangent/normal 的两个分量直接取给定三角值（不再由 `asin` 反算 cos）。
+  2. **单位圆**：`abs(sinθ²+cosθ²−1)≤1e-6` 恒校验。
+  3. **象限/角度范围**：`sinθ>0, cosθ>0`（θ∈(0,π/2)），平方和=1 但落在非第一象限仍失败。
+  4. **theta 不参与比对**：两值并存时不再用 `sin(theta°)/cos(theta°)` 与近似三角值做 1e-6 比较——sin37°≈0.6018 vs 给定 0.6 的约 1.8e-3 差异**不判冲突**。标准样例 `tangent=(0.8,−0.6)`、`slopeAngle=atan2(0.6,0.8)≈0.6435`。
+  5. **缺值派生**：只给 theta 时按 `sin/cos(theta°)` 派生，再过 2、3 条，不与显式值混合。
+- **建议决策**：按上述口径落地 G6；给定三角值直接构造 tangent（比 R1 的 `asin` 反算更保真），标准样例答案不变（T5/T15 覆盖）。
+- **状态**：`DESIGN RESOLVED（R2-02 口径已冻结）`；与 OQ-E 合并实施，不实施。
 
 ## OQ-I — 工作区未跟踪项的处置
 
@@ -89,7 +106,8 @@
 ## 本轮不产生的 UNKNOWN
 
 任务卡 §13 要求“没有未披露的关键 UNKNOWN”。本轮所有无法从代码/日志确认的事项均已登记为 OQ-A~OQ-I。经本次修订后状态收敛为：
-- `DESIGN RESOLVED`：OQ-A（recipe-only 连续性）、OQ-B（Assembly 生成初速向量）、OQ-D（Event ID 分层）、OQ-E/OQ-H（三角精度口径冻结）。
+- `DESIGN RESOLVED`：OQ-A（recipe-only 连续性）、OQ-B（Assembly 生成初速向量）、OQ-D（Event ID 分层）、OQ-E/OQ-H（R2-02 三角数值权威五项口径冻结）。
 - `ALIGNED WITH FROZEN D-3`：OQ-F（执行既有 D-3，非新增待批项）。
-- 仍 `TO BE DECIDED`（人工取舍，不属数据契约阻断点）：OQ-C（一对多 force ID，设计已冻结方案待实施批准）、OQ-G（`mark?` 是否入类型）、OQ-I（已澄清）。
+- `DESIGN RESOLVED — retain existing extension`：OQ-G（R2-04 关闭，保留 `mark:"returns"` 断言式扩展，不扩展 Model 类型）。
+- 仍 `TO BE DECIDED`（人工取舍，不属数据契约阻断点）：OQ-C（一对多 force ID，设计已冻结方案待实施批准）、OQ-I（已澄清）。
 - OQ-A 的运行数值仍待 B2-04-02 的 T14 实测，不提前宣称已修复；PHYS-001 SHA 漂移沿用既有登记，不属于本任务新 UNKNOWN。没有静默假设。
