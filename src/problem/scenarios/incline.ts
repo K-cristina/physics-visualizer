@@ -7,15 +7,19 @@
 import { ProblemBuildError } from "../buildError.js";
 import { defineCapability } from "../capability.js";
 import {
+  toModelForceKind,
   toModelGeometryKind,
   toModelId,
 } from "../bridge.js";
 import type {
+  ModelBody,
   ModelEventDef,
+  ModelForceDef,
   ModelGeometryDef,
   ModelOutputDef,
   ModelSceneConfig,
   ModelStageDef,
+  ModelVec2,
 } from "../../model/types.js";
 import type { QuantityHint, TargetSpec } from "../capability.js";
 import type { ProblemIR, SIUnit } from "../types.js";
@@ -205,6 +209,241 @@ function outputsFor(
 }
 
 // ---------- INC-01 光滑下滑 ----------
+// B2-03：以下 INC-01 专用 helper 真正从 ProblemIR 声明派生 ModelSceneConfig，
+// 不再硬编码 geometry/force/event id 与 body 初值。仅作用于 INC-01，不影响 INC-02/03。
+
+/** 统一浮点比较容差（T4 固定引用该常量，避免测试与实现各写一份）。 */
+export const INCLINE_SLIDE_EPSILON = 1e-9;
+
+/** D-2：body.mass 缺失时的具名派生默认值（运动方程中质量约去，非题目给定）。 */
+const DERIVED_BODY_MASS_KG = 1;
+
+/**
+ * 候选事件 → 运行时事件的显式映射声明（INC-01 专用）。
+ * reach_position 是唯一被消费的候选事件，映射到现有 LINE_END 扩展事件；
+ * release 表示"静止释放"初始状态语义，登记为不映射。禁止静默硬编码替代 IR 声明。
+ */
+const INCIDENT_EVENT_MAP = {
+  reach_position: LINE_END_TYPE,
+} as const;
+const NON_MAPPED_CANDIDATE_EVENTS = ["release"] as const;
+
+/** 找到唯一的某类实体；0 个或多个都显式失败，不允许 fallback。 */
+function findUnique<T>(
+  items: T[],
+  predicate: (item: T) => boolean,
+  label: string,
+  reason: ProblemBuildError["reason"] = "invalid_geometry",
+): T {
+  const matches = items.filter(predicate);
+  if (matches.length !== 1) {
+    throw new ProblemBuildError(
+      `${label} 必须恰好存在一个，实际找到 ${matches.length} 个`,
+      reason,
+    );
+  }
+  return matches[0];
+}
+
+/** 校验两个 SI 数值在统一容差内一致；不一致时列出两侧值显式失败（R-2）。 */
+function assertSiMatch(actual: number, expected: number, label: string): void {
+  if (!Number.isFinite(actual) || Math.abs(actual - expected) > INCLINE_SLIDE_EPSILON) {
+    throw new ProblemBuildError(
+      `${label} 冲突：IR 声明 ${actual}，givens ${expected}（容差 ${INCLINE_SLIDE_EPSILON}）`,
+      "invalid_geometry",
+    );
+  }
+}
+
+/**
+ * INC-01 几何：kind/id 来自 IR 声明，数值权威来自 givens，params 作为派生视图一致性校验。
+ * D-03（B2-03-CLOSE-01）：几何起点 from 取唯一 block body 的 IR 初始位置 origin，
+ * to = origin + length × tangent；tangent/normal/slopeAngle 仍由 inclineGeometry 按角度派生，
+ * 保证仿真 motions.ts 的 line.from + tangent × s 首帧落回 IR 初始位置。
+ */
+function buildSmoothGeometry(
+  ir: ProblemIR,
+  angle: number,
+  length: number,
+  origin: ModelVec2,
+): ModelGeometryDef {
+  const irGeometry = findUnique(ir.geometry, (g) => g.kind === "incline", "geometry.kind=incline");
+  const modelKind = toModelGeometryKind(irGeometry.kind);
+  if (!modelKind) {
+    throw new ProblemBuildError(
+      `geometry.kind=${irGeometry.kind} 无法翻译为模型几何类型`,
+      "invalid_geometry",
+    );
+  }
+  if (modelKind !== "line") {
+    throw new ProblemBuildError(
+      `INC-01 要求模型几何 line，实际 ${modelKind}`,
+      "invalid_geometry",
+    );
+  }
+  const geometryId = toModelId("geometry", irGeometry.id);
+
+  // params 是 givens 的派生视图：angle(degree)/length(m) 必须有限且与 givens 一致。
+  const angleParam = irGeometry.params.angle;
+  const angleUnit = irGeometry.params.angleUnit;
+  const lengthParam = irGeometry.params.length;
+  if (angleUnit !== "degree") {
+    throw new ProblemBuildError(
+      `geometry.params.angleUnit 必须为 degree，实际 ${String(angleUnit)}`,
+      "invalid_geometry",
+    );
+  }
+  if (typeof angleParam !== "number") {
+    throw new ProblemBuildError(
+      `geometry.params.angle 必须是有限数值，实际 ${String(angleParam)}`,
+      "invalid_geometry",
+    );
+  }
+  if (typeof lengthParam !== "number") {
+    throw new ProblemBuildError(
+      `geometry.params.length 必须是有限数值，实际 ${String(lengthParam)}`,
+      "invalid_geometry",
+    );
+  }
+  assertSiMatch(angleParam, angle * (180 / Math.PI), "geometry.params.angle 与 givens.theta");
+  assertSiMatch(lengthParam, length, "geometry.params.length 与 givens.L");
+
+  const shape = inclineGeometry(geometryId, angle, length);
+  // 平移线段到 IR 初始位置：from=origin，to=origin + length × tangent。
+  return {
+    kind: "line",
+    id: geometryId,
+    from: { ...origin },
+    to: { x: origin.x + shape.to.x, y: origin.y + shape.to.y },
+    tangent: shape.tangent,
+    normal: shape.normal,
+    slopeAngle: shape.slopeAngle,
+  };
+}
+
+/** INC-01 物块：id/初值来自唯一的 block body；初值缺失不得 fallback。 */
+function buildSmoothBody(ir: ProblemIR, tangent: ModelVec2, normal: ModelVec2): {
+  body: ModelBody;
+  q: Record<string, number>;
+} {
+  const irBody = findUnique(ir.bodies, (b) => b.type === "block", "bodies[type=block]");
+  const initial = irBody.initial;
+  const position = initial?.position;
+  const velocity = initial?.velocity;
+  if (!position || !velocity) {
+    throw new ProblemBuildError(
+      `body=${irBody.id} 缺少 initial.position 或 initial.velocity`,
+      "missing_parameter",
+    );
+  }
+
+  // 质量：提供则校验 kg 且为正；缺失则用具名派生默认 1 kg。
+  let mass = DERIVED_BODY_MASS_KG;
+  if (irBody.mass != null) {
+    if (irBody.mass.unit !== "kg") {
+      throw new ProblemBuildError(
+        `body.mass.unit 必须为 kg，实际 ${irBody.mass.unit}`,
+        "invalid_geometry",
+      );
+    }
+    if (!(irBody.mass.value > 0)) {
+      throw new ProblemBuildError(`body.mass=${irBody.mass.value} 必须为正`, "invalid_geometry");
+    }
+    mass = irBody.mass.value;
+  }
+
+  // 初速的切向投影作为 q.v；法向分量显式拒绝，不静默丢弃。
+  const tangential = velocity.x * tangent.x + velocity.y * tangent.y;
+  const normalComponent = velocity.x * normal.x + velocity.y * normal.y;
+  if (Math.abs(normalComponent) > INCLINE_SLIDE_EPSILON) {
+    throw new ProblemBuildError(
+      `body.initial.velocity 含斜面法向分量 ${normalComponent}，INC-01 不接受`,
+      "invalid_geometry",
+    );
+  }
+
+  const body: ModelBody = {
+    id: irBody.id,
+    mass,
+    position: { ...position },
+    velocity: { ...velocity },
+    acceleration: { x: 0, y: 0 },
+  };
+  return { body, q: { s: 0, v: tangential } };
+}
+
+/** INC-01 重力集合：必须恰好一个 gravity，额外/重复/缺失力都显式失败，不静默丢弃。 */
+function buildSmoothForce(ir: ProblemIR): ModelForceDef {
+  // F-01（B2-03-CLOSE-01）：先校验整个力集合，再取唯一 gravity。
+  // 原实现只筛 gravity，friction/applied 等额外力被静默忽略；此处按集合严格拒绝。
+  const allTypes = ir.forces.map((force) => force.type);
+  const gravityCount = allTypes.filter((type) => type === "gravity").length;
+  if (ir.forces.length !== 1 || gravityCount !== 1) {
+    throw new ProblemBuildError(
+      `INC-01 要求 forces 恰好包含一个 gravity（实际 ${ir.forces.length} 个力：${allTypes.join("、") || "无"}，其中 gravity ${gravityCount} 个）`,
+      "unsupported_force",
+    );
+  }
+  const irForce = findUnique(ir.forces, (f) => f.type === "gravity", "forces[type=gravity]", "unsupported_force");
+  const kind = toModelForceKind(irForce.type);
+  if (!kind) {
+    throw new ProblemBuildError(
+      `force.type=${irForce.type} 无法翻译为模型力类型`,
+      "unsupported_force",
+    );
+  }
+  return { id: toModelId("force", irForce.id), kind, dependsOn: [] };
+}
+
+/** INC-01 事件：检查唯一 reach_position 候选，映射到 LINE_END；stage/geometry/nextStage 完整。 */
+function buildSmoothEvent(ir: ProblemIR, geometryId: string): ModelEventDef {
+  // 不修改 CandidateEventIR 类型联合：仅校验出现的候选类型，未知类型显式拒绝。
+  for (const candidate of ir.candidateEvents) {
+    const mapped = (INCIDENT_EVENT_MAP as Record<string, string>)[candidate.type];
+    const nonMapped = (NON_MAPPED_CANDIDATE_EVENTS as readonly string[]).includes(candidate.type);
+    if (!mapped && !nonMapped) {
+      throw new ProblemBuildError(
+        `candidateEvent.type=${candidate.type} 不受 INC-01 支持`,
+        "unsupported_event",
+      );
+    }
+  }
+  findUnique(
+    ir.candidateEvents,
+    (e) => e.type === "reach_position",
+    "candidateEvents[type=reach_position]",
+    "unsupported_event",
+  );
+  return {
+    id: LINE_END_EVENT_ID,
+    type: INCIDENT_EVENT_MAP.reach_position,
+    priority: 25,
+    fromStages: ["slide_down"],
+    geometryId,
+    nextStageId: "bottom",
+  };
+}
+
+/** INC-01 严格输出映射：唯一来源，顺序跟随 targets，未知/重复 target 显式失败。 */
+function smoothOutputsOf(ir: ProblemIR): ModelOutputDef[] {
+  const sources: Record<string, ModelOutputDef["source"]> = {
+    acceleration: { kind: "event_acceleration_magnitude", eventType: LINE_END_TYPE },
+    slide_time: { kind: "event_time", eventType: LINE_END_TYPE },
+    bottom_speed: { kind: "event_speed", eventType: LINE_END_TYPE },
+  };
+  const seen = new Set<string>();
+  return ir.targets.map((target) => {
+    if (seen.has(target.id)) {
+      throw new ProblemBuildError(`重复的 target.id=${target.id}`, "unsupported_target");
+    }
+    seen.add(target.id);
+    const source = sources[target.id];
+    if (!source) {
+      throw new ProblemBuildError(`不支持的 target.id=${target.id}`, "unsupported_target");
+    }
+    return { id: target.id, label: target.label, unit: target.unit, source };
+  });
+}
 
 function assembleSmooth(input: ScenarioAssemblyInput): ScenarioSkeleton {
   const { givens } = input.extraction;
@@ -220,23 +459,17 @@ function buildSmooth(ir: ProblemIR): ModelSceneConfig {
   requireUnit(ir, "g", "m/s^2");
   if (!(g > 0)) throw new ProblemBuildError(`g=${g} 必须为正`, "invalid_geometry");
 
-  const geomId = toModelId("geometry", ir.geometry.find((item) => item.kind === "incline")?.id ?? "incline");
-  const geometry: ModelGeometryDef = {
-    kind: "line" as const,
-    id: geomId,
-    ...inclineGeometry(geomId, angle, length),
-  } as ModelGeometryDef;
-  const body = { id: "block", mass: 1, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }, acceleration: { x: 0, y: 0 } };
-  const lineEnd: ModelEventDef = {
-    id: LINE_END_EVENT_ID,
-    type: LINE_END_TYPE,
-    priority: 25,
-    fromStages: ["slide_down"],
-    geometryId: geomId,
-    nextStageId: "bottom",
-  };
+  // D-03：先取得唯一 block body 的 IR 初值（含 position），作为几何起点与仿真起点的唯一权威。
+  // tangent/normal 仅由角度派生，与 origin 无关；用同一个 angle/length 计算保证与几何一致。
+  const shape = inclineGeometry("geometry.incline", angle, length);
+  const { body, q } = buildSmoothBody(ir, shape.tangent, shape.normal);
+  const geometry = buildSmoothGeometry(ir, angle, length, body.position);
+  const geometryId = geometry.id;
+  const force = buildSmoothForce(ir);
+  const lineEnd = buildSmoothEvent(ir, geometryId);
+
   const stageGraph: ModelStageDef[] = [
-    { id: "slide_down", motionId: "motion.incline", forceIds: ["force.gravity"], constraintIds: [], eventIds: [lineEnd.id], geometryId: geomId },
+    { id: "slide_down", motionId: "motion.incline", forceIds: [force.id], constraintIds: [], eventIds: [lineEnd.id], geometryId },
     { id: "bottom", motionId: "motion.none", forceIds: [], constraintIds: [], eventIds: [], terminal: true },
   ];
   return {
@@ -246,16 +479,13 @@ function buildSmooth(ir: ProblemIR): ModelSceneConfig {
     environment: { gravity: g, airResistance: false, groundY: -1e6 },
     bodies: [body],
     geometry: [geometry],
-    forces: [{ id: "force.gravity", kind: "gravity", dependsOn: [] }],
+    forces: [force],
+    // INC-01 的 surface_constraint 按 B2-02 D-1 明确不映射：incline 物理由运动模型 + 几何结构表达。
     constraints: [],
-    initial: { stageId: "slide_down", body: { ...body }, q: { s: 0, v: 0 }, activeConstraints: [] },
+    initial: { stageId: "slide_down", body: { ...body }, q, activeConstraints: [] },
     stageGraph,
     events: [lineEnd],
-    outputs: outputsFor(ir, {
-      acceleration: { kind: "event_acceleration_magnitude", eventType: LINE_END_TYPE },
-      slide_time: { kind: "event_time", eventType: LINE_END_TYPE },
-      bottom_speed: { kind: "event_speed", eventType: LINE_END_TYPE },
-    }),
+    outputs: smoothOutputsOf(ir),
   };
 }
 
@@ -446,11 +676,8 @@ export const smoothInclineRecipe: ScenarioRecipe = {
   }),
   assemble: assembleSmooth,
   build: buildSmooth,
-  outputs: (ir) => outputsFor(ir, {
-    acceleration: { kind: "event_acceleration_magnitude", eventType: LINE_END_TYPE },
-    slide_time: { kind: "event_time", eventType: LINE_END_TYPE },
-    bottom_speed: { kind: "event_speed", eventType: LINE_END_TYPE },
-  }),
+  // D-3 / R-6：outputs() 是唯一映射来源，buildSmooth 复用同一函数，避免两份定义漂移。
+  outputs: (ir) => smoothOutputsOf(ir),
 };
 
 export const frictionInclineRecipe: ScenarioRecipe = {

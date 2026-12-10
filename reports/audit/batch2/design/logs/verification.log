@@ -1,0 +1,111 @@
+B2-02 design self-verification
+START_TIME=2026-12-10 15:51:07 +0800
+NOTE=Design-only task; npm test/typecheck/build intentionally NOT run
+
+
+$ git status --short
+?? .ignore/
+?? .workbuddy/
+?? "B2-02\357\274\232ProblemIR \342\206\222 ModelSceneConfig \346\225\260\346\215\256\345\245\221\347\272\246\350\256\276\350\256\241.md"
+?? "Independent Review Task Card-B2-02.md"
+?? reports/audit/batch2/design/
+EXIT_CODE=0
+
+$ git rev-parse HEAD
+5931c07d955ab66bd25974b6fd6527c3dbcf7599
+EXIT_CODE=0
+
+$ git rev-parse --abbrev-ref HEAD
+batch2
+EXIT_CODE=0
+
+$ git diff --check
+EXIT_CODE=0
+
+$ git diff --name-only
+EXIT_CODE=0
+
+$ git diff --name-only -- src tests/golden tests/benchmark
+EXIT_CODE=0
+
+$ node: deliverables, coverage and MD/JSON consistency
+MISSING_DELIVERABLES=[]
+IR_TOPLEVEL_ROWS=23
+IR_TOPLEVEL_MISSING=[]
+IR_TOPLEVEL_EXTRA=[]
+CONFIG_ROWS=12
+CONFIG_MISSING=[]
+JSON_RECIPES=6
+JSON_RECIPE_ORDER_MATCH=true
+MD_RECIPES_MISSING=[]
+CURRENT_MAPPINGS=55
+PROPOSED_TARGET_MAPPINGS=8
+TOTAL_MAPPING_ENTRIES=63
+MAPPING_STATES={"CURRENT+TARGET":46,"CURRENT":9,"TARGET":8}
+COMMON_SCOPE_ALL_RECIPES=true
+DECISIONS_MISSING=[]
+OPEN_QUESTIONS_COUNT=9
+NO_IMPLICIT_DROP_RULE=true
+VALID_JSON=true
+EXIT_CODE=0
+
+$ sha256sum deliverables
+sha256sum: 'B2-02-*.md': No such file or directory
+sha256sum: 'B2-02-*.json': No such file or directory
+sha256sum: 'logs/*.log': No such file or directory
+EXIT_CODE=1
+
+END_TIME=2026-12-10 15:51:08 +0800
+
+
+=== correction / authoritative hash capture ===
+TIME=2026-12-10 15:51:19 +0800
+NOTE=Previous sha256sum failed because the shell variable base was not set; hashes below use explicit absolute paths and are authoritative.
+
+$ sha256sum deliverables (explicit paths)
+b32559f8ca9962df7985c36105426a10bfe265da26005f15c0d6aa5e790a61d9 *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-problemir-contract.md
+7aca1e9db7057898aca182063c40b676663c25a86b4faefbd337228e2b888582 *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-modelsceneconfig-contract.md
+b0fc7d37d989920235e45e0ff0898568c74adce6c66d075c598030a5232d66e1 *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-ir-to-model-mapping.md
+f2974e7fd34afd64be48b54fa134fd7a0086120ab51ad7e7e9893a86cc633530 *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-ir-to-model-mapping.json
+e6f97a7edbf86aaa532676d1307d01bb3f49915f751dd6c3dbbf413416eb87d4 *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-decision-log.md
+46aaf3bb79efbd363644b8e253dac6fbdf927bd22b31f0c885681d066487cb2a *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-open-questions.md
+0fab36e2810ddd6a3f4d81d9f26b8d733e42be8ad1d8de1de5c0afc5e1d1fc87 *E:/Github/physics-visualizer/reports/audit/batch2/design/logs/baseline.log
+1e92721a12f99b28993c0cdf0e5b036dd3b703b37f6e53416014b9b2b95ceb77 *E:/Github/physics-visualizer/reports/audit/batch2/design/logs/code-facts.log
+EXIT_CODE=0
+
+$ git status --short --untracked-files=all -- reports/audit/batch2/design
+?? reports/audit/batch2/design/B2-02-decision-log.md
+?? reports/audit/batch2/design/B2-02-ir-to-model-mapping.json
+?? reports/audit/batch2/design/B2-02-ir-to-model-mapping.md
+?? reports/audit/batch2/design/B2-02-modelsceneconfig-contract.md
+?? reports/audit/batch2/design/B2-02-open-questions.md
+?? reports/audit/batch2/design/B2-02-problemir-contract.md
+EXIT_CODE=0
+
+
+=== correction after mapping attribute augmentation ===
+TIME=2026-12-10 15:52:00 +0800
+NOTE=Mapping MD/JSON were augmented with per-mapping attributes after the first verification. Hashes below supersede the earlier set.
+
+$ node: revalidate JSON, coverage and attribute matrix
+VALID_JSON=true
+TOTAL_MAPPINGS=63
+MISSING_ATTRIBUTES=[]
+MISSING_MD_ROWS=[]
+ATTRIBUTE_SECTION_PRESENT=true
+RECIPES=6
+EXIT_CODE=0
+
+$ sha256sum authoritative after augmentation
+b32559f8ca9962df7985c36105426a10bfe265da26005f15c0d6aa5e790a61d9 *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-problemir-contract.md
+7aca1e9db7057898aca182063c40b676663c25a86b4faefbd337228e2b888582 *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-modelsceneconfig-contract.md
+f515e1488362993afd72edcd68fbad0302d857859ffd168d2b726ce22c2c3054 *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-ir-to-model-mapping.md
+8d53710d5cf9ab39ed58067ca1cb487a6b18993120d49249030d9f72c916ab1e *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-ir-to-model-mapping.json
+e6f97a7edbf86aaa532676d1307d01bb3f49915f751dd6c3dbbf413416eb87d4 *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-decision-log.md
+46aaf3bb79efbd363644b8e253dac6fbdf927bd22b31f0c885681d066487cb2a *E:/Github/physics-visualizer/reports/audit/batch2/design/B2-02-open-questions.md
+0fab36e2810ddd6a3f4d81d9f26b8d733e42be8ad1d8de1de5c0afc5e1d1fc87 *E:/Github/physics-visualizer/reports/audit/batch2/design/logs/baseline.log
+1e92721a12f99b28993c0cdf0e5b036dd3b703b37f6e53416014b9b2b95ceb77 *E:/Github/physics-visualizer/reports/audit/batch2/design/logs/code-facts.log
+EXIT_CODE=0
+
+$ final scope check
+EXIT_CODE=0

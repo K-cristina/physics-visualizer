@@ -1,0 +1,506 @@
+{
+  "taskId": "B2-01",
+  "title": "ProblemIR 字段消费地图",
+  "generatedAt": "2026-12-10T15:12:00+08:00",
+  "baseline": {
+    "contextBaseline": "b41dff8d3990637380f1171033a26d1ae007cf9d",
+    "taskStartHead": "f65a4134318f443710f787bc33c5cadd55c4de2b",
+    "branch": "batch2",
+    "srcGoldenBenchmarkDiffFromContextBaseline": "empty",
+    "contextFreshness": "Context 文档代码基线为 b41dff8；至任务起点 HEAD 仅新增文档/审计证据与 tests/architectureBoundary.test.ts，src/**、tests/golden/**、tests/benchmark/** 无变化，故对业务代码与契约仍可用。260/260 测试口径见 TESTING.md §十，本任务未重新执行测试。",
+    "evidence": [
+      "reports/audit/batch2/logs/baseline.log",
+      "AGENTS.md:1-6",
+      "docs/project-context/DECISIONS.md:1-27",
+      "docs/project-context/TESTING.md:108-124"
+    ]
+  },
+  "statusDefinitions": {
+    "USED_DIRECTLY": "有代码直接读取该字段，且可证明其影响下游 ModelSceneConfig、仿真、TargetAnswer 或用户可见业务行为。",
+    "USED_INDIRECTLY": "字段本身未直接进入模型/答案，但通过状态门禁、必填评估、UI 提示等路径改变业务行为。",
+    "VALIDATED_ONLY": "仅被声明、生产、校验或未产生效果的传递；无证据表明影响下游业务行为。",
+    "DECLARED_ONLY": "接口声明存在，但当前 src/** 运行时构造点未发现生产者，也无业务消费者。",
+    "UNKNOWN": "现有证据不足以判定；本报告中未使用此分类。"
+  },
+  "count": {
+    "topLevelFields": 23,
+    "nestedFieldsAudited": 112,
+    "totalEntries": 135,
+    "statusTotalsIncludingTopLevelAndNested": {
+      "USED_DIRECTLY": 42,
+      "USED_INDIRECTLY": 4,
+      "VALIDATED_ONLY": 78,
+      "DECLARED_ONLY": 11,
+      "UNKNOWN": 0
+    }
+  },
+  "fields": [
+    {
+      "path": "schemaVersion",
+      "type": "\"1.0\"",
+      "required": true,
+      "default": "\"1.0\"",
+      "status": "VALIDATED_ONLY",
+      "producers": ["src/problem/parser/assemble.ts:33 写死"],
+      "consumers": ["src/problem/validate.ts:411 仅校验"],
+      "finalDestination": "中断于校验；无下游读取",
+      "evidence": ["src/problem/types.ts:251", "src/problem/parser/assemble.ts:33", "src/problem/validate.ts:411"],
+      "subFields": []
+    },
+    {
+      "path": "sceneId",
+      "type": "string",
+      "required": true,
+      "default": "`scene_${request.questionId}`",
+      "status": "VALIDATED_ONLY",
+      "producers": ["src/problem/parser/assemble.ts:34"],
+      "consumers": ["六个 recipe 写入 config.id（projectile.ts:406、spring.ts:255、connection.ts:284、incline.ts:243/337/402）", "src/problem/validate.ts:412 仅校验"],
+      "finalDestination": "ProblemIR.sceneId → ModelSceneConfig.id → 未发现读取者（src 中 config.id 命中 0）",
+      "evidence": ["src/problem/types.ts:252", "src/problem/parser/assemble.ts:34", "src/problem/scenarios/projectile.ts:406", "reports/audit/batch2/logs/consumer-search.log:938-940"],
+      "subFields": []
+    },
+    {
+      "path": "questionId",
+      "type": "string",
+      "required": true,
+      "default": "来自 ParseRequest.questionId；页面写死 PHYS-002",
+      "status": "VALIDATED_ONLY",
+      "producers": ["src/render/problemPage.ts:437-441", "src/problem/parser/assemble.ts:35"],
+      "consumers": ["src/problem/validate.ts:413 仅校验", "间接拼出 sceneId"],
+      "finalDestination": "中断于 sceneId/config.id 链，无业务效果",
+      "evidence": ["src/problem/types.ts:253", "src/render/problemPage.ts:438", "src/problem/parser/assemble.ts:34-35"],
+      "subFields": []
+    },
+    {
+      "path": "source",
+      "type": "{ kind: \"gaokao_text\"; text: string; images?: string[] }",
+      "required": true,
+      "default": "text 为空时用 \"[题面截图]\"；images 仅 request 有图时写入",
+      "status": "VALIDATED_ONLY",
+      "producers": ["src/problem/parser/assemble.ts:37-45"],
+      "consumers": ["src/problem/validate.ts:416-421 仅校验"],
+      "finalDestination": "未进入 ModelSceneConfig；source.images 在 src 中仅出现于校验（consumer-search.log:941-943）",
+      "evidence": ["src/problem/types.ts:255-259", "src/problem/parser/assemble.ts:37-45", "src/problem/validate.ts:416-421"],
+      "subFields": [
+        {"path": "source.kind", "type": "\"gaokao_text\"", "required": true, "default": "写死", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:418"]},
+        {"path": "source.text", "type": "string", "required": true, "default": "\"[题面截图]\"", "status": "VALIDATED_ONLY", "evidence": ["src/problem/parser/assemble.ts:41", "src/problem/validate.ts:419"]},
+        {"path": "source.images", "type": "string[] | undefined", "required": false, "default": "无", "status": "VALIDATED_ONLY", "evidence": ["src/problem/parser/assemble.ts:42-44", "src/problem/validate.ts:420", "reports/audit/batch2/logs/consumer-search.log:941-943"]}
+      ]
+    },
+    {
+      "path": "scenario",
+      "type": "{ kind: string; confidence: number; evidence: string[] }",
+      "required": true,
+      "default": "来自 extraction",
+      "status": "USED_DIRECTLY",
+      "producers": ["src/problem/parser/assemble.ts:46-50", "rule.ts:174-184 / llm.ts:501-511 提供 extraction"],
+      "consumers": ["src/problem/builder.ts:20 决定 recipe", "src/problem/validate.ts:717 取 capability", "src/render/problemPage.ts:517 展示 kind"],
+      "finalDestination": "ProblemIR.scenario.kind → ScenarioRecipe 分派 → ModelSceneConfig 与答案",
+      "evidence": ["src/problem/types.ts:260-264", "src/problem/parser/assemble.ts:46-50", "src/problem/builder.ts:20-34", "src/render/problemPage.ts:517"],
+      "subFields": [
+        {"path": "scenario.kind", "type": "string", "required": true, "default": "extraction.scenarioKind", "status": "USED_DIRECTLY", "evidence": ["src/problem/builder.ts:20", "src/problem/validate.ts:717"]},
+        {"path": "scenario.confidence", "type": "number", "required": true, "default": "extraction.confidence", "status": "VALIDATED_ONLY", "evidence": ["src/problem/parser/assemble.ts:48", "src/problem/validate.ts:426-429"]},
+        {"path": "scenario.evidence", "type": "string[]", "required": true, "default": "extraction.evidence", "status": "VALIDATED_ONLY", "evidence": ["src/problem/parser/assemble.ts:49", "src/problem/validate.ts:430"]}
+      ]
+    },
+    {
+      "path": "frame",
+      "type": "{ units; originAnchor; origin?; xAxis; yAxis; gravityDirection; groundYExpr? }",
+      "required": true,
+      "default": "由六个 recipe.assemble() 提供骨架",
+      "status": "USED_DIRECTLY",
+      "producers": ["projectile.ts:102-110", "spring.ts:78-85", "connection.ts:86-94", "incline.ts:117-125"],
+      "consumers": ["四个 build 拷贝 origin/gravityDirection 到 ModelFrame", "src/problem/solve.ts:197 用 origin 计算水平位移"],
+      "finalDestination": "ProblemIR.frame.origin → ModelFrame.origin → render/modelScene.ts:62-63 视图跨度；ProblemIR.frame.origin → solve.ts:197 → TargetAnswer(horizontal_range)",
+      "evidence": ["src/problem/types.ts:265-273", "src/problem/solve.ts:197", "src/render/modelScene.ts:62-63", "reports/audit/batch2/logs/consumer-search.log:930-936"],
+      "subFields": [
+        {"path": "frame.units", "type": "\"SI\"", "required": true, "default": "四个 recipe 写 SI", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:435"]},
+        {"path": "frame.originAnchor", "type": "string", "required": true, "default": "各 recipe 字符串", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:436", "src/problem/scenarios/projectile.ts:249（仅写入 ModelFrame.anchorReason）"]},
+        {"path": "frame.origin", "type": "Vec2 | undefined", "required": false, "default": "recipe 写 {x:0,y:0}；build 缺值兜底", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:243", "src/problem/solve.ts:197", "src/render/modelScene.ts:62-63"]},
+        {"path": "frame.xAxis", "type": "string", "required": true, "default": "各 recipe 字符串", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:437", "src/problem/scenarios/projectile.ts:249"]},
+        {"path": "frame.yAxis", "type": "string", "required": true, "default": "各 recipe 字符串", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:438", "src/problem/scenarios/projectile.ts:249"]},
+        {"path": "frame.gravityDirection", "type": "Vec2", "required": true, "default": "{x:0,y:-1}", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:439", "src/problem/scenarios/projectile.ts:245", "reports/audit/batch2/logs/consumer-search.log:930-931"]},
+        {"path": "frame.groundYExpr", "type": "string | undefined", "required": false, "default": "projectile \"-h\" / connection \"0\" / incline \"-inf\"", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:441", "src/problem/scenarios/projectile.ts:109"]}
+      ]
+    },
+    {
+      "path": "givens",
+      "type": "Quantity[]",
+      "required": true,
+      "default": "rule.ts:152 / llm.ts:464 抽取；assemble.ts:52 写入",
+      "status": "USED_DIRECTLY",
+      "producers": ["src/problem/parser/rule.ts:18-48", "src/problem/parser/llm.ts:365-415", "src/problem/corrections.ts:49-105"],
+      "consumers": ["四个 recipe 的 givenValue()/unitOf()", "src/problem/answerFormat.ts:115 由 givens 推断答案位数", "src/problem/validate.ts:711"],
+      "finalDestination": "givens[].value/unit → ModelSceneConfig.environment/bodies/forces → 仿真 → TargetAnswer；givens[].rawValue → 答案格式",
+      "evidence": ["src/problem/types.ts:54-67,275", "src/problem/scenarios/projectile.ts:204-217", "src/problem/answerFormat.ts:79-121"],
+      "subFields": [
+        {"path": "givens[].id", "type": "string", "required": true, "default": "capability hint id", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:205", "src/problem/validate.ts:452-453"]},
+        {"path": "givens[].symbol", "type": "string | undefined", "required": false, "default": "rule.ts:46 可选写入", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:229", "src/problem/parser/rule.ts:46"]},
+        {"path": "givens[].label", "type": "string", "required": true, "default": "hint.label 或 id", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:223", "src/problem/parser/llm.ts:402-405"]},
+        {"path": "givens[].value", "type": "number (SI)", "required": true, "default": "normalizeUnit 结果", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:377-379", "src/problem/scenarios/spring.ts:171-173", "src/problem/scenarios/connection.ts:186-188", "src/problem/scenarios/incline.ts:82-88"]},
+        {"path": "givens[].unit", "type": "SIUnit", "required": true, "default": "hint.fallbackUnit", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:387-389", "src/problem/scenarios/spring.ts:177-182", "src/problem/scenarios/incline.ts:90-94"]},
+        {"path": "givens[].rawValue", "type": "number | undefined", "required": false, "default": "原始题面数值", "status": "USED_DIRECTLY", "evidence": ["src/problem/answerFormat.ts:81-84"]},
+        {"path": "givens[].rawUnit", "type": "string | undefined", "required": false, "default": "原始单位或 fallback", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:231", "src/problem/parser/llm.ts:377-381"]},
+        {"path": "givens[].sourceType", "type": "SourceType", "required": true, "default": "explicit", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:226"]},
+        {"path": "givens[].sourceText", "type": "string | undefined", "required": false, "default": "匹配原文或 \"LLM 抽取\"", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:230"]},
+        {"path": "givens[].span", "type": "[number, number] | undefined", "required": false, "default": "rule.ts:44", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:233"]},
+        {"path": "givens[].sourceRegion", "type": "SourceRegion | undefined", "required": false, "default": "无 src 生产者", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:48-51,65", "src/problem/validate.ts:234"]},
+        {"path": "givens[].confidence", "type": "number", "required": true, "default": "1", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:227"]}
+      ]
+    },
+    {
+      "path": "assumptions",
+      "type": "AssumptionIR[]",
+      "required": true,
+      "default": "extraction.assumptions",
+      "status": "USED_INDIRECTLY",
+      "producers": ["src/problem/parser/rule.ts:159", "src/problem/parser/llm.ts:433-445", "assemble.ts:53"],
+      "consumers": ["src/problem/validate.ts:713-715,743-751 必填假设影响 unknowns/status"],
+      "finalDestination": "assumptions[].field/value → status → problemPage.ts:481 求解门禁（不进入 ModelSceneConfig）",
+      "evidence": ["src/problem/types.ts:216-222,276", "src/problem/validate.ts:709-766", "src/render/problemPage.ts:481-498"],
+      "subFields": [
+        {"path": "assumptions[].field", "type": "string", "required": true, "default": "抽取值", "status": "USED_INDIRECTLY", "evidence": ["src/problem/validate.ts:714,743-749"]},
+        {"path": "assumptions[].value", "type": "string | number | boolean", "required": true, "default": "抽取值", "status": "USED_INDIRECTLY", "evidence": ["src/problem/validate.ts:714"]},
+        {"path": "assumptions[].reason", "type": "string", "required": true, "default": "\"模型抽取\"", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:387"]},
+        {"path": "assumptions[].sourceType", "type": "SourceType", "required": true, "default": "inferred", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:388"]}
+      ]
+    },
+    {
+      "path": "bodies",
+      "type": "PhysicsBodyIR[]",
+      "required": true,
+      "default": "六个 recipe.assemble() 提供",
+      "status": "USED_DIRECTLY",
+      "producers": ["projectile.ts:111-124", "spring.ts:86-99", "connection.ts:95-112", "incline.ts:126-135", "corrections.ts:113-124"],
+      "consumers": ["src/problem/scenarios/projectile.ts:234,394 读取 velocity/mass", "src/problem/validate.ts:458-482"],
+      "finalDestination": "仅 projectile 将 bodies[].initial.velocity / mass 带入 ModelSceneConfig.bodies；其余 recipe 硬编码身体参数",
+      "evidence": ["src/problem/types.ts:69-81,277", "src/problem/scenarios/projectile.ts:233-238,394-402"],
+      "subFields": [
+        {"path": "bodies[].id", "type": "string", "required": true, "default": "ball_001 / mass / A / B / block", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:234", "src/problem/corrections.ts:114"]},
+        {"path": "bodies[].type", "type": "\"ball\" | \"block\" | \"particle\"", "required": true, "default": "recipe 写死", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:471"]},
+        {"path": "bodies[].mass", "type": "Quantity | null | undefined", "required": false, "default": "projectile null，spring/connection 按给定的 Quantity，incline null", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:394-395"]},
+        {"path": "bodies[].initial.position", "type": "Vec2 | null | undefined", "required": false, "default": "recipe 写 {0,0} 或 -extension", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:476", "src/problem/scenarios/projectile.ts:400（build 用 ORIGIN，不读此字段）"]},
+        {"path": "bodies[].initial.velocity", "type": "Vec2 | null | undefined", "required": false, "default": "projectile 按 v0；其余 {0,0}", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:235-237", "src/problem/corrections.ts:119-120"]},
+        {"path": "bodies[].initial.motionState", "type": "string | undefined", "required": false, "default": "projectile \"launched\" / spring \"static_equilibrium\"", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:478"]},
+        {"path": "bodies[].sourceType", "type": "SourceType | undefined", "required": false, "default": "inferred", "status": "VALIDATED_ONLY", "evidence": ["src/problem/types.ts:79"]},
+        {"path": "bodies[].confidence", "type": "number | undefined", "required": false, "default": "0.9~0.95", "status": "VALIDATED_ONLY", "evidence": ["src/problem/types.ts:80"]}
+      ]
+    },
+    {
+      "path": "geometry",
+      "type": "GeometryIR[]",
+      "required": true,
+      "default": "六个 recipe.assemble() 提供",
+      "status": "USED_DIRECTLY",
+      "producers": ["projectile.ts:125-138", "spring.ts:100-112", "connection.ts:113-126", "incline.ts:136-147", "corrections.ts:132-136"],
+      "consumers": ["bridge.ts:183-187 检查 kind 可翻译", "各 recipe.build 按 kind/id 查找并转换", "src/problem/scenarios/projectile.ts:227-231 读 params.y"],
+      "finalDestination": "geometry[].kind/id/params.y → ModelSceneConfig.geometry → 仿真与绘制",
+      "evidence": ["src/problem/types.ts:83-106,278", "src/problem/bridge.ts:26-30,183-187", "src/problem/scenarios/projectile.ts:219-231"],
+      "subFields": [
+        {"path": "geometry[].id", "type": "string", "required": true, "default": "ground/table/spring/pulley/incline", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:220,268", "src/problem/scenarios/incline.ts:223"]},
+        {"path": "geometry[].kind", "type": "GeometryIR.kind", "required": true, "default": "recipe 写死", "status": "USED_DIRECTLY", "evidence": ["src/problem/bridge.ts:184", "src/problem/scenarios/spring.ts:185", "src/problem/scenarios/connection.ts:201-202"]},
+        {"path": "geometry[].params", "type": "Record<string, GeometryParam>", "required": true, "default": "recipe 写死", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:228-230", "src/problem/corrections.ts:133-135", "src/problem/validate.ts:497"]},
+        {"path": "geometry[].orientation", "type": "string | undefined", "required": false, "default": "无 src 生产者（connection/spring 的 orientation 在 params 内）", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:103", "src/problem/validate.ts:498", "src/problem/scenarios/connection.ts:117"]},
+        {"path": "geometry[].sourceType", "type": "SourceType", "required": true, "default": "inferred/explicit", "status": "VALIDATED_ONLY", "evidence": ["src/problem/types.ts:104"]},
+        {"path": "geometry[].confidence", "type": "number | undefined", "required": false, "default": "无 src 生产者", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:105"]}
+      ]
+    },
+    {
+      "path": "relations",
+      "type": "RelationIR[]",
+      "required": true,
+      "default": "六个 recipe.assemble() 提供",
+      "status": "VALIDATED_ONLY",
+      "producers": ["projectile.ts:139-156", "spring.ts:113-121", "connection.ts:127-131", "incline.ts:148-150"],
+      "consumers": ["src/problem/validate.ts:502-518 检查 id 与 sourceId/targetId 引用"],
+      "finalDestination": "中断于校验；bridge 与各 recipe.build 均未读取 relations",
+      "evidence": ["src/problem/types.ts:108-134,279", "src/problem/validate.ts:502-518", "reports/audit/batch2/logs/consumer-search.log:957-959"],
+      "subFields": [
+        {"path": "relations[].id", "type": "string", "required": true, "default": "recipe 写死", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:509-510"]},
+        {"path": "relations[].type", "type": "RelationKind", "required": true, "default": "recipe 写死", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:281"]},
+        {"path": "relations[].sourceId", "type": "string", "required": true, "default": "recipe 写死", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:512-515"]},
+        {"path": "relations[].targetId", "type": "string", "required": true, "default": "recipe 写死", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:512-515"]},
+        {"path": "relations[].contactSide", "type": "ContactSide | null | undefined", "required": false, "default": "部分 recipe 写 unilateral-outer", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:285-287"]},
+        {"path": "relations[].properties", "type": "Record<string, GeometryParam> | undefined", "required": false, "default": "无 src 生产者", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:131", "src/problem/validate.ts:289"]},
+        {"path": "relations[].sourceType", "type": "SourceType", "required": true, "default": "inferred", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:284"]},
+        {"path": "relations[].verification", "type": "Verification | undefined", "required": false, "default": "部分 recipe 写 pending_physics", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:288"]}
+      ]
+    },
+    {
+      "path": "constraints",
+      "type": "ConstraintIR[]",
+      "required": true,
+      "default": "六个 recipe.assemble() 提供",
+      "status": "USED_DIRECTLY",
+      "producers": ["projectile.ts:157-165", "spring.ts:122-131", "connection.ts:132-148", "incline.ts:151-160"],
+      "consumers": ["bridge.ts:188-192", "projectile.ts:269,287-289", "spring.ts:186,237", "connection.ts:203,224,253"],
+      "finalDestination": "constraints[].id/type/geometryId/contactSide → ModelSceneConfig.constraints → 仿真；incline 三个 recipe 校验后写空数组",
+      "evidence": ["src/problem/types.ts:136-150,280", "src/problem/scenarios/projectile.ts:310-320", "src/problem/scenarios/incline.ts:250,348,412"],
+      "subFields": [
+        {"path": "constraints[].id", "type": "string", "required": true, "default": "recipe 写死", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:287", "src/problem/scenarios/spring.ts:205"]},
+        {"path": "constraints[].type", "type": "ConstraintIR.type", "required": true, "default": "recipe 写死", "status": "USED_DIRECTLY", "evidence": ["src/problem/bridge.ts:189", "src/problem/scenarios/connection.ts:209"]},
+        {"path": "constraints[].objectId", "type": "string", "required": true, "default": "物体 id", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:526-528"]},
+        {"path": "constraints[].geometryId", "type": "string", "required": true, "default": "几何 id", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:269", "src/problem/validate.ts:529-531"]},
+        {"path": "constraints[].contactSide", "type": "ContactSide | null | undefined", "required": false, "default": "bridge.ts:163 缺值兜底 unilateral-outer", "status": "USED_DIRECTLY", "evidence": ["src/problem/bridge.ts:162-164", "src/problem/scenarios/spring.ts:237"]},
+        {"path": "constraints[].sourceType", "type": "SourceType", "required": true, "default": "physical_model", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:302"]}
+      ]
+    },
+    {
+      "path": "forces",
+      "type": "ForceIR[]",
+      "required": true,
+      "default": "六个 recipe.assemble() 提供",
+      "status": "USED_DIRECTLY",
+      "producers": ["projectile.ts:166-173", "spring.ts:132-135", "connection.ts:149-152", "incline.ts:161-166"],
+      "consumers": ["bridge.ts:193-197", "projectile.ts:270,285", "spring.ts:187-188,223-232", "connection.ts:204-205,239-248"],
+      "finalDestination": "forces[].type/id → ModelSceneConfig.forces/stageGraph → 仿真；incline 三个 recipe 校验后硬编码力",
+      "evidence": ["src/problem/types.ts:152-166,281", "src/problem/scenarios/spring.ts:223-232", "src/problem/scenarios/incline.ts:249,343-347,408-411"],
+      "subFields": [
+        {"path": "forces[].id", "type": "string", "required": true, "default": "recipe 写死", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:285", "src/problem/scenarios/connection.ts:225-226"]},
+        {"path": "forces[].type", "type": "ForceIR.type", "required": true, "default": "gravity/friction/tension/spring_force", "status": "USED_DIRECTLY", "evidence": ["src/problem/bridge.ts:194", "src/problem/scenarios/spring.ts:187-188"]},
+        {"path": "forces[].targetObject", "type": "string", "required": true, "default": "物体 id", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:539-541"]},
+        {"path": "forces[].magnitude", "type": "Quantity | null | undefined", "required": false, "default": "无 src 生产者（tests 中有 fixture）", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:164", "src/problem/validate.ts:318-320", "tests/p1a.test.ts:130"]},
+        {"path": "forces[].sourceType", "type": "SourceType", "required": true, "default": "physical_model", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:317"]}
+      ]
+    },
+    {
+      "path": "initialConditions",
+      "type": "InitialConditionIR[]",
+      "required": true,
+      "default": "六个 recipe.assemble() 提供",
+      "status": "VALIDATED_ONLY",
+      "producers": ["projectile.ts:174-181", "spring.ts:136-143", "connection.ts:153-156", "incline.ts:167-169", "corrections.ts:126-130 回写 velocity"],
+      "consumers": ["src/problem/validate.ts:545-553", "src/problem/corrections.ts:126-130 写入但无人读取"],
+      "finalDestination": "未进入任何 recipe.build；被 bodies[].initial 与硬编码初始状态取代",
+      "evidence": ["src/problem/types.ts:168-176,282", "reports/audit/batch2/logs/consumer-search.log:949-955", "src/problem/corrections.ts:126-130"],
+      "subFields": [
+        {"path": "initialConditions[].objectId", "type": "string", "required": true, "default": "物体 id", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:549-551"]},
+        {"path": "initialConditions[].position", "type": "Vec2 | null | undefined", "required": false, "default": "recipe 写位置", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:331"]},
+        {"path": "initialConditions[].velocity", "type": "Vec2 | null | undefined", "required": false, "default": "recipe 写速度；corrections 按 v0 回写", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:332", "src/problem/corrections.ts:127-129"]},
+        {"path": "initialConditions[].acceleration", "type": "Vec2 | null | undefined", "required": false, "default": "无 src 生产者", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:173", "src/problem/validate.ts:333"]},
+        {"path": "initialConditions[].motionState", "type": "string | undefined", "required": false, "default": "无 src 生产者", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:174", "src/problem/validate.ts:334"]},
+        {"path": "initialConditions[].sourceType", "type": "SourceType", "required": true, "default": "inferred/explicit", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:330"]}
+      ]
+    },
+    {
+      "path": "motionStages",
+      "type": "MotionStageIR[]",
+      "required": true,
+      "default": "六个 recipe.assemble() 提供",
+      "status": "VALIDATED_ONLY",
+      "producers": ["projectile.ts:182-190", "spring.ts:144-151", "connection.ts:157-164", "incline.ts:170-172"],
+      "consumers": ["src/problem/validate.ts:555-565 仅校验 objectId 引用"],
+      "finalDestination": "中断于校验；recipe.build 使用硬编码 stageGraph",
+      "evidence": ["src/problem/types.ts:178-187,283", "src/problem/validate.ts:555-565", "reports/audit/batch2/logs/consumer-search.log:961-963"],
+      "subFields": [
+        {"path": "motionStages[].id", "type": "string", "required": true, "default": "recipe 写死", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:343"]},
+        {"path": "motionStages[].objectId", "type": "string", "required": true, "default": "物体 id", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:561-563"]},
+        {"path": "motionStages[].motionType", "type": "string", "required": true, "default": "recipe 写死", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:345"]},
+        {"path": "motionStages[].regionId", "type": "string | undefined", "required": false, "default": "projectile 写 \"ground\"", "status": "VALIDATED_ONLY", "evidence": ["src/problem/scenarios/projectile.ts:187", "src/problem/validate.ts:348"]},
+        {"path": "motionStages[].startCondition", "type": "string | undefined", "required": false, "default": "无 src 生产者", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:184", "src/problem/validate.ts:349"]},
+        {"path": "motionStages[].endCondition", "type": "Record<string, GeometryParam> | undefined", "required": false, "default": "无 src 生产者", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:185", "src/problem/validate.ts:347"]},
+        {"path": "motionStages[].sourceType", "type": "SourceType", "required": true, "default": "inferred", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:346"]}
+      ]
+    },
+    {
+      "path": "candidateEvents",
+      "type": "CandidateEventIR[]",
+      "required": true,
+      "default": "六个 recipe.assemble() 提供",
+      "status": "USED_DIRECTLY",
+      "producers": ["projectile.ts:191-199", "connection.ts:165-167", "incline.ts:173-178"],
+      "consumers": ["bridge.ts:198-202", "projectile.ts:271,290", "connection.ts:206,227"],
+      "finalDestination": "candidateEvents[].type/id → ModelSceneConfig.events → 仿真事件与答案取值；incline 使用硬编码 LINE_END/TURN_AT_REST，spring 声明空数组",
+      "evidence": ["src/problem/types.ts:189-206,284", "src/problem/scenarios/projectile.ts:343-353", "src/problem/scenarios/inclineEvents.ts:8"],
+      "subFields": [
+        {"path": "candidateEvents[].id", "type": "string", "required": true, "default": "event.landing / event.release / event.reachBottom", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:290", "src/problem/scenarios/connection.ts:227"]},
+        {"path": "candidateEvents[].type", "type": "CandidateEventIR.type", "required": true, "default": "landing/release/reach_position", "status": "USED_DIRECTLY", "evidence": ["src/problem/bridge.ts:199", "src/problem/scenarios/projectile.ts:275"]},
+        {"path": "candidateEvents[].objectId", "type": "string", "required": true, "default": "物体 id", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:571-573"]},
+        {"path": "candidateEvents[].trigger", "type": "Record<string, GeometryParam> | undefined", "required": false, "default": "无 src 生产者", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:203", "src/problem/validate.ts:365"]},
+        {"path": "candidateEvents[].sourceType", "type": "SourceType", "required": true, "default": "inferred", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:361"]},
+        {"path": "candidateEvents[].verification", "type": "\"pending_physics\"", "required": true, "default": "pending_physics", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:362-364"]}
+      ]
+    },
+    {
+      "path": "unknowns",
+      "type": "UnknownIR[]",
+      "required": true,
+      "default": "assemble.ts:55 初始空，assessProblemIR 填充",
+      "status": "USED_DIRECTLY",
+      "producers": ["src/problem/validate.ts:709-765", "src/problem/corrections.ts:138-150"],
+      "consumers": ["src/render/problemPage.ts:481-495 状态门禁与提示", "src/problem/unknowns.ts:42-55 补参表单", "src/problem/corrections.ts:138-142 过滤"],
+      "finalDestination": "unknowns → UI 补参表单 → applyUserCorrections → 新 IR → 模型；同时 unknowns 决定 status",
+      "evidence": ["src/problem/types.ts:208-214,286", "src/problem/validate.ts:728-759", "src/render/problemPage.ts:481-495,535-587"],
+      "subFields": [
+        {"path": "unknowns[].field", "type": "string", "required": true, "default": "givens.x / targets.x / assumptions.x", "status": "USED_DIRECTLY", "evidence": ["src/problem/unknowns.ts:44-46", "src/problem/corrections.ts:139-142"]},
+        {"path": "unknowns[].reason", "type": "string", "required": true, "default": "missing_parameter 等", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:374", "src/problem/validate.ts:764（仅写入 issues 诊断串）"]},
+        {"path": "unknowns[].importance", "type": "Importance", "required": true, "default": "required/optional", "status": "USED_DIRECTLY", "evidence": ["src/problem/validate.ts:754-759", "src/problem/unknowns.ts:53"]},
+        {"path": "unknowns[].questionToUser", "type": "string | undefined", "required": false, "default": "缺参时有默认值", "status": "USED_DIRECTLY", "evidence": ["src/render/problemPage.ts:489", "src/problem/unknowns.ts:52"]}
+      ]
+    },
+    {
+      "path": "targets",
+      "type": "TargetIR[]",
+      "required": true,
+      "default": "extraction.targets",
+      "status": "USED_DIRECTLY",
+      "producers": ["src/problem/parser/rule.ts:50-54", "src/problem/parser/llm.ts:417-431", "assemble.ts:54"],
+      "consumers": ["各 recipe.outputsOf/outputsFor 按 id 映射 ModelOutputDef", "src/problem/solve.ts:198-204 按 id 取值"],
+      "finalDestination": "targets[].id/label/unit → ModelSceneConfig.outputs → TargetAnswer",
+      "evidence": ["src/problem/types.ts:224-229,287", "src/problem/scenarios/projectile.ts:426-432", "src/problem/solve.ts:191-205"],
+      "subFields": [
+        {"path": "targets[].id", "type": "string", "required": true, "default": "capability targetSpec id", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:429", "src/problem/solve.ts:199"]},
+        {"path": "targets[].label", "type": "string", "required": true, "default": "targetSpec.label", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:430", "src/problem/solve.ts:92"]},
+        {"path": "targets[].unit", "type": "SIUnit", "required": true, "default": "targetSpec.unit", "status": "USED_DIRECTLY", "evidence": ["src/problem/scenarios/projectile.ts:430", "src/problem/solve.ts:94"]},
+        {"path": "targets[].precision", "type": "number | undefined", "required": false, "default": "无 src 生产者（tests/milestoneP-step0.test.ts:169 有 fixture）", "status": "DECLARED_ONLY", "evidence": ["src/problem/types.ts:228", "src/problem/validate.ts:611"]}
+      ]
+    },
+    {
+      "path": "outputSpec",
+      "type": "{ showEventCoordinates; accelerationMode; showVectorArrows?; precision?; answerFormat? }",
+      "required": true,
+      "default": "assemble.ts:56-64 写 true / magnitude / true / 6 / 可选 answerFormat",
+      "status": "USED_DIRECTLY",
+      "producers": ["src/problem/parser/assemble.ts:56-64", "rule.ts:160 / llm.ts:476-493 提供 answerFormat"],
+      "consumers": ["src/problem/answerFormat.ts:88-121 读取 answerFormat", "src/render/problemPage.ts:212,232 调用并渲染"],
+      "finalDestination": "outputSpec.answerFormat → AnswerFormat → 答案显示文本；其余子字段仅校验",
+      "evidence": ["src/problem/types.ts:289-303", "src/problem/answerFormat.ts:87-122", "src/render/problemPage.ts:207-235"],
+      "subFields": [
+        {"path": "outputSpec.showEventCoordinates", "type": "true", "required": true, "default": "true", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:617-619", "src/render/modelScene.ts:284（仅注释提及，无字段读取）"]},
+        {"path": "outputSpec.accelerationMode", "type": "\"magnitude\"", "required": true, "default": "magnitude", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:620-622", "src/problem/solve.ts:136-140（硬编码 |a|，未读字段）"]},
+        {"path": "outputSpec.showVectorArrows", "type": "boolean | undefined", "required": false, "default": "true", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:623-625"]},
+        {"path": "outputSpec.precision", "type": "number | undefined", "required": false, "default": "6", "status": "VALIDATED_ONLY", "evidence": ["src/problem/parser/assemble.ts:60", "src/problem/validate.ts:626"]},
+        {"path": "outputSpec.answerFormat", "type": "{ significantDigits?; decimalPlaces?; source } | undefined", "required": false, "default": "题面显式要求时写入，否则缺字段", "status": "USED_DIRECTLY", "evidence": ["src/problem/parser/assemble.ts:61-63", "src/problem/answerFormat.ts:89-104"]},
+        {"path": "outputSpec.answerFormat.significantDigits", "type": "number | undefined", "required": false, "default": "题面要求或推断", "status": "USED_DIRECTLY", "evidence": ["src/problem/answerFormat.ts:90-96"]},
+        {"path": "outputSpec.answerFormat.decimalPlaces", "type": "number | undefined", "required": false, "default": "题面要求", "status": "USED_DIRECTLY", "evidence": ["src/problem/answerFormat.ts:98-104"]},
+        {"path": "outputSpec.answerFormat.source", "type": "\"explicit\" | \"inferred\"", "required": true, "default": "explicit", "status": "USED_DIRECTLY", "evidence": ["src/problem/parser/assemble.ts:62", "src/problem/answerFormat.ts:90,98"]}
+      ]
+    },
+    {
+      "path": "validation",
+      "type": "ValidationIR",
+      "required": true,
+      "default": "assemble.ts:65-71 / :85-91；corrections.ts:159-164",
+      "status": "VALIDATED_ONLY",
+      "producers": ["src/problem/parser/assemble.ts:65-91", "src/problem/corrections.ts:159-164"],
+      "consumers": ["src/problem/validate.ts:645 仅校验结构"],
+      "finalDestination": "无下游业务消费者；status 才是求解门禁",
+      "evidence": ["src/problem/types.ts:231-238,304", "src/problem/validate.ts:397-404,645"],
+      "subFields": [
+        {"path": "validation.schemaValid", "type": "boolean", "required": true, "default": "true", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:400"]},
+        {"path": "validation.parametersComplete", "type": "boolean", "required": true, "default": "status === ready_for_simulation", "status": "VALIDATED_ONLY", "evidence": ["src/problem/parser/assemble.ts:87", "src/problem/validate.ts:400"]},
+        {"path": "validation.geometryValid", "type": "boolean", "required": true, "default": "recipe skeleton.geometryValid", "status": "VALIDATED_ONLY", "evidence": ["src/problem/parser/assemble.ts:29", "src/problem/validate.ts:400"]},
+        {"path": "validation.constraintsValid", "type": "boolean", "required": true, "default": "true", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:400"]},
+        {"path": "validation.issues", "type": "string[]", "required": true, "default": "assessment.issues", "status": "VALIDATED_ONLY", "evidence": ["src/problem/parser/assemble.ts:90", "src/problem/validate.ts:403"]}
+      ]
+    },
+    {
+      "path": "parseMeta",
+      "type": "{ parser; confidence; unresolved; warnings }",
+      "required": true,
+      "default": "assemble.ts:72-77 / :92-95",
+      "status": "VALIDATED_ONLY",
+      "producers": ["src/problem/parser/assemble.ts:72-95", "src/problem/corrections.ts:165-168"],
+      "consumers": ["src/problem/validate.ts:647-653 仅校验"],
+      "finalDestination": "无下游业务消费者",
+      "evidence": ["src/problem/types.ts:305-310", "src/problem/validate.ts:647-653"],
+      "subFields": [
+        {"path": "parseMeta.parser", "type": "ParserKind", "required": true, "default": "rule/llm/manual", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:649"]},
+        {"path": "parseMeta.confidence", "type": "number", "required": true, "default": "extraction.confidence", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:650"]},
+        {"path": "parseMeta.unresolved", "type": "string[]", "required": true, "default": "assessment.issues", "status": "VALIDATED_ONLY", "evidence": ["src/problem/parser/assemble.ts:94", "src/problem/validate.ts:651"]},
+        {"path": "parseMeta.warnings", "type": "string[]", "required": true, "default": "extraction.warnings", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:652"]}
+      ]
+    },
+    {
+      "path": "revisions",
+      "type": "SceneRevisionIR[] | undefined",
+      "required": false,
+      "default": "首次装配缺省；applyUserCorrections 后写入",
+      "status": "USED_INDIRECTLY",
+      "producers": ["src/problem/corrections.ts:50,69-93,151"],
+      "consumers": ["src/render/problemPage.ts:511-514 仅读取 length 显示补参处数", "src/problem/validate.ts:655-679 校验"],
+      "finalDestination": "revisions.length → 状态提示文本；条目内容未进入模型或答案",
+      "evidence": ["src/problem/types.ts:240-248,311", "src/render/problemPage.ts:511-514"],
+      "subFields": [
+        {"path": "revisions[].field", "type": "string", "required": true, "default": "givens.<id>", "status": "VALIDATED_ONLY", "evidence": ["src/problem/corrections.ts:70", "src/problem/validate.ts:662"]},
+        {"path": "revisions[].originalValue", "type": "string | number | boolean | null", "required": true, "default": "原值或 null", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:670-672"]},
+        {"path": "revisions[].correctedValue", "type": "string | number | boolean", "required": true, "default": "用户输入", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:673-675"]},
+        {"path": "revisions[].source", "type": "\"user\"", "required": true, "default": "user", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:664"]},
+        {"path": "revisions[].correctedAt", "type": "string", "required": true, "default": "now.toISOString()", "status": "VALIDATED_ONLY", "evidence": ["src/problem/corrections.ts:64", "src/problem/validate.ts:663"]},
+        {"path": "revisions[].note", "type": "string | undefined", "required": false, "default": "用户输入 note", "status": "VALIDATED_ONLY", "evidence": ["src/problem/validate.ts:676"]}
+      ]
+    },
+    {
+      "path": "status",
+      "type": "SceneStatus",
+      "required": true,
+      "default": "assessProblemIR 依据 unknowns 计算",
+      "status": "USED_DIRECTLY",
+      "producers": ["src/problem/parser/assemble.ts:36,83", "src/problem/corrections.ts:157", "src/problem/validate.ts:754-759"],
+      "consumers": ["src/render/problemPage.ts:481 求解门禁", "src/problem/validate.ts:584 校验一致性"],
+      "finalDestination": "status → 是否允许 buildSceneConfig/solveTargets → 页面是否给出答案",
+      "evidence": ["src/problem/types.ts:25-32,312", "src/render/problemPage.ts:481-498"],
+      "subFields": []
+    }
+  ],
+  "recipeComparison": [
+    {
+      "recipe": "projectile.horizontal_launch",
+      "source": "src/problem/scenarios/projectile.ts:36",
+      "consumedIrFields": ["scenario.kind", "sceneId", "frame.origin", "frame.originAnchor", "frame.xAxis", "frame.yAxis", "frame.gravityDirection", "givens[].value/unit", "bodies[].mass", "bodies[].initial.velocity", "geometry[].id/kind/params.y", "constraints[].id/type/geometryId/contactSide", "forces[].id/type", "candidateEvents[].id/type", "targets[].id/label/unit"],
+      "hardcodedOrIgnored": ["relations", "motionStages", "initialConditions（仅 assemble 产出，build 不读）", "frame.groundYExpr（只校验）", "geometry[].orientation"],
+      "evidence": ["src/problem/scenarios/projectile.ts:204-293,368-432"]
+    },
+    {
+      "recipe": "spring.vertical_static_equilibrium",
+      "source": "src/problem/scenarios/spring.ts:32",
+      "consumedIrFields": ["scenario.kind", "sceneId", "frame.origin", "frame.gravityDirection", "givens[].value/unit", "geometry[].id/kind", "constraints[].id/type/contactSide", "forces[].id/type", "targets[].id/label/unit"],
+      "hardcodedOrIgnored": ["bodies（质量由 givens.m 重算）", "relations", "initialConditions", "motionStages", "candidateEvents（空数组）", "geometry[].params 在 build 中硬编码"],
+      "evidence": ["src/problem/scenarios/spring.ts:170-294"]
+    },
+    {
+      "recipe": "connection.fixed_pulley_horizontal_hanging",
+      "source": "src/problem/scenarios/connection.ts:33",
+      "consumedIrFields": ["scenario.kind", "sceneId", "frame.origin", "frame.gravityDirection", "givens[].value/unit", "geometry[].id/kind", "constraints[].id/type/contactSide", "forces[].id/type", "candidateEvents[].id/type", "targets[].id/label/unit"],
+      "hardcodedOrIgnored": ["bodies（A/B 参数硬编码）", "relations", "initialConditions", "motionStages", "geometry[].params 硬编码 center/radius/y", "releaseIr 缺失时 id 兜底 \"release\"（:227）"],
+      "evidence": ["src/problem/scenarios/connection.ts:185-323"]
+    },
+    {
+      "recipe": "incline.block_slide / incline.block_slide_with_friction_reversal / incline.block_slide_with_applied_force",
+      "source": "src/problem/scenarios/incline.ts:35-37",
+      "consumedIrFields": ["scenario.kind", "sceneId", "frame.origin", "frame.gravityDirection", "givens[].value/unit", "geometry[].id（仅取 id）", "targets[].id/label/unit"],
+      "hardcodedOrIgnored": ["constraints（校验后写 []）", "forces（硬编码 force.gravity/friction/applied）", "candidateEvents（硬编码 LINE_END/TURN_AT_REST）", "bodies/relations/initialConditions/motionStages", "geometry 形状由 givens 重建"],
+      "evidence": ["src/problem/scenarios/incline.ts:214-420", "src/problem/scenarios/inclineEvents.ts:8"],
+      "docNameMismatch": "PRODUCT.md:50-54 写 incline.smooth / incline.friction / incline.applied；当前代码为 incline.block_slide / incline.block_slide_with_friction_reversal / incline.block_slide_with_applied_force（incline.ts:35-37,422-530）"
+    }
+  ],
+  "specialChecks": [
+    {
+      "item": "ScenarioRecipe.outputs(ir)",
+      "status": "DECLARED_ONLY",
+      "evidence": ["src/problem/scenarios/registry.ts:66 接口声明", "src/problem/scenarios/projectile.ts:461 / spring.ts:323 / connection.ts:352 / incline.ts:449,490,529 作为 recipe 字段赋值", "src/** 中 .outputs( 调用命中 0（仅 capability.ts:86 注释）", "reports/audit/batch2/logs/consumer-search.log:945-948"],
+      "note": "运行时实际使用各 recipe.build() 内写入 ModelSceneConfig.outputs 的 outputsOf/outputsFor；本结论只覆盖 src 运行时，不否定测试可能直接调用 outputs()"
+    },
+    {
+      "item": "ModelOutputSource.order",
+      "status": "PARTIALLY_CONSUMED",
+      "evidence": ["src/model/types.ts:171-210 声明于 event_time/scalar/state_q/body_state；event_position/event_speed/event_acceleration_magnitude 未声明", "src/problem/solve.ts:108 event_time 传入 order", "src/problem/solve.ts:112 event_position 未传", "src/problem/solve.ts:127 event_speed 未传", "src/problem/solve.ts:137 event_acceleration_magnitude 未传", "src/problem/solve.ts:142,154,166 scalar/state_q/body_state 传入 order"],
+      "note": "属于 ModelSceneConfig 输出声明而非 ProblemIR 字段；按任务卡重点检查对象登记"
+    }
+  ],
+  "openQuestions": [
+    "OQ-1: incline 三个 recipe 的 IR 声明 role 与硬编码物理参数如何取舍（T-5 延续），需人工判定，不在本任务修复。",
+    "OQ-2: ScenarioRecipe.outputs(ir) 是否作为对外 API 保留；src 运行时无调用。",
+    "OQ-3: ModelOutputSource.order 在三个事件量分支未生效，是接口冗余还是待实现语义。",
+    "OQ-4: initialConditions 与 bodies[].initial 双轨并存，corrections 回写前者但 build 不读，是否应统一。",
+    "OQ-5: PRODUCT.md 中 incline 场景 id 与当前代码不一致，是否为文档过期。",
+    "OQ-6: geometry[].params 中除 y 外的键（orientation/restLength/center/radius 等）在 build 中被硬编码重写，IR 声明是否应视为真实契约。"
+  ],
+  "evidenceFiles": [
+    "reports/audit/batch2/logs/baseline.log",
+    "reports/audit/batch2/logs/field-inventory.log",
+    "reports/audit/batch2/logs/consumer-search.log",
+    "reports/audit/batch2/logs/call-chain-trace.log",
+    "reports/audit/batch2/logs/diff-check.log"
+  ]
+}

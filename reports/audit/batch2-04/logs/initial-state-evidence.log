@@ -1,0 +1,11 @@
+=== Timestamp: 2026-12-10T18:05:26+08:00 ===
+=== Command: node --import tsx -e '<inline initial-state probe; see inc02-probe.mts for reusable variant>' ===
+--- RESULT ---
+IR.body.initial.position= {"x":3,"y":7}
+config.bodies[0].position= {"x":0,"y":0}
+config.initial.body.position= {"x":0,"y":0}
+config.geometry from/to= [{"id":"geometry.incline","from":{"x":0,"y":0},"to":{"x":800000,"y":-600000}},{"id":"geometry.incline_return","from":{"x":0,"y":0},"to":{"x":4,"y":-3}}]
+frame0.position= {"x":0,"y":0} frame0.q= {"s":0,"v":-10}
+frame0.velocity= {"x":-8,"y":6}
+Exit Code: 0
+=== Timestamp: 2026-12-10T18:05:26+08:00 ===

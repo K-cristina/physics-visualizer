@@ -1,0 +1,55 @@
+B2-03-CLOSE-01 scope check
+START_TIME=2026-12-10 17:36:50 +0800
+REVIEW_TARGET_SHA=d64f32979cab493af0e1f312f44266151274ca38
+HEAD=d64f32979cab493af0e1f312f44266151274ca38
+BRANCH=batch2
+
+
+$ git status --short
+ M src/problem/scenarios/incline.ts
+ M tests/inclineBlockSlideContract.test.ts
+?? .ignore/
+?? .workbuddy/
+?? "B2-03-CLOSE-01\357\274\232INC-01 \346\225\260\346\215\256\345\245\221\347\272\246\351\230\273\346\226\255\351\227\256\351\242\230\344\277\256\345\244\215.md"
+EXIT_CODE=0
+
+$ git diff --name-status
+warning: in the working copy of 'tests/inclineBlockSlideContract.test.ts', LF will be replaced by CRLF the next time Git touches it
+M	src/problem/scenarios/incline.ts
+M	tests/inclineBlockSlideContract.test.ts
+EXIT_CODE=0
+
+=== forbidden file list (expect empty) ===
+
+$ git diff --name-status -- src/problem/types.ts src/problem/bridge.ts src/problem/scenarios/registry.ts src/problem/scenarios/projectile.ts src/problem/scenarios/spring.ts src/problem/scenarios/connection.ts src/problem/scenarios/inclineEvents.ts src/model tests/golden tests/benchmark package.json package-lock.json
+EXIT_CODE=0
+
+=== authorized code diff stat ===
+
+$ git diff --stat -- src/problem/scenarios/incline.ts tests/inclineBlockSlideContract.test.ts
+warning: in the working copy of 'tests/inclineBlockSlideContract.test.ts', LF will be replaced by CRLF the next time Git touches it
+ src/problem/scenarios/incline.ts        |  43 ++++++++++---
+ tests/inclineBlockSlideContract.test.ts | 104 ++++++++++++++++++++++++++++++++
+ 2 files changed, 139 insertions(+), 8 deletions(-)
+EXIT_CODE=0
+
+=== golden/benchmark integrity (expect CLEAN) ===
+GOLDEN_BENCHMARK_UNCHANGED_EXIT=0
+
+=== final targeted test names ===
+# Subtest: T1 INC-01 正常数据映射：IR 声明真正进入 Config
+# Subtest: T2 Geometry ID 变化：config/stageGraph/event 引用同步变化
+# Subtest: T3 Force ID 变化：config force.id 与 stageGraph.forceIds 同步变化
+# Subtest: T4 Geometry 数值/单位冲突：显式抛 invalid_geometry
+# Subtest: T5 必需字段缺失：无静默 fallback
+# Subtest: T6 事件候选异常：不静默构建无终止事件的 Config
+# Subtest: T7 Outputs 一致性：recipe.outputs 唯一来源 & 严格 target
+# Subtest: T8 完整引用关系：stage/force/event/geometry/terminal 全部可达
+# Subtest: T9 非原点初始位置：Config 三处一致 + 几何 to=from+length×tangent + 仿真首帧落回 IR 位置
+# Subtest: T10 非零切向初速度：q.v=2，bodies[0].velocity 保留 IR 原始速度
+# Subtest: T11 法向初速度拒绝：纯法向与超容差小法向分量均抛 invalid_geometry
+# Subtest: T12 额外摩擦力拒绝：gravity + friction 抛 unsupported_force
+# Subtest: T13 额外外力拒绝：gravity + external_force(applied) 抛 unsupported_force
+# Subtest: T14 重复 gravity 拒绝：两个 gravity 抛 unsupported_force
+
+END_TIME=2026-12-10 17:36:51 +0800

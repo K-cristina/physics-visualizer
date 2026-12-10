@@ -1,0 +1,49 @@
+B2-03 Independent Review - git diff review
+START_TIME=2026-12-10 17:05:24 +0800
+RANGE=41b1827..ca33bc9
+$ git diff 41b1827..HEAD --stat
+ .../batch2/implementation/B2-03-change-report.md   |   96 ++
+ .../implementation/B2-03-contract-test-report.md   |   54 +
+ .../implementation/B2-03-mapping-evidence.md       |   90 +
+ .../batch2/implementation/logs/baseline-build.log  |   13 +
+ .../batch2/implementation/logs/baseline-test.log   | 1773 +++++++++++++++++++
+ .../implementation/logs/baseline-typecheck.log     |   13 +
+ .../batch2/implementation/logs/diff-check.log      |    7 +
+ .../batch2/implementation/logs/final-build.log     |   14 +
+ .../batch2/implementation/logs/final-test.log      | 1822 ++++++++++++++++++++
+ .../batch2/implementation/logs/final-typecheck.log |   14 +
+ .../batch2/implementation/logs/scope-check.log     |   46 +
+ src/problem/buildError.ts                          |    6 +-
+ src/problem/scenarios/incline.ts                   |  256 ++-
+ tests/inclineBlockSlideContract.test.ts            |  249 +++
+ 14 files changed, 4424 insertions(+), 29 deletions(-)
+EXIT_CODE=0
+
+$ git diff --check 41b1827..HEAD
+EXIT_CODE=0
+
+$ 修改文件清单（业务代码）
+M src/problem/buildError.ts (reason 联合增加 unsupported_target/force/event)
+M src/problem/scenarios/incline.ts (INC-01 专用 helper + buildSmooth 改造)
+A tests/inclineBlockSlideContract.test.ts (8 contract tests T1-T8)
+
+$ 新增 reason 值确认
+diff --git a/src/problem/buildError.ts b/src/problem/buildError.ts
+index 6b00012..ceacda0 100644
+--- a/src/problem/buildError.ts
++++ b/src/problem/buildError.ts
+@@ -5,7 +5,11 @@ export class ProblemBuildError extends Error {
+     public readonly reason:
+       | "unsupported_scenario"
+       | "missing_parameter"
+-      | "invalid_geometry",
++      | "invalid_geometry"
++      // B2-03 INC-01：输出映射与力类型不被支持时，不能用 invalid_geometry 掩盖。
++      | "unsupported_target"
++      | "unsupported_force"
++      | "unsupported_event",
+   ) {
+     super(message);
+     this.name = "ProblemBuildError";
+EXIT_CODE=0
+END_TIME=2026-12-10 17:05:25 +0800

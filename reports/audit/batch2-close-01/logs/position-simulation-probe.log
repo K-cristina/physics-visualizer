@@ -1,0 +1,15 @@
+B2-03-CLOSE-01 position consistency probe (production entry, not fabricated)
+START_TIME=2026-12-10 17:37:01 +0800
+REVIEW_TARGET_SHA=d64f32979cab493af0e1f312f44266151274ca38
+
+$ node --import tsx -e: build config with position=(5,7) and simulate first frame
+config.bodies[0].position = {"x":5,"y":7}
+config.initial.body.position = {"x":5,"y":7}
+config.geometry[0].from = {"x":5,"y":7}
+config.geometry[0].to = {"x":6.732050807568878,"y":6}
+config.geometry[0].tangent = {"x":0.8660254037844387,"y":-0.49999999999999994}
+frame[0].body.position = {"x":5,"y":7}
+frame count = 896 event count = 1
+
+EXIT_CODE=0
+END_TIME=2026-12-10 17:37:02 +0800

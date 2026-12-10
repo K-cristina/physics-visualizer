@@ -1,0 +1,31 @@
+=== B2-04-01 Baseline Capture ===
+Timestamp: 2026-12-10T18:00:15+08:00
+Working Directory: /e/Github/physics-visualizer
+
+--- [1] git rev-parse HEAD ---
+61017083817e6d110b7230420fa0fe6a6c312c90
+Exit Code: 0
+
+--- [2] git rev-parse --abbrev-ref HEAD ---
+batch2
+Exit Code: 0
+
+--- [3] git status --short ---
+?? .ignore/
+?? .workbuddy/
+?? "Task Card B2-04-01 \342\200\224 INC-02 IR-to-Model Contract Freeze.md"
+Exit Code: 0
+
+--- [4] git diff b41dff8d3990637380f1171033a26d1ae007cf9d..HEAD --name-status -- src tests/golden tests/benchmark ---
+M	src/problem/buildError.ts
+M	src/problem/scenarios/incline.ts
+Exit Code: 0
+
+--- [5] git status --porcelain=v2 (精确工作树) ---
+? .ignore/
+? .workbuddy/
+? "Task Card B2-04-01 \342\200\224 INC-02 IR-to-Model Contract Freeze.md"
+Exit Code: 0
+
+=== End Baseline Capture ===
+Timestamp: 2026-12-10T18:00:15+08:00

@@ -1,0 +1,964 @@
+B2-01 consumer search evidence
+START_TIME=2026-12-10 15:09:10 +0800
+SCOPE=src/**/*.ts
+METHOD=static property-access scan (.fieldName), not proof of consumption by itself
+
+
+=== .schemaVersion :: 1 hit(s) ===
+problem/validate.ts:411: if (root.schemaVersion !== "1.0") issue(issues, "$.schemaVersion", "必须为 1.0");
+
+=== .sceneId :: 6 hit(s) ===
+problem/scenarios/connection.ts:284: id: ir.sceneId,
+problem/scenarios/incline.ts:243: id: ir.sceneId,
+problem/scenarios/incline.ts:337: id: ir.sceneId,
+problem/scenarios/incline.ts:402: id: ir.sceneId,
+problem/scenarios/projectile.ts:406: id: ir.sceneId,
+problem/scenarios/spring.ts:255: id: ir.sceneId,
+
+=== .questionId :: 2 hit(s) ===
+problem/parser/assemble.ts:34: sceneId: `scene_${request.questionId}`,
+problem/parser/assemble.ts:35: questionId: request.questionId,
+
+=== .source :: 11 hit(s) ===
+problem/answerFormat.ts:90: if (declared?.source === "explicit" && declared.significantDigits !== undefined) {
+problem/answerFormat.ts:98: if (declared?.source === "explicit" && declared.decimalPlaces !== undefined) {
+problem/parser/rule.ts:170: `[^，。；\\s]*(?:${capability.ruleHints.scenario.source})[^，。；\\s]*`,
+problem/solve.ts:105: const source = output.source;
+problem/validate.ts:416: const source = expectObject(root.source, "$.source", issues);
+problem/validate.ts:418: if (source.kind !== "gaokao_text") issue(issues, "$.source.kind", "必须是 gaokao_text");
+problem/validate.ts:419: expectString(source, "text", "$.source", issues);
+problem/validate.ts:420: if (source.images !== undefined) expectStringArray(source, "images", "$.source", issues);
+problem/validate.ts:638: if (format.source !== "explicit" && format.source !== "inferred") {
+problem/validate.ts:639: issue(issues, "$.outputSpec.answerFormat.source", "必须是 explicit 或 inferred");
+problem/validate.ts:664: if (obj.source !== "user") issue(issues, `${path}.source`, "必须是 user");
+
+=== .kind :: 99 hit(s) ===
+legacy/simulator.ts:57: const line = scene.geometry.find((g) => g.kind === "line");
+legacy/simulator.ts:58: if (!line || line.kind !== "line") throw new Error("场景缺少斜面几何");
+model/constraints.ts:55: if (geometry.kind !== "line") throw new Error(`几何 ${id} 不是直线`);
+model/constraints.ts:61: if (geometry.kind !== "circle") throw new Error(`几何 ${id} 不是圆弧`);
+model/constraints.ts:67: if (geometry.kind !== "ground") throw new Error(`几何 ${id} 不是地面`);
+model/constraints.ts:73: if (geometry.kind !== "spring") throw new Error(`几何 ${id} 不是弹簧`);
+model/constraints.ts:82: if (geometry.kind !== "pulley") throw new Error(`几何 ${id} 不是滑轮`);
+model/constraints.ts:423: /** 约束模型工厂：按 ModelConstraintDef.kind 注册，新增约束类型不需要改本文件。 */
+model/constraints.ts:469: const model = factories.get(def.kind)?.(def);
+model/contact.ts:30: def.kind === "applied" &&
+model/contact.ts:78: force.kind === "friction" &&
+model/events.ts:57: if (geometry.kind === "line") {
+model/events.ts:60: if (geometry.kind === "ground") {
+model/events.ts:63: if (geometry.kind === "vertical_plane") {
+model/events.ts:67: if (geometry.kind === "circle") {
+model/events.ts:70: if (geometry.kind === "spring") {
+model/events.ts:104: if (!geometry || geometry.kind !== "line") {
+model/events.ts:112: if (!geometry || geometry.kind !== "circle") {
+model/events.ts:147: return ctx.geometry[id]?.kind === "circle";
+model/events.ts:451: return ctx.geometry[geometryId]?.kind === "spring";
+model/events.ts:473: if (!geometry || geometry.kind !== "spring") return Number.NaN;
+model/events.ts:626: (constraint) => constraint.kind === "contact",
+model/events.ts:714: guard: (ctx) => ctx.scene.constraints.some((def) => def.kind === "contact"),
+model/forces.ts:37: if (geometry.kind !== "line") throw new Error(`几何 ${id} 不是直线`);
+... 75 more hit(s) omitted (full set reproducible by this command)
+
+=== .text :: 17 hit(s) ===
+problem/answerFormat.ts:200: value: result.text,
+problem/answerFormat.ts:202: text: `${relation} ${result.text}${suffix}`,
+problem/answerFormat.ts:204: approximate: result.text,
+problem/answerFormat.ts:222: const approximate = roundFor(snapped, format).text;
+problem/answerFormat.ts:229: value: exact.text,
+problem/answerFormat.ts:231: text: `= ${exact.text}${suffix}`,
+problem/answerFormatters.ts:80: const text = isSymbolicValue(answer.typed) ? answer.typed.text : String(answer.value);
+problem/answerValue.ts:25: typeof value === "object" && value !== null && typeof (value as SymbolicValue).text === "string"
+problem/exactForm.ts:169: if (value < 0 && inner.text !== "0") {
+problem/exactForm.ts:170: return { kind: inner.kind, text: `-${inner.text}` };
+problem/parser/assemble.ts:41: text: request.text.trim() || "[题面截图]",
+problem/parser/llm.ts:103: const detail = await response.text().catch(() => "");
+problem/parser/llm.ts:520: const text = request.text?.trim();
+problem/parser/rule.ts:127: const text = request.text?.trim();
+render/eventTable.ts:117: <td>${row.position.text}</td>
+render/pageRenderer.ts:90: ctx.fillText(label.text, label.point.x + 10, label.point.y - 10);
+server/api.ts:111: const text = await response.text();
+
+=== .images :: 8 hit(s) ===
+problem/parser/assemble.ts:42: ...(request.images && request.images.length > 0
+problem/parser/assemble.ts:43: ? { images: [...request.images] }
+problem/parser/llm.ts:71: ...images.map((url) => ({ type: "image_url", image_url: { url } })),
+problem/parser/llm.ts:521: if (!text && !(request.images && request.images.length > 0)) {
+problem/parser/llm.ts:526: const images = request.images ?? [];
+problem/validate.ts:420: if (source.images !== undefined) expectStringArray(source, "images", "$.source", issues);
+server/api.ts:54: const images = Array.isArray(body.images)
+server/api.ts:55: ? body.images.filter((item): item is string => typeof item === "string")
+
+=== .scenario :: 14 hit(s) ===
+problem/builder.ts:20: const recipe = getScenarioRecipe(ir.scenario.kind);
+problem/builder.ts:23: `当前 Builder 不支持场景 ${ir.scenario.kind}，已注册：${supportedScenarioIds().join("、")}`,
+problem/capability.ts:122: scenario: input.ruleHints.scenario,
+problem/contractCases.ts:75: if (!capability.ruleHints.scenario) missing.push("ruleHints.scenario");
+problem/parser/rule.ts:133: .find((item) => item?.capability.ruleHints.scenario.test(text));
+problem/parser/rule.ts:170: `[^，。；\\s]*(?:${capability.ruleHints.scenario.source})[^，。；\\s]*`,
+problem/scenarios/registry.ts:60: /** 与 capability.id、ir.scenario.kind 完全一致 */
+problem/validate.ts:423: const scenario = expectObject(root.scenario, "$.scenario", issues);
+problem/validate.ts:425: expectString(scenario, "kind", "$.scenario", issues);
+problem/validate.ts:426: const confidence = expectNumberField(scenario, "confidence", "$.scenario", issues);
+problem/validate.ts:428: issue(issues, "$.scenario.confidence", "必须在 0 到 1 之间");
+problem/validate.ts:430: expectStringArray(scenario, "evidence", "$.scenario", issues);
+problem/validate.ts:717: const capability = getScenarioRecipe(ir.scenario.kind)?.capability;
+render/problemPage.ts:517: `${action}成功：<b>${parsed.scenario.kind}</b>　参数 ${parsed.givens.length} 个　` +
+
+=== .confidence :: 5 hit(s) ===
+problem/parser/assemble.ts:48: confidence: extraction.confidence,
+problem/parser/assemble.ts:74: confidence: extraction.confidence,
+problem/parser/llm.ts:499: record.confidence === undefined ? 0.7 : asFiniteNumber(record.confidence, "confidence");
+problem/validate.ts:154: issue(issues, `${path}.confidence`, "必须在 0 到 1 之间");
+problem/validate.ts:428: issue(issues, "$.scenario.confidence", "必须在 0 到 1 之间");
+
+=== .evidence :: 2 hit(s) ===
+problem/parser/assemble.ts:49: evidence: extraction.evidence,
+problem/parser/llm.ts:508: evidence: asStringArray(record.evidence),
+
+=== .frame :: 25 hit(s) ===
+problem/scenarios/connection.ts:288: origin: ir.frame.origin ?? { x: 0, y: 0 },
+problem/scenarios/connection.ts:290: gravityDirection: ir.frame.gravityDirection,
+problem/scenarios/incline.ts:186: origin: ir.frame.origin ?? { x: 0, y: 0 },
+problem/scenarios/incline.ts:188: gravityDirection: ir.frame.gravityDirection,
+problem/scenarios/projectile.ts:243: origin: ir.frame.origin ?? ORIGIN,
+problem/scenarios/projectile.ts:245: gravityDirection: ir.frame.gravityDirection,
+problem/scenarios/projectile.ts:249: anchorReason: `以${ir.frame.originAnchor}为原点，x 轴沿${ir.frame.xAxis}，y 轴沿${ir.frame.yAxis}`,
+problem/scenarios/spring.ts:259: origin: ir.frame.origin ?? { x: 0, y: 0 },
+problem/scenarios/spring.ts:261: gravityDirection: ir.frame.gravityDirection,
+problem/solve.ts:197: const origin = ir.frame.origin ?? { x: 0, y: 0 };
+problem/validate.ts:433: const frame = expectObject(root.frame, "$.frame", issues);
+problem/validate.ts:435: if (frame.units !== "SI") issue(issues, "$.frame.units", "必须是 SI");
+problem/validate.ts:436: expectString(frame, "originAnchor", "$.frame", issues);
+problem/validate.ts:437: expectString(frame, "xAxis", "$.frame", issues);
+problem/validate.ts:438: expectString(frame, "yAxis", "$.frame", issues);
+problem/validate.ts:439: expectVec2(frame.gravityDirection, "$.frame.gravityDirection", issues);
+problem/validate.ts:440: if (frame.origin !== undefined) expectVec2(frame.origin, "$.frame.origin", issues);
+problem/validate.ts:441: expectOptionalString(frame, "groundYExpr", "$.frame", issues);
+render/modelFrame.ts:54: scalars: { ...frame.scalars },
+render/modelScene.ts:62: const xs: number[] = [config.frame.origin.x, 0];
+render/modelScene.ts:63: const ys: number[] = [config.frame.origin.y, 0, config.environment.groundY];
+render/pageRenderer.ts:135: const frame = snapshot.frame;
+render/pageRenderer.ts:158: snapshot.frame,
+render/problemPage.ts:340: const frame = snapshot.frame;
+... 1 more hit(s) omitted (full set reproducible by this command)
+
+=== .units :: 5 hit(s) ===
+problem/capability.ts:136: units: [...(input.extensions?.units ?? [])],
+problem/capability.ts:158: units: union((cap) => cap.extensions.units),
+problem/scenarios/incline.ts:41: // benchmark 用 degree/dimensionless/boolean 单位：属 capability.extensions.units，
+problem/validate.ts:128: const allowed = withExtensions(CORE_SI_UNITS, capabilityExtensions().units);
+problem/validate.ts:435: if (frame.units !== "SI") issue(issues, "$.frame.units", "必须是 SI");
+
+=== .originAnchor :: 1 hit(s) ===
+problem/scenarios/projectile.ts:249: anchorReason: `以${ir.frame.originAnchor}为原点，x 轴沿${ir.frame.xAxis}，y 轴沿${ir.frame.yAxis}`,
+
+=== .origin :: 15 hit(s) ===
+model/motions.ts:956: x: geometry.origin.x + X + geometry.tangent.x * s,
+model/motions.ts:957: y: geometry.origin.y + geometry.tangent.y * s,
+problem/scenarios/connection.ts:288: origin: ir.frame.origin ?? { x: 0, y: 0 },
+problem/scenarios/incline.ts:186: origin: ir.frame.origin ?? { x: 0, y: 0 },
+problem/scenarios/projectile.ts:243: origin: ir.frame.origin ?? ORIGIN,
+problem/scenarios/spring.ts:259: origin: ir.frame.origin ?? { x: 0, y: 0 },
+problem/solve.ts:197: const origin = ir.frame.origin ?? { x: 0, y: 0 };
+problem/validate.ts:440: if (frame.origin !== undefined) expectVec2(frame.origin, "$.frame.origin", issues);
+render/adapters/wedge.ts:14: const base = paint.view.toScreen(geometry.origin);
+render/adapters/wedge.ts:16: x: geometry.origin.x + geometry.tangent.x * length / paint.view.scale,
+render/adapters/wedge.ts:17: y: geometry.origin.y + geometry.tangent.y * length / paint.view.scale,
+render/dynamicScene.ts:41: from: { ...origin },
+render/modelScene.ts:62: const xs: number[] = [config.frame.origin.x, 0];
+render/modelScene.ts:63: const ys: number[] = [config.frame.origin.y, 0, config.environment.groundY];
+render/modelScene.ts:120: from: { ...origin },
+
+=== .xAxis :: 1 hit(s) ===
+problem/scenarios/projectile.ts:249: anchorReason: `以${ir.frame.originAnchor}为原点，x 轴沿${ir.frame.xAxis}，y 轴沿${ir.frame.yAxis}`,
+
+=== .yAxis :: 1 hit(s) ===
+problem/scenarios/projectile.ts:249: anchorReason: `以${ir.frame.originAnchor}为原点，x 轴沿${ir.frame.xAxis}，y 轴沿${ir.frame.yAxis}`,
+
+=== .gravityDirection :: 5 hit(s) ===
+problem/scenarios/connection.ts:290: gravityDirection: ir.frame.gravityDirection,
+problem/scenarios/incline.ts:188: gravityDirection: ir.frame.gravityDirection,
+problem/scenarios/projectile.ts:245: gravityDirection: ir.frame.gravityDirection,
+problem/scenarios/spring.ts:261: gravityDirection: ir.frame.gravityDirection,
+problem/validate.ts:439: expectVec2(frame.gravityDirection, "$.frame.gravityDirection", issues);
+
+=== .groundYExpr :: 0 hit(s) ===
+
+=== .givens :: 18 hit(s) ===
+problem/answerFormat.ts:107: if (ir.givens.length === 0) {
+problem/answerFormat.ts:115: const digits = Math.min(...ir.givens.map(quantityDigits));
+problem/corrections.ts:49: const givens: Quantity[] = ir.givens.map((given) => ({ ...given }));
+problem/parser/llm.ts:226: const givens = requirement.givens.join(" / ");
+problem/parser/llm.ts:460: const givensRaw = record.givens;
+problem/scenarios/connection.ts:173: const given = ir.givens.find((item) => item.id === id);
+problem/scenarios/connection.ts:182: return ir.givens.find((item) => item.id === id)?.unit;
+problem/scenarios/incline.ts:79: return ir.givens.find((given) => given.id === id)?.unit;
+problem/scenarios/incline.ts:83: const given = ir.givens.find((item) => item.id === id);
+problem/scenarios/incline.ts:272: const sinTheta = valueOf(ir.givens, "sin_theta");
+problem/scenarios/projectile.ts:205: const given = ir.givens.find((item) => item.id === id);
+problem/scenarios/projectile.ts:216: return ir.givens.find((item) => item.id === id)?.unit;
+problem/scenarios/spring.ts:158: const given = ir.givens.find((item) => item.id === id);
+problem/scenarios/spring.ts:167: return ir.givens.find((item) => item.id === id)?.unit;
+problem/validate.ts:447: if (givens.length === 0) issue(issues, "$.givens", "不能为空");
+problem/validate.ts:449: const path = `$.givens[${index}]`;
+problem/validate.ts:711: const givenIds = new Set(ir.givens.map((g) => g.id));
+render/problemPage.ts:517: `${action}成功：<b>${parsed.scenario.kind}</b>　参数 ${parsed.givens.length} 个　` +
+
+=== .id :: 198 hit(s) ===
+legacy/adapters.ts:34: id: scene.object.id,
+legacy/adapters.ts:112: bodyId: scene.object.id,
+legacy/adapters.ts:120: bodyId: scene.object.id,
+legacy/adapters.ts:129: bodyId: scene.object.id,
+legacy/adapters.ts:255: id: scene.id,
+legacy/simulator.ts:102: id: event.id,
+model/constraints.ts:105: const bodyId = def.bodyId ?? ctx.scene.bodies[0]?.id ?? ctx.state.body.id;
+model/constraints.ts:106: const otherBodyId = def.otherBodyId ?? ctx.scene.bodies[1]?.id;
+model/constraints.ts:110: const body = ctx.scene.bodies.find((item) => item.id === bodyId);
+model/constraints.ts:111: const other = ctx.scene.bodies.find((item) => item.id === otherBodyId);
+model/constraints.ts:124: return ctx.state.bodies?.[id] ?? ctx.scene.bodies.find((body) => body.id === id) ?? ctx.state.body;
+model/constraints.ts:148: id: def.id,
+model/constraints.ts:210: id: def.id,
+model/constraints.ts:274: id: def.id,
+model/constraints.ts:312: id: def.id,
+model/constraints.ts:353: id: def.id,
+model/constraints.ts:392: const helper = contactConstraintModel(def.id, def);
+model/constraints.ts:394: id: def.id,
+model/constraints.ts:400: ctx.scene.bodies.find((item) => item.id === bodyId)?.position ??
+model/constraints.ts:470: if (model) models.set(def.id, model);
+model/contact.ts:31: (def.bodyId === undefined || def.bodyId === body.id),
+model/contact.ts:44: const bodyId = def.bodyId ?? ctx.scene.bodies[0]?.id ?? ctx.state.body.id;
+model/contact.ts:45: const otherBodyId = def.otherBodyId ?? ctx.scene.bodies[1]?.id;
+model/contact.ts:80: force.bodyId === bodyA.id ||
+... 174 more hit(s) omitted (full set reproducible by this command)
+
+=== .symbol :: 1 hit(s) ===
+problem/parser/rule.ts:147: hint.symbol,
+
+=== .label :: 27 hit(s) ===
+problem/parser/llm.ts:166: .map((t) => `    - ${t.id}（${t.label}，单位 ${t.unit}）`)
+problem/parser/llm.ts:179: `  "givens": [{ "id": "${exampleHint?.id ?? ""}", "label": "${exampleHint?.label ?? ""}", "value": 0.8, "unit": "${exampleHint?.fallbackUnit ?? "m"}",`,
+problem/parser/llm.ts:224: .map((t) => `    - ${t.id}（${t.label}，单位 ${t.unit}）`)
+problem/parser/llm.ts:240: `  "givens": [{ "id": "${exampleHint?.id ?? ""}", "label": "${exampleHint?.label ?? ""}", "value": 0.8, "unit": "${exampleHint?.fallbackUnit ?? "m"}",`,
+problem/parser/llm.ts:403: typeof record.label === "string" && record.label.trim()
+problem/parser/llm.ts:404: ? record.label.trim()
+problem/parser/llm.ts:430: return { id: spec.id, label: spec.label, unit: spec.unit };
+problem/parser/rule.ts:146: hint.label,
+problem/parser/rule.ts:163: if (!extracted[index]) warnings.push(`未识别${hint.label} ${hint.id}`);
+problem/scenarios/connection.ts:321: return source ? [{ id: target.id, label: target.label, unit: target.unit, source }] : [];
+problem/scenarios/incline.ts:203: return source ? [{ id: target.id, label: target.label, unit: target.unit, source }] : [];
+problem/scenarios/projectile.ts:430: return source ? [{ id: target.id, label: target.label, unit: target.unit, source }] : [];
+problem/scenarios/spring.ts:290: label: target.label,
+problem/solve.ts:92: label: output.label,
+problem/unknowns.ts:85: invalid.push(`${field.label}（${raw}）`);
+render/adapters/circle.ts:31: paint.label(
+render/adapters/ground.ts:19: paint.label(`y=${paint.format(geometry.y)}`, { x: 20, y }, false);
+render/adapters/line.ts:18: paint.label(
+render/dynamicScene.ts:47: label: style.label,
+render/dynamicScene.ts:155: ctx.fillText(arrow.label, arrow.to.x + 5, arrow.to.y - 5);
+render/eventTable.ts:71: label: input.label,
+render/eventTable.ts:115: <td>${row.label}</td>
+render/modelScene.ts:223: ctx.fillText(arrow.label, arrow.to.x + 5, arrow.to.y - 5);
+render/pageRenderer.ts:173: marker.dataset.label = label;
+... 3 more hit(s) omitted (full set reproducible by this command)
+
+=== .value :: 66 hit(s) ===
+model/simulator.ts:66: Object.entries(state.forces).map(([key, value]) => [key, { ...value }]),
+problem/answerFormat.ts:84: return countSignificantDigits(quantity.value);
+problem/answerFormatters.ts:66: return formatExactAnswer(answer.value, format, answer.unit, options);
+problem/answerFormatters.ts:80: const text = isSymbolicValue(answer.typed) ? answer.typed.text : String(answer.value);
+problem/answerFormatters.ts:90: : { x: answer.value, y: 0 };
+problem/answerFormatters.ts:101: const kind = answerValueKind(answer.typed ?? answer.value);
+problem/answerValue.ts:4: * 数值答案继续保留 TargetAnswer.value(number) 供既有算式与 golden 直接消费；
+problem/corrections.ts:60: if (!Number.isFinite(correction.value)) {
+problem/corrections.ts:71: originalValue: previous.value,
+problem/corrections.ts:72: correctedValue: correction.value,
+problem/corrections.ts:79: value: correction.value,
+problem/corrections.ts:89: correctedValue: correction.value,
+problem/corrections.ts:97: value: correction.value,
+problem/corrections.ts:99: rawValue: correction.value,
+problem/corrections.ts:109: givens.find((given) => given.id === id)?.value;
+problem/parser/llm.ts:390: siValue = normalized.value;
+problem/parser/llm.ts:393: const given = asFiniteNumber(record.value, `${where}.value`);
+problem/parser/llm.ts:395: siValue = normalized.recognized ? normalized.value : given;
+problem/parser/llm.ts:439: typeof record.value === "number" || typeof record.value === "boolean"
+problem/parser/llm.ts:440: ? record.value
+problem/parser/llm.ts:441: : String(record.value ?? ""),
+problem/parser/rule.ts:38: value: normalized.value,
+problem/scenarios/connection.ts:72: return givens.find((given) => given.id === id)?.value;
+problem/scenarios/connection.ts:175: if (!Number.isFinite(given.value)) {
+... 42 more hit(s) omitted (full set reproducible by this command)
+
+=== .unit :: 30 hit(s) ===
+problem/answerFormatters.ts:66: return formatExactAnswer(answer.value, format, answer.unit, options);
+problem/answerFormatters.ts:81: return plain("=", text, answer.unit, format);
+problem/answerFormatters.ts:91: return plain("=", `(${vector.x}, ${vector.y})`, answer.unit, format);
+problem/corrections.ts:56: const unit = correction.unit ?? DEFAULT_UNITS[id];
+problem/parser/llm.ts:166: .map((t) => `    - ${t.id}（${t.label}，单位 ${t.unit}）`)
+problem/parser/llm.ts:224: .map((t) => `    - ${t.id}（${t.label}，单位 ${t.unit}）`)
+problem/parser/llm.ts:381: typeof record.unit === "string" ? record.unit : rawUnit;
+problem/parser/llm.ts:391: siUnit = normalized.unit;
+problem/parser/llm.ts:396: siUnit = normalized.recognized ? normalized.unit : fallback;
+problem/parser/llm.ts:430: return { id: spec.id, label: spec.label, unit: spec.unit };
+problem/parser/rule.ts:39: unit: normalized.unit,
+problem/parser/units.ts:54: return { value: rawValue * rule.factor, unit: rule.unit, factor: rule.factor, recognized: true };
+problem/scenarios/connection.ts:182: return ir.givens.find((item) => item.id === id)?.unit;
+problem/scenarios/connection.ts:321: return source ? [{ id: target.id, label: target.label, unit: target.unit, source }] : [];
+problem/scenarios/incline.ts:79: return ir.givens.find((given) => given.id === id)?.unit;
+problem/scenarios/incline.ts:203: return source ? [{ id: target.id, label: target.label, unit: target.unit, source }] : [];
+problem/scenarios/projectile.ts:216: return ir.givens.find((item) => item.id === id)?.unit;
+problem/scenarios/projectile.ts:430: return source ? [{ id: target.id, label: target.label, unit: target.unit, source }] : [];
+problem/scenarios/spring.ts:167: return ir.givens.find((item) => item.id === id)?.unit;
+problem/scenarios/spring.ts:291: unit: target.unit,
+problem/solve.ts:109: return makeAnswer(output, event.time, output.unit, `${source.eventType}@t=${event.time}`);
+problem/solve.ts:122: output.unit,
+problem/solve.ts:132: output.unit,
+problem/solve.ts:139: return makeAnswer(output, Math.hypot(acceleration.x, acceleration.y), output.unit, `|a| at ${basis}`);
+... 6 more hit(s) omitted (full set reproducible by this command)
+
+=== .rawValue :: 6 hit(s) ===
+problem/answerFormat.ts:81: if (quantity.rawValue !== undefined && Number.isFinite(quantity.rawValue)) {
+problem/answerFormat.ts:82: return countSignificantDigits(quantity.rawValue);
+problem/parser/llm.ts:387: if (record.rawValue !== undefined && rawUnit) {
+problem/parser/llm.ts:388: rawValue = asFiniteNumber(record.rawValue, `${where}.rawValue`);
+problem/validate.ts:232: if (obj.rawValue !== undefined) expectFiniteNumber(obj.rawValue, `${path}.rawValue`, issues);
+problem/validate.ts:241: rawValue: obj.rawValue as number | undefined,
+
+=== .rawUnit :: 2 hit(s) ===
+problem/parser/llm.ts:378: typeof record.rawUnit === "string" ? record.rawUnit : undefined,
+problem/validate.ts:242: rawUnit: obj.rawUnit as string | undefined,
+
+=== .sourceType :: 0 hit(s) ===
+
+=== .sourceText :: 2 hit(s) ===
+problem/parser/llm.ts:412: typeof record.sourceText === "string" ? record.sourceText : "LLM 抽取",
+problem/validate.ts:243: sourceText: obj.sourceText as string | undefined,
+
+=== .span :: 1 hit(s) ===
+problem/validate.ts:233: const span = expectSpan(obj.span, `${path}.span`, issues);
+
+=== .sourceRegion :: 1 hit(s) ===
+problem/validate.ts:234: const sourceRegion = expectSourceRegion(obj.sourceRegion, `${path}.sourceRegion`, issues);
+
+=== .assumptions :: 6 hit(s) ===
+problem/parser/llm.ts:227: const assumptions = requirement.assumptions.join(" / ");
+problem/parser/llm.ts:231: const exampleAssumption = requirement.assumptions[0] ?? "";
+problem/parser/llm.ts:471: const assumptionsRaw = Array.isArray(record.assumptions)
+problem/parser/llm.ts:472: ? record.assumptions
+problem/validate.ts:592: expectAssumption(item, `$.assumptions[${index}]`, issues);
+problem/validate.ts:714: ir.assumptions.flatMap((a) => [a.field, String(a.value)]),
+
+=== .reason :: 7 hit(s) ===
+problem/parser/chain.ts:47: reason: error.reason,
+problem/parser/chain.ts:62: .map((item) => `${item.parser}：${item.message ?? item.reason}`)
+problem/parser/llm.ts:443: typeof record.reason === "string" ? record.reason : "模型抽取",
+problem/validate.ts:764: issues: unknowns.map((u) => `${u.field}: ${u.reason}`),
+render/problemPage.ts:452: `<div class="muted" style="font-size:12px">AI 解析失败（${failed[0].reason}：` +
+render/problemPage.ts:463: showStatus("error", `<b>题面解析失败</b>（${error.reason}）<br>${error.message}`);
+render/problemPage.ts:489: `· ${u.field}：${u.questionToUser ?? u.reason}` +
+
+=== .bodies :: 47 hit(s) ===
+model/constraints.ts:42: const body = ctx.scene.bodies[0];
+model/constraints.ts:105: const bodyId = def.bodyId ?? ctx.scene.bodies[0]?.id ?? ctx.state.body.id;
+model/constraints.ts:106: const otherBodyId = def.otherBodyId ?? ctx.scene.bodies[1]?.id;
+model/constraints.ts:110: const body = ctx.scene.bodies.find((item) => item.id === bodyId);
+model/constraints.ts:111: const other = ctx.scene.bodies.find((item) => item.id === otherBodyId);
+model/constraints.ts:124: return ctx.state.bodies?.[id] ?? ctx.scene.bodies.find((body) => body.id === id) ?? ctx.state.body;
+model/constraints.ts:400: ctx.scene.bodies.find((item) => item.id === bodyId)?.position ??
+model/contact.ts:44: const bodyId = def.bodyId ?? ctx.scene.bodies[0]?.id ?? ctx.state.body.id;
+model/contact.ts:45: const otherBodyId = def.otherBodyId ?? ctx.scene.bodies[1]?.id;
+model/contact.ts:159: const a = ctx.state.bodies?.[bodyId]?.position ?? ctx.state.body.position;
+model/contact.ts:161: ctx.state.bodies?.[otherBodyId]?.position ?? ctx.scene.bodies[1]?.position;
+model/contact.ts:163: const baseA = ctx.scene.bodies.find((item) => item.id === bodyId)?.position ?? a;
+model/contact.ts:164: const baseB = ctx.scene.bodies.find((item) => item.id === otherBodyId)?.position ?? b;
+model/contact.ts:172: const a = ctx.state.bodies?.[bodyId] ?? ctx.scene.bodies.find((item) => item.id === bodyId);
+model/contact.ts:174: ctx.state.bodies?.[otherBodyId] ?? ctx.scene.bodies.find((item) => item.id === otherBodyId);
+model/energy.ts:22: return config.bodies[0]?.mass ?? 1;
+model/events.ts:643: state.bodies?.[ids.bodyId] ??
+model/events.ts:644: ctx.scene.bodies.find((body) => body.id === ids.bodyId) ??
+model/events.ts:647: state.bodies?.[ids.otherBodyId] ??
+model/events.ts:648: ctx.scene.bodies.find((body) => body.id === ids.otherBodyId) ??
+model/forces.ts:24: const body = ctx.scene.bodies[0];
+model/forces.ts:107: mass = scene.bodies[0]?.mass ?? 1,
+model/forces.ts:124: mass = scene.bodies[0]?.mass ?? 1,
+model/motions.ts:125: const body = ctx.scene.bodies[0];
+... 23 more hit(s) omitted (full set reproducible by this command)
+
+=== .type :: 43 hit(s) ===
+legacy/simulator.ts:103: type: event.type as EventType,
+model/eventSystem.ts:60: id: `${event.type}_${index}`,
+model/eventSystem.ts:61: type: event.type,
+problem/bridge.ts:189: if (!toModelConstraintKind(constraint.type)) {
+problem/bridge.ts:190: issues.push(`constraint.${constraint.id}: ${constraint.type} 没有模型层对应类型`);
+problem/bridge.ts:194: if (!toModelForceKind(force.type)) {
+problem/bridge.ts:195: issues.push(`force.${force.id}: ${force.type} 没有模型层对应类型`);
+problem/bridge.ts:199: if (!toModelEventType(event.type)) {
+problem/bridge.ts:200: issues.push(`event.${event.id}: ${event.type} 没有模型层对应事件`);
+problem/scenarios/connection.ts:203: const ropeIr = ir.constraints.find((item) => item.type === "rope_constraint");
+problem/scenarios/connection.ts:204: const gravityIr = ir.forces.find((item) => item.type === "gravity");
+problem/scenarios/connection.ts:205: const tensionIr = ir.forces.find((item) => item.type === "tension");
+problem/scenarios/connection.ts:206: const releaseIr = ir.candidateEvents.find((item) => item.type === "release");
+problem/scenarios/connection.ts:209: const ropeKind = ropeIr && toModelConstraintKind(ropeIr.type);
+problem/scenarios/connection.ts:210: const gravityKind = gravityIr && toModelForceKind(gravityIr.type);
+problem/scenarios/connection.ts:211: const tensionKind = tensionIr && toModelForceKind(tensionIr.type);
+problem/scenarios/projectile.ts:270: const force = ir.forces.find((item) => item.type === "gravity");
+problem/scenarios/projectile.ts:271: const event = ir.candidateEvents.find((item) => item.type === "landing");
+problem/scenarios/projectile.ts:273: const forceKind = force && toModelForceKind(force.type);
+problem/scenarios/projectile.ts:274: const constraintKind = constraint && toModelConstraintKind(constraint.type);
+problem/scenarios/projectile.ts:275: const eventType = event && toModelEventType(event.type);
+problem/scenarios/spring.ts:186: const constraintIr = ir.constraints.find((item) => item.type === "spring_constraint");
+problem/scenarios/spring.ts:187: const gravityIr = ir.forces.find((item) => item.type === "gravity");
+problem/scenarios/spring.ts:188: const springIr = ir.forces.find((item) => item.type === "spring_force");
+... 19 more hit(s) omitted (full set reproducible by this command)
+
+=== .mass :: 44 hit(s) ===
+legacy/adapters.ts:35: mass: scene.object.mass,
+legacy/simulator.ts:41: gravity: vec(0, -object.mass * gravity),
+legacy/simulator.ts:44: object.mass * gravity * Math.cos(scene.incline.angle),
+legacy/simulator.ts:62: const mass = body.mass;
+model/constraints.ts:41: if (ctx.state.body.mass > 0) return ctx.state.body.mass;
+model/constraints.ts:44: return body.mass;
+model/contact.ts:75: (appliedA + appliedB) / (bodyA.mass + bodyB.mass);
+model/contact.ts:88: aA: appliedA / bodyA.mass,
+model/contact.ts:89: aB: appliedB / bodyB.mass,
+model/contact.ts:102: const normal = frictionDef.normalForce ?? owner.mass * ctx.scene.environment.gravity;
+model/contact.ts:106: const needed = owner.mass * commonAcceleration - appliedOwner;
+model/contact.ts:117: aA: (appliedA + frictionA) / bodyA.mass,
+model/contact.ts:118: aB: (appliedB - frictionA) / bodyB.mass,
+model/contact.ts:137: aA: (appliedA + frictionA) / bodyA.mass,
+model/contact.ts:138: aB: (appliedB - frictionA) / bodyB.mass,
+model/energy.ts:21: if (state.body.mass > 0) return state.body.mass;
+model/energy.ts:22: return config.bodies[0]?.mass ?? 1;
+model/events.ts:694: const common = (a.mass * a.velocity.x + b.mass * b.velocity.x) / (a.mass + b.mass);
+model/events.ts:734: const total = a.mass + b.mass;
+model/events.ts:738: ((a.mass - restitution * b.mass) * uA + (1 + restitution) * b.mass * uB) /
+model/events.ts:741: ((b.mass - restitution * a.mass) * uB + (1 + restitution) * a.mass * uA) /
+model/forces.ts:23: if (ctx.state.body.mass > 0) return ctx.state.body.mass;
+model/forces.ts:26: return body.mass;
+model/forces.ts:107: mass = scene.bodies[0]?.mass ?? 1,
+... 20 more hit(s) omitted (full set reproducible by this command)
+
+=== .initial :: 27 hit(s) ===
+legacy/adapters.ts:38: x: scene.derived.entryTangent.x * scene.initial.speed,
+legacy/adapters.ts:39: y: scene.derived.entryTangent.y * scene.initial.speed,
+legacy/simulator.ts:37: velocity: scale(derived.entryTangent, scene.initial.speed),
+legacy/simulator.ts:56: const body = scene.initial.body;
+legacy/simulator.ts:74: stageId: scene.initial.stageId,
+legacy/simulator.ts:75: q: { ...scene.initial.q, v: speed },
+legacy/simulator.ts:76: activeConstraints: [...scene.initial.activeConstraints],
+model/motions.ts:724: const primaryId = ctx.scene.initial.body.id;
+model/motions.ts:835: const primaryId = ctx.scene.initial.body.id;
+model/motions.ts:936: const blockInitial = ctx.scene.bodies.find((body) => body.id === ctx.scene.initial.body.id);
+model/motions.ts:979: const primary = bodies[ctx.scene.initial.body.id] ?? bodies[blockInitial.id];
+model/simulator.ts:44: const motion = motions.forStage(config.initial.stageId);
+model/simulator.ts:287: const body = target.initial.body;
+model/simulator.ts:296: stageId: target.initial.stageId,
+model/simulator.ts:297: q: { ...target.initial.q },
+model/simulator.ts:298: activeConstraints: [...target.initial.activeConstraints],
+problem/corrections.ts:118: ...body.initial,
+problem/corrections.ts:120: v0 !== undefined ? { x: v0, y: 0 } : (body.initial?.velocity ?? null),
+problem/corrections.ts:128: ? { ...initial, velocity: { x: v0, y: 0 } }
+problem/scenarios/projectile.ts:235: const velocity = body?.initial?.velocity;
+problem/validate.ts:473: if (obj.initial !== undefined) {
+problem/validate.ts:474: const initial = expectObject(obj.initial, `${path}.initial`, issues);
+problem/validate.ts:476: expectMaybeVec2(initial.position, `${path}.initial.position`, issues);
+problem/validate.ts:477: expectMaybeVec2(initial.velocity, `${path}.initial.velocity`, issues);
+... 3 more hit(s) omitted (full set reproducible by this command)
+
+=== .position :: 97 hit(s) ===
+legacy/adapters.ts:324: position: toModelVec(state.position),
+legacy/adapters.ts:346: position: fromModelVec(state.body.position),
+legacy/simulator.ts:70: position: { ...body.position },
+legacy/simulator.ts:105: position: { ...event.position },
+model/constraints.ts:118: basePosition: { ...body.position },
+model/constraints.ts:119: otherBasePosition: { ...other.position },
+model/constraints.ts:169: return lineResidual(ctx.state.body.position, line.from, line.normal);
+model/constraints.ts:197: ctx.state.body.position.y - geometry.center.y,
+model/constraints.ts:198: ctx.state.body.position.x - geometry.center.x,
+model/constraints.ts:242: ctx.state.body.position,
+model/constraints.ts:290: return ctx.state.body.position.y - groundGeometry(ctx, geometryId).y;
+model/constraints.ts:332: const deformation = springDeformation(ctx.state.body.position, spring);
+model/constraints.ts:338: ctx.state.body.position,
+model/constraints.ts:375: const a = bodyInContext(ctx, ends.bodyId).position;
+model/constraints.ts:376: const b = bodyInContext(ctx, ends.otherBodyId).position;
+model/constraints.ts:400: ctx.scene.bodies.find((item) => item.id === bodyId)?.position ??
+model/constraints.ts:401: ctx.state.body.position;
+model/contact.ts:159: const a = ctx.state.bodies?.[bodyId]?.position ?? ctx.state.body.position;
+model/contact.ts:161: ctx.state.bodies?.[otherBodyId]?.position ?? ctx.scene.bodies[1]?.position;
+model/contact.ts:163: const baseA = ctx.scene.bodies.find((item) => item.id === bodyId)?.position ?? a;
+model/contact.ts:164: const baseB = ctx.scene.bodies.find((item) => item.id === otherBodyId)?.position ?? b;
+model/energy.ts:33: mass * config.environment.gravity * (state.body.position.y - config.environment.groundY);
+model/eventSystem.ts:63: position: { ...at.body.position },
+model/events.ts:81: const before = surfaceResidual(ctx, geometryId, previous.state.body.position);
+... 73 more hit(s) omitted (full set reproducible by this command)
+
+=== .velocity :: 68 hit(s) ===
+legacy/adapters.ts:325: velocity: toModelVec(state.velocity),
+legacy/adapters.ts:347: velocity: fromModelVec(state.body.velocity),
+legacy/simulator.ts:61: body.velocity.x * line.tangent.x + body.velocity.y * line.tangent.y;
+legacy/simulator.ts:71: velocity: { ...body.velocity },
+legacy/simulator.ts:106: velocity: { ...event.velocity },
+model/contact.ts:73: const relativeVelocity = dot(bodyA.velocity, axis) - dot(bodyB.velocity, axis);
+model/energy.ts:30: const speed = Math.hypot(state.body.velocity.x, state.body.velocity.y);
+model/eventSystem.ts:64: velocity: { ...at.body.velocity },
+model/events.ts:307: const tangential = dot(ctx.state.body.velocity, tangent);
+model/events.ts:408: velocity: { x: -ctx.state.body.velocity.x, y: -ctx.state.body.velocity.y },
+model/events.ts:663: return dot(a.velocity, axis) - dot(b.velocity, axis);
+model/events.ts:694: const common = (a.mass * a.velocity.x + b.mass * b.velocity.x) / (a.mass + b.mass);
+model/events.ts:735: const uA = dot(a.velocity, axis);
+model/events.ts:736: const uB = dot(b.velocity, axis);
+model/events.ts:745: x: body.velocity.x - axis.x * dot(body.velocity, axis),
+model/events.ts:746: y: body.velocity.y - axis.y * dot(body.velocity, axis),
+model/events.ts:764: vABefore: a.velocity.y,
+model/events.ts:765: vBBefore: b.velocity.y,
+model/forces.ts:206: const direction = (ctx.state.body.velocity.x ?? 0) >= 0 ? 1 : -1;
+model/motions.ts:214: v: dot(state.body.velocity, line.tangent),
+model/motions.ts:287: const projected = dot(state.body.velocity, baseTangent);
+model/motions.ts:369: vx0: state.body.velocity.x,
+model/motions.ts:370: vy0: state.body.velocity.y,
+model/motions.ts:477: v: dot(state.body.velocity, springAxis(geometry)),
+... 44 more hit(s) omitted (full set reproducible by this command)
+
+=== .motionState :: 0 hit(s) ===
+
+=== .geometry :: 32 hit(s) ===
+legacy/simulator.ts:57: const line = scene.geometry.find((g) => g.kind === "line");
+model/constraints.ts:48: const geometry = ctx.geometry[id];
+model/events.ts:55: const geometry = ctx.geometry[geometryId];
+model/events.ts:103: const geometry = ctx.geometry[id];
+model/events.ts:111: const geometry = ctx.geometry[id];
+model/events.ts:147: return ctx.geometry[id]?.kind === "circle";
+model/events.ts:421: return geometryId !== undefined && ctx.geometry[geometryId] !== undefined;
+model/events.ts:451: return ctx.geometry[geometryId]?.kind === "spring";
+model/events.ts:472: const geometry = ctx.geometry[geometryId];
+model/forces.ts:30: const geometry = ctx.geometry[id];
+model/forces.ts:110: const circle = scene.geometry.find(
+model/motions.ts:73: const geometry = scene.geometry.find(
+model/motions.ts:83: const geometry = scene.geometry.find(
+model/motions.ts:100: const geometry = scene.geometry.find(
+model/motions.ts:148: const geometry = scene.geometry.find((item) => item.id === geometryId);
+model/motions.ts:455: const geometry = ctx.geometry[geometryId];
+model/motions.ts:544: const geometry = scene.geometry.find((item) => item.id === geometryId);
+model/motions.ts:874: const geometry = scene.geometry.find(
+model/simulator.ts:47: config.geometry.map((item) => [item.id, item]),
+model/simulator.ts:171: config.geometry.map((item) => [item.id, item]),
+model/simulator.ts:172: ) as Record<string, (typeof config.geometry)[number]>;
+problem/bridge.ts:183: for (const geometry of ir.geometry) {
+problem/corrections.ts:132: const geometry = ir.geometry.map((item) =>
+problem/scenarios/connection.ts:201: const pulleyIr = ir.geometry.find((item) => item.kind === "pulley");
+... 8 more hit(s) omitted (full set reproducible by this command)
+
+=== .params :: 3 hit(s) ===
+problem/corrections.ts:134: ? { ...item, params: { ...item.params, y: -h } }
+problem/scenarios/projectile.ts:228: const raw = groundGeometryOf(ir).params.y;
+problem/validate.ts:497: if (obj.params !== undefined) expectParamMap(obj.params, `${path}.params`, issues);
+
+=== .relations :: 1 hit(s) ===
+problem/validate.ts:506: const path = `$.relations[${index}]`;
+
+=== .sourceId :: 0 hit(s) ===
+
+=== .targetId :: 0 hit(s) ===
+
+=== .contactSide :: 5 hit(s) ===
+problem/scenarios/connection.ts:253: side: toModelSide(ropeIr.contactSide ?? "bilateral"),
+problem/scenarios/projectile.ts:289: constraintSide: toModelSide(constraint.contactSide),
+problem/scenarios/spring.ts:237: side: toModelSide(constraintIr.contactSide),
+problem/validate.ts:285: if (obj.contactSide !== undefined && obj.contactSide !== null) {
+problem/validate.ts:303: if (obj.contactSide !== undefined && obj.contactSide !== null) {
+
+=== .properties :: 1 hit(s) ===
+problem/validate.ts:289: if (obj.properties !== undefined) expectParamMap(obj.properties, `${path}.properties`, issues);
+
+=== .verification :: 3 hit(s) ===
+problem/validate.ts:288: if (obj.verification !== undefined) expectEnum(obj, "verification", path, VERIFICATIONS, issues);
+problem/validate.ts:362: if (obj.verification !== "pending_physics") {
+problem/validate.ts:363: issue(issues, `${path}.verification`, "候选事件必须为 pending_physics");
+
+=== .constraints :: 15 hit(s) ===
+model/events.ts:45: ctx.scene.constraints.find((constraint) => constraint.geometryId === geometryId)
+model/events.ts:462: return ctx.scene.constraints
+model/events.ts:625: const def = ctx.scene.constraints.find(
+model/events.ts:714: guard: (ctx) => ctx.scene.constraints.some((def) => def.kind === "contact"),
+model/forces.ts:54: const constraint = ctx.scene.constraints.find(
+model/forces.ts:328: const side = ctx.scene.constraints.find(
+model/motions.ts:114: scene.constraints.find((constraint) => constraint.geometryId === geometryId)
+model/motions.ts:616: const def = scene.constraints.find((constraint) => constraint.kind === "rope");
+model/motions.ts:757: const def = scene.constraints.find((constraint) => constraint.kind === "contact");
+problem/bridge.ts:188: for (const constraint of ir.constraints) {
+problem/capability.ts:128: constraints: [...(input.primitives?.constraints ?? [])],
+problem/scenarios/connection.ts:203: const ropeIr = ir.constraints.find((item) => item.type === "rope_constraint");
+problem/scenarios/projectile.ts:269: const constraint = ir.constraints.find((item) => item.geometryId === ground.id);
+problem/scenarios/spring.ts:186: const constraintIr = ir.constraints.find((item) => item.type === "spring_constraint");
+problem/validate.ts:523: const path = `$.constraints[${index}]`;
+
+=== .objectId :: 9 hit(s) ===
+problem/corrections.ts:127: initial.objectId === "ball_001" && v0 !== undefined
+problem/validate.ts:526: if (!bodyIds.has(constraint.objectId)) {
+problem/validate.ts:527: issue(issues, `${path}.objectId`, `引用了不存在的物体 ${constraint.objectId}`);
+problem/validate.ts:549: if (ic && !bodyIds.has(ic.objectId)) {
+problem/validate.ts:550: issue(issues, `$.initialConditions[${index}].objectId`, `引用了不存在的物体 ${ic.objectId}`);
+problem/validate.ts:561: if (!bodyIds.has(stage.objectId)) {
+problem/validate.ts:562: issue(issues, `${path}.objectId`, `引用了不存在的物体 ${stage.objectId}`);
+problem/validate.ts:571: if (event && !bodyIds.has(event.objectId)) {
+problem/validate.ts:572: issue(issues, `$.candidateEvents[${index}].objectId`, `引用了不存在的物体 ${event.objectId}`);
+
+=== .geometryId :: 34 hit(s) ===
+model/constraints.ts:146: const geometryId = def.geometryId ?? "geometry.incline";
+model/constraints.ts:205: const geometryId = def.geometryId ?? "geometry.circularTrack";
+model/constraints.ts:272: const geometryId = def.geometryId ?? "geometry.ground";
+model/constraints.ts:309: const geometryId = def.geometryId ?? "geometry.spring";
+model/constraints.ts:357: pulleyGeometry(ctx, def.geometryId);
+model/constraints.ts:362: pulleyGeometry(ctx, def.geometryId);
+model/events.ts:24: ctx.scene.events.find((event) => event.id === eventId)?.geometryId ?? fallback
+model/events.ts:38: ctx.scene.stageGraph.find((stage) => stage.id === stageId)?.geometryId ??
+model/events.ts:45: ctx.scene.constraints.find((constraint) => constraint.geometryId === geometryId)
+model/events.ts:420: const geometryId = eventDef(ctx, "event.reachSurface")?.geometryId;
+model/events.ts:425: const geometryId = eventDef(ctx, "event.reachSurface")?.geometryId;
+model/events.ts:431: const geometryId = eventDef(ctx, "event.reachSurface")?.geometryId;
+model/events.ts:463: .filter((constraint) => constraint.geometryId === geometryId)
+model/forces.ts:55: (item) => item.geometryId === geometryId,
+model/forces.ts:100: * 新代码用 createNormalForceModel(def) 从 def.geometryId 取几何。
+model/forces.ts:151: const geometryId = def.geometryId ?? "geometry.incline";
+model/forces.ts:190: const geometryId = def.geometryId ?? "geometry.incline";
+model/forces.ts:275: const geometryId = def.geometryId ?? "geometry.incline";
+model/forces.ts:329: (constraint) => constraint.geometryId === geometryId,
+model/forces.ts:355: force.geometryId === undefined ||
+model/forces.ts:356: force.geometryId === geometryId),
+model/forces.ts:375: const geometryId = def.geometryId ?? "geometry.spring";
+model/motions.ts:68: return scene.stageGraph.find((stage) => stage.id === stageId)?.geometryId ?? fallback;
+model/motions.ts:114: scene.constraints.find((constraint) => constraint.geometryId === geometryId)
+... 10 more hit(s) omitted (full set reproducible by this command)
+
+=== .forces :: 62 hit(s) ===
+legacy/adapters.ts:332: gravity: toModelVec(state.forces.gravity),
+legacy/adapters.ts:333: ...(state.forces.normal ? { normal: toModelVec(state.forces.normal) } : {}),
+legacy/adapters.ts:334: ...(state.forces.friction ? { friction: toModelVec(state.forces.friction) } : {}),
+legacy/adapters.ts:341: const gravity = state.forces.gravity;
+legacy/adapters.ts:352: ...(state.forces.normal
+legacy/adapters.ts:353: ? { normal: fromModelVec(state.forces.normal) }
+legacy/adapters.ts:355: ...(state.forces.friction
+legacy/adapters.ts:356: ? { friction: fromModelVec(state.forces.friction) }
+model/contact.ts:27: return ctx.scene.forces
+model/contact.ts:76: const frictionDef = ctx.scene.forces.find(
+model/forces.ts:351: const def = ctx.scene.forces.find(
+model/motions.ts:135: const def = scene.forces.find(
+model/motions.ts:151: return scene.forces
+model/motions.ts:242: const appliedForce = ctx.scene.forces
+model/motions.ts:254: if (ctx.scene.forces.some((def) => def.kind === "applied")) {
+model/motions.ts:423: return ctx.scene.forces
+model/motions.ts:506: ctx.scene.forces.some(
+model/motions.ts:642: const applied = ctx.scene.forces
+model/simulator.ts:66: Object.entries(state.forces).map(([key, value]) => [key, { ...value }]),
+model/simulator.ts:124: if (patch.forces) {
+model/simulator.ts:125: next.forces = { ...next.forces, ...patch.forces };
+model/simulator.ts:245: if (patch.forces) {
+model/simulator.ts:246: eventState.forces = { ...eventState.forces, ...patch.forces };
+problem/bridge.ts:193: for (const force of ir.forces) {
+... 38 more hit(s) omitted (full set reproducible by this command)
+
+=== .targetObject :: 2 hit(s) ===
+problem/validate.ts:539: if (force && !bodyIds.has(force.targetObject)) {
+problem/validate.ts:540: issue(issues, `$.forces[${index}].targetObject`, `引用了不存在的物体 ${force.targetObject}`);
+
+=== .magnitude :: 4 hit(s) ===
+model/contact.ts:36: return sum + dot(unitAxis(def.direction), axis) * (def.magnitude ?? 0);
+model/forces.ts:236: const magnitude = def.magnitude ?? 0;
+problem/validate.ts:318: if (obj.magnitude !== undefined && obj.magnitude !== null) {
+problem/validate.ts:319: expectQuantity(obj.magnitude, `${path}.magnitude`, issues);
+
+=== .initialConditions :: 3 hit(s) ===
+problem/corrections.ts:126: const initialConditions = ir.initialConditions.map((initial) =>
+problem/validate.ts:548: const ic = expectInitialCondition(item, `$.initialConditions[${index}]`, issues);
+problem/validate.ts:550: issue(issues, `$.initialConditions[${index}].objectId`, `引用了不存在的物体 ${ic.objectId}`);
+
+=== .acceleration :: 30 hit(s) ===
+legacy/adapters.ts:326: acceleration: toModelVec(state.acceleration),
+legacy/adapters.ts:348: acceleration: fromModelVec(state.body.acceleration),
+model/motions.ts:741: primary.acceleration,
+model/motions.ts:855: primary.acceleration,
+model/motions.ts:995: primary.acceleration,
+model/simulator.ts:60: acceleration: { ...state.body.acceleration },
+model/simulator.ts:78: acceleration: { ...body.acceleration },
+model/simulator.ts:101: acceleration: { ...target.acceleration },
+model/simulator.ts:110: if (bodyPatch.acceleration) body.acceleration = { ...bodyPatch.acceleration };
+model/simulator.ts:116: acceleration: { ...body.acceleration },
+model/simulator.ts:294: acceleration: { ...body.acceleration },
+model/simulator.ts:315: acceleration: { ...item.acceleration },
+problem/solve.ts:138: const acceleration = frame.body.acceleration;
+problem/validate.ts:333: const acceleration = expectMaybeVec2(obj.acceleration, `${path}.acceleration`, issues);
+render/dynamicScene.ts:72: if (layers.acceleration) {
+render/dynamicScene.ts:75: frame.acceleration,
+render/dynamicScene.ts:76: styles.acceleration,
+render/eventTable.ts:76: input.acceleration === null
+render/eventTable.ts:78: : formatExactAnswer(input.acceleration, format, "", scalar),
+render/eventTable.ts:119: <td>${row.acceleration === null ? "—" : eventCellText(row.acceleration)}</td>
+render/frameInterpolation.ts:49: acceleration: copyVector(frame.acceleration),
+render/frameInterpolation.ts:93: acceleration: lerpVector(current.acceleration, next.acceleration, u),
+render/frameInterpolation.ts:108: acceleration: copyVector(frame.acceleration),
+render/modelFrame.ts:49: acceleration: copy(frame.body.acceleration),
+... 6 more hit(s) omitted (full set reproducible by this command)
+
+=== .motionStages :: 1 hit(s) ===
+problem/validate.ts:558: const path = `$.motionStages[${index}]`;
+
+=== .motionType :: 0 hit(s) ===
+
+=== .regionId :: 0 hit(s) ===
+
+=== .startCondition :: 0 hit(s) ===
+
+=== .endCondition :: 1 hit(s) ===
+problem/validate.ts:347: if (obj.endCondition !== undefined) expectParamMap(obj.endCondition, `${path}.endCondition`, issues);
+
+=== .candidateEvents :: 5 hit(s) ===
+problem/bridge.ts:198: for (const event of ir.candidateEvents) {
+problem/scenarios/connection.ts:206: const releaseIr = ir.candidateEvents.find((item) => item.type === "release");
+problem/scenarios/projectile.ts:271: const event = ir.candidateEvents.find((item) => item.type === "landing");
+problem/validate.ts:570: const event = expectCandidateEvent(item, `$.candidateEvents[${index}]`, issues);
+problem/validate.ts:572: issue(issues, `$.candidateEvents[${index}].objectId`, `引用了不存在的物体 ${event.objectId}`);
+
+=== .trigger :: 1 hit(s) ===
+problem/validate.ts:365: if (obj.trigger !== undefined) expectParamMap(obj.trigger, `${path}.trigger`, issues);
+
+=== .unknowns :: 8 hit(s) ===
+problem/corrections.ts:139: const remainingUnknowns = ir.unknowns.filter((unknown) => {
+problem/corrections.ts:158: unknowns: assessment.unknowns,
+problem/parser/assemble.ts:84: unknowns: assessment.unknowns,
+problem/unknowns.ts:43: return ir.unknowns
+problem/validate.ts:581: const unknown = expectUnknown(item, `$.unknowns[${index}]`, issues);
+problem/validate.ts:710: const unknowns: UnknownIR[] = [...ir.unknowns];
+render/problemPage.ts:485: (parsed.unknowns.length > 0
+render/problemPage.ts:486: ? parsed.unknowns
+
+=== .field :: 23 hit(s) ===
+problem/corrections.ts:53: const id = normalizeField(correction.field);
+problem/corrections.ts:140: if (!unknown.field.startsWith("givens.")) return true;
+problem/corrections.ts:141: return !givenIds.has(unknown.field.slice("givens.".length));
+problem/parser/llm.ts:437: field: asString(record.field, `${where}.field`),
+problem/solve.ts:173: const vector = body[source.field];
+problem/solve.ts:185: `${basis} ${source.bodyId}.${source.field}.${component}=${value}`,
+problem/unknowns.ts:44: .filter((unknown) => unknown.field.startsWith("givens."))
+problem/unknowns.ts:46: const id = unknown.field.slice("givens.".length);
+problem/unknowns.ts:48: field: unknown.field,
+problem/unknowns.ts:50: label: labelFor(unknown.field),
+problem/unknowns.ts:51: unit: defaultUnitFor(unknown.field) ?? null,
+problem/unknowns.ts:52: question: unknown.questionToUser ?? `请补充${labelFor(unknown.field)}`,
+problem/unknowns.ts:64: (field) => field.required && !(values[field.field] ?? "").trim(),
+problem/unknowns.ts:80: const raw = (values[field.field] ?? "").trim();
+problem/unknowns.ts:90: field: field.field,
+problem/validate.ts:714: ir.assumptions.flatMap((a) => [a.field, String(a.value)]),
+problem/validate.ts:721: const known = new Set(unknowns.map((u) => u.field));
+problem/validate.ts:723: if (known.has(unknown.field)) return;
+problem/validate.ts:724: known.add(unknown.field);
+problem/validate.ts:764: issues: unknowns.map((u) => `${u.field}: ${u.reason}`),
+render/problemPage.ts:489: `· ${u.field}：${u.questionToUser ?? u.reason}` +
+render/problemPage.ts:551: <input id="fix-${field.id}" data-field="${field.field}" type="text"
+render/problemPage.ts:571: for (const input of inputs) values[input.dataset.field!] = input.value;
+
+=== .importance :: 4 hit(s) ===
+problem/unknowns.ts:53: required: unknown.importance === "required",
+problem/validate.ts:582: if (unknown?.importance === "required") hasRequired = true;
+problem/validate.ts:754: const hasRequired = unknowns.some((u) => u.importance === "required");
+render/problemPage.ts:490: (u.importance === "required" ? "" : "（可选）"),
+
+=== .questionToUser :: 2 hit(s) ===
+problem/unknowns.ts:52: question: unknown.questionToUser ?? `请补充${labelFor(unknown.field)}`,
+render/problemPage.ts:489: `· ${u.field}：${u.questionToUser ?? u.reason}` +
+
+=== .targets :: 13 hit(s) ===
+problem/parser/llm.ts:466: const targetsRaw = Array.isArray(record.targets) ? record.targets : [];
+problem/scenarios/connection.ts:319: return ir.targets.flatMap((target) => {
+problem/scenarios/incline.ts:201: return ir.targets.flatMap((target) => {
+problem/scenarios/incline.ts:211: return makeSkeleton(ID_SMOOTH, givens, input.extraction.targets, true, false);
+problem/scenarios/incline.ts:266: return makeSkeleton(ID_FRICTION, givens, input.extraction.targets, false, true);
+problem/scenarios/incline.ts:364: return makeSkeleton(ID_APPLIED, givens, input.extraction.targets, false, false);
+problem/scenarios/projectile.ts:428: return ir.targets.flatMap((target) => {
+problem/scenarios/spring.ts:286: return ir.targets
+problem/solve.ts:198: return ir.targets.map((target) => {
+problem/validate.ts:599: if (targets.length === 0) issue(issues, "$.targets", "不能为空");
+problem/validate.ts:601: const path = `$.targets[${index}]`;
+problem/validate.ts:712: const targetIds = new Set(ir.targets.map((t) => t.id));
+render/problemPage.ts:518: `问项 ${parsed.targets.length} 个${revised}　` +
+
+=== .precision :: 0 hit(s) ===
+
+=== .outputSpec :: 10 hit(s) ===
+problem/answerFormat.ts:89: const declared = ir.outputSpec.answerFormat;
+problem/validate.ts:615: const outputSpec = expectObject(root.outputSpec, "$.outputSpec", issues);
+problem/validate.ts:618: issue(issues, "$.outputSpec.showEventCoordinates", "必须为 true");
+problem/validate.ts:621: issue(issues, "$.outputSpec.accelerationMode", "必须为 magnitude");
+problem/validate.ts:624: issue(issues, "$.outputSpec.showVectorArrows", "必须是布尔值");
+problem/validate.ts:626: expectPositiveInt(outputSpec, "precision", "$.outputSpec", issues);
+problem/validate.ts:628: const format = expectObject(outputSpec.answerFormat, "$.outputSpec.answerFormat", issues);
+problem/validate.ts:630: expectPositiveInt(format, "significantDigits", "$.outputSpec.answerFormat", issues);
+problem/validate.ts:636: issue(issues, "$.outputSpec.answerFormat.decimalPlaces", "必须是非负整数");
+problem/validate.ts:639: issue(issues, "$.outputSpec.answerFormat.source", "必须是 explicit 或 inferred");
+
+=== .showEventCoordinates :: 3 hit(s) ===
+problem/validate.ts:617: if (outputSpec.showEventCoordinates !== true) {
+problem/validate.ts:618: issue(issues, "$.outputSpec.showEventCoordinates", "必须为 true");
+render/modelScene.ts:284: /** 事件位置标注：起止坐标必须可见（outputSpec.showEventCoordinates） */
+
+=== .accelerationMode :: 2 hit(s) ===
+problem/validate.ts:620: if (outputSpec.accelerationMode !== "magnitude") {
+problem/validate.ts:621: issue(issues, "$.outputSpec.accelerationMode", "必须为 magnitude");
+
+=== .showVectorArrows :: 2 hit(s) ===
+problem/validate.ts:623: if (outputSpec.showVectorArrows !== undefined && typeof outputSpec.showVectorArrows !== "boolean") {
+problem/validate.ts:624: issue(issues, "$.outputSpec.showVectorArrows", "必须是布尔值");
+
+=== .answerFormat :: 10 hit(s) ===
+problem/answerFormat.ts:89: const declared = ir.outputSpec.answerFormat;
+problem/parser/assemble.ts:61: ...(extraction.answerFormat
+problem/parser/assemble.ts:62: ? { answerFormat: { ...extraction.answerFormat, source: "explicit" as const } }
+problem/parser/llm.ts:477: if (record.answerFormat !== undefined && record.answerFormat !== null) {
+problem/parser/llm.ts:478: const format = asRecord(record.answerFormat, "answerFormat");
+problem/validate.ts:627: if (outputSpec.answerFormat !== undefined) {
+problem/validate.ts:628: const format = expectObject(outputSpec.answerFormat, "$.outputSpec.answerFormat", issues);
+problem/validate.ts:630: expectPositiveInt(format, "significantDigits", "$.outputSpec.answerFormat", issues);
+problem/validate.ts:636: issue(issues, "$.outputSpec.answerFormat.decimalPlaces", "必须是非负整数");
+problem/validate.ts:639: issue(issues, "$.outputSpec.answerFormat.source", "必须是 explicit 或 inferred");
+
+=== .significantDigits :: 11 hit(s) ===
+problem/answerFormat.ts:90: if (declared?.source === "explicit" && declared.significantDigits !== undefined) {
+problem/answerFormat.ts:92: significantDigits: declared.significantDigits,
+problem/answerFormat.ts:95: note: `题目要求保留 ${declared.significantDigits} 位有效数字`,
+problem/answerFormat.ts:182: : roundToSignificantDigits(value, format.significantDigits);
+problem/answerFormat.ts:203: significantDigits: format.significantDigits,
+problem/answerFormat.ts:232: significantDigits: format.significantDigits,
+problem/answerFormat.ts:244: significantDigits: format.significantDigits,
+problem/answerFormatters.ts:58: significantDigits: format.significantDigits,
+problem/parser/llm.ts:480: format.significantDigits === undefined
+problem/parser/llm.ts:482: : asFiniteNumber(format.significantDigits, "answerFormat.significantDigits");
+render/problemPage.ts:219: return { ...base, significantDigits: base.significantDigits + 1 };
+
+=== .decimalPlaces :: 10 hit(s) ===
+problem/answerFormat.ts:93: decimalPlaces: declared.decimalPlaces,
+problem/answerFormat.ts:98: if (declared?.source === "explicit" && declared.decimalPlaces !== undefined) {
+problem/answerFormat.ts:101: decimalPlaces: declared.decimalPlaces,
+problem/answerFormat.ts:103: note: `题目要求保留 ${declared.decimalPlaces} 位小数`,
+problem/answerFormat.ts:180: return format.decimalPlaces !== undefined
+problem/answerFormat.ts:181: ? roundToDecimalPlaces(value, format.decimalPlaces)
+problem/parser/llm.ts:484: format.decimalPlaces === undefined
+problem/parser/llm.ts:486: : asFiniteNumber(format.decimalPlaces, "answerFormat.decimalPlaces");
+problem/validate.ts:631: const decimals = format.decimalPlaces;
+problem/validate.ts:636: issue(issues, "$.outputSpec.answerFormat.decimalPlaces", "必须是非负整数");
+
+=== .validation :: 2 hit(s) ===
+problem/corrections.ts:160: ...ir.validation,
+problem/validate.ts:645: expectValidation(root.validation, "$.validation", issues);
+
+=== .schemaValid :: 0 hit(s) ===
+
+=== .parametersComplete :: 0 hit(s) ===
+
+=== .geometryValid :: 1 hit(s) ===
+problem/scenarios/registry.ts:55: /** 写入 validation.geometryValid：几何声明是否已能确定 */
+
+=== .constraintsValid :: 0 hit(s) ===
+
+=== .issues :: 6 hit(s) ===
+problem/builder.ts:30: `IR 声明无法翻译：${bridge.issues.join("；")}`,
+problem/corrections.ts:163: issues: assessment.issues,
+problem/corrections.ts:167: unresolved: assessment.issues,
+problem/parser/assemble.ts:90: issues: assessment.issues,
+problem/parser/assemble.ts:94: unresolved: assessment.issues,
+problem/scenarios/projectile.ts:372: `IR 声明无法翻译：${bridge.issues.join("；")}`,
+
+=== .parseMeta :: 7 hit(s) ===
+problem/corrections.ts:166: ...ir.parseMeta,
+problem/parser/assemble.ts:93: ...draft.parseMeta,
+problem/validate.ts:647: const parseMeta = expectObject(root.parseMeta, "$.parseMeta", issues);
+problem/validate.ts:649: expectEnum(parseMeta, "parser", "$.parseMeta", PARSERS, issues);
+problem/validate.ts:650: expectConfidence(parseMeta, "$.parseMeta", issues);
+problem/validate.ts:651: expectStringArray(parseMeta, "unresolved", "$.parseMeta", issues);
+problem/validate.ts:652: expectStringArray(parseMeta, "warnings", "$.parseMeta", issues);
+
+=== .parser :: 2 hit(s) ===
+problem/parser/assemble.ts:73: parser: extraction.parser,
+problem/parser/chain.ts:62: .map((item) => `${item.parser}：${item.message ?? item.reason}`)
+
+=== .unresolved :: 0 hit(s) ===
+
+=== .warnings :: 2 hit(s) ===
+problem/parser/assemble.ts:76: warnings: extraction.warnings,
+problem/parser/llm.ts:495: const warnings = asStringArray(record.warnings);
+
+=== .revisions :: 5 hit(s) ===
+problem/corrections.ts:50: const revisions: SceneRevisionIR[] = [...(ir.revisions ?? [])];
+problem/validate.ts:655: if (root.revisions !== undefined) {
+problem/validate.ts:659: const path = `$.revisions[${index}]`;
+render/problemPage.ts:512: parsed.revisions && parsed.revisions.length > 0
+render/problemPage.ts:513: ? `　补参 ${parsed.revisions.length} 处`
+
+=== .originalValue :: 2 hit(s) ===
+problem/validate.ts:670: if (!primitive(obj.originalValue)) {
+problem/validate.ts:671: issue(issues, `${path}.originalValue`, "必须是原始值或 null");
+
+=== .correctedValue :: 2 hit(s) ===
+problem/validate.ts:673: if (!primitive(obj.correctedValue)) {
+problem/validate.ts:674: issue(issues, `${path}.correctedValue`, "必须是标量值");
+
+=== .correctedAt :: 0 hit(s) ===
+
+=== .note :: 4 hit(s) ===
+problem/corrections.ts:75: note: correction.note,
+problem/corrections.ts:92: note: correction.note,
+render/problemPage.ts:236: 答案格式：${format.note}；单位必写。除得尽用小数，除不尽用最简分式或最简根式（如 √20 → 2√5）。
+render/problemPage.ts:288: `事件表：${format.note}（中间过程，比最终答案多保留一位）。` +
+
+=== .status :: 9 hit(s) ===
+problem/corrections.ts:157: status: assessment.status,
+problem/corrections.ts:161: parametersComplete: assessment.status === "ready_for_simulation",
+problem/parser/assemble.ts:83: status: assessment.status,
+problem/parser/assemble.ts:87: parametersComplete: assessment.status === "ready_for_simulation",
+problem/parser/llm.ts:105: `模型接口返回 ${response.status}：${detail.slice(0, 200)}`,
+problem/validate.ts:585: issue(issues, "$.status", "ready_for_simulation 不能存在 required 未知量");
+render/problemPage.ts:481: if (parsed.status !== "ready_for_simulation") {
+render/problemPage.ts:484: `<b>信息不完整，暂不能求解</b>（status = ${parsed.status}）<br>` +
+server/api.ts:112: res.writeHead(response.status, {
+
+TOTAL_PROPERTY_HITS=1261
+
+EXIT_CODE=0
+END_TIME=2026-12-10 15:09:11 +0800
+
+
+=== targeted negative checks (appended) ===
+TIME=2026-12-10 15:09:25 +0800
+
+--- config.frame read in model kernel :: /config\.frame/ :: scope=model/ ---
+MATCHES=0
+
+--- config.frame read in render :: /config\.frame/ :: scope=render/ ---
+render/modelScene.ts:62: const xs: number[] = [config.frame.origin.x, 0];
+render/modelScene.ts:63: const ys: number[] = [config.frame.origin.y, 0, config.environment.groundY];
+MATCHES=2
+
+--- config.id read anywhere :: /config\.id/ :: scope=src ---
+MATCHES=0
+
+--- source.images / ir.source read anywhere :: /(ir\.source|source\.images|parsed\.source)/ :: scope=src ---
+problem/validate.ts:420: if (source.images !== undefined) expectStringArray(source, "images", "$.source", issues);
+MATCHES=1
+
+--- ScenarioRecipe.outputs() runtime invocation :: /\.outputs\s*\(/ :: scope=src ---
+problem/capability.ts:86: /** recipe.outputs() 允许的取值词汇 */
+MATCHES=1
+
+--- initialConditions read outside validate/corrections/assemble :: /initialConditions/ :: scope=problem/scenarios/ ---
+problem/scenarios/connection.ts:153: initialConditions: [
+problem/scenarios/incline.ts:167: initialConditions: [
+problem/scenarios/projectile.ts:174: initialConditions: [
+problem/scenarios/registry.ts:52: initialConditions: ProblemIR["initialConditions"];
+problem/scenarios/spring.ts:136: initialConditions: [
+MATCHES=5
+
+--- relations read outside validate :: /\.relations\b/ :: scope=src ---
+problem/validate.ts:506: const path = `$.relations[${index}]`;
+MATCHES=1
+
+--- motionStages read outside validate :: /\.motionStages\b/ :: scope=src ---
+problem/validate.ts:558: const path = `$.motionStages[${index}]`;
+MATCHES=1
+EXIT_CODE=0

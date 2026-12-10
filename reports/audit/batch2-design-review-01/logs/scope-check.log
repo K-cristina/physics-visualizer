@@ -1,0 +1,27 @@
+B2-02 Independent Review - final scope check
+START_TIME=2026-12-10 16:08:37 +0800
+DESIGN_COMMIT_SHA=033634fd15c0bd95a89274327ee7d6683c189156
+$ git rev-parse HEAD
+033634fd15c0bd95a89274327ee7d6683c189156
+EXIT_CODE=0
+$ git diff --name-status f65a413..HEAD -- src tests/golden tests/benchmark (must be empty)
+EXIT_CODE=0
+$ git status --porcelain -- reports/audit/batch2/design/ (must be empty)
+EXIT_CODE=0
+$ design files HEAD blob SHA vs worktree SHA
+MATCH reports/audit/batch2/design/B2-02-decision-log.md
+MATCH reports/audit/batch2/design/B2-02-ir-to-model-mapping.json
+MATCH reports/audit/batch2/design/B2-02-ir-to-model-mapping.md
+MATCH reports/audit/batch2/design/B2-02-modelsceneconfig-contract.md
+MATCH reports/audit/batch2/design/B2-02-open-questions.md
+MATCH reports/audit/batch2/design/B2-02-problemir-contract.md
+MATCH reports/audit/batch2/design/logs/baseline.log
+MATCH reports/audit/batch2/design/logs/code-facts.log
+MATCH reports/audit/batch2/design/logs/verification.log
+EXIT_CODE=0
+$ git diff --name-status HEAD -- reports/audit/batch2-design-review-01/ (our outputs, untracked expected)
+?? reports/audit/batch2-design-review-01/
+EXIT_CODE=0
+$ no git write ops performed by reviewer
+HEAD_UNCHANGED=033634f -> 033634f
+END_TIME=2026-12-10 16:08:40 +0800

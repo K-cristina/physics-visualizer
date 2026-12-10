@@ -1,0 +1,5 @@
+=== git diff --check d64f329..e3c1307 ===
+EXIT_CODE: 0
+
+=== scope check: forbidden files diff (should be empty) ===
+SCOPE_DIFF_EXIT: 0

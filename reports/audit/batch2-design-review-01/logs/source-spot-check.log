@@ -1,0 +1,280 @@
+B2-02 Independent Review - independent source spot check
+START_TIME=2026-12-10 16:04:24 +0800
+DESIGN_COMMIT_SHA=033634fd15c0bd95a89274327ee7d6683c189156
+CODE_BASELINE=f65a413 (src/golden/benchmark diff to HEAD = empty)
+NOTE=Reviewer already read design drafts per user instruction; this baseline is rebuilt from src/** independently.
+
+=== 1. Registered recipe ids (registry.ts:122-131) ===
+// 内置场景在此一次性注册；recipe 对 registry 只有类型依赖，不构成运行期循环。
+import { projectileRecipe } from "./projectile.js";
+import { springRecipe } from "./spring.js";
+import { connectionRecipe } from "./connection.js";
+import { smoothInclineRecipe, frictionInclineRecipe, appliedInclineRecipe } from "./incline.js";
+registerScenario(projectileRecipe);
+registerScenario(springRecipe);
+registerScenario(connectionRecipe);
+registerScenario(smoothInclineRecipe);
+registerScenario(frictionInclineRecipe);
+
+=== 2. ProblemIR top-level fields (types.ts:250-312) ===
+  schemaVersion: "1.0";
+  sceneId: string;
+  questionId: string;
+  source: {
+  scenario: {
+  frame: {
+  givens: Quantity[];
+  assumptions: AssumptionIR[];
+  bodies: PhysicsBodyIR[];
+  geometry: GeometryIR[];
+  relations: RelationIR[];
+  constraints: ConstraintIR[];
+  forces: ForceIR[];
+  initialConditions: InitialConditionIR[];
+  motionStages: MotionStageIR[];
+  candidateEvents: CandidateEventIR[];
+  unknowns: UnknownIR[];
+  targets: TargetIR[];
+  outputSpec: {
+  validation: ValidationIR;
+  parseMeta: {
+  revisions?: SceneRevisionIR[];
+  status: SceneStatus;
+
+=== 3. ModelSceneConfig top-level fields (model/types.ts:219-238) ===
+  id: string;
+  units: ModelUnitSystem;
+  frame: ModelFrame;
+  environment: { gravity: number; airResistance: boolean; groundY: number };
+  bodies: ModelBody[];
+  geometry: ModelGeometryDef[];
+  forces: ModelForceDef[];
+  constraints: ModelConstraintDef[];
+  initial: {
+  stageGraph: ModelStageDef[];
+  events: ModelEventDef[];
+  outputs?: ModelOutputDef[];
+
+=== 4. applyUserCorrections write set (corrections.ts:49-171) ===
+42: * 原始识别值不覆盖：修正写入 revisions[]，并记录时间与来源。
+49:  const givens: Quantity[] = ir.givens.map((given) => ({ ...given }));
+50:  const revisions: SceneRevisionIR[] = [...(ir.revisions ?? [])];
+69:      revisions.push({
+86:      revisions.push({
+99:        rawValue: correction.value,
+100:        rawUnit: unit,
+126:  const initialConditions = ir.initialConditions.map((initial) =>
+139:  const remainingUnknowns = ir.unknowns.filter((unknown) => {
+148:    initialConditions,
+150:    unknowns: remainingUnknowns,
+151:    revisions,
+157:    status: assessment.status,
+158:    unknowns: assessment.unknowns,
+159:    validation: {
+160:      ...ir.validation,
+161:      parametersComplete: assessment.status === "ready_for_simulation",
+165:    parseMeta: {
+166:      ...ir.parseMeta,
+
+=== 5. order consumers in solve.ts ===
+41:function eventOf(
+44:  order: "first" | "last" = "first",
+50:  return order === "last" ? matched[matched.length - 1] : matched[0];
+54:function frameOf(
+57:  order?: "first" | "last",
+64:  const event = eventOf(result, eventType, order);
+108:      const event = eventOf(result, source.eventType, source.order);
+112:      const event = eventOf(result, source.eventType);
+127:      const event = eventOf(result, source.eventType);
+137:      const { frame, basis } = frameOf(result, source.eventType);
+142:      const { frame, basis } = frameOf(result, source.eventType, source.order);
+154:      const { frame, basis } = frameOf(result, source.eventType, source.order);
+166:      const { frame, basis } = frameOf(result, source.eventType, source.order);
+
+=== 6. bridge defaults / vocab ===
+1:/**
+2: * IR → ModelSceneConfig 词汇桥
+3: *
+4: * 这里是封闭词表的唯一事实源，分两个方向：
+5: *  1. benchmark / 题面词汇 → ProblemIR：规则解析器与 benchmark 共用；
+6: *  2. ProblemIR → 模型层：Builder / recipe 只通过这里决定 id 与 kind，
+7: *     不再自己写 "ground" / "GRAVITY" / "geometry.ground" 这类字符串。
+8: *
+9: * 桥只做结构翻译，不做物理推断：是否启用某约束、阶段如何切换仍由 recipe 决定。
+10: */
+11:import type {
+12:  ModelConstraintDef,
+13:  ModelForceDef,
+14:  ModelGeometryDef,
+15:} from "../model/types.js";
+16:import type {
+17:  CandidateEventIR,
+18:  ConstraintIR,
+19:  ContactSide,
+20:  ForceIR,
+21:  GeometryIR,
+22:  ProblemIR,
+23:  SIUnit,
+24:} from "./types.js";
+25:
+26:export const IR_GEOMETRY_KINDS: readonly GeometryIR["kind"][] = [
+27:  "table_top", "ground", "incline", "circle", "point",
+28:  "horizontal_plane", "vertical_plane", "circular_arc",
+29:  "straight_track", "projectile_region", "spring", "pulley", "wedge",
+30:];
+31:export const IR_CONSTRAINT_KINDS: readonly ConstraintIR["type"][] = [
+32:  "contact_constraint", "fixed_constraint", "rope_constraint",
+33:  "spring_constraint", "track_constraint", "surface_constraint",
+34:];
+35:export const IR_FORCE_KINDS: readonly ForceIR["type"][] = [
+36:  "gravity", "normal_force", "friction", "tension",
+37:  "spring_force", "external_force", "air_resistance",
+38:];
+39:export const IR_EVENT_KINDS: readonly CandidateEventIR["type"][] = [
+40:  "release", "enter_track", "reach_position", "turning_point",
+
+=== 7. recipe outputs() definitions and build outputs assignment ===
+grep: Unmatched ( or \(
+
+=== 8. config.id / config.units runtime readers (expected 0) ===
+(above should be empty or legacy-only)
+
+=== 9. frame.gravityDirection readers in model (expected 0) ===
+src/model/types.ts:12:  gravityDirection: ModelVec2;
+(above should be empty)
+END_TIME=2026-12-10 16:04:25 +0800
+
+=== CORRECTION: recipe count (registry.ts full tail) ===
+11: * 新增场景只需 registerScenario(recipe)，不再改六个地方。
+71:export function registerScenario(recipe: ScenarioRecipe): void {
+127:registerScenario(projectileRecipe);
+128:registerScenario(springRecipe);
+129:registerScenario(connectionRecipe);
+130:registerScenario(smoothInclineRecipe);
+131:registerScenario(frictionInclineRecipe);
+132:registerScenario(appliedInclineRecipe);
+COUNT=8
+
+=== CORRECTION #7: outputs definitions and build assignments ===
+src/problem/scenarios/connection.ts:310:    outputs: outputsOf(ir),
+src/problem/scenarios/connection.ts:314:function outputsOf(ir: ProblemIR): ModelOutputDef[] {
+src/problem/scenarios/connection.ts:352:  outputs: outputsOf,
+src/problem/scenarios/incline.ts:197:function outputsFor(
+src/problem/scenarios/incline.ts:254:    outputs: outputsFor(ir, {
+src/problem/scenarios/incline.ts:352:    outputs: outputsFor(ir, {
+src/problem/scenarios/incline.ts:416:    outputs: outputsFor(ir, {
+src/problem/scenarios/incline.ts:449:  outputs: (ir) => outputsFor(ir, {
+src/problem/scenarios/incline.ts:490:  outputs: (ir) => outputsFor(ir, {
+src/problem/scenarios/incline.ts:529:  outputs: (ir) => outputsFor(ir, {
+src/problem/scenarios/projectile.ts:422:    outputs: outputsOf(ir),
+src/problem/scenarios/projectile.ts:426:function outputsOf(ir: ProblemIR): ModelOutputDef[] {
+src/problem/scenarios/projectile.ts:461:  outputs: outputsOf,
+src/problem/scenarios/spring.ts:281:    outputs: outputsOf(ir),
+src/problem/scenarios/spring.ts:285:function outputsOf(ir: ProblemIR): ModelOutputDef[] {
+src/problem/scenarios/spring.ts:323:  outputs: outputsOf,
+src/render/problemPage.ts:506:        config.outputs ?? [],
+
+=== incline recipe.outputs vs build outputs (incline.ts) ===
+197:function outputsFor(
+254:    outputs: outputsFor(ir, {
+352:    outputs: outputsFor(ir, {
+416:    outputs: outputsFor(ir, {
+449:  outputs: (ir) => outputsFor(ir, {
+490:  outputs: (ir) => outputsFor(ir, {
+529:  outputs: (ir) => outputsFor(ir, {
+
+=== solveTargets order branches (solve.ts 100-175) ===
+function answerOf(
+  output: ModelOutputDef,
+  result: ModelSimulationResult,
+  origin: { x: number; y: number },
+): TargetAnswer {
+  const source = output.source;
+  switch (source.kind) {
+    case "event_time": {
+      const event = eventOf(result, source.eventType, source.order);
+      return makeAnswer(output, event.time, output.unit, `${source.eventType}@t=${event.time}`);
+    }
+    case "event_position": {
+      const event = eventOf(result, source.eventType);
+      const value =
+        source.component === "x"
+          ? event.position.x
+          : source.component === "y"
+            ? event.position.y
+            : event.position.x - origin.x;
+      return makeAnswer(
+        output,
+        value,
+        output.unit,
+        `${source.eventType}@(${event.position.x}, ${event.position.y})`,
+      );
+    }
+    case "event_speed": {
+      const event = eventOf(result, source.eventType);
+      const value = Math.hypot(event.velocity.x, event.velocity.y);
+      return makeAnswer(
+        output,
+        value,
+        output.unit,
+        `${source.eventType}@v=(${event.velocity.x}, ${event.velocity.y})`,
+      );
+    }
+    case "event_acceleration_magnitude": {
+      const { frame, basis } = frameOf(result, source.eventType);
+      const acceleration = frame.body.acceleration;
+      return makeAnswer(output, Math.hypot(acceleration.x, acceleration.y), output.unit, `|a| at ${basis}`);
+    }
+    case "state_q": {
+      const { frame, basis } = frameOf(result, source.eventType, source.order);
+      const value = valueOf(frame.q, source.key, `${basis} q`);
+      return makeAnswer(
+        output,
+        value,
+        output.unit,
+        `${basis} q.${source.key}=${value}`,
+        source.cast,
+        source.symbolic,
+      );
+    }
+    case "scalar": {
+      const { frame, basis } = frameOf(result, source.eventType, source.order);
+      const value = valueOf(frame.scalars, source.key, `${basis} scalars`);
+      return makeAnswer(
+        output,
+        value,
+        output.unit,
+        `${basis} scalars.${source.key}=${value}`,
+        source.cast,
+        source.symbolic,
+      );
+    }
+    case "body_state": {
+      const { frame, basis } = frameOf(result, source.eventType, source.order);
+      const body =
+        frame.bodies?.[source.bodyId] ??
+        (frame.body.id === source.bodyId ? frame.body : undefined);
+      if (!body) {
+        throw new ProblemSolveError(`${basis} 中没有物体 ${source.bodyId}`, "missing_value");
+      }
+      const vector = body[source.field];
+      const component = source.component ?? "magnitude";
+      const value =
+END_CORRECTION=2026-12-10 16:04:32 +0800
+
+=== COUNT CORRECTION ===
+NOTE=COUNT=8 above counted the 6 registerScenario(...) calls PLUS 1 function definition PLUS 1 comment mention. Actual registered recipes = 6, at registry.ts:127-132 (projectile, spring, connection, smoothIncline, frictionIncline, appliedIncline). This MATCHES the design draft's recipeIds[6].
+
+=== D-2 applyUserCorrections write set (confirmed from corrections.ts:74-138) ===
+Writes ALL of: givens[].value/unit/rawValue/rawUnit/sourceText/confidence/ sourceType; bodies[ball_001].initial.velocity={x:v0,y:0}; initialConditions[ball_001].velocity={x:v0,y:0}; geometry[ground].params.y=-h; revisions[]; unknowns filtered; status/validation.parametersComplete/parseMeta recomputed.
+=> 'corrections only updates initialConditions' is FALSE - confirmed.
+
+=== D-5 geometry.params readers (confirmed) ===
+Only src/problem/scenarios/projectile.ts:228 reads .params.y at runtime. No other params.* runtime reader in scenarios/.
+=> design D-5 'only projectile reads params.y' CONFIRMED by independent grep.
+
+=== D-4 solve.ts order pass-through (confirmed) ===
+order passed: event_time:108, state_q:154, scalar:166, body_state via frameOf:166.
+order NOT passed: event_position:112, event_speed:127, event_acceleration_magnitude:137(uses frameOf without order).
+=> design D-4 '3 branches do not pass order' CONFIRMED.
+END=2026-12-10 16:04:49 +0800

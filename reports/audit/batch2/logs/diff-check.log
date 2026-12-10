@@ -1,0 +1,75 @@
+B2-01 final verification evidence
+START_TIME=2026-12-10 15:13:03 +0800
+
+
+$ git status --short
+?? .ignore/
+?? .workbuddy/
+?? "Task Card\357\274\232B2-01 ProblemIR \345\255\227\346\256\265\346\266\210\350\264\271\345\256\241\350\256\241.md"
+?? reports/audit/batch2/
+EXIT_CODE=0
+
+$ git rev-parse HEAD
+f65a4134318f443710f787bc33c5cadd55c4de2b
+EXIT_CODE=0
+
+$ git rev-parse --abbrev-ref HEAD
+batch2
+EXIT_CODE=0
+
+$ git diff --check
+EXIT_CODE=0
+
+$ git diff --name-only
+EXIT_CODE=0
+
+$ git diff --name-only -- src tests/golden tests/benchmark
+EXIT_CODE=0
+
+$ sha256sum deliverables
+c6ec909c92015a1d0abfca23453dc3d8ec4ae1509fbde8e93ee603319038e64e *E:/Github/physics-visualizer/reports/audit/batch2/B2-01-problemir-field-consumer-map.md
+31a37881049fadd60a3fc30b84d28bea8fb3138eadad5a07719469b50f03dbd7 *E:/Github/physics-visualizer/reports/audit/batch2/B2-01-problemir-field-consumer-map.json
+947086d2690f8bf88f7b339dd57332b54c1c2f67ca6e0a6eb658c6ebacbe6c6c *E:/Github/physics-visualizer/reports/audit/batch2/B2-01-open-questions.md
+b0fd414cdb28b45e5e51b37a07384e5aff352fccd45ea8428c9b2752565d4bbf *E:/Github/physics-visualizer/reports/audit/batch2/logs/baseline.log
+c6c1ea6be4ce8c73d77de3c69cbb4f325d2d78f3a3ac3addb4d3fb39adcaa663 *E:/Github/physics-visualizer/reports/audit/batch2/logs/call-chain-trace.log
+2f10cff46db8d1b277b5065475ec33b44c196c60be6838d3b8ddc753b97f8b5d *E:/Github/physics-visualizer/reports/audit/batch2/logs/consumer-search.log
+6ac1457a138b3f62e0059b18ae372f27d0e8c8ae49fa3f4d979e999956ad6545 *E:/Github/physics-visualizer/reports/audit/batch2/logs/diff-check.log
+3691ef971156175529a4c18e1e5c606274182e9d67de705240226e5bf1ba4e7a *E:/Github/physics-visualizer/reports/audit/batch2/logs/field-inventory.log
+EXIT_CODE=0
+
+$ node: JSON/MD consistency and deliverable completeness
+MISSING_DELIVERABLES=[]
+VALID_JSON=true
+CONSISTENCY_ENTRIES_CHECKED=135
+MD_JSON_MISMATCHES=[]
+COMPUTED_COUNTS={"VALIDATED_ONLY":78,"USED_DIRECTLY":42,"DECLARED_ONLY":11,"USED_INDIRECTLY":4}
+false
+REQUIRED_SECTIONS_PRESENT=true
+OPEN_QUESTIONS_COUNT=6
+EXIT_CODE=0
+
+END_TIME=2026-12-10 15:13:04 +0800
+
+
+=== correction / final authoritative checks ===
+TIME=2026-12-10 15:13:16 +0800
+NOTE=previous sha256sum of diff-check.log was captured while the file was being written; not authoritative. Hashes below exclude self.
+
+$ node: order-insensitive count comparison
+COMPUTED_SORTED=[["DECLARED_ONLY",11],["USED_DIRECTLY",42],["USED_INDIRECTLY",4],["VALIDATED_ONLY",78]]
+JSON_COUNT_SORTED=[["DECLARED_ONLY",11],["USED_DIRECTLY",42],["USED_INDIRECTLY",4],["VALIDATED_ONLY",78]]
+COUNTS_MATCH=true
+TOP_LEVEL_COUNT_MATCH=true
+NESTED_COUNT_MATCH=true
+TOTAL_COUNT_MATCH=true
+EXIT_CODE=0
+
+$ sha256sum authoritative (diff-check.log excluded)
+c6ec909c92015a1d0abfca23453dc3d8ec4ae1509fbde8e93ee603319038e64e *E:/Github/physics-visualizer/reports/audit/batch2/B2-01-problemir-field-consumer-map.md
+31a37881049fadd60a3fc30b84d28bea8fb3138eadad5a07719469b50f03dbd7 *E:/Github/physics-visualizer/reports/audit/batch2/B2-01-problemir-field-consumer-map.json
+947086d2690f8bf88f7b339dd57332b54c1c2f67ca6e0a6eb658c6ebacbe6c6c *E:/Github/physics-visualizer/reports/audit/batch2/B2-01-open-questions.md
+b0fd414cdb28b45e5e51b37a07384e5aff352fccd45ea8428c9b2752565d4bbf *E:/Github/physics-visualizer/reports/audit/batch2/logs/baseline.log
+3691ef971156175529a4c18e1e5c606274182e9d67de705240226e5bf1ba4e7a *E:/Github/physics-visualizer/reports/audit/batch2/logs/field-inventory.log
+2f10cff46db8d1b277b5065475ec33b44c196c60be6838d3b8ddc753b97f8b5d *E:/Github/physics-visualizer/reports/audit/batch2/logs/consumer-search.log
+c6c1ea6be4ce8c73d77de3c69cbb4f325d2d78f3a3ac3addb4d3fb39adcaa663 *E:/Github/physics-visualizer/reports/audit/batch2/logs/call-chain-trace.log
+EXIT_CODE=0

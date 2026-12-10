@@ -1,0 +1,50 @@
+=== B2-04-01-R2 Scope Check Log ===
+Timestamp: 2026-12-10T19:02:05+08:00
+Working Dir: /e/Github/physics-visualizer
+
+--- Command: git rev-parse HEAD ---
+2d20a8eaf347308ffa18259967016907e41a90b4
+Exit Code: 0
+
+--- Command: git rev-parse --abbrev-ref HEAD ---
+batch2
+Exit Code: 0
+
+--- Command: git diff --check ---
+warning: in the working copy of 'reports/audit/batch2-04/INC-02-ir-to-model-mapping.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reports/audit/batch2-04/INC-02-test-plan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reports/audit/batch2-04/decision-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reports/audit/batch2-04/open-questions.md', LF will be replaced by CRLF the next time Git touches it
+Exit Code: 0
+
+--- Command: git diff --name-only (modified tracked files) ---
+warning: in the working copy of 'reports/audit/batch2-04/INC-02-ir-to-model-mapping.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reports/audit/batch2-04/INC-02-test-plan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reports/audit/batch2-04/decision-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reports/audit/batch2-04/open-questions.md', LF will be replaced by CRLF the next time Git touches it
+reports/audit/batch2-04/INC-02-ir-to-model-mapping.md
+reports/audit/batch2-04/INC-02-test-plan.md
+reports/audit/batch2-04/decision-log.md
+reports/audit/batch2-04/open-questions.md
+Exit Code: 0
+
+--- Command: git diff --name-only -- src tests docs/project-context AGENTS.md package.json package-lock.json (FORBIDDEN, expect empty) ---
+Exit Code: 0
+
+--- Command: git diff --name-only -- tests/golden tests/benchmark (FORBIDDEN, expect empty) ---
+Exit Code: 0
+
+--- Command: git diff --stat ---
+warning: in the working copy of 'reports/audit/batch2-04/INC-02-ir-to-model-mapping.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reports/audit/batch2-04/INC-02-test-plan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reports/audit/batch2-04/decision-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'reports/audit/batch2-04/open-questions.md', LF will be replaced by CRLF the next time Git touches it
+ .../audit/batch2-04/INC-02-ir-to-model-mapping.md  | 47 +++++++-------
+ reports/audit/batch2-04/INC-02-test-plan.md        | 46 ++++++++------
+ reports/audit/batch2-04/decision-log.md            | 14 ++--
+ reports/audit/batch2-04/open-questions.md          | 74 ++++++++++++++--------
+ 4 files changed, 101 insertions(+), 80 deletions(-)
+Exit Code: 0
+
+=== End ===
+Timestamp: 2026-12-10T19:02:06+08:00

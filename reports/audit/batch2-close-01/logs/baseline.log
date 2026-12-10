@@ -1,0 +1,47 @@
+B2-03-CLOSE-01 baseline evidence
+START_TIME=2026-12-10 17:33:59 +0800
+REVIEW_TARGET_SHA=d64f32979cab493af0e1f312f44266151274ca38
+RELATED_IMPLEMENTATION_SHA=ca33bc977a447a8c1762fcab161c8f1b888706f2
+EXPECTED_STARTING_HEAD=d64f32979cab493af0e1f312f44266151274ca38
+BRANCH_DECISION=user chose to fix directly on batch2 (batch2/b2-03-close-01 blocked by git ref conflict with existing batch2 branch)
+
+
+$ git rev-parse --abbrev-ref HEAD
+batch2
+EXIT_CODE=0
+
+$ git rev-parse HEAD
+d64f32979cab493af0e1f312f44266151274ca38
+EXIT_CODE=0
+
+$ git status --short --branch
+## batch2...origin/batch2 [ahead 1]
+?? .ignore/
+?? .workbuddy/
+?? "B2-03-CLOSE-01\357\274\232INC-01 \346\225\260\346\215\256\345\245\221\347\272\246\351\230\273\346\226\255\351\227\256\351\242\230\344\277\256\345\244\215.md"
+EXIT_CODE=0
+
+$ git log --oneline -5
+d64f329 docs(review): add B2-03 independent code review with human acceptance (ktn, 2026-12-10)
+ca33bc9 feat(incline): implement B2-03 INC-01 IR-to-model contract slice
+41b1827 docs(review): add B2-02 design independent review with human acceptance (ktn, 2026-12-10)
+033634f docs(design): add B2-02 ProblemIR to ModelSceneConfig contracts
+5931c07 docs(audit): add B2-01 ProblemIR field consumer audit
+EXIT_CODE=0
+
+$ git diff --check
+EXIT_CODE=0
+
+$ git diff --name-only
+EXIT_CODE=0
+
+$ git diff --name-status b41dff8d3990637380f1171033a26d1ae007cf9d..HEAD -- src tests/golden tests/benchmark
+M	src/problem/buildError.ts
+M	src/problem/scenarios/incline.ts
+EXIT_CODE=0
+
+$ git ls-remote origin batch2 (SSH)
+d64f32979cab493af0e1f312f44266151274ca38	refs/heads/batch2
+EXIT_CODE=0
+
+END_TIME=2026-12-10 17:34:04 +0800
