@@ -1,0 +1,62 @@
+B2-02 design baseline evidence
+START_TIME=2026-12-10 15:43:53 +0800
+
+
+$ git status --short --branch
+## batch2...origin/batch2
+?? .ignore/
+?? .workbuddy/
+?? "B2-02\357\274\232ProblemIR \342\206\222 ModelSceneConfig \346\225\260\346\215\256\345\245\221\347\272\246\350\256\276\350\256\241.md"
+EXIT_CODE=0
+
+$ git rev-parse HEAD
+5931c07d955ab66bd25974b6fd6527c3dbcf7599
+EXIT_CODE=0
+
+$ git rev-parse --abbrev-ref HEAD
+batch2
+EXIT_CODE=0
+
+$ git log --oneline -5
+5931c07 docs(audit): add B2-01 ProblemIR field consumer audit
+9446190 docs(review): add B2-01 independent review with human acceptance (ktn, 2026-12-10)
+f65a413 Merge pull request #3 from K-cristina/batch1/project-context-audit
+1d59d2a docs(review): add B1-REVIEW-01-R verification logs
+f786c73 Merge pull request #2 from K-cristina/batch1/project-context-audit
+EXIT_CODE=0
+
+$ git diff --check
+EXIT_CODE=0
+
+$ git diff --name-only
+EXIT_CODE=0
+
+$ git diff --name-status b41dff8d3990637380f1171033a26d1ae007cf9d..HEAD -- src tests/golden tests/benchmark
+EXIT_CODE=0
+
+$ git diff --name-status f65a4134318f443710f787bc33c5cadd55c4de2b..HEAD -- src tests/golden tests/benchmark
+EXIT_CODE=0
+
+$ git diff --name-status f65a4134318f443710f787bc33c5cadd55c4de2b..HEAD
+A	reports/audit/batch2-review-01/acceptance-matrix.md
+A	reports/audit/batch2-review-01/discrepancy-list.md
+A	reports/audit/batch2-review-01/independent-field-inventory.md
+A	reports/audit/batch2-review-01/logs/call-chain-verification.log
+A	reports/audit/batch2-review-01/logs/independent-search.log
+A	reports/audit/batch2-review-01/logs/review-baseline.log
+A	reports/audit/batch2-review-01/logs/scope-check.log
+A	reports/audit/batch2-review-01/review-report.md
+A	reports/audit/batch2/B2-01-open-questions.md
+A	reports/audit/batch2/B2-01-problemir-field-consumer-map.json
+A	reports/audit/batch2/B2-01-problemir-field-consumer-map.md
+A	reports/audit/batch2/logs/baseline.log
+A	reports/audit/batch2/logs/call-chain-trace.log
+A	reports/audit/batch2/logs/consumer-search.log
+A	reports/audit/batch2/logs/diff-check.log
+A	reports/audit/batch2/logs/field-inventory.log
+EXIT_CODE=0
+
+$ git diff --name-status --cached
+EXIT_CODE=0
+
+END_TIME=2026-12-10 15:43:53 +0800

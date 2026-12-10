@@ -1,0 +1,1740 @@
+{
+  "taskId": "B2-02",
+  "title": "ProblemIR -> ModelSceneConfig mapping specification",
+  "generatedAt": "2026-12-10T15:58:00+08:00",
+  "nature": "DESIGN_ONLY",
+  "baseline": {
+    "codeBaseline": "f65a4134318f443710f787bc33c5cadd55c4de2b",
+    "taskStartHead": "5931c07d955ab66bd25974b6fd6527c3dbcf7599",
+    "reviewBaseline": "9446190a7383a1f1b8a81488640ad324c2459617",
+    "branch": "batch2",
+    "evidence": [
+      "reports/audit/batch2/design/logs/baseline.log",
+      "reports/audit/batch2/design/logs/code-facts.log",
+      "reports/audit/batch2/B2-01-problemir-field-consumer-map.json"
+    ]
+  },
+  "stateLegend": {
+    "CURRENT": "Statically verified in current src/**; not a proposal.",
+    "TARGET": "Design proposal only; requires approval and code/contract-test changes before implementation.",
+    "CURRENT+TARGET": "Current behavior verified; target keeps it with an explicit rule recorded in the decision log."
+  },
+  "recipeIds": [
+    "projectile.horizontal_launch",
+    "spring.vertical_static_equilibrium",
+    "connection.fixed_pulley_horizontal_hanging",
+    "incline.block_slide",
+    "incline.block_slide_with_friction_reversal",
+    "incline.block_slide_with_applied_force"
+  ],
+  "commonMappings": [
+    {
+      "id": "C-01",
+      "recipeScope": "ALL_REGISTERED",
+      "recipes": [
+        "projectile.horizontal_launch",
+        "spring.vertical_static_equilibrium",
+        "connection.fixed_pulley_horizontal_hanging",
+        "incline.block_slide",
+        "incline.block_slide_with_friction_reversal",
+        "incline.block_slide_with_applied_force"
+      ],
+      "irField": "sceneId",
+      "transformation": "direct assignment to config id",
+      "modelField": "id",
+      "runtimeConsumer": "none; config.id reads = 0 in src",
+      "finalEffect": "correlation id only; no physics, answer or render effect",
+      "state": "CURRENT+TARGET",
+      "evidence": [
+        "src/problem/scenarios/projectile.ts:406",
+        "src/problem/scenarios/incline.ts:243",
+        "reports/audit/batch2/design/logs/code-facts.log:1271-1273"
+      ],
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "ParseRequest.questionId -> IR.sceneId",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+        "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+        "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+        "mappingStatus": "CURRENT+TARGET"
+      }
+    },
+    {
+      "id": "C-02",
+      "recipeScope": "ALL_REGISTERED",
+      "recipes": [
+        "projectile.horizontal_launch",
+        "spring.vertical_static_equilibrium",
+        "connection.fixed_pulley_horizontal_hanging",
+        "incline.block_slide",
+        "incline.block_slide_with_friction_reversal",
+        "incline.block_slide_with_applied_force"
+      ],
+      "irField": "frame.origin",
+      "transformation": "nullish fallback to {x:0,y:0}",
+      "modelField": "frame.origin",
+      "runtimeConsumer": "solve.ts:197; render/modelScene.ts:62-63",
+      "finalEffect": "horizontal_from_origin answer basis and canvas view span",
+      "state": "CURRENT+TARGET",
+      "evidence": [
+        "src/problem/solve.ts:197",
+        "src/render/modelScene.ts:62-63"
+      ],
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "IR.frame 声明",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+        "defaultFallback": "见 Transformation 中具名缺省/兜底",
+        "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+        "mappingStatus": "CURRENT+TARGET"
+      }
+    },
+    {
+      "id": "C-03",
+      "recipeScope": "ALL_REGISTERED",
+      "recipes": [
+        "projectile.horizontal_launch",
+        "spring.vertical_static_equilibrium",
+        "connection.fixed_pulley_horizontal_hanging",
+        "incline.block_slide",
+        "incline.block_slide_with_friction_reversal",
+        "incline.block_slide_with_applied_force"
+      ],
+      "irField": "frame.gravityDirection",
+      "transformation": "copy into ModelFrame",
+      "modelField": "frame.gravityDirection",
+      "runtimeConsumer": "none; scene.frame/config.frame reads = 0 in src/model",
+      "finalEffect": "inert declaration; gravity magnitude comes from environment.gravity",
+      "state": "CURRENT",
+      "evidence": [
+        "src/problem/scenarios/projectile.ts:245",
+        "reports/audit/batch2/design/logs/code-facts.log:1265-1266"
+      ],
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "IR.frame 声明",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+        "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+        "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+        "mappingStatus": "CURRENT"
+      }
+    },
+    {
+      "id": "C-04",
+      "recipeScope": "ALL_REGISTERED",
+      "recipes": [
+        "projectile.horizontal_launch",
+        "spring.vertical_static_equilibrium",
+        "connection.fixed_pulley_horizontal_hanging",
+        "incline.block_slide",
+        "incline.block_slide_with_friction_reversal",
+        "incline.block_slide_with_applied_force"
+      ],
+      "irField": "targets[].id/label/unit",
+      "transformation": "outputsOf/outputsFor maps target id to a ModelOutputSource",
+      "modelField": "outputs[].id/label/unit/source",
+      "runtimeConsumer": "render/problemPage.ts:506 -> problem/solve.ts:192-205",
+      "finalEffect": "TargetAnswer[]",
+      "state": "CURRENT+TARGET",
+      "evidence": [
+        "src/problem/scenarios/projectile.ts:426-432",
+        "src/problem/solve.ts:198-203"
+      ],
+      "targetRule": "Unknown target id must fail explicitly; flatMap silent empty mapping is prohibited.",
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "targets[] + capability.targetSpecs",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+        "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+        "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+        "mappingStatus": "CURRENT+TARGET"
+      }
+    },
+    {
+      "id": "C-05",
+      "recipeScope": "ALL_REGISTERED",
+      "recipes": [
+        "projectile.horizontal_launch",
+        "spring.vertical_static_equilibrium",
+        "connection.fixed_pulley_horizontal_hanging",
+        "incline.block_slide",
+        "incline.block_slide_with_friction_reversal",
+        "incline.block_slide_with_applied_force"
+      ],
+      "irField": "status/unknowns",
+      "transformation": "gate only; no config field",
+      "modelField": null,
+      "runtimeConsumer": "render/problemPage.ts:481-498",
+      "finalEffect": "blocks build/solve until ready_for_simulation; renders correction form",
+      "state": "CURRENT+TARGET",
+      "evidence": [
+        "src/render/problemPage.ts:478-509"
+      ],
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "assessProblemIR() 状态评估",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "无坐标变换",
+        "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+        "validationError": "status != ready_for_simulation 时禁止构建",
+        "mappingStatus": "CURRENT+TARGET"
+      }
+    },
+    {
+      "id": "C-06",
+      "recipeScope": "ALL_REGISTERED",
+      "recipes": [
+        "projectile.horizontal_launch",
+        "spring.vertical_static_equilibrium",
+        "connection.fixed_pulley_horizontal_hanging",
+        "incline.block_slide",
+        "incline.block_slide_with_friction_reversal",
+        "incline.block_slide_with_applied_force"
+      ],
+      "irField": "outputSpec.answerFormat",
+      "transformation": "resolveAnswerFormat; no config field",
+      "modelField": null,
+      "runtimeConsumer": "problem/answerFormat.ts:88-121",
+      "finalEffect": "display significant digits or decimal places",
+      "state": "CURRENT+TARGET",
+      "evidence": [
+        "src/problem/answerFormat.ts:79-121"
+      ],
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "extraction.answerFormat / assemble 默认",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "无坐标变换",
+        "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+        "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+        "mappingStatus": "CURRENT+TARGET"
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "projectile.horizontal_launch",
+      "source": "src/problem/scenarios/projectile.ts:36,434-462",
+      "registration": "src/problem/scenarios/registry.ts:127",
+      "currentConsumption": [
+        "givens h/v0/g",
+        "bodies[ball_001].initial.velocity/mass",
+        "geometry[ground].id/kind/params.y",
+        "constraints/forces/candidateEvents id+type",
+        "targets",
+        "frame.origin"
+      ],
+      "nonMappedFields": [
+        {
+          "field": "relations",
+          "reason": "only validate.ts reads it; no recipe consumer",
+          "targetDisposition": "VALIDATION_ONLY"
+        },
+        {
+          "field": "motionStages",
+          "reason": "only validate.ts reads it; stageGraph is hardcoded",
+          "targetDisposition": "VALIDATION_ONLY"
+        },
+        {
+          "field": "initialConditions",
+          "reason": "build reads bodies[].initial instead",
+          "targetDisposition": "COMPATIBILITY_DERIVED"
+        },
+        {
+          "field": "frame.groundYExpr",
+          "reason": "only validated; groundY comes from params.y or -h",
+          "targetDisposition": "VALIDATION_ONLY"
+        }
+      ],
+      "mappings": [
+        {
+          "id": "PRO-01",
+          "irField": "givens.h.value + geometry[ground].params.y",
+          "transformation": "use finite params.y else -h",
+          "modelField": "environment.groundY; geometry[ground].y",
+          "runtimeConsumer": "events.ts:140,377; render/modelScene.ts:63,270",
+          "finalEffect": "landing event and ground line",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/projectile.ts:227-231,392,409"
+          ],
+          "attributes": {
+            "scenario": "projectile.horizontal_launch",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "见 Transformation 中具名缺省/兜底",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "PRO-02",
+          "irField": "givens.v0.value + bodies[ball_001].initial.velocity",
+          "transformation": "launchVelocity prefers body initial velocity else {v0,0}",
+          "modelField": "bodies[0].velocity; initial.body.velocity",
+          "runtimeConsumer": "simulator.ts:287-298; projectile motion model",
+          "finalEffect": "flight time, range, impact speed",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/projectile.ts:233-238,393,401"
+          ],
+          "attributes": {
+            "scenario": "projectile.horizontal_launch",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "PRO-03",
+          "irField": "givens.g.value/unit",
+          "transformation": "require >0 and m/s^2",
+          "modelField": "environment.gravity",
+          "runtimeConsumer": "forces.ts:81,146; motions.ts:379",
+          "finalEffect": "trajectory and all answers",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/projectile.ts:379,384-389,409"
+          ],
+          "attributes": {
+            "scenario": "projectile.horizontal_launch",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "m/s²（SI 校验后写入）",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "PRO-04",
+          "irField": "bodies[ball_001].mass",
+          "transformation": "mass>0 ? value : 1",
+          "modelField": "bodies[0].mass",
+          "runtimeConsumer": "motions.ts/forces.ts mass lookup",
+          "finalEffect": "mass-dependent force terms; explicit 1 kg default",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/projectile.ts:394-395"
+          ],
+          "attributes": {
+            "scenario": "projectile.horizontal_launch",
+            "sourceOfTruth": "bodies[].id/mass/initial（IR 声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "PRO-05",
+          "irField": "geometry[ground].id/kind",
+          "transformation": "toModelId + toModelGeometryKind",
+          "modelField": "geometry[0].id/kind",
+          "runtimeConsumer": "simulator.ts:170-173; geometryAdapter.ts:58",
+          "finalEffect": "geometry lookup and drawing",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/projectile.ts:220,268,272,283"
+          ],
+          "attributes": {
+            "scenario": "projectile.horizontal_launch",
+            "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "PRO-06",
+          "irField": "constraints[ground].id/type/geometryId/contactSide",
+          "transformation": "bindingsOf + bridge maps + side fallback",
+          "modelField": "constraints[0].id/kind/side/geometryId",
+          "runtimeConsumer": "stageGraph[landed].constraintIds; event domain",
+          "finalEffect": "landing-stage constraint",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/projectile.ts:269,274,287-289,310-320"
+          ],
+          "attributes": {
+            "scenario": "projectile.horizontal_launch",
+            "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "见 Transformation 中具名缺省/兜底",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "PRO-07",
+          "irField": "forces[gravity].id/type",
+          "transformation": "bindingsOf + toModelForceKind",
+          "modelField": "forces[0].id/kind",
+          "runtimeConsumer": "stageGraph[projectile].forceIds",
+          "finalEffect": "gravity acceleration",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/projectile.ts:270,273,285,299-308"
+          ],
+          "attributes": {
+            "scenario": "projectile.horizontal_launch",
+            "sourceOfTruth": "forces[].id/type（IR 声明）；数值来自 givens",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "PRO-08",
+          "irField": "candidateEvents[landing].id/type",
+          "transformation": "bindingsOf + toModelEventType",
+          "modelField": "events[0].id/type; stageGraph[projectile].eventIds",
+          "runtimeConsumer": "simulator.ts:174,193-215; solve.ts:107-140",
+          "finalEffect": "flight_time, horizontal_range, impact_speed",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/projectile.ts:271,275,290,343-353"
+          ],
+          "attributes": {
+            "scenario": "projectile.horizontal_launch",
+            "sourceOfTruth": "candidateEvents[].id/type（IR 声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "PRO-09",
+          "irField": "targets.flight_time/horizontal_range/impact_speed",
+          "transformation": "outputsOf maps to event_time/event_position/event_speed",
+          "modelField": "outputs[]",
+          "runtimeConsumer": "solve.ts:100-189",
+          "finalEffect": "three answers",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/projectile.ts:356-366,426-432"
+          ],
+          "attributes": {
+            "scenario": "projectile.horizontal_launch",
+            "sourceOfTruth": "targets[] + capability.targetSpecs",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spring.vertical_static_equilibrium",
+      "source": "src/problem/scenarios/spring.ts:32,296-324",
+      "registration": "src/problem/scenarios/registry.ts:128",
+      "currentConsumption": [
+        "givens k/m/g",
+        "geometry[spring].id/kind",
+        "constraints id/type/contactSide",
+        "forces id/type",
+        "targets.extension",
+        "frame.origin"
+      ],
+      "nonMappedFields": [
+        {
+          "field": "bodies",
+          "reason": "mass is recomputed from givens.m",
+          "targetDisposition": "DERIVED_FROM_GIVENS"
+        },
+        {
+          "field": "geometry[spring].params",
+          "reason": "build hardcodes anchor/axis/restLength",
+          "targetDisposition": "TARGET_INPUT_PER_D5"
+        },
+        {
+          "field": "initialConditions/motionStages/relations",
+          "reason": "assemble only; no build reader",
+          "targetDisposition": "VALIDATION_ONLY"
+        },
+        {
+          "field": "candidateEvents",
+          "reason": "empty array in this recipe",
+          "targetDisposition": "NO_EVENTS"
+        }
+      ],
+      "mappings": [
+        {
+          "id": "SPR-01",
+          "irField": "givens.k.value/unit",
+          "transformation": "require >0 and N/m",
+          "modelField": "forces[spring].springConstant",
+          "runtimeConsumer": "spring motion model",
+          "finalEffect": "extension and spring force",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/spring.ts:171,174,177-183,230"
+          ],
+          "attributes": {
+            "scenario": "spring.vertical_static_equilibrium",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "N/m（SI 校验后写入）",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "SPR-02",
+          "irField": "givens.m.value/unit",
+          "transformation": "require >0 and kg",
+          "modelField": "bodies[0].mass",
+          "runtimeConsumer": "forces.ts/motions.ts",
+          "finalEffect": "extension x=mg/k",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/spring.ts:172,175,177-183,208-214"
+          ],
+          "attributes": {
+            "scenario": "spring.vertical_static_equilibrium",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "kg（SI 校验后写入）",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "SPR-03",
+          "irField": "givens.g.value/unit",
+          "transformation": "require >0 and m/s^2",
+          "modelField": "environment.gravity",
+          "runtimeConsumer": "motion and force models",
+          "finalEffect": "extension and force",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/spring.ts:173,176,177-183,268"
+          ],
+          "attributes": {
+            "scenario": "spring.vertical_static_equilibrium",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "m/s²（SI 校验后写入）",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "SPR-04",
+          "irField": "givens.k/m/g",
+          "transformation": "derive extension=m*g/k",
+          "modelField": "initial.q.x; initial.q.v; initial.body.position.y",
+          "runtimeConsumer": "simulator.ts:287-298; solve.ts:141-152",
+          "finalEffect": "extension answer",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/spring.ts:203,211,276"
+          ],
+          "attributes": {
+            "scenario": "spring.vertical_static_equilibrium",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "m（SI 数值直接写入）",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "SPR-05",
+          "irField": "geometry[spring].id/kind",
+          "transformation": "toModelId + toModelGeometryKind",
+          "modelField": "geometry[0].id/kind",
+          "runtimeConsumer": "geometry lookup and renderer",
+          "finalEffect": "spring drawing and constraint binding",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/spring.ts:185,189,204,216-222"
+          ],
+          "attributes": {
+            "scenario": "spring.vertical_static_equilibrium",
+            "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "SPR-06",
+          "irField": "geometry[spring].params.anchor/axis/restLength",
+          "transformation": "currently ignored; hardcoded anchor=(0,0), axis=(0,-1), restLength=0",
+          "modelField": "geometry[0].anchor/axis/restLength",
+          "runtimeConsumer": "spring motion model",
+          "finalEffect": "current IR params have no effect",
+          "state": "CURRENT",
+          "evidence": [
+            "src/problem/scenarios/spring.ts:104-109,216-222",
+            "reports/audit/batch2/design/logs/code-facts.log:1304-1306"
+          ],
+          "targetRule": "D-5: treat as geometry definition inputs with explicit defaults and conflict checks.",
+          "attributes": {
+            "scenario": "spring.vertical_static_equilibrium",
+            "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT"
+          }
+        },
+        {
+          "id": "SPR-07",
+          "irField": "constraints[spring].id/type/contactSide",
+          "transformation": "bridge maps + toModelSide",
+          "modelField": "constraints[0].id/kind/side/geometryId/bodyId",
+          "runtimeConsumer": "spring constraint model",
+          "finalEffect": "constraint solution",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/spring.ts:186,190,205,233-241"
+          ],
+          "attributes": {
+            "scenario": "spring.vertical_static_equilibrium",
+            "sourceOfTruth": "constraints[].id/type/geometryId/contactSide（IR 声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "SPR-08",
+          "irField": "forces[gravity/spring_force].id/type",
+          "transformation": "bridge maps + toModelId",
+          "modelField": "forces[].id/kind/springConstant",
+          "runtimeConsumer": "stageGraph[equilibrium].forceIds",
+          "finalEffect": "equilibrium forces",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/spring.ts:187-188,191-192,206-207,223-232"
+          ],
+          "attributes": {
+            "scenario": "spring.vertical_static_equilibrium",
+            "sourceOfTruth": "forces[].id/type（IR 声明）；数值来自 givens",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "SPR-09",
+          "irField": "targets.extension",
+          "transformation": "outputsOf maps to state_q(x)",
+          "modelField": "outputs[0].source",
+          "runtimeConsumer": "solve.ts:141-152",
+          "finalEffect": "extension answer",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/spring.ts:285-294"
+          ],
+          "attributes": {
+            "scenario": "spring.vertical_static_equilibrium",
+            "sourceOfTruth": "targets[] + capability.targetSpecs",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        }
+      ]
+    },
+    {
+      "id": "connection.fixed_pulley_horizontal_hanging",
+      "source": "src/problem/scenarios/connection.ts:33,325-353",
+      "registration": "src/problem/scenarios/registry.ts:129",
+      "currentConsumption": [
+        "givens m_A/m_B/g",
+        "geometry pulley/table id+kind",
+        "constraints rope id/type/contactSide",
+        "forces id/type",
+        "candidateEvents release id/type",
+        "targets",
+        "frame.origin"
+      ],
+      "nonMappedFields": [
+        {
+          "field": "constraints[table]",
+          "reason": "declared in IR but build constructs only rope constraint",
+          "targetDisposition": "EXPLICIT_NON_MAPPED"
+        },
+        {
+          "field": "bodies[].initial",
+          "reason": "A/B positions hardcoded in build",
+          "targetDisposition": "TARGET_INPUT_PER_D2"
+        },
+        {
+          "field": "geometry[pulley].params.center/radius",
+          "reason": "hardcoded center=(1,0), radius=0.1",
+          "targetDisposition": "TARGET_INPUT_PER_D5"
+        },
+        {
+          "field": "initialConditions/motionStages/relations",
+          "reason": "assemble only",
+          "targetDisposition": "VALIDATION_ONLY"
+        }
+      ],
+      "mappings": [
+        {
+          "id": "CON-01",
+          "irField": "givens.m_A/m_B.value/unit",
+          "transformation": "require >0 and kg",
+          "modelField": "bodies[A].mass; bodies[B].mass",
+          "runtimeConsumer": "motions.ts:658-659",
+          "finalEffect": "acceleration and tension",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/connection.ts:186-195,280-281"
+          ],
+          "attributes": {
+            "scenario": "connection.fixed_pulley_horizontal_hanging",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "kg（SI 校验后写入）",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "CON-02",
+          "irField": "givens.g.value/unit",
+          "transformation": "require >0 and m/s^2",
+          "modelField": "environment.gravity",
+          "runtimeConsumer": "motions.ts:633",
+          "finalEffect": "acceleration value",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/connection.ts:188,197-199,297"
+          ],
+          "attributes": {
+            "scenario": "connection.fixed_pulley_horizontal_hanging",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "m/s²（SI 校验后写入）",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "CON-03",
+          "irField": "geometry[pulley].id/kind",
+          "transformation": "toModelId + toModelGeometryKind",
+          "modelField": "geometry[0].id/kind",
+          "runtimeConsumer": "geometry lookup and renderer",
+          "finalEffect": "pulley geometry",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/connection.ts:201,207,222,230-236"
+          ],
+          "attributes": {
+            "scenario": "connection.fixed_pulley_horizontal_hanging",
+            "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "CON-04",
+          "irField": "geometry[pulley].params.center/radius/fixed",
+          "transformation": "currently hardcoded center/radius/axle",
+          "modelField": "geometry[0].center/radius/axle",
+          "runtimeConsumer": "rope constraint and renderer",
+          "finalEffect": "current IR params have no effect",
+          "state": "CURRENT",
+          "evidence": [
+            "src/problem/scenarios/connection.ts:122-123,229-236"
+          ],
+          "targetRule": "D-5: center and radius are real inputs; fixed maps to axle=fixed.",
+          "attributes": {
+            "scenario": "connection.fixed_pulley_horizontal_hanging",
+            "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT"
+          }
+        },
+        {
+          "id": "CON-05",
+          "irField": "geometry[table].id/kind/params.y",
+          "transformation": "toModelId + toModelGeometryKind; y currently hardcoded 0",
+          "modelField": "geometry[1].id/kind/y",
+          "runtimeConsumer": "geometry lookup and renderer",
+          "finalEffect": "table baseline",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/connection.ts:117,202,208,223,237"
+          ],
+          "attributes": {
+            "scenario": "connection.fixed_pulley_horizontal_hanging",
+            "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "CON-06",
+          "irField": "constraints[rope].id/type/contactSide",
+          "transformation": "bridge maps + side fallback bilateral + hardcoded A/B directions",
+          "modelField": "constraints[0].id/kind/side/geometryId/bodyId/otherBodyId/direction/otherDirection",
+          "runtimeConsumer": "motions.ts:616,658",
+          "finalEffect": "equal-displacement rope constraint",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/connection.ts:133-139,203,209,224,249-260"
+          ],
+          "attributes": {
+            "scenario": "connection.fixed_pulley_horizontal_hanging",
+            "sourceOfTruth": "constraints[].id/type/geometryId/contactSide（IR 声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "CON-07",
+          "irField": "forces[gravity/tension].id/type",
+          "transformation": "bridge maps + toModelId; tension direction hardcoded",
+          "modelField": "forces[].id/kind/bodyId/direction",
+          "runtimeConsumer": "stageGraph[joint_acceleration].forceIds",
+          "finalEffect": "gravity and tension",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/connection.ts:150-151,204-205,210-211,225-226,239-248"
+          ],
+          "attributes": {
+            "scenario": "connection.fixed_pulley_horizontal_hanging",
+            "sourceOfTruth": "forces[].id/type（IR 声明）；数值来自 givens",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "CON-08",
+          "irField": "candidateEvents[release].id/type",
+          "transformation": "toModelId with fallback release; type hardcoded RELEASE",
+          "modelField": "events[0].id/type; stageGraph[].eventIds",
+          "runtimeConsumer": "simulator.ts:174,193",
+          "finalEffect": "release event",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/connection.ts:166,206,227,261-268"
+          ],
+          "attributes": {
+            "scenario": "connection.fixed_pulley_horizontal_hanging",
+            "sourceOfTruth": "candidateEvents[].id/type（IR 声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "CON-09",
+          "irField": "targets.acceleration/tension",
+          "transformation": "outputsOf maps to scalar(a)/state_q(T)",
+          "modelField": "outputs[]",
+          "runtimeConsumer": "solve.ts:141-164",
+          "finalEffect": "acceleration and tension answers",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/connection.ts:314-323"
+          ],
+          "attributes": {
+            "scenario": "connection.fixed_pulley_horizontal_hanging",
+            "sourceOfTruth": "targets[] + capability.targetSpecs",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        }
+      ]
+    },
+    {
+      "id": "incline.block_slide",
+      "source": "src/problem/scenarios/incline.ts:35,209-260,422-454",
+      "registration": "src/problem/scenarios/registry.ts:130",
+      "currentConsumption": [
+        "givens theta/L/g",
+        "geometry[incline].id",
+        "targets",
+        "frame.origin"
+      ],
+      "nonMappedFields": [
+        {
+          "field": "geometry[incline].kind/params.angle/params.length",
+          "reason": "bridge validates IR kind; build hardcodes line and rebuilds shape from givens",
+          "targetDisposition": "DERIVED_WITH_CONFLICT_CHECK_PER_D1_D5"
+        },
+        {
+          "field": "constraints[surface]",
+          "reason": "bridge validates then build writes empty constraints",
+          "targetDisposition": "EXPLICIT_NON_MAPPED_OR_FUTURE_INPUT_PER_D1"
+        },
+        {
+          "field": "candidateEvents[release/reachBottom]",
+          "reason": "bridge validates then build writes hardcoded LINE_END event",
+          "targetDisposition": "EXPLICIT_DERIVATION_REQUIRED_PER_D1"
+        },
+        {
+          "field": "forces[gravity]",
+          "reason": "hardcoded id/kind equal to IR string but not read",
+          "targetDisposition": "BIND_FROM_IR_PER_D1"
+        },
+        {
+          "field": "bodies/relations/initialConditions/motionStages",
+          "reason": "assemble only",
+          "targetDisposition": "VALIDATION_ONLY"
+        }
+      ],
+      "mappings": [
+        {
+          "id": "INC-S-01",
+          "irField": "givens.theta (degree)",
+          "transformation": "theta*PI/180 then inclineGeometry",
+          "modelField": "geometry[0].slopeAngle/tangent/normal/from/to",
+          "runtimeConsumer": "incline motion model and renderer",
+          "finalEffect": "slope direction and gravity component",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:96-103,215,223-228"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-S-02",
+          "irField": "givens.L (m)",
+          "transformation": "require >0; line length",
+          "modelField": "geometry[0].to",
+          "runtimeConsumer": "inclineEvents.ts:12-19,34-37",
+          "finalEffect": "LINE_END event",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:216-218,227"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "m（SI 数值直接写入）",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-S-03",
+          "irField": "givens.g (m/s^2)",
+          "transformation": "require >0",
+          "modelField": "environment.gravity",
+          "runtimeConsumer": "motion model",
+          "finalEffect": "acceleration/time/speed answers",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:219-221,246"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-S-04",
+          "irField": "geometry[incline].id",
+          "transformation": "toModelId with fallback incline",
+          "modelField": "geometry[0].id",
+          "runtimeConsumer": "events/stages geometry lookup",
+          "finalEffect": "LINE_END geometry binding",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:223"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide",
+            "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "见 Transformation 中具名缺省/兜底",
+            "validationError": "封闭词表不可翻译时显式拒绝",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-S-05",
+          "irField": "forces[gravity].id/type",
+          "transformation": "currently hardcoded force.gravity/gravity",
+          "modelField": "forces[0].id/kind",
+          "runtimeConsumer": "stageGraph[slide_down].forceIds",
+          "finalEffect": "gravity force",
+          "state": "CURRENT",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:161-166,239,249"
+          ],
+          "targetRule": "D-1: bind id/type from IR instead of writing the same literal independently.",
+          "attributes": {
+            "scenario": "incline.block_slide",
+            "sourceOfTruth": "forces[].id/type（IR 声明）；数值来自 givens",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT"
+          }
+        },
+        {
+          "id": "INC-S-06",
+          "irField": "candidateEvents release/reach_position",
+          "transformation": "currently hardcoded event.lineEnd/LINE_END",
+          "modelField": "events[0].id/type; stageGraph[].eventIds",
+          "runtimeConsumer": "inclineEvents.ts:13,24,59",
+          "finalEffect": "slide-to-bottom event and answers",
+          "state": "CURRENT",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:173-178,230-240,253"
+          ],
+          "targetRule": "D-1: no silent override; either bind IR type or record explicit derivation.",
+          "attributes": {
+            "scenario": "incline.block_slide",
+            "sourceOfTruth": "candidateEvents[].id/type（IR 声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT"
+          }
+        },
+        {
+          "id": "INC-S-07",
+          "irField": "targets.acceleration/slide_time/bottom_speed",
+          "transformation": "outputsFor maps to event_acceleration_magnitude/event_time/event_speed on LINE_END",
+          "modelField": "outputs[]",
+          "runtimeConsumer": "solve.ts:107-140",
+          "finalEffect": "three answers",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:254-258,449-453"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide",
+            "sourceOfTruth": "targets[] + capability.targetSpecs",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        }
+      ]
+    },
+    {
+      "id": "incline.block_slide_with_friction_reversal",
+      "source": "src/problem/scenarios/incline.ts:36,264-358,456-495",
+      "registration": "src/problem/scenarios/registry.ts:131",
+      "currentConsumption": [
+        "givens theta/sin_theta/mu/v0/g",
+        "targets",
+        "frame.origin"
+      ],
+      "nonMappedFields": [
+        {
+          "field": "geometry[incline].kind/params",
+          "reason": "build rebuilds up/return geometry from givens",
+          "targetDisposition": "DERIVED_WITH_CONFLICT_CHECK_PER_D1_D5"
+        },
+        {
+          "field": "constraints",
+          "reason": "validated then written as empty array",
+          "targetDisposition": "EXPLICIT_NON_MAPPED_OR_FUTURE_INPUT_PER_D1"
+        },
+        {
+          "field": "candidateEvents",
+          "reason": "validated then replaced by hardcoded TURN_AT_REST/LINE_END",
+          "targetDisposition": "EXPLICIT_DERIVATION_REQUIRED_PER_D1"
+        },
+        {
+          "field": "forces[gravity/friction]",
+          "reason": "hardcoded force ids with coefficient from givens.mu",
+          "targetDisposition": "BIND_ID_FROM_IR_PARAM_FROM_GIVENS"
+        },
+        {
+          "field": "bodies/relations/initialConditions/motionStages",
+          "reason": "assemble only",
+          "targetDisposition": "VALIDATION_ONLY"
+        }
+      ],
+      "mappings": [
+        {
+          "id": "INC-F-01",
+          "irField": "givens.sin_theta or givens.theta",
+          "transformation": "asin(sin_theta) preferred else degree conversion",
+          "modelField": "geometry[].slopeAngle/tangent/normal",
+          "runtimeConsumer": "incline motion model",
+          "finalEffect": "uses exact题面 sin/cos values",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:272-275"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_friction_reversal",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "degree -> rad（theta×π/180；sinθ 分支走 asin）",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-F-02",
+          "irField": "givens.mu (dimensionless)",
+          "transformation": "require >=0; write to two friction forces",
+          "modelField": "forces[friction].coefficient; forces[friction.return].coefficient",
+          "runtimeConsumer": "forces.ts:351",
+          "finalEffect": "upward deceleration and return speed",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:276-277,343-347"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_friction_reversal",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-F-03",
+          "irField": "givens.v0 (m/s)",
+          "transformation": "require >0; velocity along -tangent",
+          "modelField": "initial.body.velocity; initial.q.v",
+          "runtimeConsumer": "simulator.ts:287-298",
+          "finalEffect": "maximum upward distance and return",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:279,284,349"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_friction_reversal",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-F-04",
+          "irField": "givens.g (m/s^2)",
+          "transformation": "require >0; return condition sin(theta)>mu*cos(theta)",
+          "modelField": "environment.gravity",
+          "runtimeConsumer": "motion model",
+          "finalEffect": "return speed",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:281-287,340"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_friction_reversal",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-F-05",
+          "irField": "givens.v0/g/mu/theta derived max_distance",
+          "transformation": "event action writes scalars.max_distance=-(q.s); not a direct config assignment",
+          "modelField": "events[TURN_AT_REST].action -> result.frames[].scalars",
+          "runtimeConsumer": "solve.ts:153-164",
+          "finalEffect": "max_distance answer",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/inclineEvents.ts:94-103",
+            "src/problem/solve.ts:153-164"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_friction_reversal",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-F-06",
+          "irField": "forces[gravity/friction]",
+          "transformation": "validated then hardcoded three force definitions",
+          "modelField": "forces[].id/kind/coefficient/geometryId",
+          "runtimeConsumer": "stageGraph[].forceIds",
+          "finalEffect": "friction and gravity",
+          "state": "CURRENT",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:161-166,343-347"
+          ],
+          "targetRule": "D-1: bind id/type from IR; derive coefficient from givens.mu.",
+          "attributes": {
+            "scenario": "incline.block_slide_with_friction_reversal",
+            "sourceOfTruth": "forces[].id/type（IR 声明）；数值来自 givens",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT"
+          }
+        },
+        {
+          "id": "INC-F-07",
+          "irField": "candidateEvents release/reach_position",
+          "transformation": "validated then hardcoded TURN_AT_REST/LINE_END with interface-external mark",
+          "modelField": "events[]",
+          "runtimeConsumer": "inclineEvents.ts:23-25,59,95",
+          "finalEffect": "turn and return events; returns boolean",
+          "state": "CURRENT",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:351,327",
+            "src/problem/scenarios/inclineEvents.ts:22-25,94-103"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_friction_reversal",
+            "sourceOfTruth": "candidateEvents[].id/type（IR 声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT"
+          }
+        },
+        {
+          "id": "INC-F-08",
+          "irField": "targets.max_distance/returns/bottom_speed",
+          "transformation": "outputsFor maps to scalar@TURN_AT_REST, scalar@LINE_END(cast:boolean), event_speed",
+          "modelField": "outputs[]",
+          "runtimeConsumer": "solve.ts:126-164",
+          "finalEffect": "three answers",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:352-356,490-494"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_friction_reversal",
+            "sourceOfTruth": "targets[] + capability.targetSpecs",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        }
+      ]
+    },
+    {
+      "id": "incline.block_slide_with_applied_force",
+      "source": "src/problem/scenarios/incline.ts:37,362-420,497-532",
+      "registration": "src/problem/scenarios/registry.ts:132",
+      "currentConsumption": [
+        "givens m/theta/F/g",
+        "targets.acceleration",
+        "frame.origin"
+      ],
+      "nonMappedFields": [
+        {
+          "field": "geometry[incline].id/kind/params",
+          "reason": "build hardcodes geometry.incline and rebuilds slope from givens",
+          "targetDisposition": "BIND_ID_FROM_IR_PER_D1"
+        },
+        {
+          "field": "constraints",
+          "reason": "validated then written as empty array",
+          "targetDisposition": "EXPLICIT_NON_MAPPED_OR_FUTURE_INPUT_PER_D1"
+        },
+        {
+          "field": "candidateEvents[release]",
+          "reason": "validated then hardcoded LINE_END",
+          "targetDisposition": "EXPLICIT_DERIVATION_REQUIRED_PER_D1"
+        },
+        {
+          "field": "forces[external_force].magnitude",
+          "reason": "no src producer; numeric authority is givens.F",
+          "targetDisposition": "DECLARED_ONLY_NOT_AUTHORITY"
+        },
+        {
+          "field": "bodies/relations/initialConditions/motionStages",
+          "reason": "assemble only",
+          "targetDisposition": "VALIDATION_ONLY"
+        }
+      ],
+      "mappings": [
+        {
+          "id": "INC-A-01",
+          "irField": "givens.theta (degree)",
+          "transformation": "slope angle with PI-angle tangent and angle-PI slopeAngle",
+          "modelField": "geometry[0].from/to/tangent/normal/slopeAngle",
+          "runtimeConsumer": "incline motion model",
+          "finalEffect": "gravity component sign on slope",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:368,380-387"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_applied_force",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "degree -> rad（theta×π/180；sinθ 分支走 asin）",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-A-02",
+          "irField": "givens.m (kg)",
+          "transformation": "require >0",
+          "modelField": "bodies[0].mass",
+          "runtimeConsumer": "motion model",
+          "finalEffect": "acceleration F/m - g*sin(theta)",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:371-373,388"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_applied_force",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-A-03",
+          "irField": "givens.F (N)",
+          "transformation": "direct magnitude with directionMode=tangent",
+          "modelField": "forces[force.applied].magnitude/directionMode/geometryId",
+          "runtimeConsumer": "motions.ts:242,642",
+          "finalEffect": "applied-force acceleration",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:369-370,408-411"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_applied_force",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-A-04",
+          "irField": "givens.g (m/s^2)",
+          "transformation": "require >0",
+          "modelField": "environment.gravity",
+          "runtimeConsumer": "motion model",
+          "finalEffect": "acceleration",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:374-376,405"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_applied_force",
+            "sourceOfTruth": "givens[].value/unit（SI 权威）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        },
+        {
+          "id": "INC-A-05",
+          "irField": "forces[gravity/external_force]",
+          "transformation": "validated then hardcoded force.gravity/force.applied",
+          "modelField": "forces[].id/kind",
+          "runtimeConsumer": "stageGraph[slide_up].forceIds",
+          "finalEffect": "gravity and applied force",
+          "state": "CURRENT",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:161-166,398,408-411"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_applied_force",
+            "sourceOfTruth": "forces[].id/type（IR 声明）；数值来自 givens",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT"
+          }
+        },
+        {
+          "id": "INC-A-06",
+          "irField": "candidateEvents[release]",
+          "transformation": "validated then hardcoded event.lineEnd/LINE_END",
+          "modelField": "events[0].id/type",
+          "runtimeConsumer": "inclineEvents.ts; solve.ts:136-140",
+          "finalEffect": "top-of-slope event and acceleration answer",
+          "state": "CURRENT",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:173-174,389-396,415"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_applied_force",
+            "sourceOfTruth": "candidateEvents[].id/type（IR 声明）",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "无坐标变换",
+            "defaultFallback": "当前为硬编码；目标须具名缺省并做冲突检查",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT"
+          }
+        },
+        {
+          "id": "INC-A-07",
+          "irField": "targets.acceleration",
+          "transformation": "outputsFor maps to event_acceleration_magnitude(LINE_END)",
+          "modelField": "outputs[0].source",
+          "runtimeConsumer": "solve.ts:136-140",
+          "finalEffect": "acceleration answer",
+          "state": "CURRENT+TARGET",
+          "evidence": [
+            "src/problem/scenarios/incline.ts:416-418,529-531"
+          ],
+          "attributes": {
+            "scenario": "incline.block_slide_with_applied_force",
+            "sourceOfTruth": "targets[] + capability.targetSpecs",
+            "unitConversion": "无单位转换；按类型/枚举传递",
+            "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+            "defaultFallback": "无显式缺省；缺失或非法时由 build 抛错",
+            "validationError": "引用完整性由目标 Contract Test 覆盖；当前证据见前文",
+            "mappingStatus": "CURRENT+TARGET"
+          }
+        }
+      ]
+    }
+  ],
+  "proposedTargetMappings": [
+    {
+      "id": "T-01",
+      "recipe": "ALL_REGISTERED",
+      "irField": "targets[].id/label/unit",
+      "transformation": "recipe.outputs(ir) is the single source; build() assigns its result to config.outputs",
+      "modelField": "outputs[]",
+      "runtimeConsumer": "problem/solve.ts:192-205",
+      "finalEffect": "all TargetAnswer values from one mapping definition",
+      "state": "TARGET",
+      "evidence": [
+        "reports/audit/batch2/design/B2-02-decision-log.md#D-3"
+      ],
+      "note": "Not implemented; ScenarioRecipe.outputs() is not deleted.",
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "targets[] + capability.targetSpecs",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+        "defaultFallback": "目标规则；实施时需具名缺省与失败条件",
+        "validationError": "实施后由 Contract Test 校验；本轮未实现",
+        "mappingStatus": "TARGET"
+      }
+    },
+    {
+      "id": "T-02",
+      "recipe": "ALL_REGISTERED",
+      "irField": "targets[].id",
+      "transformation": "lookup must fail explicitly when no ModelOutputDef exists for a target id",
+      "modelField": "outputs[].id",
+      "runtimeConsumer": "problem/solve.ts:198-203",
+      "finalEffect": "no silently dropped question",
+      "state": "TARGET",
+      "evidence": [
+        "src/problem/solve.ts:198-203",
+        "reports/audit/batch2/design/B2-02-decision-log.md#D-3"
+      ],
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "targets[] + capability.targetSpecs",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "无坐标变换",
+        "defaultFallback": "目标规则；实施时需具名缺省与失败条件",
+        "validationError": "实施后由 Contract Test 校验；本轮未实现",
+        "mappingStatus": "TARGET"
+      }
+    },
+    {
+      "id": "T-03",
+      "recipe": "spring.vertical_static_equilibrium",
+      "irField": "geometry[spring].params.anchor/axis/restLength",
+      "transformation": "read IR params as geometry definition inputs; derive orientation from axis; explicit defaults and conflict checks",
+      "modelField": "geometry[0].anchor/axis/restLength",
+      "runtimeConsumer": "spring motion model and renderer",
+      "finalEffect": "IR geometry params become a real contract",
+      "state": "TARGET",
+      "evidence": [
+        "src/problem/scenarios/spring.ts:104-109,216-222",
+        "reports/audit/batch2/design/B2-02-decision-log.md#D-5"
+      ],
+      "attributes": {
+        "scenario": "spring.vertical_static_equilibrium",
+        "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+        "defaultFallback": "目标规则；实施时需具名缺省与失败条件",
+        "validationError": "实施后由 Contract Test 校验；本轮未实现",
+        "mappingStatus": "TARGET"
+      }
+    },
+    {
+      "id": "T-04",
+      "recipe": "connection.fixed_pulley_horizontal_hanging",
+      "irField": "geometry[pulley].params.center/radius/fixed",
+      "transformation": "read center and radius from IR; fixed maps to axle=fixed",
+      "modelField": "geometry[0].center/radius/axle",
+      "runtimeConsumer": "rope constraint and renderer",
+      "finalEffect": "IR geometry params become a real contract",
+      "state": "TARGET",
+      "evidence": [
+        "src/problem/scenarios/connection.ts:122-123,229-236",
+        "reports/audit/batch2/design/B2-02-decision-log.md#D-5"
+      ],
+      "attributes": {
+        "scenario": "connection.fixed_pulley_horizontal_hanging",
+        "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+        "defaultFallback": "目标规则；实施时需具名缺省与失败条件",
+        "validationError": "实施后由 Contract Test 校验；本轮未实现",
+        "mappingStatus": "TARGET"
+      }
+    },
+    {
+      "id": "T-05",
+      "recipe": "ALL_REGISTERED",
+      "irField": "bodies[].initial / initialConditions[]",
+      "transformation": "bodies[].initial is authoritative; derive initialConditions from it; corrections update authority first",
+      "modelField": "initial.body / initial.q",
+      "runtimeConsumer": "simulator.ts:287-298",
+      "finalEffect": "single consistent initial state",
+      "state": "TARGET",
+      "evidence": [
+        "src/problem/corrections.ts:113-136",
+        "reports/audit/batch2/design/B2-02-decision-log.md#D-2"
+      ],
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "bodies[].id/mass/initial（IR 声明）",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+        "defaultFallback": "目标规则；实施时需具名缺省与失败条件",
+        "validationError": "实施后由 Contract Test 校验；本轮未实现",
+        "mappingStatus": "TARGET"
+      }
+    },
+    {
+      "id": "T-06",
+      "recipe": "incline.block_slide / incline.block_slide_with_friction_reversal / incline.block_slide_with_applied_force",
+      "irField": "forces[id/type] / candidateEvents[id/type] / geometry[id]",
+      "transformation": "bind ids and types from IR declarations; when the runtime primitive differs, emit an explicit derivation record instead of silent hardcoding",
+      "modelField": "forces[].id/kind; events[].id/type; geometry[].id",
+      "runtimeConsumer": "stageGraph forceIds/eventIds/geometryId; inclineEvents.ts",
+      "finalEffect": "IR declarations become traceable inputs",
+      "state": "TARGET",
+      "evidence": [
+        "src/problem/scenarios/incline.ts:223-253,291-351,380-415",
+        "reports/audit/batch2/design/B2-02-decision-log.md#D-1"
+      ],
+      "attributes": {
+        "scenario": "incline.block_slide / incline.block_slide_with_friction_reversal / incline.block_slide_with_applied_force",
+        "sourceOfTruth": "geometry[].id/kind/params（IR 结构声明）",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+        "defaultFallback": "目标规则；实施时需具名缺省与失败条件",
+        "validationError": "实施后由 Contract Test 校验；本轮未实现",
+        "mappingStatus": "TARGET"
+      }
+    },
+    {
+      "id": "T-07",
+      "recipe": "ALL_REGISTERED",
+      "irField": "givens + geometry[].params",
+      "transformation": "compare same physical fact from two declarations; fail with both values on conflict; record named fallback otherwise",
+      "modelField": "geometry / environment / initial",
+      "runtimeConsumer": "recipe build()",
+      "finalEffect": "no silent overwrite of numeric authority",
+      "state": "TARGET",
+      "evidence": [
+        "reports/audit/batch2/design/B2-02-decision-log.md#D-5"
+      ],
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "givens[].value/unit（SI 权威）",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "世界 xy 坐标/向量直接传递或由几何公式派生",
+        "defaultFallback": "见 Transformation 中具名缺省/兜底",
+        "validationError": "实施后由 Contract Test 校验；本轮未实现",
+        "mappingStatus": "TARGET"
+      }
+    },
+    {
+      "id": "T-08",
+      "recipe": "ALL_REGISTERED",
+      "irField": "outputs[].source.order",
+      "transformation": "define first/last over same-type events in result.events; unsupported kinds must declare single-match requirement",
+      "modelField": "outputs[].source.order",
+      "runtimeConsumer": "problem/solve.ts:41-70,100-189",
+      "finalEffect": "deterministic event selection rule",
+      "state": "TARGET",
+      "evidence": [
+        "src/problem/solve.ts:41-70,107-166",
+        "reports/audit/batch2/design/B2-02-decision-log.md#D-4"
+      ],
+      "attributes": {
+        "scenario": "ALL_REGISTERED",
+        "sourceOfTruth": "IR 声明",
+        "unitConversion": "无单位转换；按类型/枚举传递",
+        "coordinateTransformation": "无坐标变换",
+        "defaultFallback": "目标规则；实施时需具名缺省与失败条件",
+        "validationError": "非法值/非法单位显式失败（ProblemBuildError）",
+        "mappingStatus": "TARGET"
+      }
+    }
+  ],
+  "globalNonMappedFields": [
+    {
+      "field": "schemaVersion",
+      "reason": "contract version marker; version gate only",
+      "targetDisposition": "VALIDATION_ONLY"
+    },
+    {
+      "field": "sceneId",
+      "reason": "mapped to config.id but no runtime reader",
+      "targetDisposition": "CORRELATION_ID"
+    },
+    {
+      "field": "questionId/source/parseMeta/revisions",
+      "reason": "provenance metadata",
+      "targetDisposition": "AUDIT_ONLY"
+    },
+    {
+      "field": "assumptions",
+      "reason": "affects unknowns/status only",
+      "targetDisposition": "GATE_ONLY"
+    },
+    {
+      "field": "relations/motionStages",
+      "reason": "candidate declarations without runtime consumer",
+      "targetDisposition": "VALIDATION_ONLY"
+    },
+    {
+      "field": "initialConditions",
+      "reason": "dual-track initial state; build reads bodies[].initial",
+      "targetDisposition": "COMPATIBILITY_DERIVED"
+    },
+    {
+      "field": "validation/status/unknowns",
+      "reason": "state and diagnostics, not physical config",
+      "targetDisposition": "GATE_AND_DIAGNOSTICS"
+    },
+    {
+      "field": "outputSpec except answerFormat",
+      "reason": "display preferences with no reader",
+      "targetDisposition": "EXPLICIT_METADATA"
+    },
+    {
+      "field": "frame.gravityDirection/originAnchor/xAxis/yAxis/groundYExpr",
+      "reason": "copied into inert ModelFrame fields or validated only",
+      "targetDisposition": "EXPLICIT_INERT_DECLARATION"
+    },
+    {
+      "field": "givens[].sourceRegion; geometry[].orientation/confidence; relations[].properties; forces[].magnitude; initialConditions[].acceleration/motionState; motionStages[].startCondition/endCondition; candidateEvents[].trigger; targets[].precision",
+      "reason": "B2-01 DECLARED_ONLY: no src runtime producer or consumer",
+      "targetDisposition": "NO_AUTHORITY_UNTIL_IMPLEMENTED"
+    }
+  ],
+  "decisionSummary": {
+    "D-1": "givens are numeric authority; IR ids/types bind model entities; derived parameters must be traceable; no silent override in incline.",
+    "D-2": "bodies[].initial is runtime initial-state authority; initialConditions is compatibility-derived and corrections must keep them consistent.",
+    "D-3": "outputs() remains the formal recipe mapping API; build() must use a single output definition source; unknown targets must fail explicitly.",
+    "D-4": "order selects first/last among same-type events in result.events; default first; only event_time/scalar/state_q/body_state currently consume it.",
+    "D-5": "per-scenario params authority: projectile ground y is real; spring/connection geometry params are target inputs; incline params are derived views of givens with conflict checks.",
+    "D-6": "registry ids are runtime authority; PRODUCT.md incline.smooth/friction/applied are stale doc names; no aliases added."
+  },
+  "contractTestHints": [
+    "For each target id, assert exactly one output id exists.",
+    "For each recipe, assert capability.targetSpecs ids equal requiredTargets and cover all produced outputs.",
+    "For incline recipes, assert any hardcoded id/type either equals an IR declaration or is listed as an explicit derivation.",
+    "Assert bodies[].initial and initialConditions[].velocity agree for ball_001 after corrections.",
+    "Assert config.id equals ir.sceneId and config.frame.origin equals ir.frame.origin or the documented (0,0) fallback.",
+    "Assert outputs() and build().outputs produce the same mapping before any future cleanup is attempted."
+  ]
+}
