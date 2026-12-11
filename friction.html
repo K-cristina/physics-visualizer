@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PHYS-FRICTION-001 · 静摩擦到滑动</title>
+    <style>
+      body { margin: 0; padding: 20px; font-family: system-ui, -apple-system, "PingFang SC", sans-serif; background: #f7f8fa; color: #1f2329; }
+      h1 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
+      p { margin: 0 0 12px; font-size: 13px; color: #646a73; }
+      canvas { background: #fff; border: 1px solid #dfe2e6; border-radius: 8px; display: block; }
+      .panel { max-width: 960px; margin-top: 12px; padding: 12px; background: #fff; border: 1px solid #dfe2e6; border-radius: 8px; }
+      .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+      button { padding: 6px 12px; border: 1px solid #c9cdd4; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
+      button:hover { background: #f2f3f5; }
+      button.event { border-color: #f53f3f; color: #f53f3f; }
+      select { font-size: 13px; padding: 5px; }
+      label { font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+      .timeline-wrap { position: relative; padding: 16px 0 4px; }
+      input[type="range"] { width: 100%; }
+      .markers { position: absolute; top: 2px; left: 0; right: 0; height: 14px; }
+      .marker { position: absolute; width: 2px; height: 12px; background: #f53f3f; cursor: pointer; }
+      .marker::after { content: attr(data-label); position: absolute; top: -2px; left: 4px; font-size: 11px; color: #646a73; white-space: nowrap; }
+      .readout { font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.7; background: #f7f8fa; border-radius: 6px; padding: 8px 12px; }
+      .readout b { color: #3370ff; font-weight: 600; }
+      .stage-static { color: #00b42a; }
+      .stage-sliding { color: #ff8800; }
+      .hint { font-size: 12px; color: #86909c; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>PHYS-FRICTION-001 · 静摩擦 → 临界 → 滑动</h1>
+    <p>拉力 F(t)=kt 随时间线性增大；临界点 t=1.96 s 时摩擦力由 3.92 N 跳变为 2.94 N。摩擦力与加速度在临界点不平滑过渡。</p>
+    <canvas id="frictionScene" width="960" height="560"></canvas>
+
+    <div class="panel">
+      <div class="row">
+        <button id="toggle">播放</button>
+        <button id="reset">重置</button>
+        <button id="stepBack">上一帧</button>
+        <button id="stepForward">下一帧</button>
+        <button id="seekSlip" class="event">跳到临界事件</button>
+        <select id="speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+        </select>
+      </div>
+      <div class="timeline-wrap">
+        <div class="markers" id="frictionMarkers"></div>
+        <input type="range" id="frictionTimeline" min="0" max="1" step="0.001" value="0" />
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="frictionForces" checked />受力箭头</label>
+        <label><input type="checkbox" id="frictionEvent" checked />临界标记</label>
+      </div>
+      <div class="readout" id="frictionReadout"></div>
+      <div class="hint">读数全部来自当前帧数据；t=1.96 s 停在临界事件的静止侧（a=0），滑动侧右极限 a=0.98 m/s²。</div>
+    </div>
+
+    <script type="module" src="./dist/friction/main.js"></script>
+  </body>
+</html>

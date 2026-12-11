@@ -1,0 +1,82 @@
+{
+  "task_id": "DES-001",
+  "workflow_id": "DES-001",
+  "objective": "实现摩擦力临界状态变化 P0 MVP：以独立案例模型完成从解析求解、SLIP_START 事件定位、帧数据、播放控制到水平面动态渲染的端到端链路，且不修改任何现有源码、测试、Golden 与入口。",
+  "background": "DES-001 v1.0 执行规格已由人工批准（方案 B 独立案例模型）。第一阶段仓库审查确认：现有 src/model 通用引擎、src/physics 旧门面与 StageName/EventType 枚举、frameAt() 的跨帧线性插值均与新案例语义冲突；基线 main=f532e903af70，55/55 测试通过。审查决定 C3（t=tc 归 static 侧 + 右极限）、C4（产出本任务卡）、C5（误删文件已恢复）、C6（远端 Draft PR）均已人工确认。",
+  "scope": {
+    "in_scope": [
+      "新增 src/friction/ 独立案例模块（types/config/solver/events/frames/playback/renderer/casePage/main）",
+      "新增 friction.html 独立案例入口",
+      "新增 tests/frictionThreshold.test.ts 覆盖物理/事件/帧插值/异常参数/隔离性",
+      "新增 reports/friction/FRICTION-P0-report.md 交付报告",
+      "新增 specs/tasks/DES-001-friction-p0.json 任务卡"
+    ],
+    "out_of_scope": [
+      "src/ 现有文件、tests/ 现有文件、tests/golden/**",
+      "index.html 与旧页面装配",
+      "通用物理引擎重构、旧 StageName/EventType 枚举扩展",
+      "P1/P2 功能：曲线系统、参数编辑、多场景、粘滑现象",
+      "合并到 main"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/friction-threshold-mvp",
+    "source_of_truth": "specs",
+    "baseline_commit": "f532e903af705161b319be993ec58a7838415bd9",
+    "related_documents": [
+      "AI_CONTEXT.md",
+      "docs/architecture/architecture-rules.md",
+      "specs/workflows/des-001-solution-design.json",
+      "research/friction-model/PHYS-FRICTION-001.md",
+      "reports/friction/FRICTION-P0-审查与实施计划.md"
+    ]
+  },
+  "implementation_plan": [
+    { "step": 1, "action": "新增独立类型、集中配置与合法性校验、解析求解器", "files": ["src/friction/types.ts", "src/friction/config.ts", "src/friction/solver.ts"] },
+    { "step": 2, "action": "新增解析事件定位与帧生成，含 tc 精确事件帧和分段查询边界保护", "files": ["src/friction/events.ts", "src/friction/frames.ts"] },
+    { "step": 3, "action": "新增独立播放控制器，复用旧接口语义但类型隔离", "files": ["src/friction/playback.ts"] },
+    { "step": 4, "action": "新增水平面渲染、案例页面装配与入口", "files": ["src/friction/renderer.ts", "src/friction/casePage.ts", "src/friction/main.ts", "friction.html"] },
+    { "step": 5, "action": "编写测试、执行全量验收、产出交付报告", "files": ["tests/frictionThreshold.test.ts", "reports/friction/FRICTION-P0-report.md"] }
+  ],
+  "constraints": [
+    "不得修改 src/ 现有文件、tests/ 现有文件与 tests/golden/**",
+    "Golden 基线保持不变，golden_policy=unchanged",
+    "t=tc 归为 static 侧并携带 slipRightLimit；禁止跨阶段插值摩擦力与加速度",
+    "解析式使用 t_c 参数化形式，不写入 RES-001 记录的笔误常数",
+    "PR 保持 Draft，不自行合并到 main",
+    "不实现 P1/P2 功能"
+  ],
+  "acceptance_criteria": [
+    "T01-T10 全部通过，含静摩擦自适应、tc=1.96、跳变不可平滑化",
+    "既有 55 项测试全部通过，新增测试全部通过",
+    "typecheck、build、task-spec 校验均退出 0",
+    "事件由解析式定位，事件帧精确落在 tc，不为采样近似",
+    "PHYS-001 golden SHA 仍为 ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3",
+    "现有文件修改数为 0"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "npm run validate:task-specs"
+    ],
+    "expected_results": [
+      "All commands exit 0",
+      "All discovered tests pass (baseline 55 + new 16 = 71)",
+      "E7-1 golden SHA-256 comparison passes",
+      "No changes under src/ (existing), tests/ (existing) or tests/golden/"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "TBD",
+    "status": "done",
+    "notes": "DES-001 v1.0 规格与 C3/C4/C5/C6 决策由人工批准；按 schema 以 done 记录审批状态，PR 仍为 Draft 等待合并审查。"
+  },
+  "status": "in_review"
+}
