@@ -15,14 +15,12 @@ export class FrictionPlaybackController {
   private time = 0;
   private playing = false;
   private speed = 1;
-  private readonly dt: number;
   private readonly allowedSpeeds: number[];
 
   constructor(
     private readonly result: FrictionThresholdResult,
     allowedSpeeds: number[] = [0.5, 1, 2],
   ) {
-    this.dt = result.meta.dt;
     this.allowedSpeeds = [...allowedSpeeds];
   }
 
@@ -57,9 +55,19 @@ export class FrictionPlaybackController {
     this.playing = false;
   }
 
+  /**
+   * 单步：以当前帧索引为基准前进/后退一帧，时间直接取目标帧的时间。
+   * 刻意不对 time 做 Math.round(t / dt) * dt 二次取整——那会在精确事件帧
+   * （tc=1.96 不在 1/60 网格上）跳转后把索引重新对齐到网格并跳过事件帧。
+   */
   step(direction: 1 | -1): void {
-    const gridTime = Math.round(this.time / this.dt) * this.dt;
-    this.time = this.clamp(gridTime + direction * this.dt);
+    const frames = this.result.frames;
+    const currentIndex = frameIndexAtCase(this.result, this.time);
+    const targetIndex = Math.min(
+      frames.length - 1,
+      Math.max(0, currentIndex + direction),
+    );
+    this.time = frames[targetIndex].time;
     this.playing = false;
   }
 

@@ -54,8 +54,13 @@ export function validateFrictionConfig(config: FrictionThresholdConfig): void {
   if (!finite(config.initialVelocity) || config.initialVelocity !== 0) {
     throw new Error("本案例固定初始速度为 0 m/s");
   }
-  if (!finite(config.startTime) || !finite(config.endTime)) {
-    throw new Error("仿真起止时间必须是有限数");
+  // P0 固定 startTime = 0：拉取力 F(t)=k·t 与解析解均以时间原点 0 为基准，
+  // 不支持非零起始时间；显式拒绝，避免中途静默按 0 处理。
+  if (!finite(config.startTime) || config.startTime !== 0) {
+    throw new Error("本案例固定起始时间为 0 s");
+  }
+  if (!finite(config.endTime)) {
+    throw new Error("仿真结束时间必须是有限数");
   }
   if (config.endTime <= config.startTime) {
     throw new Error("仿真结束时间必须大于开始时间");

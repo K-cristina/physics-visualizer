@@ -74,22 +74,44 @@ export function createFrictionView(
   };
 }
 
+/**
+ * 整帧统一力箭头比例尺（px/N）。
+ *
+ * 先取该帧四个力中的最大幅值，再让最大力恰好落在 maxArrowPx 上限之内；
+ * 所有力共用同一个系数，因此任意两个箭头的长度比恒等于其幅值比。
+ * 绝不对单个箭头单独截断——那会破坏 9.8N 与 3.92N、12N 与 9.8N 的大小关系。
+ */
+export function computeFrameForceScale(
+  frame: FrictionThresholdFrame,
+  cfg: FrictionVisualConfig = DEFAULT_FRICTION_VISUAL_CONFIG,
+): number {
+  const magnitudes = [
+    Math.hypot(frame.appliedForce.x, frame.appliedForce.y),
+    Math.hypot(frame.frictionForce.vector.x, frame.frictionForce.vector.y),
+    Math.hypot(frame.normalForce.x, frame.normalForce.y),
+    Math.hypot(frame.gravityForce.x, frame.gravityForce.y),
+  ];
+  const maxMagnitude = Math.max(...magnitudes);
+  if (!Number.isFinite(maxMagnitude) || maxMagnitude <= 1e-9) {
+    return cfg.forceScale;
+  }
+  return Math.min(cfg.forceScale, cfg.maxArrowPx / maxMagnitude);
+}
+
 function makeArrow(
   origin: Vector2,
   vector: Vector2,
   color: string,
   label: string,
-  cfg: FrictionVisualConfig,
+  scale: number,
 ): FrictionArrow | null {
   const magnitude = Math.hypot(vector.x, vector.y);
   if (magnitude < 1e-9) return null;
-  const raw = magnitude * cfg.forceScale;
-  const factor = Math.min(1, cfg.maxArrowPx / raw);
   return {
     from: { ...origin },
     to: {
-      x: origin.x + vector.x * cfg.forceScale * factor,
-      y: origin.y - vector.y * cfg.forceScale * factor,
+      x: origin.x + vector.x * scale,
+      y: origin.y - vector.y * scale,
     },
     color,
     label,
@@ -104,6 +126,7 @@ export function buildFrictionArrows(
   cfg: FrictionVisualConfig = DEFAULT_FRICTION_VISUAL_CONFIG,
 ): FrictionArrow[] {
   const origin = view.toScreen(frame.position);
+  const scale = computeFrameForceScale(frame, cfg);
   const arrows: FrictionArrow[] = [];
   const candidates: Array<[Vector2, string, string]> = [
     [frame.appliedForce, cfg.colors.applied, "F"],
@@ -112,7 +135,7 @@ export function buildFrictionArrows(
     [frame.gravityForce, cfg.colors.gravity, "mg"],
   ];
   for (const [vector, color, label] of candidates) {
-    const arrow = makeArrow(origin, vector, color, label, cfg);
+    const arrow = makeArrow(origin, vector, color, label, scale);
     if (arrow) arrows.push(arrow);
   }
   return arrows;
@@ -146,6 +169,19 @@ export interface FrictionDrawOptions {
   event?: FrictionThresholdEvent;
 }
 
+/**
+ * 场景内事件注记文案。集中于此便于测试，确保措辞始终声明「时间刻度、
+ * 非空间障碍」，避免把事件误读为场景中的竖线障碍。
+ */
+export function frictionEventAnnotation(
+  event: FrictionThresholdEvent,
+): { primary: string; secondary: string } {
+  return {
+    primary: `时间轴事件  SLIP_START @ ${event.time.toFixed(3)} s`,
+    secondary: "此标记为时间刻度，不是空间障碍；物体位置见蓝色圆点",
+  };
+}
+
 /** 绘制水平面动态场景。只读帧数据，不重算物理。 */
 export function drawFrictionScene(
   ctx: CanvasRenderingContext2D,
@@ -168,27 +204,41 @@ export function drawFrictionScene(
   ctx.fillStyle = cfg.colors.text;
   ctx.fillText("x →", view.originPx.x + 4, view.groundY + 34);
 
-  // 临界事件标记（时间轴之外，在场景里标出 tc 位置）
+  // 临界事件：只作为「时间轴事件」的文字注记展示，不在场景里画竖线。
+  // 旧实现在 x=0 处画虚线竖线，容易被误读为独立的空间障碍或特殊位置；
+  // 实际上 tc 时刻物体的空间位置就是 x=0，与竖线重合会强化这种误解。
   if (options.showEventMarker && options.event) {
-    const markerX = view.toScreen({ x: 0, y: 0 }).x;
-    ctx.beginPath();
-    ctx.moveTo(markerX, view.groundY - 60);
-    ctx.lineTo(markerX, view.groundY + 10);
-    ctx.strokeStyle = cfg.colors.event;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    const badgeX = 24;
+    const badgeY = 24;
+    ctx.font = "12px ui-monospace, monospace";
+    const annotation = frictionEventAnnotation(options.event);
+    // 色标与时间轴 marker 同色，表明二者指向同一事件。
     ctx.fillStyle = cfg.colors.event;
-    ctx.fillText(`SLIP_START @ ${options.event.time.toFixed(3)} s`, markerX + 6, view.groundY - 66);
+    ctx.fillRect(badgeX, badgeY - 9, 3, 12);
+    ctx.fillText(annotation.primary, badgeX + 9, badgeY);
+    ctx.fillStyle = cfg.colors.text;
+    ctx.fillText(annotation.secondary, badgeX + 9, badgeY + 16);
   }
 
-  // 物体
+  // 物体（空间位置完全由帧数据决定）
   const object = view.toScreen(frame.position);
   ctx.beginPath();
   ctx.arc(object.x, object.y, 9, 0, Math.PI * 2);
   ctx.fillStyle = cfg.colors.object;
   ctx.fill();
+
+  // 事件帧：用一圈高亮强调「事件发生时的物体位置」，与上方时间注记区分。
+  // 高亮跟随物体，不固定在任何固定 x 坐标上。
+  if (options.showEventMarker && frame.isEventBoundary) {
+    ctx.beginPath();
+    ctx.arc(object.x, object.y, 14, 0, Math.PI * 2);
+    ctx.strokeStyle = cfg.colors.event;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = cfg.colors.event;
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillText("事件发生位置", object.x + 16, object.y + 4);
+  }
 
   // 状态文字
   ctx.font = "13px system-ui";
