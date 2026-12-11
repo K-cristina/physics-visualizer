@@ -1,0 +1,147 @@
+{
+  "task_id": "PHYS-FRICTION-P2-002-003",
+  "workflow_id": "phys-friction-p2-002-dev",
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "source_of_truth": "product_decision",
+    "baseline_commit": "3fc3cf5a43b6f044b130300f545ac5abda924eb5",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-002-TEACHING-WORKBENCH-DESIGN-01.md",
+      "specs/task.schema.json",
+      "src/friction/types.ts",
+      "src/friction/teachingViewModel.ts",
+      "src/friction/casePage.ts",
+      "friction.html",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ],
+    "working_branch": "feat/phys-friction-p2-002-03-workbench-layout",
+    "depends_on": [
+      "PHYS-FRICTION-P2-002-001",
+      "PHYS-FRICTION-P2-002-002"
+    ]
+  },
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有命令必须实际执行并退出码为 0；不得用历史 CI 结果替代当前任务执行记录",
+      "新增测试覆盖任务规定的阶段、临界边界和页面行为",
+      "PHYS-001 Golden 文件无 diff",
+      "报告列明修改文件、测试结果、证据路径和未解决问题"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "用户已批准 P2-002 设计。此规格授权范围内的实现；超出范围的依赖、物理模型或 Golden 变更仍须单独审批。"
+  },
+  "objective": "将已实现的五步规范解题面板集成到 PHYS-FRICTION-001 教学工作台，调整页面为 A→时间控制→B/C→E→D，并将五条曲线区域设置为默认折叠。",
+  "background": "P2-002-001 和 002 将分别提供规范解题模型及 E 面板 renderer。已批准的 P2-002 设计要求 A 场景保持视觉中心，B/C 当前状态保留，E 前置为主要教学文本，D 曲线降级为默认折叠的辅助内容。当前 main 的 casePage.ts 每次 render 生成一次 ViewModel，并把其用于 A/B/C/D/E；本任务必须保留该同步架构。",
+  "scope": {
+    "in_scope": [
+      "依赖已验收并合并的 P2-002-001 与 P2-002-002",
+      "调整 friction.html 的 DOM 顺序为 A 场景→全局时间控制→B/C 当前状态→E 规范解题过程→D 曲线",
+      "将旧 causalPanel 的页面插槽替换为规范解题面板插槽；不删除旧因果模块历史代码，除非无引用且删除已在本任务文件范围内说明",
+      "将 D 五图放入默认折叠的原生 details/summary 或等效语义化折叠容器，入口文案为“查看物理量变化曲线（辅助理解）”",
+      "展开 D 后保留五图、0–4 秒横轴、1.96 秒临界事件标记、共享游标和真实跳变",
+      "在 src/friction/casePage.ts 中每次 render 只读取一次 controller.snapshot() 并派生一个 ViewModel，再传给 A/B/C/E/D",
+      "D 折叠/展开不得 seek、pause、reset 或创建第二个时间源；展开后曲线游标应立即反映当前时间",
+      "调整 CSS，使 E 默认可见、D 默认折叠，桌面和窄屏均保持相同信息顺序"
+    ],
+    "out_of_scope": [
+      "修改物理求解器、标准案例参数、临界事件语义或 FrictionPlaybackController",
+      "重新实现五条曲线数据或重写图表算法",
+      "添加第二个播放器、独立时间轴或 E/D 专属 timer",
+      "开放参数编辑、学生预测答题、拖动物体或多案例切换",
+      "修改 PHYS-001 Golden 或通用物理引擎",
+      "引入新的 UI 框架、图表库或第三方依赖"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "核对前置任务合并状态和新 solutionRenderer API；依赖未满足时停止。",
+      "files": [
+        "src/friction/solutionSteps.ts",
+        "src/friction/solutionRenderer.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "重组 friction.html 的工作台区域顺序，保持 A 场景与全局时间控制优先，B/C 紧凑展示，E 位于 D 之前。",
+      "files": [
+        "friction.html"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "将 D 容器改为默认折叠的语义化 disclosure，提供可读 summary 文案、键盘可操作性和展开状态样式。",
+      "files": [
+        "friction.html"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "更新 casePage.ts：从同一 ViewModel 派生新 E 面板；只在 D 展开时更新图表 SVG，折叠/展开事件触发一次 render 以恢复当前游标。",
+      "files": [
+        "src/friction/casePage.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "检查桌面与窄屏布局、页面滚动和可访问性；验证折叠/展开不会改变播放器时间或状态。",
+      "files": [
+        "friction.html",
+        "tests/frictionWorkbench.test.ts"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "更新工作台结构测试，验证 A→时间控制→B/C→E→D 顺序、D 默认折叠、E 默认可见及唯一时间源。",
+      "files": [
+        "tests/frictionWorkbench.test.ts"
+      ]
+    },
+    {
+      "step": 7,
+      "action": "运行质量门禁，输出实现报告和页面结构证据。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-002-003-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "必须等待 P2-002-001 和 P2-002-002 分别验收并合并后开始。",
+    "页面顺序严格为 A→时间控制→B/C→E→D。",
+    "D 必须默认折叠，入口清楚说明曲线是辅助理解；E 必须默认展开且位于 D 前。",
+    "必须沿用单一 FrictionPlaybackController 与单次 snapshot→ViewModel render 管线。",
+    "展开/折叠 D 是纯展示状态，不得更改当前仿真时间、播放状态或速度。",
+    "D 展开后当前游标时间必须与 ViewModel.time 一致；临界双值和曲线跳变沿用 P1 数据。",
+    "桌面与窄屏的语义顺序一致；不得仅通过 CSS order 造成 DOM 阅读顺序错位。",
+    "不得引入第二个时间源、参数编辑入口、第三方依赖或通用引擎改动。",
+    "不修改 PHYS-001 Golden。"
+  ],
+  "acceptance_criteria": [
+    "DOM 阅读顺序为 A→全局时间控制→B/C→E→D。",
+    "E 规范解题面板默认可见，且旧六步因果列表不再作为主 E 内容。",
+    "D 使用语义化折叠容器，默认 open=false，summary 文案为已批准设计内容。",
+    "D 展开后五图完整、临界事件和共享游标正确。",
+    "折叠/展开前后 controller 时间、playing、speed 均不发生意外变化。",
+    "每次 render 仍只读取一次 snapshot 并派生唯一 ViewModel。",
+    "播放、暂停、重置、逐帧、倍速、拖动和事件跳转仍同步更新 A/B/C/E/D。",
+    "桌面和窄屏布局均保持一致信息顺序，键盘可操作折叠入口。",
+    "工作台测试、全量测试、构建和类型检查通过。"
+  ],
+  "status": "ready"
+}
