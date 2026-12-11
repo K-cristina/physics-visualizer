@@ -128,7 +128,7 @@
 
 ## 7. 新 commit SHA
 
-见本次推送到 `feat/friction-threshold-mvp` 的提交（报告生成后回填）。
+修复提交：`3cf99b6b19aafe749a69e9596ab4a36a2d0440f9`（message `fix: resolve PR #9 P0 boundary review findings`），已推送到 `feat/friction-threshold-mvp`。
 
 ---
 
