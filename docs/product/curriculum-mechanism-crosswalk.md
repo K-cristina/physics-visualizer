@@ -26,13 +26,13 @@
 
 | course_node_id | relation_type | target_id | mapping_rationale | scope_note | mapping_status | review_evidence |
 |---|---|---|---|---|---|---|
-| `CN2020-REQUIRED-B1-1.1.2` | mechanism | MECH-01 | 覆盖位置、速度、加速度及运动合成/分解，不替代受力原因解释。 | 运动描述与运动学演化 | candidate | — |
-| `CN2020-REQUIRED-B1-1.1.3` | mechanism | MECH-01 | 覆盖位置、速度、加速度及运动合成/分解，不替代受力原因解释。 | 运动描述与运动学演化 | candidate | — |
-| `CN2020-REQUIRED-B1-1.1.4` | mechanism | MECH-01 | 覆盖位置、速度、加速度及运动合成/分解，不替代受力原因解释。 | 运动描述与运动学演化 | candidate | — |
-| `CN2020-REQUIRED-B1-1.2.1` | mechanism | MECH-02 | 覆盖力、平衡和牛顿运动定律如何决定运动状态变化，不替代接触约束失效判定。 | 相互作用、受力与运动状态 | candidate | — |
-| `CN2020-REQUIRED-B1-1.2.1` | mechanism | MECH-03 | 覆盖接触/摩擦约束的保持、临界失效及状态切换；仅在要求涉及这些机制时关联。 | 接触、摩擦与约束转换 | candidate | — |
-| `CN2020-REQUIRED-B1-1.2.2` | mechanism | MECH-02 | 覆盖力、平衡和牛顿运动定律如何决定运动状态变化，不替代接触约束失效判定。 | 相互作用、受力与运动状态 | candidate | — |
-| `CN2020-REQUIRED-B1-1.2.3` | mechanism | MECH-02 | 覆盖力、平衡和牛顿运动定律如何决定运动状态变化，不替代接触约束失效判定。 | 相互作用、受力与运动状态 | candidate | — |
+| `CN2020-REQUIRED-B1-1.1.2` | mechanism | MECH-01 | 覆盖质点模型建立及运动描述所需的运动学框架；本节点侧重模型建构，不把受力原因混入运动学映射。 | 质点模型与运动描述；不包含动力学成因 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §2.1；课程标准 p.11 |
+| `CN2020-REQUIRED-B1-1.1.3` | mechanism | MECH-01 | 位移、速度、加速度及匀变速直线运动的公式/图像描述均属于运动学演化；受力成因由 MECH-02 解释。 | 直线运动学描述；不包含动力学成因 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §2.2；课程标准 pp.11-12 |
+| `CN2020-REQUIRED-B1-1.1.4` | mechanism | MECH-01 | 自由落体是匀加速直线运动的特例，适合由运动学描述其位置、速度和加速度随时间的变化；重力成因属于 MECH-02。 | 自由落体运动学；重力成因由 MECH-02 解释 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §2.3；课程标准 p.12 |
+| `CN2020-REQUIRED-B1-1.2.1` | mechanism | MECH-02 | 重力、弹力和摩擦力属于相互作用与受力分析范畴；MECH-02 解释合力与运动状态关系。 | 力的识别与受力分析；接触约束切换另由 MECH-03 解释 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §2.4；课程标准 p.12 |
+| `CN2020-REQUIRED-B1-1.2.1` | mechanism | MECH-03 | 课程要求明确包含静摩擦、滑动摩擦及动摩擦因数计算；静摩擦约束保持、临界失效和滑动切换属于本机制范围。 | 静/滑动摩擦；不把一般牛顿定律求解归入本机制 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §2.5；PHYS-FRICTION-001 §4-6 |
+| `CN2020-REQUIRED-B1-1.2.2` | mechanism | MECH-02 | 力的合成与分解、矢量/标量区分及共点力平衡均属于一般受力分析与动力学基础。 | 共点力合成、分解与平衡；不隐含摩擦临界转换 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §2.6；课程标准 p.12 |
+| `CN2020-REQUIRED-B1-1.2.3` | mechanism | MECH-02 | 加速度与合力、质量的关系及牛顿运动定律应用，直接对应动力学核心规律；超重/失重是加速度状态下支持力变化的表现。 | 牛顿运动定律、超重与失重；不独立引入接触约束切换 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §2.7；课程标准 p.12 |
 | `CN2020-REQUIRED-B2-2.1.1` | mechanism | MECH-04 | 覆盖功、功率、动能/势能变化及能量守恒或转化条件。 | 功、能量转化与守恒 | candidate | — |
 | `CN2020-REQUIRED-B2-2.1.2` | mechanism | MECH-04 | 覆盖功、功率、动能/势能变化及能量守恒或转化条件。 | 功、能量转化与守恒 | candidate | — |
 | `CN2020-REQUIRED-B2-2.1.3` | mechanism | MECH-04 | 覆盖功、功率、动能/势能变化及能量守恒或转化条件。 | 功、能量转化与守恒 | candidate | — |
@@ -118,13 +118,13 @@
 
 | course_node_id | relation_type | target_id | mapping_rationale | scope_note | mapping_status | review_evidence |
 |---|---|---|---|---|---|---|
-| `CN2020-REQUIRED-B1-1.1.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
-| `CN2020-REQUIRED-B1-1.1.3` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
-| `CN2020-REQUIRED-B1-1.1.3` | capability | CAP-DATA-INTERPRETATION | 内容要求明确包含图像、数据、统计规律或定量关系的解释。 | 跨主题能力；不表示机制关联 | candidate | — |
-| `CN2020-REQUIRED-B1-1.1.4` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
-| `CN2020-REQUIRED-B1-1.2.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
-| `CN2020-REQUIRED-B1-1.2.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
-| `CN2020-REQUIRED-B1-1.2.3` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B1-1.1.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 该要求是了解近代实验科学产生背景及实验对物理学发展的推动作用，并未要求学生设计、实施或验证实验。 | 科学史/实验作用认知，不构成学生实验探究能力要求 | rejected | MAP-001-EDGE-REVIEW-P0-B1-01 §3.1；课程标准 p.11 |
+| `CN2020-REQUIRED-B1-1.1.3` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确要求通过实验探究匀变速直线运动。 | 学生实际开展实验探究 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §3.2；课程标准 pp.11-12 |
+| `CN2020-REQUIRED-B1-1.1.3` | capability | CAP-DATA-INTERPRETATION | 内容要求明确要求能用公式、图像描述并应用匀变速直线运动规律。 | 运动学图像与定量关系解释；不等同于实验测量能力 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §3.3；课程标准 pp.11-12 |
+| `CN2020-REQUIRED-B1-1.1.4` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确要求通过实验认识自由落体运动规律。 | 学生通过实验认识规律 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §3.4；课程标准 p.12 |
+| `CN2020-REQUIRED-B1-1.2.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确要求通过实验了解胡克定律。 | 实验探究弹力规律；摩擦力概念本身不单独推断实验能力 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §3.5；课程标准 p.12 |
+| `CN2020-REQUIRED-B1-1.2.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确要求通过实验了解力的合成与分解。 | 学生通过实验认识矢量合成与分解 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §3.6；课程标准 p.12 |
+| `CN2020-REQUIRED-B1-1.2.3` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确要求通过实验探究加速度与受力、质量的关系，并通过实验认识超重和失重。 | 学生实际实验探究动力学关系 | reviewed | MAP-001-EDGE-REVIEW-P0-B1-01 §3.7；课程标准 p.12 |
 | `CN2020-REQUIRED-B2-2.1.4` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
 | `CN2020-REQUIRED-B2-2.2.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
 | `CN2020-REQUIRED-B2-2.2.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
