@@ -137,8 +137,8 @@
       "runtime_code_audited": false,
       "mechanism_review_report": "reports/audit/MAP-001-MECHANISM-REVIEW.md",
       "mechanism_mapping_review_status": "in_progress",
-      "mechanism_mapping_candidate_edges": 84,
-      "mechanism_mapping_nodes_with_links": 77,
+      "mechanism_mapping_candidate_edges": 86,
+      "mechanism_mapping_nodes_with_links": 79,
       "mechanism_mapping_nodes_intentionally_unmapped": 8,
       "crosswalk_summary_mismatches": 0,
       "capability_tag_candidate_edges": 49,
@@ -148,12 +148,14 @@
         "data": 6
       },
       "capability_tag_nodes": 40,
-      "crosswalk_course_nodes_represented": 85,
-      "crosswalk_course_nodes_missing": 2,
+      "crosswalk_course_nodes_represented": 87,
+      "crosswalk_course_nodes_missing": [],
       "crosswalk_duplicate_course_nodes": [
         "CN2020-REQUIRED-B1-1.1.1"
       ],
-      "capability_tag_mapping_status": "candidate"
+      "capability_tag_mapping_status": "candidate",
+      "crosswalk_course_nodes_extra": [],
+      "crosswalk_duplicate_edges": []
     }
   },
   "approval": {
