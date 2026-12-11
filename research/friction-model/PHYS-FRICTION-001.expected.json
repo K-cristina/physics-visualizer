@@ -1,0 +1,73 @@
+{
+  "case_id": "PHYS-FRICTION-001",
+  "schema_version": 1,
+  "title": "水平面上水平拉力随时间线性增大的摩擦问题",
+  "source_stage": "RES-001 Research & Evidence",
+  "source_date": "2026-12-11",
+  "status": "standard_case_defined_implementation_not_authorized",
+  "parameters": {
+    "mass_kg": 1,
+    "gravity_m_s2": 9.8,
+    "mu_static": 0.4,
+    "mu_kinetic": 0.3,
+    "pull_rate_k_N_per_s": 2,
+    "initial_velocity_m_s": 0,
+    "initial_position_m": 0,
+    "simulation_duration_s": 4
+  },
+  "derived_quantities": {
+    "normal_force_N": 9.8,
+    "max_static_friction_N": 3.92,
+    "kinetic_friction_N": 2.94,
+    "critical_time_s": 1.96,
+    "critical_pull_N": 3.92,
+    "acceleration_just_after_critical_m_s2": 0.98
+  },
+  "phases": [
+    {
+      "id": "static",
+      "time_interval": "0 <= t <= 1.96",
+      "state": "at_rest",
+      "friction_N": "F(t) = 2t",
+      "acceleration_m_s2": 0,
+      "velocity_m_s": 0,
+      "position_m": 0
+    },
+    {
+      "id": "sliding",
+      "time_interval": "t > 1.96",
+      "state": "sliding",
+      "friction_N": 2.94,
+      "acceleration_m_s2": "a(t) = 2t - 2.94",
+      "velocity_m_s": "v(t) = t^2 - 2.94t + 1.9208",
+      "position_m": "x(t) = t^3/3 - 1.47t^2 + 1.9208t - 0.6274613",
+      "note": "常数由 v(1.96)=0 与 x(1.96)=0 的连续性条件定出；与 checkpoints 全部一致。"
+    }
+  ],
+  "checkpoints": [
+    { "t_s": 0, "pull_N": 0, "friction_N": 0, "acceleration_m_s2": 0, "velocity_m_s": 0, "position_m": 0, "phase": "static" },
+    { "t_s": 1, "pull_N": 2, "friction_N": 2, "acceleration_m_s2": 0, "velocity_m_s": 0, "position_m": 0, "phase": "static" },
+    { "t_s": 1.96, "pull_N": 3.92, "friction_N": 3.92, "acceleration_m_s2": 0, "velocity_m_s": 0, "position_m": 0, "phase": "static", "note": "临界边界；加速度取临界前静止阶段值" },
+    { "t_s": 2, "pull_N": 4, "friction_N": 2.94, "acceleration_m_s2": 1.06, "velocity_m_s": 0.0408, "position_m": 0.000805, "phase": "sliding" },
+    { "t_s": 2.5, "pull_N": 5, "friction_N": 2.94, "acceleration_m_s2": 2.06, "velocity_m_s": 0.8208, "position_m": 0.195372, "phase": "sliding" },
+    { "t_s": 3, "pull_N": 6, "friction_N": 2.94, "acceleration_m_s2": 3.06, "velocity_m_s": 2.1008, "position_m": 0.904939, "phase": "sliding" },
+    { "t_s": 4, "pull_N": 8, "friction_N": 2.94, "acceleration_m_s2": 5.06, "velocity_m_s": 6.1608, "position_m": 4.869072, "phase": "sliding" }
+  ],
+  "friction_jump": {
+    "at_time_s": 1.96,
+    "from_N": 3.92,
+    "to_N": 2.94,
+    "must_not_be_smoothed": true,
+    "related_acceptance": "T10"
+  },
+  "numerical_conventions": {
+    "note": "摩擦系数为测试假设，不代表真实材料测量值。t=1.96 为临界边界，表中加速度取临界前值。",
+    "critical_acceleration_convention": "取临界前静止阶段的 0，而非滑动阶段右极限 0.98"
+  },
+  "source_formula_correction": {
+    "original_velocity_formula": "v(t) = t^2 - 2.94t + 0.9408",
+    "original_position_formula": "x(t) = t^3/3 - 1.47t^2 + 0.9408t - 0.614656",
+    "issue": "原始解析式与同份素材的数据表矛盾：v(1.96)=-0.98（应为 0）、v(2)=-0.9392（表中 0.0408）、v(4)=5.1808（表中 6.1608）。",
+    "resolution": "以 checkpoints 数据表为唯一基准；修正常数后解析式与全部 7 个检查点一致。原始笔误不得写入测试断言。"
+  }
+}
