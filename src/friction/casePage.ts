@@ -62,13 +62,23 @@ export function mountFrictionPage(): FrictionPageHandle {
     const right = vm.boundary.rightLimit;
     const showBoundary = vm.boundary.isCriticalBoundary || vm.boundary.side === "after";
     const boundaryLine = showBoundary
-      ? `<div>临界边界（static 侧）：f=${vm.boundary.staticSide.friction.toFixed(6)} N，a=${vm.boundary.staticSide.acceleration.toFixed(6)} m/s²${right ? `；滑动侧右极限 f=${right.friction.toFixed(6)} N，a=${right.acceleration.toFixed(6)} m/s²` : ""}</div>`
+      ? `<div class="readout__boundary">临界边界（static 侧）：f=${vm.boundary.staticSide.friction.toFixed(6)} N，a=${vm.boundary.staticSide.acceleration.toFixed(6)} m/s²${right ? `；滑动侧右极限 f=${right.friction.toFixed(6)} N，a=${right.acceleration.toFixed(6)} m/s²` : ""}</div>`
       : "";
+    // P2-003-002：核心运动读数优先，受力明细降为次级行；数值、单位、精度与临界双侧语义不变。
     readout.innerHTML = `
-      <div>时间：<b>${vm.time.toFixed(6)} s</b>　阶段：<b class="${stageClass}">${stageText}</b>　${frame.isEventBoundary ? "临界事件帧" : ""}</div>
-      <div>位置 x：<b>${r.position.toFixed(6)}</b> m　速度 v：<b>${r.velocity.toFixed(6)}</b> m/s　加速度 a：<b>${r.acceleration.toFixed(6)}</b> m/s²</div>
-      <div>拉力 F：<b>${r.appliedForce.toFixed(6)}</b> N　摩擦力 f：<b>${r.friction.toFixed(6)}</b> N（${r.frictionType}）</div>
-      <div>支持力 N：<b>${r.normalForce.toFixed(6)}</b> N　重力 mg：<b>${r.gravity.toFixed(6)}</b> N</div>
+      <div class="readout__primary">
+        <span>时间：<b>${vm.time.toFixed(6)} s</b></span>
+        <span class="${stageClass}">阶段：<b>${stageText}</b></span>${frame.isEventBoundary ? '<span class="readout__event">临界事件帧</span>' : ""}
+        <span>x <b>${r.position.toFixed(6)}</b> m</span>
+        <span>v <b>${r.velocity.toFixed(6)}</b> m/s</span>
+        <span>a <b>${r.acceleration.toFixed(6)}</b> m/s²</span>
+      </div>
+      <div class="readout__secondary">
+        <span>拉力 F <b>${r.appliedForce.toFixed(6)}</b> N</span>
+        <span>摩擦力 f <b>${r.friction.toFixed(6)}</b> N（${r.frictionType}）</span>
+        <span>支持力 N <b>${r.normalForce.toFixed(6)}</b> N</span>
+        <span>重力 mg <b>${r.gravity.toFixed(6)}</b> N</span>
+      </div>
       ${boundaryLine}
     `;
     globalClock.innerHTML = `t = <b>${vm.time.toFixed(6)}</b> s`;

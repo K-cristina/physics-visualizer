@@ -271,3 +271,64 @@ test("W3-2 桌面 A/E 并列、窄屏单列，Canvas 不裁切且无 CSS order",
   assert.match(pageHtml, /canvas\s*\{[^}]*max-width:\s*100%|canvas\s*\{[^}]*width:\s*100%/, "Canvas 不超出容器");
   assert.equal(/\border\s*:\s*-?\d/i.test(pageHtml), false, "不靠 CSS order 造成阅读顺序错位");
 });
+
+// ---------- P2-003-002：B/C 紧凑辅助读数 ----------
+
+const caseSource = readFileSync(
+  new URL("../src/friction/casePage.ts", import.meta.url),
+  "utf8",
+);
+const readoutBody = caseSource.slice(
+  caseSource.indexOf("function renderReadout"),
+  caseSource.indexOf("/** 唯一渲染入口"),
+);
+
+test("W4-1 B/C 采用核心读数 + 受力明细两级分层，全部字段保留", () => {
+  assert.match(readoutBody, /class="readout__primary"/, "核心运动读数层");
+  assert.match(readoutBody, /class="readout__secondary"/, "受力明细次级层");
+  for (const field of [
+    "vm.time.toFixed(6)",
+    "stageText",
+    "r.position.toFixed(6)",
+    "r.velocity.toFixed(6)",
+    "r.acceleration.toFixed(6)",
+    "r.appliedForce.toFixed(6)",
+    "r.friction.toFixed(6)",
+    "r.frictionType",
+    "r.normalForce.toFixed(6)",
+    "r.gravity.toFixed(6)",
+  ]) {
+    assert.ok(readoutBody.includes(field), `保留读数字段 ${field}`);
+  }
+  for (const unit of [" m/s²", " m/s", " N", " m"]) {
+    assert.ok(readoutBody.includes(unit), `保留单位 ${unit}`);
+  }
+  assert.ok(readoutBody.includes("toFixed(6)"), "精度仍为 6 位小数");
+});
+
+test("W4-2 临界双侧仍独立标注 static 与 sliding right-limit", () => {
+  assert.match(readoutBody, /readout__boundary/);
+  assert.match(readoutBody, /临界边界（static 侧）/);
+  assert.match(readoutBody, /滑动侧右极限/);
+  assert.match(readoutBody, /vm\.boundary\.staticSide\.friction\.toFixed\(6\)/);
+  assert.match(readoutBody, /right\.friction\.toFixed\(6\)/);
+  assert.match(readoutBody, /right\.acceleration\.toFixed\(6\)/);
+  assert.ok(readoutBody.includes("vm.boundary.isCriticalBoundary"), "仍按临界状态显示");
+});
+
+test("W4-3 B/C 只展示读数，不重复 E 的推导文案", () => {
+  for (const derivation of ["牛顿第二定律", "临界条件", "研究对象", "f_s = F", "F − f_k"]) {
+    assert.ok(!readoutBody.includes(derivation), `B/C 不重复 E 文案 ${derivation}`);
+  }
+  assert.equal((readoutBody.match(/controller\.snapshot\(\)/g) ?? []).length, 0, "B/C 不自取快照");
+  assert.equal((readoutBody.match(/selectTeachingViewModel\(/g) ?? []).length, 0, "B/C 不派生第二 ViewModel");
+});
+
+test("W4-4 B/C 样式更低调、可换行且窄屏无横向溢出", () => {
+  assert.match(pageHtml, /#channelBC\s*\{[^}]*padding:\s*8px 12px/, "B/C 面板内边距收窄");
+  assert.match(pageHtml, /#channelBC h2\s*\{[^}]*font-size:\s*12px/, "B/C 标题降为 12px");
+  assert.match(pageHtml, /\.readout\s*\{[^}]*font-size:\s*12px/, "读数字号低于原 13px");
+  assert.match(pageHtml, /\.readout__primary,\s*\.readout__secondary\s*\{[^}]*flex-wrap:\s*wrap/, "读数可换行");
+  assert.match(pageHtml, /\.readout__secondary\s*\{[^}]*font-size:\s*11px/, "受力明细次级更小");
+  assert.match(pageHtml, /\.readout__primary,\s*\.readout__secondary\s*\{[^}]*min-width:\s*0/, "允许收缩防溢出");
+});
