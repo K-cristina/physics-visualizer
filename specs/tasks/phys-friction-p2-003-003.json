@@ -1,0 +1,108 @@
+{
+  "task_id": "PHYS-FRICTION-P2-003-003",
+  "workflow_id": "phys-friction-p2-003-visual-hierarchy",
+  "objective": "通过桌面与窄屏浏览器验收，验证顶部时间控制、A/E 主区域、紧凑 B/C、默认折叠 D 和统一时间同步。",
+  "background": "P2-003-001 与 002 完成后，需要通过真实浏览器检查视觉层级与响应式交互。优先复用仓库已有 tests/e2e/frictionTeachingWorkbench.spec.mjs、playwright-core 和 Chrome 环境，不得未经批准新增依赖。",
+  "scope": {
+    "in_scope": [
+      "依赖 P2-003-001 和 P2-003-002 均已验收并合并。",
+      "更新现有浏览器 E2E，验证全局时间控制位于顶部、桌面 A/E 并列、窄屏单列、B/C 紧凑和 D 默认折叠。",
+      "验证播放、暂停、重置、逐帧、倍速、拖动和 SLIP_START 跳转仍同步更新 A/E/B/C/D。",
+      "验证 resize、滚动、B/C 次级信息展开/收起、D 展开/折叠均不改变仿真时间与播放状态。",
+      "覆盖临界前、临界时、临界后和 4 秒终点，检查 E 步骤与临界双侧数值。",
+      "输出桌面首屏、窄屏、临界前/时/后和终点截图及实际执行日志。"
+    ],
+    "out_of_scope": [
+      "新增 Playwright/playwright-core/Chrome 或其他浏览器依赖，除非另行取得用户批准。",
+      "以 DOM 单元测试替代真实浏览器验收。",
+      "修改运行时物理逻辑、ViewModel、Golden 或通用引擎。",
+      "将界面可用性测试宣称为学习效果实验。"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "test/phys-friction-p2-003-003-browser-acceptance",
+    "source_of_truth": "product_decision",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-003-VISUAL-HIERARCHY-DESIGN-01.md",
+      "specs/task.schema.json",
+      "friction.html",
+      "src/friction/casePage.ts",
+      "src/friction/teachingViewModel.ts",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "确认前两项已合并；检查现有 playwright-core、Chrome 和本地 HTTP server 是否可用。缺失时停止并标记 blocked，不安装依赖。",
+      "files": [
+        "package.json",
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "扩展现有 E2E 断言，覆盖桌面和窄屏布局、A/E 可读性、B/C 紧凑、D 默认折叠。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "验证所有播放控制、resize、滚动、折叠/展开不改变唯一时间状态，且 A/E/B/C/D 同步。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "采集关键状态截图与实际运行日志，形成验收报告。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-003-003-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "必须等待 PHYS-FRICTION-P2-003-001 和 002 验收并合并后开始。",
+    "复用现有 E2E 工具和运行环境；若 playwright-core 或 Chrome 缺失，暂停并请求批准。",
+    "不得新增任何依赖、浏览器二进制或测试框架。",
+    "截图路径必须可移植，不得写死开发机绝对路径。",
+    "E2E 必须在真实浏览器中实际运行，不能只报告脚本静态检查通过。",
+    "不修改物理模型、ViewModel、PHYS-001 Golden 或通用引擎。"
+  ],
+  "acceptance_criteria": [
+    "桌面端顶部控制与 A/E 主区域正确，窄屏单列顺序正确。",
+    "B/C 紧凑且信息完整；D 默认折叠并可展开。",
+    "播放控制、滚动、resize、B/C disclosure、D disclosure 不破坏时间同步。",
+    "四个关键时间状态下 E 与临界边界读数正确。",
+    "实际浏览器 E2E 通过并提供截图、日志、报告；若环境缺失明确 blocked。",
+    "Golden 无 diff，所有规定质量门禁通过。"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有规定命令必须在当前任务分支实际执行并记录退出码；不得以历史 CI 结果替代。",
+      "新增或更新测试覆盖本任务验收标准。",
+      "PHYS-001 Golden 无 diff；报告列明修改文件、测试输出、截图证据和未解决问题。"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "已批准，但依赖 P2-003-001 和 002 合并后才能启动。E2E 环境缺失时不得自行安装依赖。"
+  },
+  "status": "blocked"
+}
