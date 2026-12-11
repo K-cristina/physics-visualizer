@@ -2,20 +2,24 @@
   "task_id": "MAP-001",
   "workflow_id": "DES-001",
   "objective": "建立高中物理课程知识地图、物理机制地图及二者的映射关系，为全高中知识体系覆盖和底层能力复用提供可追溯的规划基线。",
-  "background": "STR-001 Product Strategy v1.0 已由用户批准并验收。战略明确采用两种相互配合但不合并的组织方式：课程知识地图负责覆盖完整性，物理机制地图负责底层能力建设与复用。首轮课程范围暂以中国大陆普通高中课程标准（2017年版2020年修订）为基准，尚待产品负责人确认。",
+  "background": "STR-001 Product Strategy v1.0 已由用户批准并验收。用户已明确批准 MAP-001：课程基准 cn2020（中国大陆《普通高中物理课程标准（2017年版2020年修订）》）；覆盖优先级 required_first（必修优先、选择性必修其次、选修长期扩展）；知识节点粒度 content（课程标准明确编号的具体内容要求）。课程地图负责覆盖完整性，机制地图负责底层物理过程复用。",
   "scope": {
     "in_scope": [
-      "建立必修、选择性必修、选修课程知识地图",
+      "以 cn2020 为唯一首轮课程基准，按原始模块、主题和内容要求编号建立课程节点",
+      "必修1、必修2、必修3全部内容要求编号级登记，优先级 P0",
+      "选择性必修1、2、3全部内容要求编号级登记，优先级 P1",
+      "选修1、2、3先登记模块和主题，作为 P2 长期扩展，不在本轮展开全部内容要求编号",
       "单独登记学生必做实验横向层",
-      "建立产品侧候选物理机制分类及统一节点定义",
-      "建立课程知识节点与机制节点的多对多映射",
-      "标记来源、假设、覆盖状态和验证状态"
+      "建立产品侧候选机制分类、机制节点字段和内容要求到机制的多对多映射",
+      "每个内容要求记录稳定 ID、标准编号、课程归属、简要要求、来源页码、优先级、机制关联和审核状态"
     ],
     "out_of_scope": [
       "修改物理仿真运行时代码或架构",
-      "宣称完成逐条教材级知识点全覆盖",
-      "将产品机制分类描述为官方课程标准分类",
-      "未经物理审查将候选机制标记为 validated"
+      "本轮将选修课程拆解为全部内容要求编号",
+      "将课程标准的示例、活动建议、教学提示、学业要求误建为内容要求节点",
+      "把产品机制分类描述为官方课程标准分类",
+      "未经物理审查将候选机制标记为 validated",
+      "根据知识点数量直接决定开发优先级"
     ]
   },
   "context": {
@@ -27,32 +31,66 @@
       "docs/product/northstar.md",
       "docs/product/current-mvp.md",
       "docs/domain/domain-overview.md",
-      "research/friction-model/PHYS-FRICTION-001.md"
+      "research/friction-model/PHYS-FRICTION-001.md",
+      "docs/product/curriculum-knowledge-map.md",
+      "docs/domain/physics-mechanism-map.md",
+      "docs/product/curriculum-mechanism-crosswalk.md"
     ]
   },
   "implementation_plan": [
-    {"step": 1, "action": "建立课程知识地图 v0.1", "files": ["docs/product/curriculum-knowledge-map.md"]},
-    {"step": 2, "action": "建立物理机制地图 v0.1", "files": ["docs/domain/physics-mechanism-map.md"]},
-    {"step": 3, "action": "建立课程与机制交叉映射 v0.1", "files": ["docs/product/curriculum-mechanism-crosswalk.md"]},
-    {"step": 4, "action": "记录任务范围和验收标准", "files": ["specs/tasks/MAP-001-high-school-physics-maps.json"]}
+    {
+      "step": 1,
+      "action": "建立课程知识地图 v0.1",
+      "files": [
+        "docs/product/curriculum-knowledge-map.md"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "建立物理机制地图 v0.1",
+      "files": [
+        "docs/domain/physics-mechanism-map.md"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "建立课程与机制交叉映射 v0.1",
+      "files": [
+        "docs/product/curriculum-mechanism-crosswalk.md"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "记录任务范围和验收标准",
+      "files": [
+        "specs/tasks/MAP-001-high-school-physics-maps.json"
+      ]
+    }
   ],
   "constraints": [
     "课程知识地图与物理机制地图独立维护，通过稳定 ID 建立映射",
-    "课程标准要求、主题归纳和产品机制分类必须区分",
-    "中国大陆普通高中课程标准（2017年版2020年修订）仅为首轮范围假设，待用户确认",
-    "必修、选择性必修、选修分开标注；实验作为横向层",
+    "课程知识节点以课程标准明确标注的内容要求编号为粒度；示例、活动建议、教学提示和学业要求作为关联元数据",
+    "课程标准要求、简要归纳和产品机制分类必须区分",
+    "课程基准固定为 cn2020",
+    "覆盖顺序固定为必修 P0、选择性必修 P1、选修 P2",
+    "必修和选择性必修按内容要求编号登记；选修本轮按模块/主题登记",
+    "学生必做实验作为独立横向层登记",
     "机制分类属于产品建模假设，不属于官方分类",
-    "不修改 src/**、tests/**、tests/golden/** 或运行时行为"
+    "不修改 src/**、tests/**、tests/golden/** 或运行时行为",
+    "不因地图建设提前触发通用物理引擎重构"
   ],
   "acceptance_criteria": [
-    "课程知识地图呈现必修、选择性必修、选修模块与主题结构",
-    "学生必做实验与核心素养/学业质量参照单独登记",
-    "机制地图定义输入、状态、规律、因果链、转换条件、约束/守恒、输出、课程映射和验证证据字段",
-    "候选机制明确标记为产品侧归纳",
+    "课程知识地图明确记录 cn2020 为已批准课程基准",
+    "必修1、必修2、必修3全部内容要求编号独立登记",
+    "选择性必修1、2、3全部内容要求编号独立登记",
+    "选修1、2、3至少登记模块和主题，标记为长期扩展且未完成内容要求级拆分",
+    "每个内容要求节点包含稳定 ID、标准编号、课程归属、简要要求、来源页码、优先级和映射状态",
+    "课程标准示例、活动建议、教学提示、学业要求、学生必做实验按各自类型独立关联",
+    "机制地图定义系统边界、输入、状态、规律、因果链、转换条件、约束/守恒、输出、课程映射和验证证据字段",
+    "候选机制分类明确标注为产品侧归纳",
     "交叉映射支持多对多关系",
-    "每个节点具备稳定 ID、来源依据和状态",
-    "现有 MVP 和摩擦案例仅作为已知项目资产，不扩大为全课程能力",
-    "文档列出待确认课程范围与后续研究问题"
+    "现有 MVP 与摩擦案例仅作为已知资产，不扩大为全课程能力",
+    "地图列出内容要求级覆盖缺口、来源页码和后续研究问题"
   ],
   "verification": {
     "commands": [
@@ -60,24 +98,46 @@
       "node -e \"JSON.parse(require('fs').readFileSync('specs/tasks/MAP-001-high-school-physics-maps.json','utf8'))\""
     ],
     "expected_results": [
-      "文档差异无空白字符错误",
       "MAP-001 task specification 是有效 JSON",
+      "必修及选择性必修内容要求编号无缺号、重复或超出课程标准范围",
       "课程地图、机制地图和交叉映射中的 ID 引用一致",
-      "未经验证的机制保留 candidate 状态",
+      "选修内容明确标记为主题级 backlog",
+      "未经验证的机制和映射均保留 candidate 状态",
       "物理运行时代码、测试和 Golden 基线保持不变"
     ],
     "golden_policy": "unchanged",
     "schema_validation": {
       "schema": "specs/task.schema.json",
       "validator": "JSON Schema Draft 2020-12",
-      "examples": ["specs/tasks/MAP-001-high-school-physics-maps.json"]
+      "examples": [
+        "specs/tasks/MAP-001-high-school-physics-maps.json"
+      ]
+    },
+    "status": "passed_pending_product_owner_acceptance",
+    "evidence": {
+      "source": "《普通高中物理课程标准（2017年版2020年修订）》第四部分；教育部印发通知与标准 PDF 对照",
+      "source_pdf": "https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf",
+      "audit_report": "reports/audit/MAP-001-VERIFY.md",
+      "knowledge_map_version": "v0.3",
+      "expected_content_requirement_ids": 87,
+      "actual_table_ids": 87,
+      "unique_table_ids": 87,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "duplicate_ids": [],
+      "required_experiments": 12,
+      "selective_required_experiments": 9,
+      "semantic_summary_reviewed_ids": 87,
+      "semantic_summary_corrections": 20,
+      "mechanism_mapping_reviewed": false,
+      "runtime_code_audited": false
     }
   },
   "approval": {
     "required": true,
-    "reviewer": "用户（课程范围假设与地图 v0.1 验收）",
-    "status": "ready",
-    "notes": "用户已批准启动 MAP-001；不代表已批准具体课程范围假设或地图内容。"
+    "reviewer": "用户（MAP-001 内容要求级地图与机制映射验收）",
+    "status": "scope_approved_content_verification_pending_owner_acceptance",
+    "notes": "课程范围决策已批准。MAP-001-VERIFY 已完成 87 个节点编号完整性与摘要逐条核验，20 处摘要问题已修订到课程知识地图 v0.3；等待产品负责人验收后进入机制映射审查。"
   },
   "status": "in_progress"
 }
