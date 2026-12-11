@@ -10,7 +10,8 @@ export const DEFAULT_FRICTION_CONFIG: FrictionThresholdConfig = {
   initialPosition: 0,
   initialVelocity: 0,
   startTime: 0,
-  endTime: 6,
+  // PHYS-FRICTION-001 标准窗口固定为 0–4 s（P1 Teaching Design v0.1 已确认决策）。
+  endTime: 4,
   sampleInterval: 1 / 60,
 };
 

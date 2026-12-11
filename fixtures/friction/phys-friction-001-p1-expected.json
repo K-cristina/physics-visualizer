@@ -1,0 +1,78 @@
+{
+  "case_id": "PHYS-FRICTION-001",
+  "fixture_id": "PHYS-FRICTION-001-P1-EXPECTED",
+  "schema_version": 1,
+  "title": "水平面上水平拉力随时间线性增大的摩擦问题（P1 标准 expected）",
+  "purpose": "P1 ViewModel/Selector 单元测试与检查点数值的唯一基准；独立于 PHYS-001 Golden，不得与之混用。",
+  "golden_isolation": {
+    "not_phys_001_golden": true,
+    "phys_001_golden_path": "tests/golden/PHYS-001-baseline.json",
+    "note": "本 fixture 描述 PHYS-FRICTION-001 标准案例；PHYS-001 Golden 属不同案例，二者互不覆盖。"
+  },
+  "source": {
+    "stage": "RES-001 Research & Evidence / P1 Teaching Design v0.1",
+    "research_asset": "research/friction-model/PHYS-FRICTION-001.expected.json",
+    "date": "2026-12-11"
+  },
+  "parameters": {
+    "mass_kg": 1,
+    "gravity_m_s2": 9.8,
+    "mu_static": 0.4,
+    "mu_kinetic": 0.3,
+    "pull_rate_k_N_per_s": 2,
+    "initial_velocity_m_s": 0,
+    "initial_position_m": 0,
+    "start_time_s": 0,
+    "simulation_duration_s": 4,
+    "sample_interval_s": 0.016666666666666666
+  },
+  "derived_quantities": {
+    "normal_force_N": 9.8,
+    "max_static_friction_N": 3.92,
+    "kinetic_friction_N": 2.94,
+    "critical_time_s": 1.96,
+    "critical_pull_N": 3.92,
+    "acceleration_just_after_critical_m_s2": 0.98
+  },
+  "frame_counts": {
+    "sample_frames": 241,
+    "event_frames": 1,
+    "total_frames": 242,
+    "note": "0–4 s 以 1/60 s 采样得 241 帧；tc=1.96 不在 1/60 网格上，额外插入 1 个精确事件帧。"
+  },
+  "checkpoints": [
+    { "t_s": 0, "pull_N": 0, "friction_N": 0, "acceleration_m_s2": 0, "velocity_m_s": 0, "position_m": 0, "stage": "static" },
+    { "t_s": 1, "pull_N": 2, "friction_N": 2, "acceleration_m_s2": 0, "velocity_m_s": 0, "position_m": 0, "stage": "static" },
+    { "t_s": 1.96, "pull_N": 3.92, "friction_N": 3.92, "acceleration_m_s2": 0, "velocity_m_s": 0, "position_m": 0, "stage": "static", "is_event_boundary": true, "note": "临界边界取静止侧（C3）；右极限单独列于 critical_boundary。" },
+    { "t_s": 2, "pull_N": 4, "friction_N": 2.94, "acceleration_m_s2": 1.06, "velocity_m_s": 0.0408, "position_m": 0.000805, "stage": "sliding" },
+    { "t_s": 2.5, "pull_N": 5, "friction_N": 2.94, "acceleration_m_s2": 2.06, "velocity_m_s": 0.8208, "position_m": 0.195372, "stage": "sliding" },
+    { "t_s": 3, "pull_N": 6, "friction_N": 2.94, "acceleration_m_s2": 3.06, "velocity_m_s": 2.1008, "position_m": 0.904939, "stage": "sliding" },
+    { "t_s": 4, "pull_N": 8, "friction_N": 2.94, "acceleration_m_s2": 5.06, "velocity_m_s": 6.1608, "position_m": 4.869072, "stage": "sliding" }
+  ],
+  "critical_boundary": {
+    "time_s": 1.96,
+    "static_side": {
+      "stage": "static",
+      "friction_N": 3.92,
+      "friction_type": "static",
+      "acceleration_m_s2": 0,
+      "velocity_m_s": 0,
+      "position_m": 0
+    },
+    "sliding_side_right_limit": {
+      "stage": "sliding",
+      "friction_N": 2.94,
+      "friction_type": "kinetic",
+      "acceleration_m_s2": 0.98,
+      "velocity_m_s": 0,
+      "position_m": 0
+    },
+    "friction_jump": { "from_N": 3.92, "to_N": 2.94, "must_not_be_smoothed": true, "acceptance": "T10" },
+    "position_velocity_continuous": true
+  },
+  "numerical_conventions": {
+    "absolute_tolerance": 1e-6,
+    "critical_acceleration_convention": "t=1.96 取临界前静止侧的 0，右极限 0.98 单独保留",
+    "note": "摩擦系数为测试假设，不代表真实材料测量值。"
+  }
+}
