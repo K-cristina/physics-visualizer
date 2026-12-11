@@ -51,7 +51,7 @@
     "required": true,
     "reviewer": "用户（会话人工验收）",
     "status": "approved",
-    "notes": "用户已批准设计和本阶段执行。新增任何 E2E 依赖仍须单独请求批准；缺少现有运行环境时必须阻塞。"
+    "notes": "用户已批准设计和本阶段执行。新增任何 E2E 依赖仍须单独请求批准；缺少现有运行环境时必须阻塞。 当前任务状态为 blocked：依赖任务未完成并合并前不得启动。依赖满足后，将状态更新为 ready。"
   },
   "objective": "为 P2-002 重构后的教学工作台补充并执行浏览器端到端验收，证明新信息顺序、五步规范解题面板、D 默认折叠和统一时间状态联动均符合已批准设计。",
   "background": "P2-002-003 完成页面集成后，需要用真实浏览器验证交互而非只依赖 DOM 字符串或单元测试。main 已存在 tests/e2e/frictionTeachingWorkbench.spec.mjs，使用 playwright-core、Chrome 和本地 8765 服务，并输出关键状态截图；但截图路径写死为开发机绝对路径，且当前 CI quality-gate 未将 E2E 纳入默认运行。本任务优先复用现有脚本和环境，不擅自引入浏览器依赖。",
@@ -151,5 +151,5 @@
     "E2E 截图路径可移植，实际测试日志和证据可供复核。",
     "全量测试与构建通过，PHYS-001 Golden 无变化；若浏览器环境缺失则状态为 blocked，不得标记 done。"
   ],
-  "status": "ready"
+  "status": "blocked"
 }
