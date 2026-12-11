@@ -1,0 +1,131 @@
+{
+  "task_id": "PHYS-FRICTION-P1-003",
+  "workflow_id": "PHYS-FRICTION-P1",
+  "objective": "基于 P1-01 的统一教学数据契约，实现静摩擦向滑动摩擦转换案例的六步动态因果解释模型及独立展示组件，确保解释步骤随同一播放时间更新且数值与物理状态一致。",
+  "background": "P1 Teaching Design v0.1 要求 E 通道始终展示完整六步因果链，并根据统一时间状态切换 upcoming/active/completed。当前 main 尚无动态因果解释模块。设计强调静摩擦按需平衡拉力，只有达到最大静摩擦力上限时才到临界；临界边界 t=1.96 秒采用 static 侧语义，slipRightLimit 单独表达 sliding 侧。本任务依赖 P1-01 的 ViewModel，不实现曲线系统或主页面集成。",
+  "scope": {
+    "in_scope": [
+      "新增 src/friction/causalExplanation.ts，定义六步因果内容、步骤状态和与当前物理状态关联的证据",
+      "新增 src/friction/causalRenderer.ts，输出案例专属解释面板的结构化 DOM/HTML 渲染内容，不承担页面装配",
+      "六步内容覆盖拉力增加、静摩擦同步增加、达到最大静摩擦力、静止约束不能维持、切换滑动摩擦力、合力不为零并开始加速",
+      "每一步包含学生可读结论、原因说明、相关物理量、关联曲线 ID 和阶段/事件语义",
+      "根据 P1-01 ViewModel 的同一 snapshot.time 派生 upcoming/active/completed 状态",
+      "新增因果步骤状态映射和文案物理语义测试",
+      "提供供 P1-04 使用的独立模块接口说明"
+    ],
+    "out_of_scope": [
+      "修改 friction.html、casePage.ts 或最终 A–E 页面布局",
+      "实现五条曲线或图表绘制",
+      "创建独立计时器、播放控制器或第二个时间状态",
+      "复制物理公式或重算物理状态",
+      "实现参数编辑、学生预测答题或 AI 导师",
+      "修改 PHYS-001 Golden 或通用物理引擎"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/phys-friction-p1-03-causality",
+    "source_of_truth": "specs",
+    "baseline_commit": "8147e80b84eed40cd15076a1f4ff6c31d0d69f1f",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-001-P1-TEACHING-DESIGN-01.md",
+      "specs/task.schema.json",
+      "src/friction/types.ts",
+      "src/friction/solver.ts",
+      "src/friction/frames.ts",
+      "src/friction/playback.ts",
+      "src/friction/teachingViewModel.ts",
+      "specs/tasks/PHYS-FRICTION-P1-001-viewmodel.json"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "读取 P1-01 已验收的 ViewModel 类型和临界点语义；依赖未满足时停止，不得自行建立替代数据结构。",
+      "files": [
+        "src/friction/teachingViewModel.ts",
+        "fixtures/friction/phys-friction-001-p1-expected.json"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "定义六步因果内容常量与强类型模型，内容必须与 P1 Teaching Design v0.1 的六步顺序和物理语义一致。",
+      "files": [
+        "src/friction/causalExplanation.ts"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "实现纯函数状态映射：0≤t<tc 时 E1/E2 active、E3–E6 upcoming；t=tc 时 E3 active；tc<t<4 时 E1–E5 completed、E6 active；t=4 时六步 completed/总结。",
+      "files": [
+        "src/friction/causalExplanation.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "实现独立解释面板渲染内容，展示结论、原因、当前数值、关联曲线与边界说明；不修改主页面装配。",
+      "files": [
+        "src/friction/causalRenderer.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "增加状态映射和物理文案断言，覆盖临界前、临界边界、临界后和 4 秒终点；输出集成说明。",
+      "files": [
+        "tests/frictionCausality.test.ts",
+        "docs/design/PHYS-FRICTION-P1-03-causal-module.md",
+        "reports/friction/PHYS-FRICTION-P1-03-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "必须依赖 P1-01 已验收的教学 ViewModel，不得新建播放状态或时间源",
+    "六步因果顺序和语义遵循 P1 Teaching Design v0.1，不得随意重排或删减",
+    "静止阶段必须表述静摩擦力按需变化以平衡拉力，不得说静摩擦力始终等于最大静摩擦力",
+    "临界边界 t=1.96 s 显示 static 侧读数，slipRightLimit 作为 sliding 侧右极限独立解释",
+    "滑动阶段必须说明摩擦力大小变为 2.94 N，拉力大于滑动摩擦力，合力向右且加速度非零",
+    "E1/E2 时间上重叠；E4/E5 为紧邻因果转换；不得伪造互不重叠的独立时间区间",
+    "每步至少包含结论、原因、物理量证据、关联曲线 ID 和状态",
+    "本任务不得修改 friction.html、casePage.ts，避免与 P1-02 并行任务和 P1-04 集成冲突",
+    "不新增依赖、不修改 Golden、不重构通用引擎"
+  ],
+  "acceptance_criteria": [
+    "六步因果链完整且文案与 P1 设计一致",
+    "0≤t<1.96、t=1.96、1.96<t<4、t=4 四类时间状态映射符合设计",
+    "临界时刻解释明确区分 static 边界与 sliding 右极限",
+    "因果证据数值从 ViewModel 读取，不在因果模块重算",
+    "因果步骤关联正确的曲线 ID：拉力、摩擦力、加速度、速度、位置",
+    "不存在“静摩擦力一直等于最大静摩擦力”等错误文案",
+    "解释面板结构完整、无独立计时器和播放控制器",
+    "不修改 friction.html、casePage.ts、PHYS-001 Golden 和通用引擎",
+    "所有规定自动化检查实际执行通过并提供日志"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "npm run validate:task-specs",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有命令退出码为 0，并提供真实执行记录",
+      "测试覆盖临界前、临界边界、临界后和 4 秒终点",
+      "状态映射断言与设计时间规则一致",
+      "文案断言拒绝错误的静摩擦力描述",
+      "因果步骤数据与 ViewModel 读数同源",
+      "PHYS-001 Golden 无 diff；未修改主页面集成文件"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "draft",
+    "notes": "本任务须等待 P1-01 独立验收后方可开始；允许与 P1-02 并行，但禁止修改共享页面装配文件。"
+  },
+  "status": "draft"
+}
