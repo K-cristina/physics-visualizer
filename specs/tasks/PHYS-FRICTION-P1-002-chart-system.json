@@ -1,0 +1,131 @@
+{
+  "task_id": "PHYS-FRICTION-P1-002",
+  "workflow_id": "PHYS-FRICTION-P1",
+  "objective": "基于 P1-01 的统一教学数据契约，实现 PHYS-FRICTION-001 的五条物理量曲线数据、临界左右双值表达和案例专属曲线绘制模块，使曲线能够正确表达 0–4 秒内的物理变化。",
+  "background": "P1 Teaching Design v0.1 要求 D 通道包含拉力、摩擦力、加速度、速度、位置五条同步曲线。当前 main 尚无 D 通道实现。临界时刻 1.96 秒处摩擦力和加速度不连续，位置与速度连续；设计明确禁止跨阶段平滑插值。P1-01 将先提供统一 ViewModel/Selector 和 4 秒标准案例基线。本任务只实现曲线子系统，不集成最终教学工作台。",
+  "scope": {
+    "in_scope": [
+      "新增 src/friction/chartSeries.ts，提供五条曲线的结构化序列、事件点左右 side 标记和当前游标读数",
+      "新增 src/friction/chartRenderer.ts，提供案例专属 SVG/Canvas 绘制输出；不得引入通用图表平台",
+      "五条曲线分别为拉力 F-t（N）、摩擦力 f-t（N）、加速度 a-t（m/s²）、速度 v-t（m/s）、位置 x-t（m）",
+      "五张 small multiples 共用 0–4 秒横轴、当前时间游标和 1.96 秒临界事件标记，每张图使用独立纵轴与单位",
+      "为摩擦力和加速度提供同一事件时间上的 left/right 双值；位置/速度/拉力保持连续",
+      "实现曲线数据与绘制输出的自动化测试，覆盖设计规定的检查点",
+      "输出独立的曲线模块使用说明，供 P1-04 集成"
+    ],
+    "out_of_scope": [
+      "修改教学主页面 friction.html、casePage.ts 或最终 A–E 页面布局",
+      "创建或修改 PlaybackController、独立时间轴或曲线专用计时器",
+      "重新计算物理公式、创建第二套求解器或把图表插值作为精确物理读数",
+      "实现因果解释面板",
+      "通用图表库、通用分析平台、参数编辑和学生交互预测",
+      "修改 PHYS-001 Golden 或通用物理引擎"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/phys-friction-p1-02-charts",
+    "source_of_truth": "specs",
+    "baseline_commit": "8147e80b84eed40cd15076a1f4ff6c31d0d69f1f",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-001-P1-TEACHING-DESIGN-01.md",
+      "specs/task.schema.json",
+      "src/friction/types.ts",
+      "src/friction/solver.ts",
+      "src/friction/frames.ts",
+      "src/friction/playback.ts",
+      "src/friction/teachingViewModel.ts",
+      "specs/tasks/PHYS-FRICTION-P1-001-viewmodel.json"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "读取 P1-01 已验收的 ViewModel 类型与标准 expected fixture；若 P1-01 未验收或接口发生变化，暂停并报告依赖未满足。",
+      "files": [
+        "src/friction/teachingViewModel.ts",
+        "fixtures/friction/phys-friction-001-p1-expected.json"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "定义强类型曲线模型：曲线 ID、标题、单位、时间点、值、事件 side、事件标记及当前游标；五种量纲分别定义纵轴范围。",
+      "files": [
+        "src/friction/chartSeries.ts"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "从 FrictionThresholdResult/教学 ViewModel 构建曲线数据；采样点使用现有结果帧，任意时刻游标使用 P1-01 精确读数，临界右值来自 slipRightLimit。",
+      "files": [
+        "src/friction/chartSeries.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "实现案例专属五图渲染输出，保证 f-t/a-t 在临界点绘制显式垂直跳变，F-t/v-t/x-t 连续；提供共享游标和事件标记。",
+      "files": [
+        "src/friction/chartRenderer.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "增加曲线序列和渲染结构测试，覆盖 0、1、1.96 左/边界、1.96 右极限、2、2.5、3、4 秒，并输出集成说明。",
+      "files": [
+        "tests/frictionCharts.test.ts",
+        "docs/design/PHYS-FRICTION-P1-02-chart-module.md",
+        "reports/friction/PHYS-FRICTION-P1-02-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "必须依赖 P1-01 已验收的数据接口；不得自行复制 ViewModel 语义",
+    "五条曲线横轴范围严格为 0–4 秒；不得将不同量纲放入同一纵轴",
+    "事件点必须带 side='left'|'right' 等显式标记，不得依赖不稳定排序形成垂直线",
+    "t=1.96 当前读数按 static 边界值显示；sliding 右极限独立显示",
+    "f-t 从 3.92 N 跳至 2.94 N；a-t 从 0 跳至 0.98 m/s²；F/v/x 在事件点连续",
+    "采样曲线不能跨阶段线性插值摩擦力/加速度；游标精确读数使用 P1-01 selector",
+    "本任务不得修改 friction.html、casePage.ts，避免与 P1-03 并行任务及 P1-04 集成发生文件冲突",
+    "不新增依赖，不修改 Golden，不重构通用引擎"
+  ],
+  "acceptance_criteria": [
+    "输出五条曲线且 ID、中文名称、符号、单位和物理意义正确",
+    "五条曲线数据覆盖 0–4 秒，所有曲线共用同一时间坐标",
+    "临界点有明确 left/right 双值，f-t/a-t 存在真实跳变",
+    "F-t/v-t/x-t 在临界点连续，不产生伪跳变",
+    "游标时间与输入教学 ViewModel 的 snapshot.time 一致",
+    "检查点数据与标准 expected fixture 一致，绝对误差 ≤1e-6",
+    "渲染结构包含五张独立小图、独立纵轴单位、共享事件标记和共享游标",
+    "图表模块没有物理求解公式、独立播放状态或第二套时间源",
+    "不修改 friction.html、casePage.ts、PHYS-001 Golden 和通用引擎",
+    "所有规定自动化检查实际执行通过并提供日志"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "npm run validate:task-specs",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有命令退出码为 0，并提供真实执行记录",
+      "新增曲线测试覆盖所有标准检查点和临界左右双值",
+      "f-t/a-t 断言在同一横坐标存在 side 区分的两个值",
+      "F-t/v-t/x-t 断言临界位置连续",
+      "渲染输出测试确认五图、单位、游标和事件标记存在",
+      "PHYS-001 Golden 无 diff；未修改主页面集成文件"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "draft",
+    "notes": "本任务须等待 P1-01 独立验收后方可开始；允许与 P1-03 并行，但禁止修改共享页面装配文件。"
+  },
+  "status": "draft"
+}

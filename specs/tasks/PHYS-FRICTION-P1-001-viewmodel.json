@@ -1,0 +1,136 @@
+{
+  "task_id": "PHYS-FRICTION-P1-001",
+  "workflow_id": "PHYS-FRICTION-P1",
+  "objective": "将 PHYS-FRICTION-001 标准案例的仿真窗口统一为 0–4 秒，并建立由单一播放快照驱动的 A–E 教学 ViewModel/Selector，为曲线与因果模块提供稳定、可测试的数据契约。",
+  "background": "P1 Teaching Design v0.1 已确认 4 秒标准时长、D/E 纳入 P1、参数编辑不开放。当前 main 的 src/friction/config.ts 仍设置 endTime=6；casePage.ts 将时间轴 step 设置为 result.meta.dt（当前 1/60），不利于精确事件跳转。现有 solver.ts 提供 deriveFriction/stateAt/slipRightState，frames.ts 提供 frameAtCase，playback.ts 提供 FrictionPlaybackController.snapshot()。本任务先收敛基础数据层，不实现曲线和因果 UI。",
+  "scope": {
+    "in_scope": [
+      "将 src/friction/config.ts 的标准案例 endTime 收敛为 4 秒，并检查所有标准案例配置引用",
+      "盘点并统一标准案例 expected 数据；若仓库不存在独立摩擦案例 expected fixture，则新增 fixtures/friction/phys-friction-001-p1-expected.json，不得修改 PHYS-001 Golden",
+      "新增 src/friction/teachingViewModel.ts，定义输入为 FrictionThresholdResult 与 FrictionPlaybackSnapshot 的纯函数/Selector",
+      "ViewModel 输出统一当前时间、阶段、动画帧、精确物理读数、临界边界语义、滑动侧右极限以及 D/E 所需的稳定字段",
+      "通过现有 stateAt/slipRightState/frameAtCase 等案例接口取值，不复制物理方程、不创建第二个求解器或播放状态",
+      "新增或更新摩擦案例单元测试，覆盖 4 秒配置、检查点、ViewModel 和临界左右状态",
+      "检查现有 6 秒引用并仅更新属于本标准案例时长的配置/测试/展示范围"
+    ],
+    "out_of_scope": [
+      "实现五条曲线的数据或 UI",
+      "实现六步因果解释内容或 UI",
+      "修改 friction.html 或 casePage.ts 以集成 D/E 展示",
+      "开放参数编辑、自定义案例或学生预测交互",
+      "修改 src/model/**、src/physics/**、src/render/** 等通用引擎",
+      "修改 tests/golden/PHYS-001-baseline.json 或任何 PHYS-001 Golden 基准",
+      "修改不属于 PHYS-FRICTION-001 标准案例的其他仿真时长"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/phys-friction-p1-01-viewmodel",
+    "source_of_truth": "specs",
+    "baseline_commit": "8147e80b84eed40cd15076a1f4ff6c31d0d69f1f",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-001-P1-TEACHING-DESIGN-01.md",
+      "specs/task.schema.json",
+      "src/friction/types.ts",
+      "src/friction/solver.ts",
+      "src/friction/frames.ts",
+      "src/friction/playback.ts"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "审查摩擦案例当前配置、帧/求解器/播放快照、测试和所有 6 秒引用，形成文件影响清单；确认 expected fixture 的真实路径，禁止凭文件名假设其存在。",
+      "files": [
+        "src/friction/config.ts",
+        "src/friction/types.ts",
+        "src/friction/solver.ts",
+        "src/friction/frames.ts",
+        "src/friction/playback.ts",
+        "tests/frictionThreshold.test.ts",
+        "fixtures/friction/phys-friction-001-p1-expected.json"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "将标准案例 endTime 设置为 4 秒；更新标准案例专属测试/expected 数据，保持参数和临界时间不变；按 4 秒最大位移检查场景缩放所需数据，但不在本任务修改场景 UI。",
+      "files": [
+        "src/friction/config.ts",
+        "tests/frictionThreshold.test.ts",
+        "fixtures/friction/phys-friction-001-p1-expected.json"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "定义并实现纯教学 ViewModel/Selector：输入 result 与 snapshot，输出同一时间戳的当前帧、精确状态读数、阶段、临界边界提示、右极限和 D/E 共用字段。",
+      "files": [
+        "src/friction/teachingViewModel.ts",
+        "src/friction/types.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "增加检查点和边界测试；确认 1.96 秒边界帧仍是 static 侧，slipRightLimit 独立保留 sliding 侧；确认 ViewModel 不创建 timer/controller、不复制物理公式。",
+      "files": [
+        "tests/frictionThreshold.test.ts",
+        "src/friction/teachingViewModel.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "运行本任务规定的质量门禁，检查 diff 和 Golden 文件未变化，输出可复核的执行日志与文件清单。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P1-01-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "本任务只处理 P1-01，不提前实现 P1-02/P1-03/P1-04",
+    "标准参数固定为 m=1 kg、g=9.8 m/s²、μs=0.4、μk=0.3、拉力增长率 2 N/s、x0=v0=0",
+    "标准窗口为 0–4 s；临界时刻 1.96 s；边界帧遵循 C3：t=tc 为 static 侧，右极限单独保存在 slipRightLimit",
+    "标准检查点至少覆盖 t=0、1、1.96 左/边界、1.96 右极限、2、2.5、3、4 秒；数值绝对误差 ≤1e-6",
+    "4 秒终点 v=6.1608 m/s、x=4.869072 m；最大静摩擦力 3.92 N；滑动摩擦力 2.94 N；a(tc+)=0.98 m/s²",
+    "动画帧可以沿用现有帧语义；精确教学读数必须经案例解析状态接口取得，不得把帧插值误当作精确物理查询",
+    "不得修改 PHYS-001 Golden、通用物理引擎或无关案例",
+    "不允许添加依赖；不允许借机重构或格式化无关文件",
+    "任务完成不代表整个 P1 完成"
+  ],
+  "acceptance_criteria": [
+    "DEFAULT_FRICTION_CONFIG.endTime 为 4，标准案例页面/测试不再把 6 秒当作结束时间",
+    "标准 expected fixture 存在且明确属于 PHYS-FRICTION-001，不与 PHYS-001 Golden 混用",
+    "标准检查点数值与设计基准一致，绝对误差 ≤1e-6",
+    "t=1.96 s 的当前状态为 static，f=3.92 N、a=0；右极限为 sliding，f=2.94 N、a=0.98 m/s²；x/v 连续",
+    "teachingViewModel 是纯派生逻辑，输入只包含 result/snapshot，不持有播放状态",
+    "ViewModel 同时提供动画 frame 与精确教学读数，二者 time 与 snapshot.time 一致",
+    "后续 D/E 模块可以消费稳定的 ViewModel 类型，不需要再次创建时间状态或物理公式",
+    "npm run typecheck、npm run build、npm test、npm run validate:task-specs 均实际执行并通过",
+    "PHYS-001 Golden 文件无 diff，所有无关文件无改动"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "npm run validate:task-specs",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有命令退出码为 0；必须附真实命令输出或 CI run 链接",
+      "摩擦案例测试覆盖 4 秒终点、全部标准检查点、临界左右值及 ViewModel 时间一致性",
+      "临界点边界帧不被覆盖为滑动侧右极限",
+      "PHYS-001 Golden 无 diff；不得用修改 Golden 使测试通过",
+      "报告列明所有修改文件、测试数、执行时间和未解决问题"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "draft",
+    "notes": "仅批准生成本任务规格；代码实现须在任务规格验收后单独启动。"
+  },
+  "status": "draft"
+}
