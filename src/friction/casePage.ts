@@ -1,10 +1,10 @@
-import { buildCausalExplanation } from "./causalExplanation.js";
-import { renderCausalPanel, renderCausalPanelHtml } from "./causalRenderer.js";
 import { renderFrictionChartFromViewModel } from "./chartRenderer.js";
 import { DEFAULT_FRICTION_CONFIG, validateFrictionConfig } from "./config.js";
 import { generateResult } from "./frames.js";
 import { FrictionPlaybackController } from "./playback.js";
 import { createFrictionView, drawFrictionScene } from "./renderer.js";
+import { renderSolutionHtmlFromModel } from "./solutionRenderer.js";
+import { buildSolutionSteps } from "./solutionSteps.js";
 import { selectTeachingViewModel } from "./teachingViewModel.js";
 import type { FrictionTeachingViewModel } from "./types.js";
 
@@ -45,7 +45,8 @@ export function mountFrictionPage(): FrictionPageHandle {
   const forcesCheck = must<HTMLInputElement>("#frictionForces");
   const eventCheck = must<HTMLInputElement>("#frictionEvent");
   const charts = must<HTMLDivElement>("#frictionCharts");
-  const causalPanel = must<HTMLDivElement>("#causalPanel");
+  const solutionPanel = must<HTMLDivElement>("#solutionPanel");
+  const chartDisclosure = must<HTMLDetailsElement>("#chartDisclosure");
 
   // 时间轴严格覆盖标准窗口 0–4 s；step=any 避免把 1.96 s 事件时间量化到 1/60 网格。
   timeline.min = config.startTime.toString();
@@ -88,13 +89,13 @@ export function mountFrictionPage(): FrictionPageHandle {
     // B/C 读数：读精确教学读数。
     renderReadout(vm);
 
-    // D 曲线：从同一 ViewModel 投影游标。
-    charts.innerHTML = renderFrictionChartFromViewModel(result, vm).svg;
+    // D 曲线：仅展开时渲染，游标仍从同一 ViewModel 投影；折叠时不产生无用绘制。
+    if (chartDisclosure.open) {
+      charts.innerHTML = renderFrictionChartFromViewModel(result, vm).svg;
+    }
 
-    // E 因果：从同一 ViewModel 派生。
-    causalPanel.innerHTML = renderCausalPanelHtml(
-      renderCausalPanel(buildCausalExplanation(vm)),
-    );
+    // E 规范解题：从同一 ViewModel 派生五步面板，不读取第二时间源。
+    solutionPanel.innerHTML = renderSolutionHtmlFromModel(buildSolutionSteps(vm));
 
     timeline.value = vm.time.toString();
     toggleButton.textContent = vm.playing ? "暂停" : "播放";
@@ -144,6 +145,8 @@ export function mountFrictionPage(): FrictionPageHandle {
   });
   forcesCheck.addEventListener("change", render);
   eventCheck.addEventListener("change", render);
+  // 仅刷新展示：不 seek / pause / reset / setSpeed，仿真时间与播放状态保持不变。
+  chartDisclosure.addEventListener("toggle", render);
 
   let lastFrameTime = performance.now();
   function loop(now: number): void {
