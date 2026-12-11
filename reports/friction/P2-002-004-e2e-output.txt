@@ -1,0 +1,57 @@
+PASS  DOM 顺序 A→时间控制→B/C→E→D  | 124 < 660.328125 < 838.328125 < 1033.703125 < 1716.703125
+PASS  A 场景 canvas 存在
+PASS  E 五步规范解题存在  | steps=5
+PASS  E 默认可见
+PASS  E 不再使用旧六步因果插槽
+PASS  E 不含旧六步编号
+PASS  D 默认折叠
+PASS  折叠时D不绘制图表  | svg=0
+PASS  D summary 文案符合设计
+PASS  无参数编辑入口
+PASS  时间轴 step=any / max=4
+PASS  点击入口展开 D
+PASS  展开后渲染一个 SVG  | svg=1
+PASS  展开后含五张子图  | panels=5
+PASS  临界事件标记仍存在
+PASS  二次点击折叠 D
+PASS  折叠后图表隐藏  | svg=0
+PASS  键盘 Enter 可展开 D
+PASS  键盘展开后五图可见  | panels=5
+PASS  初始 t=0.000000  | 0.000000
+PASS  初始 S1 前置且突出静止阶段
+PASS  临界前时间显示  | 1.500000
+PASS  临界前阶段 static
+PASS  临界前突出静止阶段  | 静止阶段
+PASS  事件跳转精确到 1.960000  | 1.960000
+PASS  边界当前读数 static 侧 f=3.92/a=0
+PASS  边界右极限 f=2.94/a=0.98
+PASS  临界突出临界条件  | 临界条件
+PASS  E 临界静止侧带标签与数值
+PASS  E 滑动侧右极限独立带标签与数值
+PASS  临界后时间显示  | 2.500000
+PASS  临界后阶段 sliding
+PASS  临界后突出滑动阶段与运动分析  | 滑动阶段、运动分析
+PASS  临界后 E 含牛顿第二定律
+PASS  D 游标随时间更新  | 398.250 -> 611.750
+PASS  折叠/展开不改时间  | 2.500000 -> 2.500000
+PASS  折叠/展开不改播放状态
+PASS  折叠/展开不改倍速
+PASS  展开后游标恢复当前时间  | 611.750 -> 611.750
+PASS  重置回 0.000000  | 0.000000
+PASS  下一帧前进一步  | 0.016667
+PASS  上一帧回到 0.000000  | 0.000000
+PASS  播放推进时间  | 0.600000
+PASS  暂停后时间不变  | 0.666600 -> 0.666600
+PASS  终点时间 4.000000  | 4.000000
+PASS  终点 v=6.160800
+PASS  终点 x=4.869072
+PASS  终点突出运动分析  | 运动分析
+PASS  终点 E 总结出现
+PASS  无页面运行时错误
+PASS  窄屏 DOM 视觉顺序一致  | -93 < 206 < 424 < 680.5625 < 1521.5625
+PASS  窄屏 E 五步可见
+PASS  窄屏 D 默认折叠
+PASS  窄屏键盘展开后五图可见  | panels=5
+
+=== E2E 汇总: 54 pass / 0 fail / 54 total ===
+截图目录: /private/tmp/pv-p2-001/reports/friction/screenshots
