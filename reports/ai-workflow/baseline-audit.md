@@ -6,7 +6,7 @@
 - 仓库：`K-cristina/physics-visualizer`
 - 基线提交：`3b72c7e110387180e3ae6033788fd3f55d86fe94`（远端 `main`）
 - 工作分支：`chore/ai-engineering-context-v1`
-- PR：TBD（草稿 PR 创建后更新）
+- PR：https://github.com/K-cristina/physics-visualizer/pull/5 （draft，未合并）
 
 ## 1. 审计方法
 
