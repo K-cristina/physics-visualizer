@@ -17,13 +17,14 @@
 ## 2. 推荐阅读顺序
 
 1. `AI_CONTEXT.md`（本文）：先确认边界、命令与不变量。
-2. `docs/product/current-mvp.md`：当前 MVP 与 Northstar（TBD）的区分。
-3. `docs/domain/domain-overview.md`：领域语言、类型与阶段/事件语义。
-4. `docs/architecture/system-overview.md`：模块边界、执行管线、公共接口。
-5. `docs/architecture/architecture-rules.md`：改动约束与验证门槛。
-6. `docs/decisions/ADR-001-current-model-boundaries.md`：当前模型边界的决策记录。
-7. `reports/ai-workflow/baseline-audit.md`：本次实跑结果、证据与未决问题。
-8. `specs/task.schema.json`：后续 AI 任务的结构化规格。
+2. `docs/product/northstar.md`：已批准的 Northstar 与产品战略（STR-001，长期方向与 Phase 0～4 路线图）。
+3. `docs/product/current-mvp.md`：当前 MVP（已实现事实）与 Northstar（长期方向）的区分。
+4. `docs/domain/domain-overview.md`：领域语言、类型与阶段/事件语义。
+5. `docs/architecture/system-overview.md`：模块边界、执行管线、公共接口。
+6. `docs/architecture/architecture-rules.md`：改动约束与验证门槛。
+7. `docs/decisions/ADR-001-current-model-boundaries.md`：当前模型边界的决策记录。
+8. `reports/ai-workflow/baseline-audit.md`：本次实跑结果、证据与未决问题。
+9. `specs/task.schema.json`：后续 AI 任务的结构化规格。
 
 ## 3. 当前执行管线
 
@@ -77,8 +78,11 @@ Golden：`tests/golden/PHYS-001-baseline.json`，`schemaVersion=1`，3336 帧、
 | `src/physics/` | 公共仿真 API、共享类型、向量/RK4 数学工具 | `simulator.ts`、`types.ts`、`integrator.ts` |
 | `src/render/` | 静态绘制计划、帧插值、回放控制、动态图层、展示配置、页面装配 | `pageRenderer.ts`、`staticScene.ts`、`dynamicScene.ts`、`frameInterpolation.ts`、`playback.ts`、`renderConfig.ts` |
 | `src/main.ts` | 仅调用 `mountPage()` | `main.ts` |
-| `tests/` | A/B/C 验收测试与 E3–E8 重构等价性测试、golden 基线 | `milestone*.test.ts`、`golden/` |
-| `reports/` | 历史里程碑报告 + 本次 AI 审计报告 | `reports/ai-workflow/baseline-audit.md` |
+| `src/friction/` | PHYS-FRICTION-001 独立案例链路（解析求解/事件/帧/播放/渲染） | `solver.ts`、`frames.ts`、`playback.ts`、`renderer.ts` |
+| `tests/` | A/B/C 验收测试与 E3–E8 重构等价性测试、golden 基线 | `milestone*.test.ts`、`frictionThreshold.test.ts`、`golden/` |
+| `docs/` | 已批准 Northstar 与产品战略 + 架构/领域/产品事实文档 | `product/northstar.md`、`product/current-mvp.md`、`architecture/*` |
+| `research/` | 研究资产：PHYS-FRICTION-001 标准测试案例 | `friction-model/PHYS-FRICTION-001.md` |
+| `reports/` | 历史里程碑报告 + 本次 AI 审计报告 | `reports/ai-workflow/baseline-audit.md`、`reports/friction/*` |
 | `specs/` | AI 任务规格 schema | `task.schema.json` |
 
 ## 6. 关键不变量
@@ -152,7 +156,7 @@ npm test
 
 | 项 | 状态 |
 |---|---|
-| 产品 Northstar、目标用户、路线图 | TBD：仓库内无证据 |
-| 是否开放参数编辑 / 多题目切换 UI | TBD：需要产品决策 |
-| CI / PR 模板 / 审批流 | TBD：仓库内无 `.github/` 配置 |
+| 产品 Northstar、目标用户、路线图 | **已批准**：`docs/product/northstar.md`（STR-001）；目标用户画像与学习效果仍待访谈/实验验证 |
+| 是否开放参数编辑 / 多题目切换 UI | Phase 4 规划中（见 northstar.md）；当前 Phase 1 不实现 |
+| CI / PR 模板 / 审批流 | CI 已实现（`.github/workflows/ci.yml`）；PR 模板 / 审批人 TBD |
 | `specs/task.schema.json` 的版本治理策略 | TBD：本次只建立 v1 结构 |
