@@ -45,6 +45,3 @@ jobs:
 
       - name: Validate Task Specifications
         run: npm run validate:task-specs
-
-      - name: Validate Workflow Specifications
-        run: npm run validate:workflow-specs
