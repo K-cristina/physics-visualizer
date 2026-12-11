@@ -1,0 +1,137 @@
+{
+  "task_id": "PHYS-FRICTION-P2-002-001",
+  "workflow_id": "phys-friction-p2-002-dev",
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "source_of_truth": "product_decision",
+    "baseline_commit": "3fc3cf5a43b6f044b130300f545ac5abda924eb5",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-002-TEACHING-WORKBENCH-DESIGN-01.md",
+      "specs/task.schema.json",
+      "src/friction/types.ts",
+      "src/friction/teachingViewModel.ts",
+      "src/friction/casePage.ts",
+      "friction.html",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ],
+    "working_branch": "feat/phys-friction-p2-002-01-solution-model",
+    "depends_on": []
+  },
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有命令必须实际执行并退出码为 0；不得用历史 CI 结果替代当前任务执行记录",
+      "新增测试覆盖任务规定的阶段、临界边界和页面行为",
+      "PHYS-001 Golden 文件无 diff",
+      "报告列明修改文件、测试结果、证据路径和未解决问题"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "用户已批准 P2-002 设计。此规格授权范围内的实现；超出范围的依赖、物理模型或 Golden 变更仍须单独审批。"
+  },
+  "objective": "建立 PHYS-FRICTION-001 的五步规范解题内容模型及其随统一教学 ViewModel 时间变化的阶段映射，为 E 面板提供稳定、可测试的教学数据契约。",
+  "background": "用户已验收 PHYS-FRICTION-P2-002 设计，确定 E 采用五步规范解题结构。当前 main 的 FrictionTeachingViewModel 提供时间、阶段、读数和临界边界，但缺少可直接供规范解题内容使用的固定案例参数。现有 causalExplanation.ts/causalRenderer.ts 是 P1 六步因果解释，不应继续作为新 E 面板的内容模型。该任务只建立新内容模型，不改页面集成。",
+  "scope": {
+    "in_scope": [
+      "新增 src/friction/solutionSteps.ts，定义五步规范解题内容、步骤状态类型、当前步骤映射及必要的临界边界辅助读数",
+      "步骤顺序固定为：研究对象与受力分析、静止阶段、临界条件、滑动阶段、运动分析",
+      "为规范文案提供质量、重力加速度、静/动摩擦因数、拉力增长率等固定案例参数；优先将现有 result.config 中的参数通过 FrictionTeachingViewModel 暴露，不得在展示模块另行硬编码一套参数",
+      "模型数值只能读取 FrictionTeachingViewModel.readings、boundary 和由 result.config 派生并加入 ViewModel 的参数；不得创建第二个求解器或重新计算物理结果",
+      "定义静止前、临界边界、滑动后、4 秒终点四种时间状态的步骤突出规则",
+      "在临界边界模型中分别保留 static 侧 f/a 与 sliding 侧 right-limit f/a，并提供明确 side 标签",
+      "新增 tests/frictionSolutionSteps.test.ts，验证步骤内容、状态映射、临界双侧语义和参数同源性"
+    ],
+    "out_of_scope": [
+      "修改 friction.html 或 src/friction/casePage.ts 页面装配",
+      "实现 E 面板 HTML/CSS 渲染",
+      "实现 D 曲线折叠或布局调整",
+      "修改现有物理求解器、案例参数、事件定义或播放控制器",
+      "删除 P1 causalExplanation.ts/causalRenderer.ts 或重写其历史测试",
+      "开放参数编辑、学生预测、答题或自定义案例",
+      "修改 PHYS-001 Golden 或通用物理引擎"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "核对设计文档五步文案、现有 FrictionTeachingViewModel 与 FrictionThresholdConfig；明确哪些参数尚未进入 ViewModel。",
+      "files": [
+        "specs/design/PHYS-FRICTION-P2-002-TEACHING-WORKBENCH-DESIGN-01.md",
+        "src/friction/types.ts",
+        "src/friction/teachingViewModel.ts",
+        "src/friction/config.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "扩展教学 ViewModel 的只读案例参数字段（如确有必要），从 result.config 原样投影，不计算新的物理量；保持现有调用兼容。",
+      "files": [
+        "src/friction/types.ts",
+        "src/friction/teachingViewModel.ts"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "实现五步解题内容模型与状态映射纯函数；步骤 1 作为持续有效的分析前提，静止、临界、滑动阶段突出对应步骤。",
+      "files": [
+        "src/friction/solutionSteps.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "为临界状态提供 static 边界读数与 sliding 右极限的双侧结构；为滑动状态提供当前 F、f、a 等已有精确读数，不做重复计算。",
+      "files": [
+        "src/friction/solutionSteps.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "新增单元测试，覆盖 t=0、tc 前、tc 边界、tc 后、t=4，验证所有数值来源和步骤状态。",
+      "files": [
+        "tests/frictionSolutionSteps.test.ts"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "执行质量门禁，输出实现报告并确认没有修改页面、旧因果模块和 Golden。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-002-001-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "本任务是 P2-002-DEV 的第一项，必须先完成并验收后才能开始 002。",
+    "五步内容和顺序严格遵循已批准设计文档，不得恢复 P1 的六步因果解释作为新 E 面板。",
+    "状态映射：0≤t<tc 突出步骤 2；t=tc 突出步骤 3；tc<t<4 突出步骤 4、5；t=4 突出步骤 5 并显示终点总结。步骤 1 始终作为前置分析内容。",
+    "t=tc 当前状态遵循 static 侧约定；rightLimit 仅作为独立的 sliding 侧辅助值。",
+    "不得把 fs 写成始终等于 fs,max；不得把本案例 N=mg 和 fk 恒定推广为普遍结论。",
+    "所有精确读数来自现有 ViewModel；不得在 UI/model 层复制求解公式或从动画插值帧获取精确读数。",
+    "不新增依赖，不修改 PHYS-001 Golden，不修改通用引擎。",
+    "不得改动 friction.html、casePage.ts、causalExplanation.ts、causalRenderer.ts。"
+  ],
+  "acceptance_criteria": [
+    "五步内容 ID、标题、文案和顺序与已批准设计一致。",
+    "步骤 1 始终可见为研究对象与受力分析的前置内容。",
+    "t<tc、t=tc、t>tc、t=4 四类状态突出规则符合设计。",
+    "临界点 static 侧 f=3.92 N、a=0；sliding 右极限 f=2.94 N、a=0.98 m/s²，side 标签明确。",
+    "案例参数来自统一配置/ViewModel，不在模块内创建重复参数基线。",
+    "物理读数来自现有精确教学 ViewModel，不复制物理求解逻辑。",
+    "新增测试覆盖所有状态与临界双侧读数，所有规定质量门禁通过。",
+    "页面装配、旧因果模块、PHYS-001 Golden 和通用引擎均未修改。"
+  ],
+  "status": "ready"
+}
