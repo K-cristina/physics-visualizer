@@ -80,10 +80,10 @@ Golden：`tests/golden/PHYS-001-baseline.json`，`schemaVersion=1`，3336 帧、
 | `src/main.ts` | 仅调用 `mountPage()` | `main.ts` |
 | `src/friction/` | PHYS-FRICTION-001 独立案例链路（解析求解/事件/帧/播放/渲染） | `solver.ts`、`frames.ts`、`playback.ts`、`renderer.ts` |
 | `tests/` | A/B/C 验收测试与 E3–E8 重构等价性测试、golden 基线 | `milestone*.test.ts`、`frictionThreshold.test.ts`、`golden/` |
-| `docs/` | 已批准 Northstar 与产品战略 + 架构/领域/产品事实文档 | `product/northstar.md`、`product/current-mvp.md`、`architecture/*` |
+| `docs/` | 已批准 Northstar 与产品战略 + 架构/领域/产品事实文档 + MAP-001 课程/机制地图 | `product/northstar.md`、`product/current-mvp.md`、`product/curriculum-knowledge-map.md`、`product/curriculum-mechanism-crosswalk.md`、`domain/physics-mechanism-map.md`、`architecture/*` |
 | `research/` | 研究资产：PHYS-FRICTION-001 标准测试案例 | `friction-model/PHYS-FRICTION-001.md` |
 | `reports/` | 历史里程碑报告 + 本次 AI 审计报告 | `reports/ai-workflow/baseline-audit.md`、`reports/friction/*` |
-| `specs/` | AI 任务规格 schema | `task.schema.json` |
+| `specs/` | AI 任务规格 schema 与任务卡 | `task.schema.json`、`tasks/MAP-001-high-school-physics-maps.json`（in_progress） |
 
 ## 6. 关键不变量
 
