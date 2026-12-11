@@ -1,134 +1,205 @@
-# 课程内容要求 × 物理机制地图（Crosswalk）
+# 课程内容要求 × 物理机制 × 横向能力标签（Crosswalk）
 
 **任务：** MAP-001  
-**版本：** v0.2  
-**状态：** Candidate mapping / 未经物理审查  
+**版本：** v0.3  
+**状态：** 结构统一完成；所有关系仍为 candidate，待逐条审查  
 **课程基准：** cn2020  
-**映射粒度：** 内容要求编号
+**粒度：** 课程标准内容要求编号
 
-## 1. 映射原则
-- 课程内容要求节点来自 cn2020 的明确编号；机制节点是产品侧建模抽象。
-- 一个内容要求可以关联多个机制；一个机制可以服务多个内容要求。
-- 机制映射是候选关系，不代表机制已实现或已验证。
-- 不适合动态仿真的课程要求可保持无机制映射，并记录原因。
-- 教学提示、活动建议、例题和实验可以作为补充关系，但不替代内容要求节点。
+## 1. 数据职责
 
-## 2. 映射状态
-`candidate`：提出候选关系；`reviewed`：经物理专业审查；`validated`：经标准题/真实题和模型验证；`rejected`：审查后确认不适用。本版全部为 candidate。
+- `docs/product/curriculum-knowledge-map.md` 是课程节点、标准编号和内容摘要的唯一事实源。
+- `docs/domain/physics-mechanism-map.md` 是物理过程/规律族的唯一事实源。
+- `docs/product/physics-capability-tags.md` 是实验、测量和数据解释能力标签的唯一事实源。
+- 本 Crosswalk 只保存关联边，不重复存储课程摘要。
+- 机制关系与能力关系分开统计；能力标签不计入机制覆盖率。
 
-## 3. 必修课程 P0 初始映射
+## 2. 关系状态
 
-| 内容要求 ID | 标准编号 | 候选机制 | 内容要求归纳 | 状态 |
-|---|---|---|---|---|
-| `CN2020-REQUIRED-B1-1.1.1` | `1.1.1` | EXP-01 | 了解近代实验科学产生的背景，认识实验对物理学发展的推动作用。 | candidate |
-| `CN2020-REQUIRED-B1-1.1.2` | `1.1.2` | MECH-01 | 经历质点模型的建构过程，了解质点含义及将物体抽象为质点的条件，能在具体情境中建立质点模型。 | candidate |
-| `CN2020-REQUIRED-B1-1.1.3` | `1.1.3` | MECH-01 | 理解位移、速度和加速度；通过实验探究匀变速直线运动，能用公式和图像描述并应用其规律。 | candidate |
-| `CN2020-REQUIRED-B1-1.1.4` | `1.1.4` | MECH-01 | 通过实验认识自由落体运动规律，结合物理学史认识实验与科学推理的作用。 | candidate |
-| `CN2020-REQUIRED-B1-1.2.1` | `1.2.1` | MECH-02; MECH-03 | 认识重力、弹力与摩擦力；通过实验了解胡克定律；知道滑动摩擦和静摩擦现象，能用动摩擦因数计算滑动摩擦力。 | candidate |
-| `CN2020-REQUIRED-B1-1.2.2` | `1.2.2` | MECH-02 | 通过实验了解力的合成与分解，知道矢量和标量，能用共点力平衡条件分析问题。 | candidate |
-| `CN2020-REQUIRED-B1-1.2.3` | `1.2.3` | MECH-02 | 通过实验探究加速度与受力、质量的关系；理解牛顿运动定律并应用；通过实验认识超重和失重。 | candidate |
-| `CN2020-REQUIRED-B1-1.2.4` | `1.2.4` | EXP-01 | 知道国际单位制中的力学单位，了解单位制在物理学中的重要意义。 | candidate |
-| `CN2020-REQUIRED-B2-2.1.1` | `2.1.1` | MECH-04 | 理解功和功率，了解常见机械功率及其意义。 | candidate |
-| `CN2020-REQUIRED-B2-2.1.2` | `2.1.2` | MECH-04 | 理解动能和动能定理，能用动能定理解释生产生活现象。 | candidate |
-| `CN2020-REQUIRED-B2-2.1.3` | `2.1.3` | MECH-04 | 理解重力势能及其变化与重力做功的关系，定性了解弹性势能。 | candidate |
-| `CN2020-REQUIRED-B2-2.1.4` | `2.1.4` | MECH-04; EXP-01 | 通过实验验证机械能守恒定律，理解其思想并用于分析问题。 | candidate |
-| `CN2020-REQUIRED-B2-2.2.1` | `2.2.1` | MECH-06 | 通过实验了解曲线运动，知道物体做曲线运动的条件。 | candidate |
-| `CN2020-REQUIRED-B2-2.2.2` | `2.2.2` | MECH-01; MECH-06 | 通过实验探究平抛运动规律，会用运动合成与分解分析抛体运动。 | candidate |
-| `CN2020-REQUIRED-B2-2.2.3` | `2.2.3` | MECH-06 | 会用线速度、角速度、周期描述匀速圆周运动；了解向心加速度、向心力及离心现象。 | candidate |
-| `CN2020-REQUIRED-B2-2.2.4` | `2.2.4` | MECH-07 | 了解万有引力定律的发现过程，知道万有引力定律及其意义。 | candidate |
-| `CN2020-REQUIRED-B2-2.2.5` | `2.2.5` | MECH-07 | 会计算人造地球卫星环绕速度，知道第二和第三宇宙速度。 | candidate |
-| `CN2020-REQUIRED-B2-2.3.1` | `2.3.1` | 无直接机制映射 | 知道牛顿力学的局限性，体会人类对自然界的探索不断深入。 | candidate |
-| `CN2020-REQUIRED-B2-2.3.2` | `2.3.2` | 无直接机制映射 | 初步了解相对论时空观。 | candidate |
-| `CN2020-REQUIRED-B2-2.3.3` | `2.3.3` | 无直接机制映射 | 关注宇宙起源和演化的研究进展。 | candidate |
-| `CN2020-REQUIRED-B3-3.1.1` | `3.1.1` | EM-01 | 通过实验了解静电现象，能用原子结构模型和电荷守恒知识分析静电现象。 | candidate |
-| `CN2020-REQUIRED-B3-3.1.2` | `3.1.2` | EM-01 | 知道点电荷模型及点电荷间相互作用规律，体会库仑定律探究中的科学方法。 | candidate |
-| `CN2020-REQUIRED-B3-3.1.3` | `3.1.3` | EM-01 | 知道电场的物质性，了解电场强度，会用电场线描述电场。 | candidate |
-| `CN2020-REQUIRED-B3-3.1.4` | `3.1.4` | EM-01 | 了解静电在生产生活中的利用与防护。 | candidate |
-| `CN2020-REQUIRED-B3-3.1.5` | `3.1.5` | EM-01 | 了解电势能、电势和电势差，知道匀强电场中电势差与电场强度关系，能分析带电粒子运动。 | candidate |
-| `CN2020-REQUIRED-B3-3.1.6` | `3.1.6` | EM-02 | 观察电容器，了解电容，观察充放电现象并举例说明应用。 | candidate |
-| `CN2020-REQUIRED-B3-3.2.1` | `3.2.1` | EM-02; EXP-01 | 识别常见电路元器件并了解其作用，会使用多用电表。 | candidate |
-| `CN2020-REQUIRED-B3-3.2.2` | `3.2.2` | EM-02; EXP-01 | 通过实验探究金属导体电阻与材料、长度和横截面积的定量关系，会测量电阻率。 | candidate |
-| `CN2020-REQUIRED-B3-3.2.3` | `3.2.3` | EM-02 | 了解串、并联电路电阻的特点。 | candidate |
-| `CN2020-REQUIRED-B3-3.2.4` | `3.2.4` | EM-02; EXP-01 | 理解闭合电路欧姆定律，会测量电源电动势和内阻。 | candidate |
-| `CN2020-REQUIRED-B3-3.2.5` | `3.2.5` | EM-02 | 理解电功、电功率及焦耳定律，能解释生产生活中的电热现象。 | candidate |
-| `CN2020-REQUIRED-B3-3.2.6` | `3.2.6` | EM-02 | 能分析和解决家庭电路简单问题，应用安全用电和节约用电知识。 | candidate |
-| `CN2020-REQUIRED-B3-3.3.1` | `3.3.1` | EM-03 | 列举磁现象在生产生活中的应用，了解相关历史成果和现代技术发展。 | candidate |
-| `CN2020-REQUIRED-B3-3.3.2` | `3.3.2` | EM-03 | 通过实验认识磁场，了解磁感应强度，会用磁感线描述磁场。 | candidate |
-| `CN2020-REQUIRED-B3-3.3.3` | `3.3.3` | EM-04 | 知道磁通量，通过实验了解电磁感应现象及产生感应电流的条件。 | candidate |
-| `CN2020-REQUIRED-B3-3.3.4` | `3.3.4` | EM-04; WAV-01 | 通过实验了解电磁波，知道电磁场的物质性。 | candidate |
-| `CN2020-REQUIRED-B3-3.3.5` | `3.3.5` | WAV-01 | 通过实例了解电磁波的应用及其影响。 | candidate |
-| `CN2020-REQUIRED-B3-3.3.6` | `3.3.6` | WAV-01; MOD-01 | 知道光是一种电磁波、光能量不连续，初步了解微观世界量子化特征。 | candidate |
-| `CN2020-REQUIRED-B3-3.4.1` | `3.4.1` | MECH-04; MOD-01 | 了解水能、风能、太阳能和核能的利用方式，初步了解核裂变与核聚变。 | candidate |
-| `CN2020-REQUIRED-B3-3.4.2` | `3.4.2` | MECH-04 | 知道不同形式能量相互转化、总量守恒及能量转化的方向性。 | candidate |
-| `CN2020-REQUIRED-B3-3.4.3` | `3.4.3` | 无直接机制映射 | 了解可再生与不可再生能源分类及能源开发利用对环境的影响。 | candidate |
-| `CN2020-REQUIRED-B3-3.4.4` | `3.4.4` | 无直接机制映射 | 认识环境污染危害，了解科学技术社会环境协调发展，形成环境保护意识和行为。 | candidate |
+- `candidate`：根据课程要求文本建立的候选关联，尚未完成逐条物理/教学审查。
+- `reviewed`：有明确审查人、理由和审查证据。
+- `validated`：经标准题/真实题、物理模型或学习任务验证。
+- `rejected`：审查后确认不适用。
+- `unmapped_by_design`：有意不建立直接机制关联，并记录原因。此状态不是关联边状态。
 
-## 4. 选择性必修 P1 初始映射
+## 3. 物理机制关联边
 
-| 内容要求 ID | 标准编号 | 候选机制 | 内容要求归纳 | 状态 |
-|---|---|---|---|---|
-| `CN2020-SELECTIVE-SB1-1.1.1` | `1.1.1` | MECH-05 | 理解冲量和动量；通过理论推导与实验理解动量定理和动量守恒定律，能解释现象。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.1.2` | `1.1.2` | MECH-05 | 通过实验了解弹性碰撞和非弹性碰撞特点，定量分析一维碰撞。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.1.3` | `1.1.3` | MECH-05 | 体会用守恒定律分析物理问题的方法。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.2.1` | `1.2.1` | WAV-01 | 通过实验认识简谐运动特征，能用公式和图像描述。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.2.2` | `1.2.2` | WAV-01; EXP-01 | 通过实验探究单摆周期与摆长关系，知道周期与摆长、重力加速度关系，会测量重力加速度。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.2.3` | `1.2.3` | WAV-01 | 通过实验认识受迫振动特点，了解共振条件及应用。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.2.4` | `1.2.4` | WAV-01 | 认识波的特征，区分横波和纵波，用图像描述横波，理解波速、波长和频率关系。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.2.5` | `1.2.5` | WAV-01 | 知道波的反射和折射，通过实验了解波的干涉与衍射。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.2.6` | `1.2.6` | WAV-01 | 通过实验认识多普勒效应，能解释其原因并列举应用。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.3.1` | `1.3.1` | WAV-01; EXP-01 | 通过实验理解光的折射定律，会测量材料折射率。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.3.2` | `1.3.2` | WAV-01 | 知道全反射现象及条件，初步了解光纤原理和应用。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.3.3` | `1.3.3` | WAV-01; EXP-01 | 观察光的干涉、衍射和偏振，了解条件与应用，知道光是横波，会用双缝干涉测波长。 | candidate |
-| `CN2020-SELECTIVE-SB1-1.3.4` | `1.3.4` | WAV-01 | 通过实验了解激光特性并举例说明应用。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.1.1` | `2.1.1` | EM-03 | 通过实验认识安培力，能判断方向、计算大小并了解应用。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.1.2` | `2.1.2` | EM-03 | 通过实验认识洛伦兹力，能判断方向并计算大小。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.1.3` | `2.1.3` | EM-03 | 用洛伦兹力分析带电粒子在匀强磁场中的圆周运动及偏转应用。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.2.1` | `2.2.1` | EM-04 | 探究影响感应电流方向的因素，理解楞次定律。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.2.2` | `2.2.2` | EM-04 | 通过实验理解法拉第电磁感应定律。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.2.3` | `2.2.3` | EM-04 | 通过实验了解自感和涡流现象及其应用。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.2.4` | `2.2.4` | EM-04 | 通过实验认识交变电流，能用公式和图像描述正弦交变电流。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.2.5` | `2.2.5` | EM-04; EM-02 | 通过实验探究变压器原、副线圈电压与匝数关系，知道远距离输电采用高压的原因。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.2.6` | `2.2.6` | EM-04; EM-02 | 了解发电机和电动机工作过程中的能量转化。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.3.1` | `2.3.1` | EM-04 | 初步了解麦克斯韦电磁场理论基本思想及场的统一性与多样性。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.3.2` | `2.3.2` | EM-04 | 通过实验了解电磁振荡。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.3.3` | `2.3.3` | WAV-01; EM-04 | 知道电磁波的发射、传播和接收。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.3.4` | `2.3.4` | WAV-01 | 认识电磁波谱，知道各波段名称、特征和典型应用。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.4.1` | `2.4.1` | EM-02 | 知道非电学量转换成电学量的技术意义。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.4.2` | `2.4.2` | EM-02; EXP-01 | 通过实验了解常见传感器原理，会利用传感器制作简单自动控制装置。 | candidate |
-| `CN2020-SELECTIVE-SB2-2.4.3` | `2.4.3` | EM-02 | 列举传感器在生产生活中的应用。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.1.1` | `3.1.1` | TH-01; EXP-01 | 通过实验估测油酸分子大小，了解分子动理论基本观点及实验证据。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.1.2` | `3.1.2` | TH-01 | 通过实验了解扩散、观察并解释布朗运动，了解分子速率分布统计规律及图像意义。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.1.3` | `3.1.3` | TH-01 | 了解固体微观结构、晶体和非晶体特点及液晶性质和显示技术应用。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.1.4` | `3.1.4` | 无直接机制映射 | 了解材料科学知识及应用，体会其对生活和社会发展的影响。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.1.5` | `3.1.5` | TH-01 | 观察液体表面张力，了解其成因，知道毛细现象。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.1.6` | `3.1.6` | TH-01; EXP-01 | 通过实验了解气体实验定律，知道理想气体模型，能用分子动理论和统计观点解释压强与气体实验定律。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.2.1` | `3.2.1` | TH-01 | 知道热力学第一定律及其发现过程。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.2.2` | `3.2.2` | TH-01; MECH-04 | 理解能量守恒定律，能用能量守恒观点解释自然现象。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.2.3` | `3.2.3` | TH-01 | 通过宏观过程方向性了解热力学第二定律。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.3.1` | `3.3.1` | MOD-01 | 了解原子探索历史、核式结构模型及氢原子能级结构。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.3.2` | `3.3.2` | MOD-01 | 了解原子核组成和核力，知道四种基本相互作用，能按质量数和电荷数守恒写核反应方程。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.3.3` | `3.3.3` | MOD-01 | 了解放射性和原子核衰变、半衰期统计意义及同位素应用和射线防护。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.3.4` | `3.3.4` | MOD-01 | 认识结合能，了解核裂变和核聚变及其社会影响。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.3.5` | `3.3.5` | MOD-01 | 了解人类对物质结构的探索历程。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.4.1` | `3.4.1` | MOD-01 | 通过实验了解光电效应及爱因斯坦方程的意义，能据实验结论说明光的波粒二象性。 | candidate |
-| `CN2020-SELECTIVE-SB3-3.4.2` | `3.4.2` | MOD-01 | 知道实物粒子的波动性，了解微观世界量子化特征。 | candidate |
+| course_node_id | relation_type | target_id | mapping_rationale | scope_note | mapping_status | review_evidence |
+|---|---|---|---|---|---|---|
+| `CN2020-REQUIRED-B1-1.1.2` | mechanism | MECH-01 | 覆盖位置、速度、加速度及运动合成/分解，不替代受力原因解释。 | 运动描述与运动学演化 | candidate | — |
+| `CN2020-REQUIRED-B1-1.1.3` | mechanism | MECH-01 | 覆盖位置、速度、加速度及运动合成/分解，不替代受力原因解释。 | 运动描述与运动学演化 | candidate | — |
+| `CN2020-REQUIRED-B1-1.1.4` | mechanism | MECH-01 | 覆盖位置、速度、加速度及运动合成/分解，不替代受力原因解释。 | 运动描述与运动学演化 | candidate | — |
+| `CN2020-REQUIRED-B1-1.2.1` | mechanism | MECH-02 | 覆盖力、平衡和牛顿运动定律如何决定运动状态变化，不替代接触约束失效判定。 | 相互作用、受力与运动状态 | candidate | — |
+| `CN2020-REQUIRED-B1-1.2.1` | mechanism | MECH-03 | 覆盖接触/摩擦约束的保持、临界失效及状态切换；仅在要求涉及这些机制时关联。 | 接触、摩擦与约束转换 | candidate | — |
+| `CN2020-REQUIRED-B1-1.2.2` | mechanism | MECH-02 | 覆盖力、平衡和牛顿运动定律如何决定运动状态变化，不替代接触约束失效判定。 | 相互作用、受力与运动状态 | candidate | — |
+| `CN2020-REQUIRED-B1-1.2.3` | mechanism | MECH-02 | 覆盖力、平衡和牛顿运动定律如何决定运动状态变化，不替代接触约束失效判定。 | 相互作用、受力与运动状态 | candidate | — |
+| `CN2020-REQUIRED-B2-2.1.1` | mechanism | MECH-04 | 覆盖功、功率、动能/势能变化及能量守恒或转化条件。 | 功、能量转化与守恒 | candidate | — |
+| `CN2020-REQUIRED-B2-2.1.2` | mechanism | MECH-04 | 覆盖功、功率、动能/势能变化及能量守恒或转化条件。 | 功、能量转化与守恒 | candidate | — |
+| `CN2020-REQUIRED-B2-2.1.3` | mechanism | MECH-04 | 覆盖功、功率、动能/势能变化及能量守恒或转化条件。 | 功、能量转化与守恒 | candidate | — |
+| `CN2020-REQUIRED-B2-2.1.4` | mechanism | MECH-04 | 覆盖功、功率、动能/势能变化及能量守恒或转化条件。 | 功、能量转化与守恒 | candidate | — |
+| `CN2020-REQUIRED-B2-2.2.1` | mechanism | MECH-06 | 覆盖曲线/圆周运动的速度方向、向心加速度和临界条件；不代替万有引力来源解释。 | 曲线运动与向心作用 | candidate | — |
+| `CN2020-REQUIRED-B2-2.2.2` | mechanism | MECH-01 | 覆盖位置、速度、加速度及运动合成/分解，不替代受力原因解释。 | 运动描述与运动学演化 | candidate | — |
+| `CN2020-REQUIRED-B2-2.2.2` | mechanism | MECH-06 | 覆盖曲线/圆周运动的速度方向、向心加速度和临界条件；不代替万有引力来源解释。 | 曲线运动与向心作用 | candidate | — |
+| `CN2020-REQUIRED-B2-2.2.3` | mechanism | MECH-06 | 覆盖曲线/圆周运动的速度方向、向心加速度和临界条件；不代替万有引力来源解释。 | 曲线运动与向心作用 | candidate | — |
+| `CN2020-REQUIRED-B2-2.2.4` | mechanism | MECH-07 | 覆盖万有引力及其决定的天体/卫星轨道状态。 | 万有引力与天体运动 | candidate | — |
+| `CN2020-REQUIRED-B2-2.2.5` | mechanism | MECH-07 | 覆盖万有引力及其决定的天体/卫星轨道状态。 | 万有引力与天体运动 | candidate | — |
+| `CN2020-REQUIRED-B3-3.1.1` | mechanism | EM-01 | 覆盖电荷相互作用、电场、电势能及电容器静电状态，不覆盖接入电路后的充放电过程。 | 电荷、电场与电势能 | candidate | — |
+| `CN2020-REQUIRED-B3-3.1.2` | mechanism | EM-01 | 覆盖电荷相互作用、电场、电势能及电容器静电状态，不覆盖接入电路后的充放电过程。 | 电荷、电场与电势能 | candidate | — |
+| `CN2020-REQUIRED-B3-3.1.3` | mechanism | EM-01 | 覆盖电荷相互作用、电场、电势能及电容器静电状态，不覆盖接入电路后的充放电过程。 | 电荷、电场与电势能 | candidate | — |
+| `CN2020-REQUIRED-B3-3.1.4` | mechanism | EM-01 | 覆盖电荷相互作用、电场、电势能及电容器静电状态，不覆盖接入电路后的充放电过程。 | 电荷、电场与电势能 | candidate | — |
+| `CN2020-REQUIRED-B3-3.1.5` | mechanism | EM-01 | 覆盖电荷相互作用、电场、电势能及电容器静电状态，不覆盖接入电路后的充放电过程。 | 电荷、电场与电势能 | candidate | — |
+| `CN2020-REQUIRED-B3-3.1.6` | mechanism | EM-02 | 该要求涉及电容器接入电路后的充放电过程或电路变量，归入电路状态与能量转换侧。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.1` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.2` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.3` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.4` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.5` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.6` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-REQUIRED-B3-3.3.1` | mechanism | EM-03 | 覆盖磁场、安培力、洛伦兹力及带电粒子在磁场中的运动。 | 磁场作用与带电粒子 | candidate | — |
+| `CN2020-REQUIRED-B3-3.3.2` | mechanism | EM-03 | 覆盖磁场、安培力、洛伦兹力及带电粒子在磁场中的运动。 | 磁场作用与带电粒子 | candidate | — |
+| `CN2020-REQUIRED-B3-3.3.3` | mechanism | EM-04 | 覆盖电磁感应、交流、电磁振荡以及电磁波的产生、传播和应用；电磁波不再借用通用光学/机械波族解释。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-REQUIRED-B3-3.3.4` | mechanism | EM-04 | 该要求涉及电磁波的认识、传播或应用，归入电磁场/电磁波过程子域；不再与通用波动族重复关联。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-REQUIRED-B3-3.3.6` | mechanism | MOD-01 | 覆盖原子核、衰变、核反应和量子现象；本族按可解释的微观物理现象组织，不代表单一仿真模型。 | 原子、核与量子现象 | candidate | — |
+| `CN2020-REQUIRED-B3-3.4.1` | mechanism | MECH-04 | 覆盖功、功率、动能/势能变化及能量守恒或转化条件。 | 功、能量转化与守恒 | candidate | — |
+| `CN2020-REQUIRED-B3-3.4.1` | mechanism | MOD-01 | 覆盖原子核、衰变、核反应和量子现象；本族按可解释的微观物理现象组织，不代表单一仿真模型。 | 原子、核与量子现象 | candidate | — |
+| `CN2020-REQUIRED-B3-3.4.2` | mechanism | MECH-04 | 覆盖功、功率、动能/势能变化及能量守恒或转化条件。 | 功、能量转化与守恒 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.1.1` | mechanism | MECH-05 | 覆盖冲量、动量变化、动量守恒及碰撞过程。 | 冲量、动量与碰撞 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.1.2` | mechanism | MECH-05 | 覆盖冲量、动量变化、动量守恒及碰撞过程。 | 冲量、动量与碰撞 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.1.3` | mechanism | MECH-05 | 覆盖冲量、动量变化、动量守恒及碰撞过程。 | 冲量、动量与碰撞 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.1` | mechanism | WAV-01 | 覆盖机械振动/机械波，以及几何光学和波动光学；不覆盖电磁波传播。 | 机械振动、机械波与光学现象 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.2` | mechanism | WAV-01 | 覆盖机械振动/机械波，以及几何光学和波动光学；不覆盖电磁波传播。 | 机械振动、机械波与光学现象 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.3` | mechanism | WAV-01 | 覆盖机械振动/机械波，以及几何光学和波动光学；不覆盖电磁波传播。 | 机械振动、机械波与光学现象 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.4` | mechanism | WAV-01 | 覆盖机械振动/机械波，以及几何光学和波动光学；不覆盖电磁波传播。 | 机械振动、机械波与光学现象 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.5` | mechanism | WAV-01 | 覆盖机械振动/机械波，以及几何光学和波动光学；不覆盖电磁波传播。 | 机械振动、机械波与光学现象 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.6` | mechanism | WAV-01 | 覆盖机械振动/机械波，以及几何光学和波动光学；不覆盖电磁波传播。 | 机械振动、机械波与光学现象 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.3.1` | mechanism | WAV-01 | 该要求涉及光的传播或光学现象，归入 WAV-01 的几何光学/波动光学子域。 | 机械振动、机械波与光学现象 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.3.2` | mechanism | WAV-01 | 该要求涉及光的传播或光学现象，归入 WAV-01 的几何光学/波动光学子域。 | 机械振动、机械波与光学现象 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.3.3` | mechanism | WAV-01 | 该要求涉及光的传播或光学现象，归入 WAV-01 的几何光学/波动光学子域。 | 机械振动、机械波与光学现象 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.3.4` | mechanism | WAV-01 | 该要求涉及光的传播或光学现象，归入 WAV-01 的几何光学/波动光学子域。 | 机械振动、机械波与光学现象 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.1.1` | mechanism | EM-03 | 覆盖磁场、安培力、洛伦兹力及带电粒子在磁场中的运动。 | 磁场作用与带电粒子 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.1.2` | mechanism | EM-03 | 覆盖磁场、安培力、洛伦兹力及带电粒子在磁场中的运动。 | 磁场作用与带电粒子 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.1.3` | mechanism | EM-03 | 覆盖磁场、安培力、洛伦兹力及带电粒子在磁场中的运动。 | 磁场作用与带电粒子 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.1` | mechanism | EM-04 | 覆盖电磁感应、交流、电磁振荡以及电磁波的产生、传播和应用；电磁波不再借用通用光学/机械波族解释。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.2` | mechanism | EM-04 | 覆盖电磁感应、交流、电磁振荡以及电磁波的产生、传播和应用；电磁波不再借用通用光学/机械波族解释。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.3` | mechanism | EM-04 | 覆盖电磁感应、交流、电磁振荡以及电磁波的产生、传播和应用；电磁波不再借用通用光学/机械波族解释。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.4` | mechanism | EM-04 | 覆盖电磁感应、交流、电磁振荡以及电磁波的产生、传播和应用；电磁波不再借用通用光学/机械波族解释。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.5` | mechanism | EM-04 | 覆盖电磁感应、交流、电磁振荡以及电磁波的产生、传播和应用；电磁波不再借用通用光学/机械波族解释。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.5` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.6` | mechanism | EM-04 | 覆盖电磁感应、交流、电磁振荡以及电磁波的产生、传播和应用；电磁波不再借用通用光学/机械波族解释。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.6` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.3.1` | mechanism | EM-04 | 覆盖电磁感应、交流、电磁振荡以及电磁波的产生、传播和应用；电磁波不再借用通用光学/机械波族解释。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.3.2` | mechanism | EM-04 | 覆盖电磁感应、交流、电磁振荡以及电磁波的产生、传播和应用；电磁波不再借用通用光学/机械波族解释。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.3.3` | mechanism | EM-04 | 该要求涉及电磁波的认识、传播或应用，归入电磁场/电磁波过程子域；不再与通用波动族重复关联。 | 电磁感应、振荡与电磁波过程 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.4.1` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.4.2` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.4.3` | mechanism | EM-02 | 覆盖电路连接、变量关系、电流/电压/电阻及电容器充放电和电能转换。 | 电路状态与电能转换 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.1.1` | mechanism | TH-01 | 覆盖分子热运动、宏观热状态变化、气体过程及热力学能量交换。 | 热学与热力学过程 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.1.2` | mechanism | TH-01 | 覆盖分子热运动、宏观热状态变化、气体过程及热力学能量交换。 | 热学与热力学过程 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.1.3` | mechanism | TH-01 | 覆盖分子热运动、宏观热状态变化、气体过程及热力学能量交换。 | 热学与热力学过程 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.1.5` | mechanism | TH-01 | 覆盖分子热运动、宏观热状态变化、气体过程及热力学能量交换。 | 热学与热力学过程 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.1.6` | mechanism | TH-01 | 覆盖分子热运动、宏观热状态变化、气体过程及热力学能量交换。 | 热学与热力学过程 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.2.1` | mechanism | TH-01 | 覆盖分子热运动、宏观热状态变化、气体过程及热力学能量交换。 | 热学与热力学过程 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.2.2` | mechanism | TH-01 | 覆盖分子热运动、宏观热状态变化、气体过程及热力学能量交换。 | 热学与热力学过程 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.2.2` | mechanism | MECH-04 | 覆盖功、功率、动能/势能变化及能量守恒或转化条件。 | 功、能量转化与守恒 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.2.3` | mechanism | TH-01 | 覆盖分子热运动、宏观热状态变化、气体过程及热力学能量交换。 | 热学与热力学过程 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.3.1` | mechanism | MOD-01 | 覆盖原子核、衰变、核反应和量子现象；本族按可解释的微观物理现象组织，不代表单一仿真模型。 | 原子、核与量子现象 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.3.2` | mechanism | MOD-01 | 覆盖原子核、衰变、核反应和量子现象；本族按可解释的微观物理现象组织，不代表单一仿真模型。 | 原子、核与量子现象 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.3.3` | mechanism | MOD-01 | 覆盖原子核、衰变、核反应和量子现象；本族按可解释的微观物理现象组织，不代表单一仿真模型。 | 原子、核与量子现象 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.3.4` | mechanism | MOD-01 | 覆盖原子核、衰变、核反应和量子现象；本族按可解释的微观物理现象组织，不代表单一仿真模型。 | 原子、核与量子现象 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.3.5` | mechanism | MOD-01 | 覆盖原子核、衰变、核反应和量子现象；本族按可解释的微观物理现象组织，不代表单一仿真模型。 | 原子、核与量子现象 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.4.1` | mechanism | MOD-01 | 覆盖原子核、衰变、核反应和量子现象；本族按可解释的微观物理现象组织，不代表单一仿真模型。 | 原子、核与量子现象 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.4.2` | mechanism | MOD-01 | 覆盖原子核、衰变、核反应和量子现象；本族按可解释的微观物理现象组织，不代表单一仿真模型。 | 原子、核与量子现象 | candidate | — |
+| `CN2020-REQUIRED-B3-3.1.6` | mechanism | EM-01 | 该要求包含电容器及电容概念，属于电场/电势能侧；其充放电现象仍由 EM-02 解释。 | 电荷、电场与电势能 | candidate | — |
 
-## 5. 选修 P2 长期扩展
-选修1、选修2、选修3本轮只建立主题级节点。待必修与选择性必修稳定后，再将选修主题拆解为标准内容要求编号并补充机制关系。
+## 4. 横向能力标签关联边
 
-## 6. 当前项目资产映射
-| 项目资产 | 内容要求节点 | 机制节点 | 证据状态 |
-|---|---|---|---|
-| PHYS-001 斜面→圆弧→抛体 | `CN2020-REQUIRED-B1-1.1.3`、`CN2020-REQUIRED-B1-1.2.3`、`CN2020-REQUIRED-B2-2.2.1`、`CN2020-REQUIRED-B2-2.2.2`、`CN2020-REQUIRED-B2-2.2.3` | MECH-01、MECH-02、MECH-06 | 文档映射候选；当前实现范围需 AUD-001 核实 |
-| PHYS-FRICTION-001 静摩擦→滑动摩擦 | `CN2020-REQUIRED-B1-1.2.1`、`CN2020-REQUIRED-B1-1.2.3` | MECH-02、MECH-03 | 案例资产存在；物理验收与实现边界需审计 |
+| course_node_id | relation_type | target_id | mapping_rationale | scope_note | mapping_status | review_evidence |
+|---|---|---|---|---|---|---|
+| `CN2020-REQUIRED-B1-1.1.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B1-1.1.3` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B1-1.1.3` | capability | CAP-DATA-INTERPRETATION | 内容要求明确包含图像、数据、统计规律或定量关系的解释。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B1-1.1.4` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B1-1.2.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B1-1.2.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B1-1.2.3` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B2-2.1.4` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B2-2.2.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B2-2.2.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B3-3.1.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B3-3.1.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.1` | capability | CAP-MEASUREMENT | 内容要求明确包含测量、估测或使用测量工具。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.2` | capability | CAP-MEASUREMENT | 内容要求明确包含测量、估测或使用测量工具。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.2` | capability | CAP-DATA-INTERPRETATION | 内容要求明确包含图像、数据、统计规律或定量关系的解释。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B3-3.2.4` | capability | CAP-MEASUREMENT | 内容要求明确包含测量、估测或使用测量工具。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B3-3.3.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B3-3.3.3` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-REQUIRED-B3-3.3.4` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.1.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.1.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.1` | capability | CAP-DATA-INTERPRETATION | 内容要求明确包含图像、数据、统计规律或定量关系的解释。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.2` | capability | CAP-MEASUREMENT | 内容要求明确包含测量、估测或使用测量工具。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.3` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.4` | capability | CAP-DATA-INTERPRETATION | 内容要求明确包含图像、数据、统计规律或定量关系的解释。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.5` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.2.6` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.3.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.3.1` | capability | CAP-MEASUREMENT | 内容要求明确包含测量、估测或使用测量工具。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB1-1.3.4` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.1.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.1.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.3` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.4` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.4` | capability | CAP-DATA-INTERPRETATION | 内容要求明确包含图像、数据、统计规律或定量关系的解释。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.2.5` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.3.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.4.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.1.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.1.1` | capability | CAP-MEASUREMENT | 内容要求明确包含测量、估测或使用测量工具。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.1.2` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.1.2` | capability | CAP-DATA-INTERPRETATION | 内容要求明确包含图像、数据、统计规律或定量关系的解释。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.1.6` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
+| `CN2020-SELECTIVE-SB3-3.4.1` | capability | CAP-EXPERIMENTAL-INQUIRY | 内容要求明确包含实验、探究或实验验证活动。 | 跨主题能力；不表示机制关联 | candidate | — |
 
-## 7. 映射完整性规则
-1. 每个课程内容要求 ID 必须存在于课程知识地图。
-2. 每个机制 ID 必须存在于物理机制地图。
-3. 无机制映射的节点必须说明原因，不能为追求覆盖率强行关联。
-4. 一个机制映射多个课程节点时，说明共同物理过程和适用边界。
-5. 课程覆盖、机制实现、学习效果验证分开记录。
-6. candidate 升级为 reviewed/validated 必须留下审查或测试证据。
+## 5. 有意保持无直接机制映射的课程节点
 
----
-**MAP-001 Crosswalk 状态：** v0.2 已按内容要求编号建立候选关系；尚未完成逐项物理审查。
+| course_node_id | reason | mapping_status |
+|---|---|---|
+| `CN2020-REQUIRED-B1-1.1.1` | 当前无足够依据建立直接机制关联。 | unmapped_by_design |
+| `CN2020-REQUIRED-B1-1.2.4` | 当前无足够依据建立直接机制关联。 | unmapped_by_design |
+| `CN2020-REQUIRED-B2-2.3.1` | 理论适用范围与科学认识内容，不对应单一物理过程机制。 | unmapped_by_design |
+| `CN2020-REQUIRED-B2-2.3.2` | 相对论时空观属于理论框架/概念模型，本轮不强行映射到经典动力学机制。 | unmapped_by_design |
+| `CN2020-REQUIRED-B2-2.3.3` | 宇宙起源与演化属于科学前沿和宇宙学主题，本轮暂不建立直接机制关联。 | unmapped_by_design |
+| `CN2020-REQUIRED-B3-3.4.3` | 能源分类与环境影响属于能源应用/社会环境议题，不对应单一物理过程机制。 | unmapped_by_design |
+| `CN2020-REQUIRED-B3-3.4.4` | 环境污染与协调发展属于科学技术社会环境议题，不对应单一物理过程机制。 | unmapped_by_design |
+| `CN2020-SELECTIVE-SB3-3.1.4` | 材料科学应用与社会影响范围过宽，当前机制族不足以形成可追溯的直接物理过程映射。 | unmapped_by_design |
+
+## 6. 当前统计（规则化初筛，非审查结论）
+
+- 课程节点：87 个唯一 ID。
+- 移除 EXP-01 后的候选机制关联边：84 条。
+- 候选能力标签关联边：49 条。
+- 有意无直接机制映射节点：8 个。
+- 上述关系均为 candidate；数量不代表物理正确率、课程能力覆盖率或产品实现覆盖率。
+- 规则化能力标签依据课程地图 v0.3 的摘要文本初筛，必须逐条回到课程标准原文复核。
+
+## 7. 边界决策记录
+
+- EXP-01 已从机制命名空间移除；其内容拆分为 CAP-EXPERIMENTAL-INQUIRY、CAP-MEASUREMENT、CAP-DATA-INTERPRETATION。
+- WAV-01 保留为上位族，区分机械振动/机械波、几何光学、波动光学；电磁波归入 EM-04。
+- EM-01 负责电容器静电状态/电容定义；EM-02 负责接入电路后的充放电。
+- MECH-02 负责一般受力/动力学；MECH-03 负责接触/摩擦约束保持与转换。
+- MECH-01 负责运动学描述/分解；MECH-06 负责曲线/圆周运动与向心条件。
+- MECH-06 负责向心运动条件；MECH-07 负责万有引力来源和轨道状态。
+
+## 8. 后续审查规则
+
+1. 逐条审查机制关联边，不按课程节点整体批量升级状态。
+2. 每条关联必须核对课程标准原文、机制定义、适用边界和题目/模型证据。
+3. 先审查必修 P0，再审查选择性必修 P1。
+4. 能力标签逐条核对是否有明确课程文本依据；不能因一般教学惯例而推断。
+5. 所有未经物理专家或模型验证的关联保持 candidate。
