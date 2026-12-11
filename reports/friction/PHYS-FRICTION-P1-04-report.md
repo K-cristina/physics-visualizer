@@ -87,6 +87,15 @@ P1-02 输出的 SVG 只带 class、无内联样式，依赖集成层提供 CSS�
 3. **前序任务未入远端**：P1-01/02/03 的实现仍只在本地，远端 main 无对应代码。本 PR 若单独提交 P1-04 改动，需确保前序代码一并合入，否则页面缺少依赖模块。建议按 P1-01→04 顺序统一提交/合并。
 4. 未宣称任何学生学习效果已验证（符合任务卡约束）。
 
-## F. Git 状态（交付时回填）
+## F. Git 状态
 
-见远端交付后的最终回填。本地为非 git 内容目录；按既有模式在远端克隆上提交到功能分支并开 Draft PR，不合并。
+```
+开发分支：feat/phys-friction-p1-04-workbench（基于 main 95ae25b2）
+PR：https://github.com/K-cristina/physics-visualizer/pull/16 （OPEN，isDraft=true）
+功能提交：4417b9ec98b72365a581b3961c24af9c71bb3373（单个提交，含 31 个 P1 就绪文件）
+CI run：48772953911 success，PR checks quality-gate SUCCESS
+工作区：本地为非 git 内容目录；因 git 协议代理 502，改用 GitHub Git Data API（blob→tree→commit→ref）提交
+合并状态：未合并到 main；PR 保持 Draft，等待人工审查
+```
+
+Golden blob SHA 在分支与 main 完全一致（`1a89dc6e…`），确认未改。
