@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/K-cristina/physics-visualizer/specs/task.schema.json",
+  "title": "Physics Visualizer AI task specification",
+  "description": "Structured task contract for AI-assisted engineering work. Runtime behavior is out of scope unless a task explicitly authorizes it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "workflow_id",
+    "objective",
+    "background",
+    "scope",
+    "context",
+    "implementation_plan",
+    "constraints",
+    "acceptance_criteria",
+    "verification",
+    "approval",
+    "status"
+  ],
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stringList": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/nonEmptyString" },
+      "minItems": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "ready",
+        "in_progress",
+        "blocked",
+        "in_review",
+        "done",
+        "abandoned"
+      ]
+    }
+  },
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\\d{3}$",
+      "description": "Stable identifier such as AI-001 or AI-ENG-001."
+    },
+    "workflow_id": {
+      "$ref": "#/$defs/nonEmptyString",
+      "description": "Workflow or initiative this task belongs to, e.g. engineering-context-v1."
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 10,
+      "description": "One clear outcome. Avoid mixing unrelated goals."
+    },
+    "background": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Why this task exists and what current evidence was used."
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["in_scope", "out_of_scope"],
+      "properties": {
+        "in_scope": { "$ref": "#/$defs/stringList" },
+        "out_of_scope": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["repository", "base_branch", "working_branch", "source_of_truth"],
+      "properties": {
+        "repository": { "$ref": "#/$defs/nonEmptyString" },
+        "base_branch": { "$ref": "#/$defs/nonEmptyString" },
+        "working_branch": { "$ref": "#/$defs/nonEmptyString" },
+        "source_of_truth": {
+          "type": "string",
+          "enum": ["src", "specs", "product_decision", "golden_baseline"]
+        },
+        "baseline_commit": { "$ref": "#/$defs/nonEmptyString" },
+        "related_documents": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        }
+      }
+    },
+    "implementation_plan": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "action", "files"],
+        "properties": {
+          "step": { "type": "integer", "minimum": 1 },
+          "action": { "$ref": "#/$defs/nonEmptyString" },
+          "files": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/nonEmptyString" }
+          }
+        }
+      }
+    },
+    "constraints": { "$ref": "#/$defs/stringList" },
+    "acceptance_criteria": { "$ref": "#/$defs/stringList" },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commands", "expected_results", "golden_policy"],
+      "properties": {
+        "commands": { "$ref": "#/$defs/stringList" },
+        "expected_results": { "$ref": "#/$defs/stringList" },
+        "golden_policy": {
+          "type": "string",
+          "enum": ["unchanged", "must_match", "human_approval_required"]
+        },
+        "schema_validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schema": { "$ref": "#/$defs/nonEmptyString" },
+            "validator": { "$ref": "#/$defs/nonEmptyString" },
+            "examples": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            }
+          }
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "reviewer", "status"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "reviewer": { "$ref": "#/$defs/nonEmptyString" },
+        "status": { "$ref": "#/$defs/status" },
+        "notes": { "type": "string" }
+      }
+    },
+    "status": { "$ref": "#/$defs/status" }
+  },
+  "examples": [
+    {
+      "task_id": "AI-002",
+      "workflow_id": "engineering-context-v1",
+      "objective": "Add a CI check that re-runs typecheck, build, tests and golden comparison.",
+      "background": "AI-001 established the baseline but the repository has no CI configuration.",
+      "scope": {
+        "in_scope": ["Add one workflow file", "Reuse existing npm scripts"],
+        "out_of_scope": ["Changing runtime source", "Changing golden baseline"]
+      },
+      "context": {
+        "repository": "K-cristina/physics-visualizer",
+        "base_branch": "main",
+        "working_branch": "ci/ai-baseline-check",
+        "source_of_truth": "src",
+        "related_documents": ["AI_CONTEXT.md", "docs/architecture/architecture-rules.md"]
+      },
+      "implementation_plan": [
+        {
+          "step": 1,
+          "action": "Add a GitHub Actions workflow",
+          "files": [".github/workflows/baseline.yml"]
+        }
+      ],
+      "constraints": ["Do not modify src/", "Do not modify tests/golden"],
+      "acceptance_criteria": ["CI runs on pull_request", "All four baseline commands pass"],
+      "verification": {
+        "commands": ["npm ci", "npm run typecheck", "npm run build", "npm test"],
+        "expected_results": [
+          "All commands exit 0",
+          "All discovered tests pass",
+          "Golden comparison follows the task's approved golden policy"
+        ],
+        "golden_policy": "must_match"
+      },
+      "approval": {
+        "required": true,
+        "reviewer": "TBD",
+        "status": "draft"
+      },
+      "status": "draft"
+    }
+  ]
+}
