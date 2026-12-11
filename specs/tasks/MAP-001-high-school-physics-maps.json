@@ -35,7 +35,67 @@
       "docs/product/curriculum-knowledge-map.md",
       "docs/domain/physics-mechanism-map.md",
       "docs/product/curriculum-mechanism-crosswalk.md"
-    ]
+    ],
+    "review_plan": [
+      {
+        "step": 1,
+        "action": "移出 EXP-01 并建立 CAP-* 横向能力标签层",
+        "status": "completed"
+      },
+      {
+        "step": 2,
+        "action": "定义 WAV-01、EM-04、EM-01/EM-02、MECH-02/03、MECH-01/06、MECH-06/07 的边界",
+        "status": "completed_as_candidate_boundaries"
+      },
+      {
+        "step": 3,
+        "action": "规范化 Crosswalk，去除重复摘要，分离机制与能力关联边",
+        "status": "completed_structurally"
+      },
+      {
+        "step": 4,
+        "action": "逐条审查机制关联和能力标签关联，保留证据并维护状态",
+        "status": "pending"
+      }
+    ],
+    "content_audit_status": "passed",
+    "audit_evidence": {
+      "source": "《普通高中物理课程标准（2017年版2020年修订）》第四部分；教育部印发通知与标准 PDF 对照",
+      "source_pdf": "https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf",
+      "audit_report": "reports/audit/MAP-001-VERIFY.md",
+      "knowledge_map_version": "v0.3",
+      "expected_content_requirement_ids": 87,
+      "actual_table_ids": 87,
+      "unique_table_ids": 87,
+      "missing_ids": [],
+      "unexpected_ids": [],
+      "duplicate_ids": [],
+      "required_experiments": 12,
+      "selective_required_experiments": 9,
+      "semantic_summary_reviewed_ids": 87,
+      "semantic_summary_corrections": 20,
+      "mechanism_mapping_reviewed": false,
+      "runtime_code_audited": false,
+      "mechanism_review_report": "reports/audit/MAP-001-MECHANISM-REVIEW.md",
+      "mechanism_mapping_review_status": "in_progress",
+      "mechanism_mapping_candidate_edges": 86,
+      "mechanism_mapping_nodes_with_links": 79,
+      "mechanism_mapping_nodes_intentionally_unmapped": 8,
+      "crosswalk_summary_mismatches": 0,
+      "capability_tag_candidate_edges": 49,
+      "capability_tag_counts": {
+        "exp": 37,
+        "measurement": 6,
+        "data": 6
+      },
+      "capability_tag_nodes": 40,
+      "crosswalk_course_nodes_represented": 87,
+      "crosswalk_course_nodes_missing": [],
+      "crosswalk_duplicate_course_nodes": [],
+      "capability_tag_mapping_status": "candidate",
+      "crosswalk_course_nodes_extra": [],
+      "crosswalk_duplicate_edges": []
+    }
   },
   "implementation_plan": [
     {
@@ -116,75 +176,13 @@
       "examples": [
         "specs/tasks/MAP-001-high-school-physics-maps.json"
       ]
-    },
-    "status": "passed",
-    "evidence": {
-      "source": "《普通高中物理课程标准（2017年版2020年修订）》第四部分；教育部印发通知与标准 PDF 对照",
-      "source_pdf": "https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf",
-      "audit_report": "reports/audit/MAP-001-VERIFY.md",
-      "knowledge_map_version": "v0.3",
-      "expected_content_requirement_ids": 87,
-      "actual_table_ids": 87,
-      "unique_table_ids": 87,
-      "missing_ids": [],
-      "unexpected_ids": [],
-      "duplicate_ids": [],
-      "required_experiments": 12,
-      "selective_required_experiments": 9,
-      "semantic_summary_reviewed_ids": 87,
-      "semantic_summary_corrections": 20,
-      "mechanism_mapping_reviewed": false,
-      "runtime_code_audited": false,
-      "mechanism_review_report": "reports/audit/MAP-001-MECHANISM-REVIEW.md",
-      "mechanism_mapping_review_status": "in_progress",
-      "mechanism_mapping_candidate_edges": 86,
-      "mechanism_mapping_nodes_with_links": 79,
-      "mechanism_mapping_nodes_intentionally_unmapped": 8,
-      "crosswalk_summary_mismatches": 0,
-      "capability_tag_candidate_edges": 49,
-      "capability_tag_counts": {
-        "exp": 37,
-        "measurement": 6,
-        "data": 6
-      },
-      "capability_tag_nodes": 40,
-      "crosswalk_course_nodes_represented": 87,
-      "crosswalk_course_nodes_missing": [],
-      "crosswalk_duplicate_course_nodes": [
-        "CN2020-REQUIRED-B1-1.1.1"
-      ],
-      "capability_tag_mapping_status": "candidate",
-      "crosswalk_course_nodes_extra": [],
-      "crosswalk_duplicate_edges": []
     }
   },
   "approval": {
     "required": true,
     "reviewer": "用户（MAP-001 内容要求级地图与机制映射验收）",
-    "status": "D-MAP-01-approved_structure_unification_in_progress",
-    "notes": "MAP-001-VERIFY 已通过：87 个内容要求编号、模块归属和摘要逐条核验；20 处摘要问题已修订。根据产品负责人指令进入机制映射审查。机制分类边界与 Crosswalk 关系尚未完成审查，所有候选关系继续保持 candidate。 用户已明确批准 D-MAP-01：物理机制地图只收录物理过程/规律族；EXP-01 移出，实验探究、测量和数据解释迁移到独立 CAP-* 横向能力标签层。"
+    "status": "in_progress",
+    "notes": "D-MAP-01 的结构统一决策已由产品负责人批准并落实；MAP-001 的逐条机制关联与能力标签关联审查仍在进行中，因此任务审批/执行状态保持 in_progress。"
   },
-  "status": "in_progress",
-  "review_plan": [
-    {
-      "step": 1,
-      "action": "移出 EXP-01 并建立 CAP-* 横向能力标签层",
-      "status": "completed"
-    },
-    {
-      "step": 2,
-      "action": "定义 WAV-01、EM-04、EM-01/EM-02、MECH-02/03、MECH-01/06、MECH-06/07 的边界",
-      "status": "completed_as_candidate_boundaries"
-    },
-    {
-      "step": 3,
-      "action": "规范化 Crosswalk，去除重复摘要，分离机制与能力关联边",
-      "status": "completed_structurally"
-    },
-    {
-      "step": 4,
-      "action": "逐条审查机制关联和能力标签关联，保留证据并维护状态",
-      "status": "pending"
-    }
-  ]
+  "status": "in_progress"
 }
