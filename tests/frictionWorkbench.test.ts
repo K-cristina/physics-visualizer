@@ -151,12 +151,12 @@ function deriveSolutionAt(time: number) {
   };
 }
 
-test("W2-1 DOM 阅读顺序为 A→时间控制→B/C→E→D，不靠 CSS order 重排", () => {
+test("W2-1 DOM 阅读顺序为 时间控制→A→E→B/C→D，不靠 CSS order 重排", () => {
   const order = [
-    'id="channelA"',
     'id="globalControls"',
-    'id="channelBC"',
+    'id="channelA"',
     'id="channelE"',
+    'id="channelBC"',
     'id="chartDisclosure"',
   ].map((token) => pageHtml.indexOf(token));
   assert.ok(order.every((index) => index >= 0), "五个区域均存在");
@@ -244,4 +244,30 @@ test("W2-7 D 展开后五图、临界跳变与共享游标保持 P1 数据", () 
   assert.ok(near(chart.layout.cursor.time, snapshot.time, TOL));
   assert.ok(chart.layout.eventMarker, "存在临界事件标记");
   assert.ok(near(chart.layout.eventMarker.time, tc, TOL), "临界事件标记仍为 1.96 s");
+});
+
+// ---------- P2-003-001：顶部时间控制 / A/E 主区域 / 响应式断点 ----------
+
+test("W3-1 全局时间控制先于所有内容区域，A/E 位于同一主区域", () => {
+  const controls = pageHtml.indexOf('id="globalControls"');
+  const mainGrid = pageHtml.indexOf('id="mainGrid"');
+  const a = pageHtml.indexOf('id="channelA"');
+  const e = pageHtml.indexOf('id="channelE"');
+  const bc = pageHtml.indexOf('id="channelBC"');
+  const d = pageHtml.indexOf('id="chartDisclosure"');
+  assert.ok(controls >= 0 && controls < mainGrid, "控制在主内容最上方");
+  assert.ok(mainGrid < a && a < e && e < bc && bc < d, "主区域内 A 先于 E，B/C 与 D 在后");
+  assert.ok(pageHtml.includes('class="main-grid" id="mainGrid"'), "存在 A/E 网格容器");
+});
+
+test("W3-2 桌面 A/E 并列、窄屏单列，Canvas 不裁切且无 CSS order", () => {
+  assert.match(
+    pageHtml,
+    /\.main-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.1fr\)\s+minmax\(0,\s*1fr\)/,
+    "桌面两列且 A 权重略高",
+  );
+  assert.match(pageHtml, /@media\s*\(max-width:\s*860px\)\s*\{\s*\.main-grid\s*\{\s*grid-template-columns:\s*1fr/);
+  assert.match(pageHtml, /canvas\s*\{[^}]*width:\s*100%[^}]*height:\s*auto/, "Canvas 保持比例");
+  assert.match(pageHtml, /canvas\s*\{[^}]*max-width:\s*100%|canvas\s*\{[^}]*width:\s*100%/, "Canvas 不超出容器");
+  assert.equal(/\border\s*:\s*-?\d/i.test(pageHtml), false, "不靠 CSS order 造成阅读顺序错位");
 });

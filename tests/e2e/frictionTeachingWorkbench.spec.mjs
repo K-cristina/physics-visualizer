@@ -17,6 +17,7 @@ const BASE = process.env.FRICTION_E2E_BASE ?? "http://127.0.0.1:8765/friction.ht
 const SHOT = resolve(
   process.env.FRICTION_E2E_SHOT_DIR ?? "reports/friction/screenshots",
 );
+const SHOT_PREFIX = process.env.FRICTION_E2E_SHOT_PREFIX ?? "P2-002-004";
 mkdirSync(SHOT, { recursive: true });
 
 const results = [];
@@ -51,11 +52,22 @@ const cursorX = () =>
   page.evaluate(() => document.querySelector("#frictionCharts .cursor-line")?.getAttribute("x1") ?? null);
 const regionTops = () =>
   page.evaluate(() =>
-    ["channelA", "globalControls", "channelBC", "channelE", "chartDisclosure"].map(
+    ["globalControls", "channelA", "channelE", "channelBC", "chartDisclosure"].map(
       (id) => document.getElementById(id).getBoundingClientRect().top,
     ),
   );
 const ordered = (list) => list.every((value, i) => i === 0 || value > list[i - 1]);
+// 桌面 A/E 并列时 top 相同，DOM 阅读顺序应直接按文档位置判断。
+const domSequenceOk = () =>
+  page.evaluate(() => {
+    const ids = ["globalControls", "channelA", "channelE", "channelBC", "chartDisclosure"];
+    const nodes = ids.map((id) => document.getElementById(id));
+    return nodes.every(
+      (node, i) =>
+        i === 0 ||
+        Boolean(nodes[i - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING),
+    );
+  });
 async function seek(time) {
   await page.locator("#frictionTimeline").fill(String(time));
   await page.locator("#frictionTimeline").dispatchEvent("input");
@@ -69,7 +81,26 @@ async function toggleDisclosure() {
 // ---------- Step 2：页面结构与新信息顺序 ----------
 
 const initialTops = await regionTops();
-check("DOM 顺序 A→时间控制→B/C→E→D", ordered(initialTops), initialTops.join(" < "));
+check("DOM 顺序 时间控制→A→E→B/C→D", await domSequenceOk(), initialTops.join(" / "));
+
+const layout = await page.evaluate(() => {
+  const a = document.getElementById("channelA").getBoundingClientRect();
+  const e = document.getElementById("channelE").getBoundingClientRect();
+  const canvas = document.getElementById("frictionScene").getBoundingClientRect();
+  const ratio = canvas.width / canvas.height;
+  return {
+    aLeft: a.left, aRight: a.right, aTop: a.top,
+    eLeft: e.left, eTop: e.top,
+    sideBySide: e.left >= a.right - 2 && Math.abs(a.top - e.top) < 80,
+    canvasRatio: ratio,
+    canvasInside: a.left <= canvas.left && canvas.right <= a.right + 1,
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+  };
+});
+check("桌面 A/E 并列且 A 在前", layout.sideBySide, `A.right=${layout.aRight.toFixed(1)} E.left=${layout.eLeft.toFixed(1)}`);
+check("Canvas 保持 960:560 比例且不溢出容器", Math.abs(layout.canvasRatio - 960 / 560) < 0.02 && layout.canvasInside, `ratio=${layout.canvasRatio.toFixed(3)}`);
+check("桌面无横向溢出", !layout.overflow);
+
 check("A 场景 canvas 存在", (await page.locator("#frictionScene").count()) === 1);
 check("E 五步规范解题存在", (await stepCount()) === 5, `steps=${await stepCount()}`);
 check(
@@ -123,7 +154,7 @@ check("临界前时间显示", (await clock()) === "1.500000", await clock());
 check("临界前阶段 static", (await readoutText()).includes("static"));
 check("临界前突出静止阶段", (await focusTitles()).join("、") === "静止阶段", (await focusTitles()).join("、"));
 const cursorBefore = await cursorX();
-await page.screenshot({ path: `${SHOT}/P2-002-004-before-critical.png`, fullPage: true });
+await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-before-critical.png`, fullPage: true });
 
 await page.locator("#seekSlip").click();
 await page.waitForTimeout(120);
@@ -135,7 +166,7 @@ check("临界突出临界条件", (await focusTitles()).join("、") === "临界�
 const atSolution = await solutionText();
 check("E 临界静止侧带标签与数值", atSolution.includes("临界静止侧") && atSolution.includes("f = 3.92 N，a = 0 m/s²"));
 check("E 滑动侧右极限独立带标签与数值", atSolution.includes("滑动侧右极限") && atSolution.includes("f = 2.94 N，a = 0.98 m/s²"));
-await page.screenshot({ path: `${SHOT}/P2-002-004-at-critical.png`, fullPage: true });
+await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-at-critical.png`, fullPage: true });
 
 await seek(2.5);
 check("临界后时间显示", (await clock()) === "2.500000", await clock());
@@ -144,7 +175,7 @@ check("临界后突出滑动阶段与运动分析", (await focusTitles()).join("
 check("临界后 E 含牛顿第二定律", (await solutionText()).includes("牛顿第二定律"));
 const cursorAfter = await cursorX();
 check("D 游标随时间更新", cursorAfter !== cursorBefore, `${cursorBefore} -> ${cursorAfter}`);
-await page.screenshot({ path: `${SHOT}/P2-002-004-after-critical.png`, fullPage: true });
+await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-after-critical.png`, fullPage: true });
 
 // 折叠/展开不更改时间、播放状态与倍速，展开后游标即时恢复。
 await page.locator("#speed").selectOption("2");
@@ -187,24 +218,42 @@ check("终点 v=6.160800", endReadout.includes("6.160800"));
 check("终点 x=4.869072", endReadout.includes("4.869072"));
 check("终点突出运动分析", (await focusTitles()).join("、") === "运动分析", (await focusTitles()).join("、"));
 check("终点 E 总结出现", (await solutionText()).includes("6.1608") && (await solutionText()).includes("4.869072"));
-await page.screenshot({ path: `${SHOT}/P2-002-004-end-4s.png`, fullPage: true });
+await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-end-4s.png`, fullPage: true });
 
 check("无页面运行时错误", consoleErrors.length === 0, consoleErrors.slice(0, 3).join(" | "));
 
 // ---------- Step 5：窄屏视口 ----------
 
+const timeBeforeResize = await clock();
+const playBeforeResize = await page.locator("#toggle").innerText();
+const speedBeforeResize = await page.locator("#speed").inputValue();
 await page.setViewportSize({ width: 390, height: 844 });
+await page.waitForTimeout(150);
+check("窗口 resize 不改时间", (await clock()) === timeBeforeResize, `${timeBeforeResize} -> ${await clock()}`);
+check("窗口 resize 不改播放状态", (await page.locator("#toggle").innerText()) === playBeforeResize);
+check("窗口 resize 不改倍速", (await page.locator("#speed").inputValue()) === speedBeforeResize);
+
 await page.reload({ waitUntil: "networkidle" });
 await page.waitForTimeout(200);
 const narrowTops = await regionTops();
 check("窄屏 DOM 视觉顺序一致", ordered(narrowTops), narrowTops.join(" < "));
+const narrowLayout = await page.evaluate(() => {
+  const a = document.getElementById("channelA").getBoundingClientRect();
+  const e = document.getElementById("channelE").getBoundingClientRect();
+  return {
+    stacked: e.top >= a.bottom - 2 && Math.abs(a.left - e.left) < 2,
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+  };
+});
+check("窄屏 A/E 单列不横挤", narrowLayout.stacked);
+check("窄屏无横向溢出", !narrowLayout.overflow);
 check("窄屏 E 五步可见", (await stepCount()) === 5 && (await page.locator("#channelE").boundingBox()).height > 100);
 check("窄屏 D 默认折叠", (await page.locator("#chartDisclosure").evaluate((el) => el.open)) === false);
 await page.locator("#chartDisclosure > summary").focus();
 await page.keyboard.press("Enter");
 await page.waitForTimeout(120);
 check("窄屏键盘展开后五图可见", (await chartPanelCount()) === 5, `panels=${await chartPanelCount()}`);
-await page.screenshot({ path: `${SHOT}/P2-002-004-narrow.png`, fullPage: true });
+await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-narrow.png`, fullPage: true });
 
 await browser.close();
 
