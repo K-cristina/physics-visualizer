@@ -89,9 +89,11 @@ export function mountFrictionPage(): FrictionPageHandle {
     // B/C 读数：读精确教学读数。
     renderReadout(vm);
 
-    // D 曲线：仅展开时渲染，游标仍从同一 ViewModel 投影；折叠时不产生无用绘制。
+    // D 曲线：仅展开时渲染，游标仍从同一 ViewModel 投影；折叠时清空旧图表避免残留。
     if (chartDisclosure.open) {
       charts.innerHTML = renderFrictionChartFromViewModel(result, vm).svg;
+    } else if (charts.childElementCount > 0) {
+      charts.replaceChildren();
     }
 
     // E 规范解题：从同一 ViewModel 派生五步面板，不读取第二时间源。
