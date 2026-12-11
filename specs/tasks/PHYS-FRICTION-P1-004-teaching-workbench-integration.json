@@ -1,0 +1,149 @@
+{
+  "task_id": "PHYS-FRICTION-P1-004",
+  "workflow_id": "PHYS-FRICTION-P1",
+  "objective": "集成 P1-01 教学 ViewModel、P1-02 五条物理量曲线和 P1-03 六步因果解释，完成 PHYS-FRICTION-001 的 A–E 单页教学工作台，并通过实际浏览器端到端验收。",
+  "background": "P1 Teaching Design v0.1 将 A 物理场景、B 受力、C 运动状态、D 五条曲线、E 因果解释定义为同一教学工作台。当前 main 的 casePage.ts 仍只有场景、读数和播放控制，时间轴 step 使用 result.meta.dt；D/E 尚未集成。P1-04 必须在 P1-01、P1-02、P1-03 分别验收后启动，统一由 FrictionPlaybackController 驱动全部通道。",
+  "scope": {
+    "in_scope": [
+      "在 friction.html 和 src/friction/casePage.ts 中完成 A–E 单页教学工作台装配",
+      "复用现有 FrictionPlaybackController，确保播放、暂停、重置、逐帧、倍速、拖动和事件跳转共用唯一时间状态",
+      "集成 P1-01 的统一教学 ViewModel、P1-02 的五图曲线模块和 P1-03 的六步因果解释模块",
+      "将时间轴范围设为 0–4 秒；避免 step=1/60 将事件跳转量化，支持精确显示 1.960000 秒",
+      "确保场景缩放适配 4 秒最大位移；A/B/C/D/E 在同一次 render/update 中读取同一 snapshot",
+      "页面只展示标准案例固定参数，不出现输入框、滑块、编辑表单或自定义场景入口",
+      "编写/执行实际浏览器 E2E，覆盖临界前、临界边界、临界后、播放终点和同步交互",
+      "产出验收报告、测试日志、关键截图或录屏及已知问题清单"
+    ],
+    "out_of_scope": [
+      "修改通用物理引擎或重构 src/model/**、src/physics/**、src/render/**",
+      "增加第二个时间控制器、曲线独立计时器或因果面板独立状态",
+      "开放参数编辑、学生预测、答题、拖动物体或多场景",
+      "修改 PHYS-001 Golden baseline",
+      "增加未经批准的第三方运行时依赖或浏览器测试依赖",
+      "将学生学习效果标记为已验证"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/phys-friction-p1-04-workbench",
+    "source_of_truth": "specs",
+    "baseline_commit": "8147e80b84eed40cd15076a1f4ff6c31d0d69f1f",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-001-P1-TEACHING-DESIGN-01.md",
+      "specs/task.schema.json",
+      "src/friction/types.ts",
+      "src/friction/solver.ts",
+      "src/friction/frames.ts",
+      "src/friction/playback.ts",
+      "src/friction/casePage.ts",
+      "friction.html",
+      "specs/tasks/PHYS-FRICTION-P1-001-viewmodel.json",
+      "specs/tasks/PHYS-FRICTION-P1-002-chart-system.json",
+      "specs/tasks/PHYS-FRICTION-P1-003-causal-explanation.json"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "验证 P1-01、P1-02、P1-03 的验收状态和导出接口；任何依赖未验收或接口不兼容时先阻塞，不自行绕过依赖。",
+      "files": [
+        "src/friction/teachingViewModel.ts",
+        "src/friction/chartSeries.ts",
+        "src/friction/chartRenderer.ts",
+        "src/friction/causalExplanation.ts",
+        "src/friction/causalRenderer.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "重组 friction.html 教学工作台结构，装配 A 场景、全局控制条、B/C 读数、D 五图、E 六步解释；保持桌面和窄屏布局。",
+      "files": [
+        "friction.html"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "在 casePage.ts 中建立单一 render/update 管线：每次 controller snapshot 更新后，生成一次 ViewModel，并把同一模型传给 A/B/C/D/E。",
+      "files": [
+        "src/friction/casePage.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "修正时间轴精度和事件跳转；确保 seek/step/play/tick 后时间显示、场景、力读数、运动读数、曲线游标和因果步骤同步。",
+      "files": [
+        "src/friction/casePage.ts",
+        "friction.html"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "检查固定参数摘要和参数编辑入口；验证 4 秒终点场景缩放与读数；完成响应式和可访问性检查。",
+      "files": [
+        "friction.html",
+        "src/friction/renderer.ts"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "运行实际浏览器 E2E 和全量回归；保存截图/录屏、测试日志和报告。若仓库没有现成浏览器 E2E 工具，暂停并提交依赖选择/批准请求，不得自行新增依赖。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.ts",
+        "reports/friction/PHYS-FRICTION-P1-04-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "P1-01、P1-02、P1-03 必须分别验收后才能开始本任务",
+    "唯一时间状态源是 FrictionPlaybackController；所有 A–E 通道消费同一 snapshot/ViewModel",
+    "时间范围 0–4 秒；临界事件精确为 1.960000 秒；不得用 1/60 采样网格量化事件时间",
+    "t=1.96 边界帧显示 static 侧；slipRightLimit 独立展示 sliding 侧右极限",
+    "场景动画可使用既有帧插值；精确数值读数必须使用 P1-01 教学数据接口",
+    "参数编辑、自定义输入、学生预测交互均不在本任务范围",
+    "不得修改 PHYS-001 Golden、通用引擎或不相关页面",
+    "不得新增未经批准的依赖；若无可用浏览器 E2E 工具，必须阻塞并请求人工决策",
+    "不允许将“代码已写”或“单元测试通过”替代浏览器端到端验收"
+  ],
+  "acceptance_criteria": [
+    "页面呈现 A 物理场景、B 受力、C 运动状态、D 五条曲线、E 六步因果解释",
+    "播放、暂停、重置、逐帧、倍速、拖动和跳转 SLIP_START 均正常",
+    "跳转事件后全局时间显示精确为 1.960000 s",
+    "A/B/C/D/E 在每次状态更新后共享同一个 snapshot.time",
+    "临界边界读数遵循 static 侧约定，右极限作为独立值展示",
+    "f-t/a-t 的真实跳变可见，F-t/v-t/x-t 连续",
+    "六步因果解释状态与时间一致，解释数值与曲线/读数一致",
+    "播放到 4 秒正常停止，终点 v=6.1608 m/s、x=4.869072 m",
+    "页面无参数编辑、自定义案例或学生预测入口",
+    "浏览器 E2E 实际执行并覆盖临界前、临界边界、临界后、4 秒终点及同步操作",
+    "交付真实测试日志、截图或录屏；PHYS-001 Golden 无变化",
+    "不得宣称学生学习效果已验证"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "npm run validate:task-specs",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有已有质量门禁退出码为 0，并附完整执行日志",
+      "浏览器 E2E 使用仓库现有工具实际运行并通过；若工具不存在，任务状态必须为 blocked，等待人工批准新增依赖",
+      "至少保存临界前、1.960000 秒边界、临界后和 4 秒终点截图/录屏",
+      "检查播放/暂停/逐帧/倍速/拖动/事件跳转后 A–E 时间一致",
+      "PHYS-001 Golden 无 diff；无通用引擎改动",
+      "最终报告列明测试数量、浏览器环境、实际执行命令、证据路径和未解决问题"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "draft",
+    "notes": "本任务必须等待前三个任务分别验收。浏览器 E2E 工具若不存在，新增依赖须单独请求人工批准。"
+  },
+  "status": "draft"
+}
