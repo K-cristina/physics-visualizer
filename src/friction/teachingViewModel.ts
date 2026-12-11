@@ -121,5 +121,15 @@ export function selectTeachingViewModel(
     readings: toTeachingReadings(result, time),
     boundary: toTeachingBoundary(result, time),
     duration: result.config.endTime - result.config.startTime,
+    // P2-002-001：从 result.config 原样投影固定案例参数，不在此计算新物理量。
+    parameters: {
+      mass: result.config.mass,
+      gravity: result.config.gravity,
+      staticFrictionCoefficient: result.config.staticFrictionCoefficient,
+      kineticFrictionCoefficient: result.config.kineticFrictionCoefficient,
+      forceGrowthRate: result.config.forceGrowthRate,
+      startTime: result.config.startTime,
+      endTime: result.config.endTime,
+    },
   };
 }

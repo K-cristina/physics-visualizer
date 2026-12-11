@@ -147,6 +147,27 @@ export interface FrictionTeachingReadings {
 }
 
 /**
+ * 固定案例参数（P2-002-001）：从 result.config 原样投影到 ViewModel，
+ * 供规范解题文案引用，避免展示层硬编码第二套参数。只读、不重算。
+ */
+export interface FrictionCaseParameters {
+  /** 质量 kg。 */
+  mass: number;
+  /** 重力加速度 m/s²。 */
+  gravity: number;
+  /** 静摩擦因数 μs。 */
+  staticFrictionCoefficient: number;
+  /** 动摩擦因数 μk。 */
+  kineticFrictionCoefficient: number;
+  /** 拉力增长率 k，N/s。 */
+  forceGrowthRate: number;
+  /** 起始时间 s。 */
+  startTime: number;
+  /** 结束时间 s。 */
+  endTime: number;
+}
+
+/**
  * 统一教学 ViewModel。A/B/C/D/E 全部从此单一结构读取。
  * 纯派生：只由 result + snapshot 决定，不持有播放状态、不含计时器。
  */
@@ -166,4 +187,6 @@ export interface FrictionTeachingViewModel {
   boundary: FrictionTeachingBoundary;
   /** 标准窗口结束时间（4 s）。 */
   duration: number;
+  /** 固定案例参数（来自 result.config，非展示层硬编码）。 */
+  parameters: FrictionCaseParameters;
 }
