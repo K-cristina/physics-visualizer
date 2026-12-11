@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "problemId": "PHYS-001",
+  "units": "SI",
+  "assumptions": [
+    "si_units",
+    "single_body_point_mass",
+    "world_xy_y_up",
+    "unilateral_track_contact"
+  ],
+  "parameters": {
+    "mass": 1,
+    "inclineLength": 4,
+    "inclineAngleDeg": 30,
+    "friction": 0,
+    "center": {
+      "x": 1,
+      "y": 1.7320508075688772
+    },
+    "startAngleDeg": -120,
+    "endAngleDeg": 30,
+    "direction": 1,
+    "airResistance": false,
+    "groundY": 0,
+    "initialSpeed": 0,
+    "displayEndAngleDeg": 30
+  },
+  "defaults": [],
+  "unsupported": []
+}

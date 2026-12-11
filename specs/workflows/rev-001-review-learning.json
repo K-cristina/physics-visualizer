@@ -1,0 +1,311 @@
+{
+  "workflow_id": "REV-001",
+  "name": "Review & Learning",
+  "version": "1.0.0",
+  "status": "approved",
+  "category": "review",
+  "purpose": "独立检查交付物是否符合原始目标、规格和验收标准，并把结论沉淀为可复用经验。",
+  "expected_outcome": "得到逐条验收追溯、差异审计、证据检查、缺陷分级、风险判断、审查结论和后续任务建议。",
+  "responsibilities": [
+    "获取原始任务规格与交付物",
+    "核对变更范围和验收追溯",
+    "审查设计与实现质量",
+    "检查测试及证据",
+    "给出审查结论并沉淀经验"
+  ],
+  "boundaries": [
+    "执行 Agent 不得代替 Review Agent 或人类为自身工作最终批准",
+    "不把未检查项写成通过",
+    "不隐瞒证据不足",
+    "不修改被审查的交付物"
+  ],
+  "trigger_conditions": [
+    "已有可审查的交付物",
+    "任务规格与验收标准可获取",
+    "需要独立结论或复盘"
+  ],
+  "when_to_use": [
+    "PR 合并前质量审查",
+    "重大决策或交付后的复盘",
+    "验证失败原因不明",
+    "需要把经验转成后续任务"
+  ],
+  "when_not_to_use": [
+    "尚未形成可审查交付物",
+    "只需要继续执行已批准任务",
+    "审查者无法独立访问证据"
+  ],
+  "prerequisites": [
+    "原始 Task Specification",
+    "实现或交付物",
+    "变更范围与证据"
+  ],
+  "required_inputs": [
+    "原始 Task Specification",
+    "实现和交付物",
+    "变更清单",
+    "验证证据"
+  ],
+  "optional_inputs": [
+    "设计规格",
+    "ADR",
+    "CI 运行记录",
+    "历史复盘"
+  ],
+  "input_sources": [
+    "specs/tasks/",
+    "Git diff",
+    "PR",
+    "CI 运行记录",
+    "测试输出",
+    "相关文档"
+  ],
+  "input_validation": [
+    "任务规格与交付物版本必须对应",
+    "证据必须来自当前交付物",
+    "无法访问的证据必须列为审查限制"
+  ],
+  "user_interaction": "审查结论需要提交给人类确认；AI 可分级缺陷和给出建议但不能自行最终批准。",
+  "question_strategy": "先确认审查范围和版本，再确认证据可访问性，最后只就影响结论的模糊点请求人类裁决。",
+  "evidence_policy": "每条审查结论必须引用具体证据；没有证据时只能列为观察、风险或审查限制。",
+  "assumption_policy": "审查不得依赖未验证假设；必要的假设必须列出并说明对结论的影响。",
+  "human_approval_policy": "Review Verdict 对 AI 而言只能是建议；最终通过、退回或需要决策必须由人类确认。",
+  "steps": [
+    {
+      "step_id": "REV-S1",
+      "name": "获取原始 Task Specification",
+      "objective": "锁定审查基准，避免按事后目标审查。",
+      "actions": [
+        "读取任务规格与验收标准",
+        "确认版本与分支",
+        "记录审查基准"
+      ],
+      "expected_outputs": [
+        "Review Scope"
+      ],
+      "completion_criteria": [
+        "审查基准明确",
+        "任务规格与交付物版本对应"
+      ]
+    },
+    {
+      "step_id": "REV-S2",
+      "name": "获取实现和交付物",
+      "objective": "收集当前交付物的实际状态。",
+      "actions": [
+        "读取变更清单",
+        "读取交付报告",
+        "确认证据来源"
+      ],
+      "expected_outputs": [
+        "交付物清单"
+      ],
+      "completion_criteria": [
+        "交付物可访问",
+        "不可访问项已列为限制"
+      ]
+    },
+    {
+      "step_id": "REV-S3",
+      "name": "核对变更范围",
+      "objective": "确认修改没有越权或遗漏。",
+      "actions": [
+        "比对实际差异与授权范围",
+        "检查禁止修改路径",
+        "核对新增与删除文件"
+      ],
+      "expected_outputs": [
+        "Changed File Audit"
+      ],
+      "completion_criteria": [
+        "每个变更文件有范围判断",
+        "越权或遗漏已记录"
+      ]
+    },
+    {
+      "step_id": "REV-S4",
+      "name": "审查设计和实现质量",
+      "objective": "判断交付物是否满足设计意图和工程规范。",
+      "actions": [
+        "检查模块边界与契约",
+        "检查与现有规范的一致性",
+        "记录质量问题"
+      ],
+      "expected_outputs": [
+        "质量审查记录"
+      ],
+      "completion_criteria": [
+        "主要质量问题有证据",
+        "未检查部分明确标注"
+      ]
+    },
+    {
+      "step_id": "REV-S5",
+      "name": "检查测试及证据",
+      "objective": "验证测试、Golden 与 CI 证据是否真实充分。",
+      "actions": [
+        "检查验证命令与结果",
+        "检查 Golden policy 遵守情况",
+        "核对 CI 或本地输出"
+      ],
+      "expected_outputs": [
+        "Verification Evidence"
+      ],
+      "completion_criteria": [
+        "每条验证结论有证据",
+        "Golden 状态与任务要求一致"
+      ]
+    },
+    {
+      "step_id": "REV-S6",
+      "name": "识别缺陷、遗漏和风险",
+      "objective": "按严重程度整理问题。",
+      "actions": [
+        "列出 Defects",
+        "按严重程度分级",
+        "记录未解决风险"
+      ],
+      "expected_outputs": [
+        "Defects",
+        "Risk Assessment"
+      ],
+      "completion_criteria": [
+        "每个缺陷有证据和严重级别",
+        "风险包含影响与触发条件"
+      ]
+    },
+    {
+      "step_id": "REV-S7",
+      "name": "给出审查结论",
+      "objective": "形成通过、退回或需要决策的建议结论。",
+      "actions": [
+        "逐条核对验收标准",
+        "结合缺陷与风险作出建议",
+        "标明人类确认状态"
+      ],
+      "expected_outputs": [
+        "Requirement Traceability",
+        "Review Verdict"
+      ],
+      "completion_criteria": [
+        "每条验收标准都有检查结果",
+        "结论与证据一致",
+        "未被写成自动批准"
+      ]
+    },
+    {
+      "step_id": "REV-S8",
+      "name": "形成复盘与后续任务建议",
+      "objective": "把审查结果转化为可复用经验和下一步动作。",
+      "actions": [
+        "总结 Lessons Learned",
+        "提出 Follow-up Tasks",
+        "推荐下一 Workflow"
+      ],
+      "expected_outputs": [
+        "Lessons Learned",
+        "Follow-up Tasks"
+      ],
+      "completion_criteria": [
+        "经验有具体证据基础",
+        "后续任务可执行且未越权"
+      ]
+    }
+  ],
+  "decision_gates": [
+    {
+      "gate_id": "REV-G1",
+      "condition": "任务规格或交付物版本不可确认",
+      "pass_condition": "审查基准与交付物版本均可追溯",
+      "fail_action": "暂停审查并记录审查限制",
+      "requires_human_approval": false
+    },
+    {
+      "gate_id": "REV-G2",
+      "condition": "关键验收标准缺少证据",
+      "pass_condition": "每条关键验收标准有对应证据",
+      "fail_action": "结论降级为需要补充证据或退回",
+      "requires_human_approval": false
+    },
+    {
+      "gate_id": "REV-G3",
+      "condition": "审查结论会影响合并、发布或重大返工",
+      "pass_condition": "人类确认 Review Verdict",
+      "fail_action": "保持建议状态，不执行合并或发布",
+      "requires_human_approval": true
+    }
+  ],
+  "artifact_type": "Review verdict and learning report",
+  "output_format": "Markdown 审查报告 + 验收追溯表 + 结构化 Handoff Payload",
+  "required_fields": [
+    "Review Scope",
+    "Requirement Traceability",
+    "Changed File Audit",
+    "Verification Evidence",
+    "Defects",
+    "Risk Assessment",
+    "Review Verdict",
+    "Lessons Learned",
+    "Follow-up Tasks"
+  ],
+  "output_validation": [
+    "所有必填字段存在且非空",
+    "每条验收标准都有检查结果",
+    "结论有证据支持",
+    "缺陷按严重程度分类",
+    "Review Verdict 未被写成人类已批准"
+  ],
+  "quality_criteria": [
+    "每条验收标准都有检查结果",
+    "关键结论有证据支持",
+    "缺陷按严重程度分类",
+    "未解决风险明确记录",
+    "审查结论与实际证据一致"
+  ],
+  "verification_method": [
+    "逐项核对 required_fields",
+    "抽样核对结论到证据的对应关系",
+    "核对缺陷严重程度和风险记录"
+  ],
+  "failure_conditions": [
+    "把未检查项写成通过",
+    "结论与证据不一致",
+    "执行者自行批准自己的交付物",
+    "缺失 Requirement Traceability"
+  ],
+  "next_workflow_ids": [
+    "CON-001",
+    "ANA-001",
+    "DES-001",
+    "EXE-001"
+  ],
+  "handoff_payload": [
+    "project_context",
+    "current_objective",
+    "confirmed_facts",
+    "assumptions",
+    "decisions",
+    "constraints",
+    "artifacts",
+    "open_questions",
+    "approval_status",
+    "recommended_next_workflow"
+  ],
+  "reentry_conditions": [
+    "审查退回要求修复",
+    "需要重新分析问题",
+    "需要重新澄清目标或范围",
+    "复盘发现新的设计约束"
+  ],
+  "blocking_conditions": [
+    "证据不可访问且影响结论",
+    "需要人类裁决但最终批准无法获得",
+    "任务规格与交付物版本冲突"
+  ],
+  "escalation_policy": "审查发现影响合并或发布的缺陷时必须请求人类裁决；AI 不得代替人类给出最终批准。",
+  "stop_conditions": [
+    "审查报告完成且结论与证据一致",
+    "证据不足且已记录审查限制",
+    "用户明确终止审查"
+  ]
+}
