@@ -1,0 +1,131 @@
+{
+  "task_id": "AI-003",
+  "workflow_id": "DES-001",
+  "objective": "建立统一的 Workflow Specification 标准，并用同一 Schema 正式定义六种 draft 工作模式及其交接关系。",
+  "background": "AI-001 建立了 AI 可读工程基线，AI-002 建立了 CI 质量门禁；仓库仍缺少统一的 AI 工作模式定义，无法稳定识别任务应进入哪种流程、何时暂停以及成果如何交接。本任务的主要 Workflow 为 DES-001（生成规范层设计），执行阶段遵循 EXE-001 的授权与验证约束。基线提交为 AI-002 合并提交 95b0a1086e636e5ad0604fe29bfe1993ef10ea66。",
+  "scope": {
+    "in_scope": [
+      "新增 docs/ai-work-system/workflow-specification-standard.md",
+      "新增 specs/workflow.schema.json",
+      "新增 specs/workflows/index.json 与六份正式 Workflow JSON",
+      "新增 scripts/validate-workflow-specs.mjs 与 npm run validate:workflow-specs",
+      "新增 specs/tasks/AI-003-workflow-specification.json",
+      "新增 reports/ai-workflow/AI-003-report.md",
+      "更新 AI_CONTEXT.md 的 AI Work System 入口",
+      "在既有 quality-gate Job 中新增 Workflow 规格校验步骤"
+    ],
+    "out_of_scope": [
+      "编写六种模式的详细 Playbook",
+      "开发 Agent 或自动路由/调度引擎",
+      "接入外部 MCP 服务",
+      "修改物理仿真算法",
+      "修改 src/**",
+      "修改 tests/** 或 tests/golden/**",
+      "自行批准六种 Workflow",
+      "修改 PR #5 或 PR #6"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "spec/ai-workflow-v1",
+    "source_of_truth": "specs",
+    "baseline_commit": "95b0a1086e636e5ad0604fe29bfe1993ef10ea66",
+    "related_documents": [
+      "AI_CONTEXT.md",
+      "docs/ai-work-system/workflow-specification-standard.md",
+      "specs/task.schema.json",
+      "specs/workflow.schema.json",
+      "reports/ai-workflow/AI-002-report.md"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "定义 Workflow Specification Standard，明确概念边界、统一字段、状态与审批规则",
+      "files": ["docs/ai-work-system/workflow-specification-standard.md"]
+    },
+    {
+      "step": 2,
+      "action": "建立 Draft 2020-12 Workflow Schema 与六份 draft Workflow 规格及 index",
+      "files": [
+        "specs/workflow.schema.json",
+        "specs/workflows/index.json",
+        "specs/workflows/con-001-idea-clarification.json",
+        "specs/workflows/res-001-research-evidence.json",
+        "specs/workflows/ana-001-analysis-decision.json",
+        "specs/workflows/des-001-solution-design.json",
+        "specs/workflows/exe-001-execution-delivery.json",
+        "specs/workflows/rev-001-review-learning.json"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "实现正向与负向自动校验器并加入 package script",
+      "files": ["scripts/validate-workflow-specs.mjs", "package.json"]
+    },
+    {
+      "step": 4,
+      "action": "更新 AI_CONTEXT 与 CI quality-gate，使 Workflow 校验成为入口和门禁的一部分",
+      "files": ["AI_CONTEXT.md", ".github/workflows/ci.yml"]
+    },
+    {
+      "step": 5,
+      "action": "本地执行全部验证，推送分支并创建 Draft PR，记录真实 Actions Run",
+      "files": ["reports/ai-workflow/AI-003-report.md"]
+    }
+  ],
+  "constraints": [
+    "六种 Workflow 全部保持 draft，未经人工批准不得标记为 approved",
+    "所有 Workflow 必须通过同一个 specs/workflow.schema.json",
+    "交接关系不得包含不存在的 Workflow ID",
+    "package-lock.json 不应发生变化，继续使用 Ajv 8.20.0",
+    "不得修改运行时代码、测试或 Golden",
+    "PR 必须保持 Draft 且不得合并"
+  ],
+  "acceptance_criteria": [
+    "Workflow Specification Standard 已建立",
+    "六种工作模式均有正式 JSON 规格且使用同一 JSON Schema",
+    "每种 Workflow 都有明确输入、输出、步骤、Decision Gate、完成条件、失败与暂停机制及交接规则",
+    "Workflow 目录与交接关系可自动校验且无悬空 ID",
+    "AI_CONTEXT 已更新为统一入口且未复制六份完整 Workflow",
+    "CI quality-gate 已纳入 Workflow Specification 验证",
+    "所有本地和远端验证通过，PR 保持 Draft 等待人工审核"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "npm run validate:task-specs",
+      "npm run validate:workflow-specs",
+      "git diff --check",
+      "git diff --name-only main...HEAD -- src tests tests/golden"
+    ],
+    "expected_results": [
+      "All commands exit 0",
+      "All discovered tests pass",
+      "Golden SHA-256 matches the approved macOS baseline",
+      "Six workflow specifications pass schema and cross-reference validation",
+      "No changes under src/, tests/ or tests/golden/",
+      "GitHub Actions quality-gate passes on the PR"
+    ],
+    "golden_policy": "must_match",
+    "schema_validation": {
+      "schema": "specs/workflow.schema.json",
+      "validator": "Ajv2020 8.20.0",
+      "examples": [
+        "specs/workflows/*.json",
+        "negative validation samples"
+      ]
+    }
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "TBD",
+    "status": "in_review",
+    "notes": "Six workflows remain draft. Human review must approve responsibility boundaries, gates, handoff relationships and any transition to approved."
+  },
+  "status": "in_review"
+}

@@ -1,0 +1,327 @@
+{
+  "workflow_id": "DES-001",
+  "name": "Solution Design",
+  "version": "1.0.0",
+  "status": "draft",
+  "category": "design",
+  "purpose": "把已确认的问题定义和已批准的决策转换为可执行、可审查的设计规格。",
+  "expected_outcome": "得到覆盖需求、范围、流程、边界、接口、风险、验收标准与实施阶段的设计规格。",
+  "responsibilities": [
+    "收集已批准的问题定义和决策",
+    "明确需求、约束与非目标",
+    "设计用户流程或系统流程",
+    "定义功能、模块、数据、接口和依赖边界",
+    "识别风险并定义可验证的验收标准"
+  ],
+  "boundaries": [
+    "不把未批准的产品或架构决策当作既定事实",
+    "不实现代码",
+    "不修改测试或 Golden",
+    "不扩大已批准范围"
+  ],
+  "trigger_conditions": [
+    "问题定义已确认",
+    "关键决策已获人类批准",
+    "需要把决策转为可执行设计"
+  ],
+  "when_to_use": [
+    "产品设计或 PRD",
+    "用户流程设计",
+    "技术架构与模块拆分",
+    "数据模型、API 与接口定义",
+    "验收标准与实施阶段划分"
+  ],
+  "when_not_to_use": [
+    "问题或决策尚未批准",
+    "只需要按现有规格执行",
+    "只需要独立审查已有交付物"
+  ],
+  "prerequisites": [
+    "已批准的问题定义",
+    "已批准的决策记录",
+    "需求来源与约束清单"
+  ],
+  "required_inputs": [
+    "已批准的问题定义",
+    "已批准的决策记录",
+    "需求与约束",
+    "验收口径或质量门槛"
+  ],
+  "optional_inputs": [
+    "现有架构文档",
+    "领域模型",
+    "接口现状",
+    "历史风险记录"
+  ],
+  "input_sources": [
+    "CON-001 输出",
+    "ANA-001 输出",
+    "AI_CONTEXT.md",
+    "docs/",
+    "specs/"
+  ],
+  "input_validation": [
+    "设计依据必须标明来自已批准决策或已确认事实",
+    "未批准内容必须进入 Open Decisions",
+    "需求可追溯到问题定义"
+  ],
+  "user_interaction": "范围、关键接口、验收标准和实施阶段需要用户确认；AI 负责生成可审查设计而不是替用户批准。",
+  "question_strategy": "先确认设计目标和范围，再确认影响架构或接口的决策，最后确认验收标准和实施分期。",
+  "evidence_policy": "设计依据必须引用已批准的问题、决策或现有源码事实；推测性内容必须标为 Open Decisions 或风险。",
+  "assumption_policy": "影响接口、边界或验收的假设必须列出并说明验证方式。",
+  "human_approval_policy": "设计规格本身在批准前为 draft；进入 EXE-001 前必须由人类批准范围、接口和验收标准。",
+  "steps": [
+    {
+      "step_id": "DES-S1",
+      "name": "收集已批准的问题定义和决策",
+      "objective": "确认设计输入具备批准状态且没有冲突。",
+      "actions": [
+        "读取问题陈述和决策记录",
+        "核对批准状态",
+        "记录输入冲突"
+      ],
+      "expected_outputs": [
+        "批准输入清单",
+        "输入冲突记录"
+      ],
+      "completion_criteria": [
+        "所有设计依据可追溯到批准记录",
+        "冲突输入未被静默合并"
+      ]
+    },
+    {
+      "step_id": "DES-S2",
+      "name": "明确需求、约束与非目标",
+      "objective": "划定设计要解决和不解决的问题。",
+      "actions": [
+        "列出 Requirements",
+        "列出 Scope In / Out",
+        "标记非目标和硬约束"
+      ],
+      "expected_outputs": [
+        "Design Objective",
+        "Requirements",
+        "Scope In / Out"
+      ],
+      "completion_criteria": [
+        "需求可追溯到问题定义",
+        "范围明确且非目标已列出"
+      ]
+    },
+    {
+      "step_id": "DES-S3",
+      "name": "设计用户流程或系统流程",
+      "objective": "描述从触发到结果的主要路径和异常路径。",
+      "actions": [
+        "绘制主流程",
+        "补充失败与回退流程",
+        "标注人工审批点"
+      ],
+      "expected_outputs": [
+        "User or System Flows"
+      ],
+      "completion_criteria": [
+        "主流程完整",
+        "关键异常路径和审批点已标注"
+      ]
+    },
+    {
+      "step_id": "DES-S4",
+      "name": "设计功能与模块边界",
+      "objective": "定义职责划分，避免重叠和隐含依赖。",
+      "actions": [
+        "划分组件或服务边界",
+        "定义每个组件的输入输出",
+        "标记不负责的事项"
+      ],
+      "expected_outputs": [
+        "Architecture / Component Design"
+      ],
+      "completion_criteria": [
+        "每个组件职责单一可描述",
+        "组件边界没有未解释重叠"
+      ]
+    },
+    {
+      "step_id": "DES-S5",
+      "name": "定义数据、接口和依赖",
+      "objective": "使设计可被实现者直接消费。",
+      "actions": [
+        "定义数据形状与关键字段",
+        "定义接口契约与错误语义",
+        "列出外部依赖和版本要求"
+      ],
+      "expected_outputs": [
+        "Data / Interface Contracts"
+      ],
+      "completion_criteria": [
+        "接口和数据结构明确",
+        "依赖可识别且没有未说明的外部服务"
+      ]
+    },
+    {
+      "step_id": "DES-S6",
+      "name": "识别技术和产品风险",
+      "objective": "提前暴露可能导致设计失败的因素。",
+      "actions": [
+        "列出技术风险与产品风险",
+        "评估影响与发生条件",
+        "给出缓解或验证方案"
+      ],
+      "expected_outputs": [
+        "Risks"
+      ],
+      "completion_criteria": [
+        "主要风险有触发条件和影响",
+        "每个高影响风险有缓解或验证方案"
+      ]
+    },
+    {
+      "step_id": "DES-S7",
+      "name": "定义验收标准",
+      "objective": "把设计结果转成可验证的完成条件。",
+      "actions": [
+        "写出功能验收标准",
+        "写出质量与验证标准",
+        "确认 Golden 或安全相关不变量"
+      ],
+      "expected_outputs": [
+        "Acceptance Criteria"
+      ],
+      "completion_criteria": [
+        "每条验收标准可验证",
+        "关键不变量已覆盖"
+      ]
+    },
+    {
+      "step_id": "DES-S8",
+      "name": "划分实施阶段",
+      "objective": "把设计拆成可执行的阶段和交付边界。",
+      "actions": [
+        "定义阶段顺序",
+        "为每阶段标注产物与验证",
+        "识别阶段间依赖"
+      ],
+      "expected_outputs": [
+        "Implementation Plan"
+      ],
+      "completion_criteria": [
+        "阶段边界清晰",
+        "每阶段有产物和验证方式"
+      ]
+    },
+    {
+      "step_id": "DES-S9",
+      "name": "生成可审查设计规格",
+      "objective": "交付完整设计并记录未决决策。",
+      "actions": [
+        "汇总所有必填字段",
+        "列出 Open Decisions",
+        "提交人工审查"
+      ],
+      "expected_outputs": [
+        "设计规格",
+        "Open Decisions"
+      ],
+      "completion_criteria": [
+        "所有必填字段存在且非空",
+        "未决决策未被写成既定事实"
+      ]
+    }
+  ],
+  "decision_gates": [
+    {
+      "gate_id": "DES-G1",
+      "condition": "设计依据未获批准或存在冲突",
+      "pass_condition": "所有设计依据来自已批准输入且冲突已解决",
+      "fail_action": "返回 CON-001 或 ANA-001，不开始设计定稿",
+      "requires_human_approval": true
+    },
+    {
+      "gate_id": "DES-G2",
+      "condition": "接口、范围或验收标准存在未决决策",
+      "pass_condition": "未决决策已标明且不影响进入执行的批准范围",
+      "fail_action": "暂停定稿并请求人类决策",
+      "requires_human_approval": true
+    },
+    {
+      "gate_id": "DES-G3",
+      "condition": "验收标准不可验证",
+      "pass_condition": "每条验收标准都有明确验证方式",
+      "fail_action": "重写不可验证标准后再提交审查",
+      "requires_human_approval": false
+    }
+  ],
+  "artifact_type": "Design specification",
+  "output_format": "Markdown 设计文档 + 结构化 Handoff Payload",
+  "required_fields": [
+    "Design Objective",
+    "Requirements",
+    "Scope In / Out",
+    "User or System Flows",
+    "Architecture / Component Design",
+    "Data / Interface Contracts",
+    "Risks",
+    "Acceptance Criteria",
+    "Implementation Plan",
+    "Open Decisions"
+  ],
+  "output_validation": [
+    "所有必填字段存在且非空",
+    "需求可追溯到问题定义",
+    "Scope In / Out 不重叠",
+    "验收标准可验证",
+    "Open Decisions 不含已批准事项"
+  ],
+  "quality_criteria": [
+    "需求可以追溯到问题定义",
+    "范围明确",
+    "主要接口和依赖明确",
+    "验收标准可验证",
+    "未决决策已标注"
+  ],
+  "verification_method": [
+    "逐项核对 required_fields",
+    "做需求到问题定义的追溯检查",
+    "检查验收标准是否具备验证命令或检查方法"
+  ],
+  "failure_conditions": [
+    "把未批准决策写成既定事实",
+    "范围无限扩张",
+    "接口和依赖不明确",
+    "验收标准不可验证"
+  ],
+  "next_workflow_ids": [
+    "CON-001",
+    "ANA-001",
+    "EXE-001"
+  ],
+  "handoff_payload": [
+    "project_context",
+    "current_objective",
+    "confirmed_facts",
+    "assumptions",
+    "decisions",
+    "constraints",
+    "artifacts",
+    "open_questions",
+    "approval_status",
+    "recommended_next_workflow"
+  ],
+  "reentry_conditions": [
+    "设计发现原问题定义需要澄清",
+    "设计暴露需要重新分析的新决策",
+    "执行阶段发现设计缺口"
+  ],
+  "blocking_conditions": [
+    "关键接口依赖未批准外部决策",
+    "验收标准无法验证且无替代方法",
+    "设计范围超出已批准问题与决策"
+  ],
+  "escalation_policy": "当设计需要改变已批准问题、范围或架构边界时，停止设计并请求人工重新决策。",
+  "stop_conditions": [
+    "设计规格完成且通过质量条件",
+    "关键未决决策无法在当前阶段解决",
+    "用户明确取消设计"
+  ]
+}
