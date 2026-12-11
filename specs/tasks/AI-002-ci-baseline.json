@@ -1,0 +1,129 @@
+{
+  "task_id": "AI-002",
+  "workflow_id": "ai-native-engineering",
+  "objective": "建立稳定、可重复执行的 GitHub Actions CI 质量门禁，覆盖类型检查、构建、测试、Golden 回归与正式任务规格校验。",
+  "background": "PR #5 已建立 AI 可读工程基线（AI_CONTEXT、架构规则、领域/架构文档、ADR 与任务 schema），但仓库尚无自动化门禁。合并提交 59222ad9d3bb2585a9e5188c74074223ff90df63 是当前 main 基线；本任务把 AI-001 中人工执行的验证固化为 PR → main 与 push → main 均触发的 CI。",
+  "scope": {
+    "in_scope": [
+      "新增 .github/workflows/ci.yml",
+      "新增 scripts/validate-task-specs.mjs",
+      "新增 specs/tasks/AI-002-ci-baseline.json",
+      "新增 reports/ai-workflow/AI-002-report.md",
+      "添加 Ajv 8.20.0 开发依赖并提交 package.json 与 package-lock.json",
+      "添加 npm run validate:task-specs"
+    ],
+    "out_of_scope": [
+      "src/**",
+      "tests/**",
+      "tests/golden/**",
+      "物理模型、计算算法与渲染逻辑",
+      "产品功能与 UI",
+      "Golden 基线修改",
+      "大规模依赖升级或更换测试框架",
+      "GitHub 仓库权限与安全策略的无关修改"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "ci/ai-baseline-check",
+    "source_of_truth": "src",
+    "baseline_commit": "59222ad9d3bb2585a9e5188c74074223ff90df63",
+    "related_documents": [
+      "AI_CONTEXT.md",
+      "docs/architecture/architecture-rules.md",
+      "specs/task.schema.json",
+      "reports/ai-workflow/AI-001-FIX-report.md"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "添加 Ajv 8.20.0 开发依赖与 validate:task-specs 脚本，实现 Schema、内嵌示例、正式任务与负向自检",
+      "files": [
+        "package.json",
+        "package-lock.json",
+        "scripts/validate-task-specs.mjs"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "新增符合 schema 的 AI-002 正式任务规格并纳入扫描范围",
+      "files": [
+        "specs/tasks/AI-002-ci-baseline.json"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "新增单 job quality-gate 工作流，固定 Actions SHA，按依赖顺序执行验证",
+      "files": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "本地执行全部验证并提交，推送创建新 Draft PR，等待真实 Actions Run",
+      "files": [
+        "reports/ai-workflow/AI-002-report.md"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "核查 main 分支保护是否要求 quality-gate，并记录结果",
+      "files": [
+        "reports/ai-workflow/AI-002-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "不得修改 src/**、tests/** 或 tests/golden/**",
+    "Golden 基线必须保持不变，golden_policy 为 must_match",
+    "使用 Ajv 8.20.0 与 Ajv2020，不使用 npx ajv-cli 作为 CI 依赖",
+    "不配置无关仓库权限、Secrets 或安全策略",
+    "PR 必须保持 Draft，不合并"
+  ],
+  "acceptance_criteria": [
+    "PR 指向 main 与 push 到 main 均触发 CI",
+    "Node 22 环境下 npm ci、typecheck、build、test、validate:task-specs 全部通过",
+    "E7 Golden SHA-256 回归包含在 npm test 中并通过",
+    "Schema 编译、内嵌示例、正式任务规格与负向自检全部通过",
+    "package.json 与 package-lock.json 一致且 Ajv 版本固定为 8.20.0",
+    "真实 GitHub Actions PR Run 全部步骤通过",
+    "main 分支保护/Ruleset 状态已核查并报告"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "npm run validate:task-specs",
+      "git diff --check",
+      "git status --short",
+      "git diff --name-only main...HEAD"
+    ],
+    "expected_results": [
+      "All commands exit 0",
+      "All discovered tests pass",
+      "E7 golden SHA-256 comparison passes",
+      "Schema examples, task specifications and negative validation pass",
+      "No changes under src/, tests/ or tests/golden/"
+    ],
+    "golden_policy": "must_match",
+    "schema_validation": {
+      "schema": "specs/task.schema.json",
+      "validator": "Ajv2020 8.20.0",
+      "examples": [
+        "schema.examples",
+        "specs/tasks/**/*.json"
+      ]
+    }
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "TBD",
+    "status": "draft",
+    "notes": "Draft PR awaits human review; branch protection requires admin action if not already configured."
+  },
+  "status": "ready"
+}

@@ -6,10 +6,12 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "validate:task-specs": "node scripts/validate-task-specs.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "ajv": "8.20.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }
