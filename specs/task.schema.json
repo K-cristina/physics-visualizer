@@ -178,7 +178,11 @@
       "acceptance_criteria": ["CI runs on pull_request", "All four baseline commands pass"],
       "verification": {
         "commands": ["npm ci", "npm run typecheck", "npm run build", "npm test"],
-        "expected_results": ["All commands exit 0", "48 tests pass"],
+        "expected_results": [
+          "All commands exit 0",
+          "All discovered tests pass",
+          "Golden comparison follows the task's approved golden policy"
+        ],
         "golden_policy": "must_match"
       },
       "approval": {

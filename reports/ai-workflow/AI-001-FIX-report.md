@@ -74,16 +74,16 @@
 |---|---|
 | 当前能力与 Northstar 是否区分 | 是，`docs/product/current-mvp.md` 中 Northstar 为 TBD |
 | 代码事实与产品决策是否区分 | 是；源码描述当前行为，产品决策未发明 |
-| Task Schema 是否仍一致 | 是，schema 未修改，12 个必填字段与文档中的任务规范一致 |
+| Task Schema 是否仍一致 | 是；后续提交把内嵌示例的 `48 tests pass` 改为中性表述，12 个必填字段与文档中的任务规范一致 |
 | Golden Policy 是否一致 | 是：默认保护、人工审批、当前 task policy 优先 |
 | 是否仍有全局禁止正常开发的规则 | 否；剩余“禁止修改 src/tests”语句位于明确标注的 AI-001 专属章节 |
 | 是否把临时约束写成永久规范 | 否；`AI_CONTEXT.md` 已明确 AI-001 文档-only 限制不沿用于 DEV 任务 |
 | AI_CONTEXT 是否仍可作为统一入口 | 是，阅读顺序、基线、入口、策略均保留 |
 
-补充观察（未修改，避免扩大范围）：
+后续修订（已纳入同一 PR）：
 
-- `specs/task.schema.json` 的内嵌示例仍含 `"48 tests pass"`。它是 AI-002 的示例 `expected_results`，不是 schema 必填门槛；本次未改。
-- `docs/architecture/system-overview.md` 写“与历史报告冲突时以 `src/` 为准”，语境明确限定为历史报告，不涉及已批准规格；本次未改。
+- `specs/task.schema.json`：内嵌示例的 `expected_results` 已改为 `All discovered tests pass` 与 `Golden comparison follows the task's approved golden policy`，不再出现固定测试数量；schema 必填字段与结构未变。
+- `docs/architecture/system-overview.md`：补充说明 `Approved specifications define intended behavior. Source code defines current implemented behavior. Neither automatically overrides the other when they conflict.`，与 `Conflict Resolution Rules` 一致。
 
 ## 6. Runtime 文件未修改证据
 
@@ -99,6 +99,7 @@
 - `git diff --check`：退出 0，无空白/冲突标记问题。
 - `git diff --name-only`（提交前）：`AI_CONTEXT.md`、`docs/architecture/architecture-rules.md`、`docs/decisions/ADR-001-current-model-boundaries.md`、`reports/ai-workflow/baseline-audit.md`。
 - PR 级 diff `main...HEAD`：仅文档与 schema；无 `src/`、`tests/`、`tests/golden/`。
+- 后续一致性修订增量：`docs/architecture/system-overview.md`、`specs/task.schema.json`、`reports/ai-workflow/AI-001-FIX-report.md`。
 
 ## 8. 验证执行结果
 
@@ -115,11 +116,9 @@
 
 ## 9. 未解决问题
 
-1. `specs/task.schema.json` 内嵌示例中的 `48 tests pass` 是否要改成中性表述，需人类决定；本次未改以避免超出授权范围。
-2. `docs/architecture/system-overview.md` 的“历史报告冲突以 src 为准”是否需要补充“已批准规格优先”措辞；当前语境仅限历史报告，未改。
-3. 产品 Northstar、目标用户、CI、审批人仍为 TBD。
-4. 本地 Git 传输层出现 HTTP/2 与 CONNECT 502 错误，远程提交改由 GitHub API 写入同一分支；内容等价，最终 PR head 以 GitHub 页面为准。
+1. 产品 Northstar、目标用户、CI、审批人仍为 TBD。
+2. 本地 Git 传输层出现 HTTP/2 与 CONNECT 502 错误，远程提交改由 GitHub API 写入同一分支；内容等价，最终 PR head 以 GitHub 页面为准。
 
 ## 10. 建议下一步
 
-建议先由人工审查这五项策略修订，确认后再处理上述两个“未解决问题”。若批准，下一任务可写为 `AI-001-FIX-2`，仅允许修改 `specs/task.schema.json` 示例与 `docs/architecture/system-overview.md` 的冲突措辞，并重新执行四条验证命令。
+建议由人工审查本 PR 的五项策略修订及后续两项一致性修订。确认后，下一任务可聚焦于 Northstar 与 CI/审批流的产品决策；不应在未批准的情况下扩大到运行时重构。

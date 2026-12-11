@@ -1,6 +1,8 @@
 # 系统总览（System overview）
 
 > 本文描述当前源码的模块边界、执行管线、公共接口与构建/测试拓扑。与历史报告冲突时以本文所依据的 `src/` 为准。
+>
+> Approved specifications define intended behavior. Source code defines current implemented behavior. Neither automatically overrides the other when they conflict.
 
 ## 1. 系统形态
 
@@ -31,15 +33,15 @@
 
 ## 3. 模块职责
 
-| 模块 | 目录 | 实际职责 | 不负责 |
-|---|---|---|---|
-| 场景配置 | `src/scene/` | `DEFAULT_PARAMETERS`、`buildScene()`、`validateScene()`、`PhysicsScene` 与绘制计划类型 | 不模拟、不绘图 |
-| 领域模型 | `src/model/` | 领域类型、motion/force/constraint/event 注册表、事件定位、模型主循环、legacy 适配 | 不直接操作 DOM |
-| 公共仿真门面 | `src/physics/` | `simulate()` 公共入口、`PhysicsState/SimulationResult` 共享类型、向量/RK4 工具 | 不再实现阶段主循环（已迁移到 model） |
-| 渲染与回放 | `src/render/` | Canvas 静态/动态绘制、帧插值、播放控制、展示配置、页面装配 | 不重新计算物理 |
-| 应用入口 | `src/main.ts` | 调用 `mountPage()` | 无业务逻辑 |
-| 测试 | `tests/` | A/B/C 验收、E3–E8 重构等价性、golden 回归 | 不生成运行时代码 |
-| 报告 | `reports/` | 历史里程碑记录 + AI 审计 | 不作为当前测试证据 |
+| 模块     | 目录             | 实际职责                                                                         | 不负责                   |
+| ------ | -------------- | ---------------------------------------------------------------------------- | --------------------- |
+| 场景配置   | `src/scene/`   | `DEFAULT_PARAMETERS`、`buildScene()`、`validateScene()`、`PhysicsScene` 与绘制计划类型 | 不模拟、不绘图               |
+| 领域模型   | `src/model/`   | 领域类型、motion/force/constraint/event 注册表、事件定位、模型主循环、legacy 适配                  | 不直接操作 DOM             |
+| 公共仿真门面 | `src/physics/` | `simulate()` 公共入口、`PhysicsState/SimulationResult` 共享类型、向量/RK4 工具             | 不再实现阶段主循环（已迁移到 model） |
+| 渲染与回放  | `src/render/`  | Canvas 静态/动态绘制、帧插值、播放控制、展示配置、页面装配                                            | 不重新计算物理               |
+| 应用入口   | `src/main.ts`  | 调用 `mountPage()`                                                             | 无业务逻辑                 |
+| 测试     | `tests/`       | A/B/C 验收、E3–E8 重构等价性、golden 回归                                               | 不生成运行时代码              |
+| 报告     | `reports/`     | 历史里程碑记录 + AI 审计                                                              | 不作为当前测试证据             |
 
 ## 4. 依赖方向
 
@@ -82,14 +84,14 @@ scene/*
 
 ## 5. 数据形状在边界上的转换
 
-| 边界 | 输入 | 输出 | 转换点 |
-|---|---|---|---|
-| 页面 → 场景 | 无（默认参数） | `PhysicsScene` | `buildScene()` |
-| 场景 → 模型 | `PhysicsScene` | `ModelSceneConfig` | `legacySceneToModelConfig()` |
-| 模型 → 帧 | `ModelPhysicsState` | `ModelPhysicsState[]` + `ModelSimulationEvent[]` | `runModelSimulation()` |
-| 模型 → 公共结果 | `ModelSimulationResult` | `SimulationResult` | `toLegacyResult()` |
-| 公共结果 → 渲染帧 | `SimulationResult` + 时间 t | `RenderState` | `frameAt()` |
-| 渲染帧 → 画面 | `RenderState` + `ViewTransform` | Canvas 绘制 / 读数 | `drawDynamicScene()`、`updateReadout()` |
+| 边界         | 输入                              | 输出                                               | 转换点                                    |
+| ---------- | ------------------------------- | ------------------------------------------------ | -------------------------------------- |
+| 页面 → 场景    | 无（默认参数）                         | `PhysicsScene`                                   | `buildScene()`                         |
+| 场景 → 模型    | `PhysicsScene`                  | `ModelSceneConfig`                               | `legacySceneToModelConfig()`           |
+| 模型 → 帧     | `ModelPhysicsState`             | `ModelPhysicsState[]` + `ModelSimulationEvent[]` | `runModelSimulation()`                 |
+| 模型 → 公共结果  | `ModelSimulationResult`         | `SimulationResult`                               | `toLegacyResult()`                     |
+| 公共结果 → 渲染帧 | `SimulationResult` + 时间 t       | `RenderState`                                    | `frameAt()`                            |
+| 渲染帧 → 画面   | `RenderState` + `ViewTransform` | Canvas 绘制 / 读数                                   | `drawDynamicScene()`、`updateReadout()` |
 
 ## 6. 主循环细节
 
@@ -109,12 +111,12 @@ scene/*
 
 ## 7. 注册表装配
 
-| 注册表 | 工厂 | 当前注册项 |
-|---|---|---|
-| Motion | `createMotionRegistry(config)` | `motion.incline`、`motion.circular`、`motion.projectile`、`motion.none` |
-| Force | `createForceRegistry(defs)` | `force.gravity`、`force.normal.incline`、`force.friction.incline`、`force.normal.circular` |
-| Constraint | `createConstraintRegistry(defs)` | `constraint.incline`、`constraint.circular`、`constraint.ground` |
-| Event | `createEventRegistry()` | 5 个事件定义，按 `fromStages` 过滤 |
+| 注册表        | 工厂                               | 当前注册项                                                                                   |
+| ---------- | -------------------------------- | --------------------------------------------------------------------------------------- |
+| Motion     | `createMotionRegistry(config)`   | `motion.incline`、`motion.circular`、`motion.projectile`、`motion.none`                    |
+| Force      | `createForceRegistry(defs)`      | `force.gravity`、`force.normal.incline`、`force.friction.incline`、`force.normal.circular` |
+| Constraint | `createConstraintRegistry(defs)` | `constraint.incline`、`constraint.circular`、`constraint.ground`                          |
+| Event      | `createEventRegistry()`          | 5 个事件定义，按 `fromStages` 过滤                                                               |
 
 阶段 → 运动映射（`buildStageGraph()`）：
 
@@ -136,12 +138,12 @@ settled    -> motion.none
 
 ## 9. 构建与测试拓扑
 
-| 文件 | 作用 |
-|---|---|
-| `package.json` | scripts：`build`、`typecheck`、`test`；devDeps：`typescript`、`tsx`、`@types/node` |
-| `tsconfig.json` | `strict=true`、`noEmit=true`、`moduleResolution=Bundler`、include `src` + `tests` |
-| `tsconfig.build.json` | 继承上者，`noEmit=false`、`outDir=dist`、`rootDir=src`、只编译 `src` |
-| `.gitignore` | 忽略 `node_modules/`、`dist/`、`*.log`（放行三条 milestone raw log）、`.DS_Store` |
+| 文件                    | 作用                                                                             |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `package.json`        | scripts：`build`、`typecheck`、`test`；devDeps：`typescript`、`tsx`、`@types/node`    |
+| `tsconfig.json`       | `strict=true`、`noEmit=true`、`moduleResolution=Bundler`、include `src` + `tests` |
+| `tsconfig.build.json` | 继承上者，`noEmit=false`、`outDir=dist`、`rootDir=src`、只编译 `src`                      |
+| `.gitignore`          | 忽略 `node_modules/`、`dist/`、`*.log`（放行三条 milestone raw log）、`.DS_Store`         |
 
 测试分组：A（9）、B（10）、C（10）、E3（3）、E4（3）、E5（3）、E6（5）、E7（2）、E8（3），合计 48。
 
