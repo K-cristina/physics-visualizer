@@ -10,8 +10,8 @@
       "选择性必修1、2、3全部内容要求编号级登记，优先级 P1",
       "选修1、2、3先登记模块和主题，作为 P2 长期扩展，不在本轮展开全部内容要求编号",
       "单独登记学生必做实验横向层",
-      "建立产品侧候选机制分类、机制节点字段和内容要求到机制的多对多映射",
-      "每个内容要求记录稳定 ID、标准编号、课程归属、简要要求、来源页码、优先级、机制关联和审核状态"
+      "每个内容要求记录稳定 ID、标准编号、课程归属、简要要求、来源页码、优先级、机制关联和审核状态",
+      "建立独立横向能力标签层，使用 CAP-* 命名空间维护实验探究、测量和数据解释能力"
     ],
     "out_of_scope": [
       "修改物理仿真运行时代码或架构",
@@ -74,10 +74,11 @@
     "课程基准固定为 cn2020",
     "覆盖顺序固定为必修 P0、选择性必修 P1、选修 P2",
     "必修和选择性必修按内容要求编号登记；选修本轮按模块/主题登记",
-    "学生必做实验作为独立横向层登记",
     "机制分类属于产品建模假设，不属于官方分类",
     "不修改 src/**、tests/**、tests/golden/** 或运行时行为",
-    "不因地图建设提前触发通用物理引擎重构"
+    "不因地图建设提前触发通用物理引擎重构",
+    "物理机制地图只收录物理过程/规律族；实验、测量和数据解释能力独立维护于 CAP-* 标签层",
+    "机制关联和能力标签关联分别统计；能力标签不得计入机制覆盖率"
   ],
   "acceptance_criteria": [
     "课程知识地图明确记录 cn2020 为已批准课程基准",
@@ -90,7 +91,10 @@
     "候选机制分类明确标注为产品侧归纳",
     "交叉映射支持多对多关系",
     "现有 MVP 与摩擦案例仅作为已知资产，不扩大为全课程能力",
-    "地图列出内容要求级覆盖缺口、来源页码和后续研究问题"
+    "地图列出内容要求级覆盖缺口、来源页码和后续研究问题",
+    "物理机制地图不包含 EXP-01 或其他能力类机制节点",
+    "能力标签层独立定义 CAP-EXPERIMENTAL-INQUIRY、CAP-MEASUREMENT、CAP-DATA-INTERPRETATION",
+    "Crosswalk 不重复存储课程摘要，机制关联边和能力关联边分开维护"
   ],
   "verification": {
     "commands": [
@@ -133,38 +137,44 @@
       "runtime_code_audited": false,
       "mechanism_review_report": "reports/audit/MAP-001-MECHANISM-REVIEW.md",
       "mechanism_mapping_review_status": "in_progress",
-      "mechanism_mapping_candidate_edges": 100,
-      "mechanism_mapping_nodes_with_links": 81,
-      "mechanism_mapping_nodes_intentionally_unmapped": 6,
-      "crosswalk_summary_mismatches": 20
+      "mechanism_mapping_candidate_edges": 84,
+      "mechanism_mapping_nodes_with_links": 77,
+      "mechanism_mapping_nodes_intentionally_unmapped": 8,
+      "crosswalk_summary_mismatches": 0,
+      "capability_tag_candidate_edges": 49,
+      "capability_tag_counts": {
+        "exp": 37,
+        "measurement": 6,
+        "data": 6
+      }
     }
   },
   "approval": {
     "required": true,
     "reviewer": "用户（MAP-001 内容要求级地图与机制映射验收）",
-    "status": "content_verification_passed_mechanism_review_in_progress",
-    "notes": "MAP-001-VERIFY 已通过：87 个内容要求编号、模块归属和摘要逐条核验；20 处摘要问题已修订。根据产品负责人指令进入机制映射审查。机制分类边界与 Crosswalk 关系尚未完成审查，所有候选关系继续保持 candidate。"
+    "status": "D-MAP-01-approved_structure_unification_in_progress",
+    "notes": "MAP-001-VERIFY 已通过：87 个内容要求编号、模块归属和摘要逐条核验；20 处摘要问题已修订。根据产品负责人指令进入机制映射审查。机制分类边界与 Crosswalk 关系尚未完成审查，所有候选关系继续保持 candidate。 用户已明确批准 D-MAP-01：物理机制地图只收录物理过程/规律族；EXP-01 移出，实验探究、测量和数据解释迁移到独立 CAP-* 横向能力标签层。"
   },
   "status": "in_progress",
   "review_plan": [
     {
       "step": 1,
-      "action": "明确机制分类与横向能力层边界，尤其是 EXP-01",
-      "status": "pending_product_owner_decision"
+      "action": "移出 EXP-01 并建立 CAP-* 横向能力标签层",
+      "status": "completed"
     },
     {
       "step": 2,
       "action": "定义 WAV-01、EM-04、EM-01/EM-02、MECH-02/03、MECH-01/06、MECH-06/07 的边界",
-      "status": "pending"
+      "status": "completed_as_candidate_boundaries"
     },
     {
       "step": 3,
-      "action": "规范化 Crosswalk，去除重复摘要，逐条记录关联理由和无映射状态",
-      "status": "pending"
+      "action": "规范化 Crosswalk，去除重复摘要，分离机制与能力关联边",
+      "status": "completed_structurally"
     },
     {
       "step": 4,
-      "action": "逐条审查候选映射，保留证据并维护 candidate/reviewed/validated 状态",
+      "action": "逐条审查机制关联和能力标签关联，保留证据并维护状态",
       "status": "pending"
     }
   ]
