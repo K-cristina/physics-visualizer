@@ -2,7 +2,7 @@
   "workflow_id": "RES-001",
   "name": "Research & Evidence",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "category": "research",
   "purpose": "围绕已明确的研究问题收集、比较并追溯证据，形成可审查的研究结论。",
   "expected_outcome": "得到带来源、日期、支持论点和置信度的证据集，明确冲突证据与知识缺口。",

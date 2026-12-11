@@ -123,9 +123,9 @@
   },
   "approval": {
     "required": true,
-    "reviewer": "TBD",
-    "status": "in_review",
-    "notes": "Six workflows remain draft. Human review must approve responsibility boundaries, gates, handoff relationships and any transition to approved."
+    "reviewer": "用户（会话人工批准）",
+    "status": "done",
+    "notes": "人工批准结论为 approved：用户于 2026-12-11 批准六种 Workflow v1.0.0 的职责边界、步骤、Decision Gates、完成条件与交接关系；现有 task schema 的 approval.status 枚举不含 approved，因此按 schema 记为 done。批准仅覆盖当前版本，未来语义变更需重新批准。PR #7 保持 Draft，不合并。"
   },
-  "status": "in_review"
+  "status": "done"
 }

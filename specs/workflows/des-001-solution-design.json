@@ -2,7 +2,7 @@
   "workflow_id": "DES-001",
   "name": "Solution Design",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "category": "design",
   "purpose": "把已确认的问题定义和已批准的决策转换为可执行、可审查的设计规格。",
   "expected_outcome": "得到覆盖需求、范围、流程、边界、接口、风险、验收标准与实施阶段的设计规格。",

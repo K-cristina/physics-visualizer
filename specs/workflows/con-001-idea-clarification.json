@@ -2,7 +2,7 @@
   "workflow_id": "CON-001",
   "name": "Idea Clarification",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "category": "clarification",
   "purpose": "把模糊想法、零散背景和未表达的目标转换成结构化、可研究的问题定义。",
   "expected_outcome": "得到明确的问题边界、目标、约束、关键假设、开放问题与下一步建议，且不提前进入完整方案设计。",

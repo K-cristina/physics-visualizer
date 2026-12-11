@@ -2,7 +2,7 @@
   "workflow_id": "ANA-001",
   "name": "Analysis & Decision",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "category": "analysis",
   "purpose": "基于问题定义与证据比较可行选项，暴露权衡与风险，并形成可审查的决策建议。",
   "expected_outcome": "得到明确的决策问题、评价标准、权衡分析、风险分析、建议和决策记录，且人类批准状态单独记录。",

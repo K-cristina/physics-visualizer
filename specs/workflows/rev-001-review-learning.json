@@ -2,7 +2,7 @@
   "workflow_id": "REV-001",
   "name": "Review & Learning",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "category": "review",
   "purpose": "独立检查交付物是否符合原始目标、规格和验收标准，并把结论沉淀为可复用经验。",
   "expected_outcome": "得到逐条验收追溯、差异审计、证据检查、缺陷分级、风险判断、审查结论和后续任务建议。",

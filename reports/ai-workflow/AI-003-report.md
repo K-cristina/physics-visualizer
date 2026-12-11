@@ -9,6 +9,7 @@
 - Baseline commit：`95b0a1086e636e5ad0604fe29bfe1993ef10ea66`（AI-002 合并提交）
 - PR：https://github.com/K-cristina/physics-visualizer/pull/7
 - PR 状态审计快照：`OPEN`、`isDraft=true`，未合并
+- 人工批准：用户于 2026-12-11 批准六种 Workflow v1.0.0；批准仅覆盖当前版本
 - CI 审计快照 Run：https://github.com/K-cristina/physics-visualizer/actions/runs/48707836374
 - CI 审计快照 Head SHA：`fc03b2e0bbc3a39a7bd8b887e54e2a28179345ff`
 - CI 审计快照结论：`success`
@@ -44,7 +45,7 @@
 
 ## 2. 六种工作模式的定义
 
-仓库中未发现与此不同的、已批准的既有 Workflow 命名或定义，因此 v1 直接采用任务书给定的六种候选，并全部保持 `draft`。
+仓库中未发现与此不同的、已批准的既有 Workflow 命名或定义，因此 v1 直接采用任务书给定的六种候选。六份 v1.0.0 规格已由用户于 2026-12-11 人工批准为 `approved`。
 
 | ID | Name | 关键输入 | 主要输出 | 特别约束 |
 |---|---|---|---|---|
@@ -110,7 +111,7 @@ recommended_next_workflow
 - `handoff_payload` 固定 10 项，顺序与统一 Handoff 合同一致。
 - `next_workflow_ids` 使用 Workflow ID 格式并可校验跨文件引用。
 
-所有六份规格均使用同一个 Schema，且当前状态均为 `draft`。
+所有六份规格均使用同一个 Schema，且当前状态均为 `approved`（用户于 2026-12-11 人工批准）。
 
 ## 5. 校验器的正向与负向结果
 
@@ -124,7 +125,7 @@ recommended_next_workflow
 4. 六个 ID 不重复。
 5. 每份 JSON 均通过同一个 Schema。
 6. 文件名前缀与 `workflow_id` 一致。
-7. 每份规格状态为 `draft`。
+7. 每份规格状态合法且与 index 一致；当前批准状态为 `approved`。
 8. 每个 `next_workflow_ids` 指向真实存在的 Workflow。
 9. index 与文件的 ID、name、status、category、next workflow、file 映射一致。
 10. 负向样例必须被拒绝。
@@ -142,6 +143,7 @@ Workflow IDs: unique (6)
   - RES-001: valid (res-001-research-evidence.json)
   - REV-001: valid (rev-001-review-learning.json)
 Workflow specifications: 6 valid
+Workflow status: approved (6)
 Handoff references: valid (all next_workflow_ids resolve)
 Index consistency: valid
 Negative validation: 3 invalid samples rejected
@@ -233,46 +235,53 @@ ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3
 
 | 项 | 状态 |
 |---|---|
-| `CON-001` | `draft` |
-| `RES-001` | `draft` |
-| `ANA-001` | `draft` |
-| `DES-001` | `draft` |
-| `EXE-001` | `draft` |
-| `REV-001` | `draft` |
-| `specs/workflows/index.json` | `draft` |
-| Task `AI-003` | `in_review`（primary workflow：`DES-001`） |
+| `CON-001` | `approved` |
+| `RES-001` | `approved` |
+| `ANA-001` | `approved` |
+| `DES-001` | `approved` |
+| `EXE-001` | `approved` |
+| `REV-001` | `approved` |
+| `specs/workflows/index.json` | `approved` |
+| Task `AI-003` | `done`（primary workflow：`DES-001`） |
 | PR #7 | `OPEN` / `isDraft=true` / 未合并 |
 
-## 9. 尚未获得人工批准的决策
+## 9. 人工批准记录与尚未批准事项
 
-以下事项需要人工复审，AI 未自行批准：
+### 已批准
 
-1. 六种 Workflow 的职责划分、步骤、Decision Gate、完成条件与停止条件。
-2. 推荐默认流程与允许返回路径是否满足实际协作方式。
-3. 统一 Handoff Payload 的 10 个字段是否足够、是否需要扩展。
-4. `draft -> approved` 的批准时机与批准人。
-5. 未来变更 Workflow 职责边界、Gate 或审批策略的治理流程。
-6. AI-002 遗留的 `macos-latest` runner 偏差和 `enforce_admins=false` 是否接受；本任务未改动这些配置。
+- 批准人：用户（会话人工批准）。
+- 批准日期：2026-12-11。
+- 批准范围：六种 Workflow v1.0.0 的职责划分、步骤、Decision Gates、完成条件、失败/暂停机制、交接关系、Handoff Payload 与 `index.json` 目录状态。
+- 批准结果：六份 Workflow 与 index 状态从 `draft` 变更为 `approved`；Task `AI-003` 的人工批准结论为 `approved`，现有 task schema 的 `approval.status` 枚举不含 `approved`，因此按 schema 记为 `done`，并在 notes 中记录批准结论。
+- 批准边界：仅覆盖当前 v1.0.0 内容，不自动批准未来版本、Playbook、Agent、自动路由或 PR 合并。
+
+### 尚未批准 / 不在本次批准范围
+
+1. 未来对职责边界、步骤、Gate、审批策略或交接结构的语义变更。
+2. 详细 Playbook、Agent 实现、自动路由与调度引擎。
+3. PR #7 从 Draft 转为 Ready for Review 或合并到 `main`。
+4. AI-002 遗留的 `macos-latest` runner 偏差和 `enforce_admins=false` 是否接受。
+5. Handoff Payload 未来扩展或其他项目级适配。
 
 ## 10. 未解决风险
 
-1. **Draft 状态风险**：六种规格仍是 `draft`，在人工批准前不得作为强制流程依据；`AI_CONTEXT.md` 只是入口，不能替代批准。
+1. **批准版本范围风险**：六份规格已批准，但批准只覆盖 v1.0.0；后续语义变更不得自动继承 `approved` 状态。
 2. **规范漂移风险**：标准文档、Schema、index 与六份 JSON 是分层维护的。若未来只修改其中一层，自动校验能发现结构/引用问题，但不能替代人工语义审查。
 3. **主要 Workflow 归属风险**：Task 的主要 Workflow 与补充 Workflow 必须在规格中明确区分；若后续 Task 未声明主要 Workflow，可能导致执行规则不明确。
 4. **Handoff 固定字段风险**：10 个字段是 v1 合同，可能不足以覆盖所有项目；扩展前需要人工批准并同步修改 Schema、index、六份规格与校验器。
 5. **平台与门禁遗留风险**：AI-002 的 `macos-latest` 平台敏感性和 `enforce_admins=false` 管理员绕过问题仍未关闭；本 PR 未改变这些配置。
-6. **自动化边界风险**：校验器验证结构、数量、ID、引用和负向样例，但不验证 Workflow 语义是否适合真实团队；仍需人工复审。
+6. **自动化边界风险**：校验器验证结构、数量、ID、引用和负向样例，但不验证 Workflow 语义是否适合真实团队；已批准内容仍应按版本治理维护。
 
 ## 11. 下一阶段建议
 
-人工复审 PR #7 时，建议按以下顺序检查：
+后续维护 PR #7 或其后续任务时，建议按以下顺序检查：
 
-1. 先读 `docs/ai-work-system/workflow-specification-standard.md`，确认概念边界、统一结构和“每个 Task 必须声明主要 Workflow”规则。
+1. 先读 `docs/ai-work-system/workflow-specification-standard.md`，确认概念边界、统一结构和当前批准版本范围。
 2. 再读 `specs/workflows/index.json`，确认六种模式的职责与返回路径。
 3. 逐份抽查 Workflow JSON，重点看 `when_not_to_use`、`decision_gates`、`human_approval_policy`、`blocking_conditions` 与 `stop_conditions`。
 4. 核对六种 Workflow 的关键输入和主要输出是否满足实际交接需要。
-5. 运行 `npm run validate:workflow-specs`，确认 Schema、索引一致性和负向校验。
-6. 若批准六种模式，单独提交状态从 `draft` 到 `approved` 的变更，并记录批准人和批准日期。
+5. 运行 `npm run validate:workflow-specs`，确认 Schema、索引一致性、状态一致性和负向校验。
+6. 若需修改已批准规格的语义，应创建新版本并重新取得人工批准；不得直接沿用 `approved` 状态。
 7. 后续如需 Playbook 或 Agent 路由，应另开任务；不得把本任务的规范层直接当作执行引擎。
 
-交付后停止，等待人工审查六种 Workflow 的职责划分与规范内容；不得直接开始 AI-004。
+批准提交完成后停止，PR #7 保持 Draft；不得直接开始 AI-004。

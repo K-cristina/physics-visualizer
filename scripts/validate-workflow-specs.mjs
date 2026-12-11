@@ -9,6 +9,7 @@ const workflowsDir = path.join(root, "specs", "workflows");
 const indexPath = path.join(workflowsDir, "index.json");
 
 const expectedIds = ["CON-001", "RES-001", "ANA-001", "DES-001", "EXE-001", "REV-001"];
+const allowedStatuses = new Set(["draft", "approved", "deprecated"]);
 const expectedHandoffPayload = [
   "project_context",
   "current_objective",
@@ -78,8 +79,8 @@ const missingIndexFields = missingFields(index, indexRequired);
 if (missingIndexFields.length > 0) {
   fail(`Workflow index: missing required fields: ${missingIndexFields.join(", ")}`);
 }
-if (index.status !== "draft") {
-  fail(`Workflow index: status must be draft until human approval, got ${index.status}`);
+if (!allowedStatuses.has(index.status)) {
+  fail(`Workflow index: invalid status ${index.status}`);
 }
 if (index.workflow_schema !== "specs/workflow.schema.json") {
   fail(`Workflow index: workflow_schema must point to specs/workflow.schema.json`);
@@ -130,8 +131,8 @@ for (const file of workflowFiles) {
   if (!validateSchema(workflow)) {
     parseErrors.push(`${relative}: schema invalid: ${ajv.errorsText(validateSchema.errors, { separator: " | " })}`);
   }
-  if (workflow.status !== "draft") {
-    parseErrors.push(`${relative}: status must remain draft until human approval`);
+  if (!allowedStatuses.has(workflow.status)) {
+    parseErrors.push(`${relative}: invalid status ${workflow.status}`);
   }
   if (!sameArray(workflow.handoff_payload, expectedHandoffPayload)) {
     parseErrors.push(`${relative}: handoff_payload does not match the unified handoff contract`);
@@ -157,6 +158,12 @@ for (const item of workflows) {
   console.log(`  - ${item.workflow.workflow_id}: valid (${item.basename})`);
 }
 console.log(`Workflow specifications: ${workflows.length} valid`);
+
+const workflowStatuses = new Set(workflows.map((item) => item.workflow.status));
+if (workflowStatuses.size !== 1 || !workflowStatuses.has(index.status)) {
+  fail(`Workflow status: specifications and index must share one status, got files=${[...workflowStatuses].join(",")} index=${index.status}`);
+}
+console.log(`Workflow status: ${index.status} (${workflows.length})`);
 
 const knownIds = new Set(seenIds.keys());
 for (const item of workflows) {

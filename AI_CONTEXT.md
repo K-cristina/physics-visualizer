@@ -152,7 +152,7 @@ Conflict handling follows the `Conflict Resolution Rules` in `docs/architecture/
 - 规范层标准：`docs/ai-work-system/workflow-specification-standard.md`
 - Workflow 目录：`specs/workflows/index.json`
 - 统一 Schema：`specs/workflow.schema.json`
-- 六份 draft 规格：`specs/workflows/*.json`（不含 `index.json`）
+- 六份已批准规格：`specs/workflows/*.json`（不含 `index.json`），v1.0.0 于 2026-12-11 经用户人工批准
 - 自动校验：`npm run validate:workflow-specs`
 - Task 规格仍使用 `specs/task.schema.json` 与 `npm run validate:task-specs`
 
@@ -182,7 +182,8 @@ Workflow 是流程控制规范，不是 Prompt 集合；Task 是 Workflow 的一
 
 ### 状态、审批与交接规则
 
-- 六种 Workflow 当前均为 `draft`；只有人类可以把 `draft` 批准为 `approved`。
+- 六种 Workflow v1.0.0 当前均为 `approved`，已由用户于 2026-12-11 人工批准；只有人类可以把 `draft` 批准为 `approved`。
+- 批准仅覆盖当前版本；职责边界、Gate、审批策略、交接结构和语义变更仍需单独人工批准。
 - Agent 不得把自己的建议写成已批准决策；重大决策、Golden 变更和最终审查批准归人类所有。
 - 变更职责边界、Decision Gate、审批策略或交接结构需要单独人工批准。
 - 交接必须携带全部 10 个 Handoff Payload 字段：`project_context`、`current_objective`、`confirmed_facts`、`assumptions`、`decisions`、`constraints`、`artifacts`、`open_questions`、`approval_status`、`recommended_next_workflow`。
@@ -207,5 +208,5 @@ npm run validate:workflow-specs
 | 是否开放参数编辑 / 多题目切换 UI | TBD：需要产品决策 |
 | PR 模板与人工审批流 | TBD：仓库内无 PR 模板；合并审批仍需人工复审 |
 | `specs/task.schema.json` 的版本治理策略 | TBD：当前只建立 v1 结构 |
-| 六种 Workflow 的正式批准 | TBD：六种规格均为 `draft`，等待人工审查职责划分、Gate 与交接关系 |
+| 六种 Workflow 的正式批准 | 已完成：v1.0.0 于 2026-12-11 经用户人工批准；未来语义变更仍需重新批准 |
 | `macos-latest` runner 偏差与 `enforce_admins=false` | TBD：见 `reports/ai-workflow/AI-002-report.md`，等待人工确认 |

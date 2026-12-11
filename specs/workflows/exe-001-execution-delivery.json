@@ -2,7 +2,7 @@
   "workflow_id": "EXE-001",
   "name": "Execution & Delivery",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "category": "execution",
   "purpose": "在批准的任务规格和设计边界内实施变更并交付可验证成果。",
   "expected_outcome": "得到未越权的变更、完整验证证据、已知问题和风险记录，以及可审查的提交或 PR。",

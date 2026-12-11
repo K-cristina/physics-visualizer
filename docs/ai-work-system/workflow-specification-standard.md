@@ -1,7 +1,7 @@
 # Workflow Specification Standard（AI Work System v1）
 
 > 本文定义规范层，不集成具体 Agent、不实现自动路由、不编写 Playbook。
-> 当前六种 Workflow 均为 `draft`，未经人工审核不得标记为 `approved`。
+> 当前六种 Workflow v1.0.0 已由用户于 2026-12-11 人工批准，状态为 `approved`。该批准只覆盖当前版本；职责边界、Gate、审批策略或交接结构的后续变更仍需单独批准。
 
 ## 1. 目的
 
@@ -179,9 +179,11 @@ Workflow 交接时必须携带以下字段，不得丢失已确认事实、约�
 
 - 新建 Workflow 一律为 `draft`。
 - 只有人类可以批准 `draft -> approved`。
+- 当前六种 v1.0.0 Workflow 已获人工批准，可作为正式流程依据；批准记录见 `reports/ai-workflow/AI-003-report.md`。
 - Agent 不得把自己的建议写成已批准决策。
 - 变更 Workflow 职责边界、Gate、审批策略或交接结构需要单独批准。
-- 小版本修改（措辞、示例、非语义澄清）可以采用 minor/patch 版本，但仍须记录变更原因。
+- 已批准规格的小版本修改（措辞、示例、非语义澄清）可以采用 minor/patch 版本，但仍须记录变更原因；语义变更必须重新审批。
+- `approved` 状态不得自动扩展到同一 Workflow 的未来版本。
 
 ## 8. Task 与 Workflow 的关系
 
