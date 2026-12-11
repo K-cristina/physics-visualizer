@@ -79,7 +79,7 @@ export function createFrictionView(
  *
  * 先取该帧四个力中的最大幅值，再让最大力恰好落在 maxArrowPx 上限之内；
  * 所有力共用同一个系数，因此任意两个箭头的长度比恒等于其幅值比。
- * 绝不对单个箭头单独截断——那会破坏 9.8N 与 3.92N、12N 与 9.8N 的大小关系。
+ * 绝不对单个箭头单独截断——那会破坏任意两个力之间的真实大小关系。
  */
 export function computeFrameForceScale(
   frame: FrictionThresholdFrame,

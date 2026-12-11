@@ -101,3 +101,69 @@ export interface FrictionPlaybackSnapshot {
   frame: FrictionThresholdFrame;
   frameIndex: number;
 }
+
+/**
+ * 教学 ViewModel 的临界边界语义（P1-01）。
+ * t=tc 归 static 侧（C3），滑动侧右极限单独保留，供 D/E 模块共用。
+ */
+export interface FrictionTeachingBoundary {
+  /** 当前是否恰好位于临界边界 t=tc。 */
+  isCriticalBoundary: boolean;
+  /** 当前帧所属侧（与 frame.stage 一致）。 */
+  side: "before" | "at-critical" | "after";
+  /** 边界帧时间（解析值 tc）。 */
+  criticalTime: number;
+  /** 静止侧边界读数（t=tc 的当前帧值）。 */
+  staticSide: {
+    friction: number;
+    acceleration: number;
+    velocity: number;
+    position: number;
+  };
+  /** 滑动侧右极限读数（仅事件帧有；取不到时为 null）。 */
+  rightLimit: {
+    friction: number;
+    acceleration: number;
+    velocity: number;
+    position: number;
+  } | null;
+}
+
+/**
+ * 精确教学读数：来自解析状态查询 stateAt，而非动画帧插值。
+ * 用于 D 曲线游标 / E 因果解释的稳定数值来源。
+ */
+export interface FrictionTeachingReadings {
+  time: number;
+  stage: FrictionStage;
+  appliedForce: number;
+  friction: number;
+  frictionType: "static" | "kinetic";
+  acceleration: number;
+  velocity: number;
+  position: number;
+  normalForce: number;
+  gravity: number;
+}
+
+/**
+ * 统一教学 ViewModel。A/B/C/D/E 全部从此单一结构读取。
+ * 纯派生：只由 result + snapshot 决定，不持有播放状态、不含计时器。
+ */
+export interface FrictionTeachingViewModel {
+  caseId: typeof FRICTION_CASE_ID;
+  schemaVersion: typeof FRICTION_CASE_SCHEMA_VERSION;
+  /** 与 snapshot.time 严格一致。 */
+  time: number;
+  playing: boolean;
+  speed: number;
+  frameIndex: number;
+  /** 动画帧（可含帧插值，供 A 场景动画使用）。 */
+  frame: FrictionThresholdFrame;
+  /** 精确教学读数（解析查询，供游标/解释/读数使用）。 */
+  readings: FrictionTeachingReadings;
+  /** 临界边界语义与左右极限。 */
+  boundary: FrictionTeachingBoundary;
+  /** 标准窗口结束时间（4 s）。 */
+  duration: number;
+}
