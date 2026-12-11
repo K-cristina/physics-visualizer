@@ -111,6 +111,9 @@
 | `CN2020-SELECTIVE-SB3-3.4.2` | mechanism | MOD-01 | 覆盖原子核、衰变、核反应和量子现象；本族按可解释的微观物理现象组织，不代表单一仿真模型。 | 原子、核与量子现象 | candidate | — |
 | `CN2020-REQUIRED-B3-3.1.6` | mechanism | EM-01 | 该要求包含电容器及电容概念，属于电场/电势能侧；其充放电现象仍由 EM-02 解释。 | 电荷、电场与电势能 | candidate | — |
 
+| `CN2020-REQUIRED-B3-3.3.5` | mechanism | EM-04 | 该要求明确涉及电磁波的应用与影响，归入 EM-04 的电磁波传播/应用子域。 | 电磁波传播与应用；不归 WAV-01 | candidate | — |
+| `CN2020-SELECTIVE-SB2-2.3.4` | mechanism | EM-04 | 该要求涉及电磁波谱及各波段特征和应用，归入 EM-04 的电磁波子域。 | 电磁波谱与应用；不归 WAV-01 | candidate | — |
+
 ## 4. 横向能力标签关联边
 
 | course_node_id | relation_type | target_id | mapping_rationale | scope_note | mapping_status | review_evidence |
