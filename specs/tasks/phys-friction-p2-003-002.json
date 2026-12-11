@@ -1,0 +1,118 @@
+{
+  "task_id": "PHYS-FRICTION-P2-003-002",
+  "workflow_id": "phys-friction-p2-003-visual-hierarchy",
+  "objective": "将 B/C 当前状态与受力读数调整为紧凑辅助信息，同时完整保留所有精确读数及临界双侧语义。",
+  "background": "学生反馈认为 B/C 可以更小，A/E 是主要关注区域。当前 B/C 使用较大的独立面板和多行等宽文本。本任务在 P2-003-001 布局基础上降低 B/C 视觉权重，不删除任何物理读数。",
+  "scope": {
+    "in_scope": [
+      "依赖 P2-003-001 合并后的主布局。",
+      "将 B/C 改为紧凑状态条或低高度辅助面板，默认优先展示时间/阶段、位置、速度、加速度。",
+      "将拉力、摩擦力、支持力、重力等受力明细放入紧凑次级行或语义化折叠区域。",
+      "保留全部现有读数、单位、精度及临界 static 侧与 sliding right-limit 的独立标签和值。",
+      "避免 B/C 重复展示 E 中的规范推导文案；数据仍来自同一 FrictionTeachingViewModel。",
+      "更新单元/DOM 测试，验证信息完整性、临界双侧语义、窄屏换行和无横向溢出。"
+    ],
+    "out_of_scope": [
+      "删除任何现有精确读数或单位。",
+      "修改物理计算、ViewModel、案例参数、临界边界语义。",
+      "修改 E 五步内容或 A 场景。",
+      "修改 D 曲线数据或默认折叠行为。",
+      "增加新的独立状态源或计算。",
+      "新增依赖或修改 PHYS-001 Golden。"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/phys-friction-p2-003-002-compact-readout",
+    "source_of_truth": "product_decision",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-003-VISUAL-HIERARCHY-DESIGN-01.md",
+      "specs/task.schema.json",
+      "friction.html",
+      "src/friction/casePage.ts",
+      "src/friction/teachingViewModel.ts",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "确认 P2-003-001 已合并，读取当前 B/C DOM 与 ViewModel 输出字段。",
+      "files": [
+        "friction.html",
+        "src/friction/casePage.ts",
+        "src/friction/types.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "设计紧凑信息分层：核心运动读数优先，受力明细次级展示；若使用 disclosure，默认状态和键盘可访问性必须明确。",
+      "files": [
+        "friction.html"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "调整 B/C 样式与渲染结构，所有值继续由既有 ViewModel 读取，不新增物理计算。",
+      "files": [
+        "friction.html",
+        "src/friction/casePage.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "增加测试覆盖普通静止、临界边界、滑动状态和窄屏，断言全部数据与单位仍可访问。",
+      "files": [
+        "tests/frictionWorkbench.test.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "运行质量门禁并输出修改报告及关键状态截图。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-003-002-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "必须等待 PHYS-FRICTION-P2-003-001 验收并合并后开始。",
+    "B/C 紧凑化只改变呈现，不得删除、舍入或重算现有物理读数。",
+    "临界时刻当前读数仍是 static 侧；sliding right-limit 必须独立标注。",
+    "所有数据仍来自统一 ViewModel，render 每次只读取一次 snapshot。",
+    "不得修改 A/E 教学逻辑、D 曲线逻辑、Golden 或通用引擎；不新增依赖。"
+  ],
+  "acceptance_criteria": [
+    "B/C 默认视觉高度和强调程度明显低于 A/E。",
+    "时间、阶段、位置、速度、加速度、拉力、摩擦力、支持力、重力等全部数据均保留。",
+    "临界 static 侧与 sliding right-limit 的数值、单位和标签准确且独立。",
+    "窄屏无横向溢出，次级信息可访问且交互可用。",
+    "B/C 不重复 E 的规范推导文案。",
+    "所有测试与质量门禁通过，Golden 无变化。"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有规定命令必须在当前任务分支实际执行并记录退出码；不得以历史 CI 结果替代。",
+      "新增或更新测试覆盖本任务验收标准。",
+      "PHYS-001 Golden 无 diff；报告列明修改文件、测试输出、截图证据和未解决问题。"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "已批准，但依赖 P2-003-001 合并后才能启动；不得提前改动页面布局。"
+  },
+  "status": "blocked"
+}
