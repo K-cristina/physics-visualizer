@@ -146,7 +146,14 @@
         "exp": 37,
         "measurement": 6,
         "data": 6
-      }
+      },
+      "capability_tag_nodes": 40,
+      "crosswalk_course_nodes_represented": 85,
+      "crosswalk_course_nodes_missing": 2,
+      "crosswalk_duplicate_course_nodes": [
+        "CN2020-REQUIRED-B1-1.1.1"
+      ],
+      "capability_tag_mapping_status": "candidate"
     }
   },
   "approval": {
