@@ -113,7 +113,7 @@
         "specs/tasks/MAP-001-high-school-physics-maps.json"
       ]
     },
-    "status": "passed_pending_product_owner_acceptance",
+    "status": "passed",
     "evidence": {
       "source": "《普通高中物理课程标准（2017年版2020年修订）》第四部分；教育部印发通知与标准 PDF 对照",
       "source_pdf": "https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf",
@@ -130,14 +130,42 @@
       "semantic_summary_reviewed_ids": 87,
       "semantic_summary_corrections": 20,
       "mechanism_mapping_reviewed": false,
-      "runtime_code_audited": false
+      "runtime_code_audited": false,
+      "mechanism_review_report": "reports/audit/MAP-001-MECHANISM-REVIEW.md",
+      "mechanism_mapping_review_status": "in_progress",
+      "mechanism_mapping_candidate_edges": 100,
+      "mechanism_mapping_nodes_with_links": 81,
+      "mechanism_mapping_nodes_intentionally_unmapped": 6,
+      "crosswalk_summary_mismatches": 20
     }
   },
   "approval": {
     "required": true,
     "reviewer": "用户（MAP-001 内容要求级地图与机制映射验收）",
-    "status": "scope_approved_content_verification_pending_owner_acceptance",
-    "notes": "课程范围决策已批准。MAP-001-VERIFY 已完成 87 个节点编号完整性与摘要逐条核验，20 处摘要问题已修订到课程知识地图 v0.3；等待产品负责人验收后进入机制映射审查。"
+    "status": "content_verification_passed_mechanism_review_in_progress",
+    "notes": "MAP-001-VERIFY 已通过：87 个内容要求编号、模块归属和摘要逐条核验；20 处摘要问题已修订。根据产品负责人指令进入机制映射审查。机制分类边界与 Crosswalk 关系尚未完成审查，所有候选关系继续保持 candidate。"
   },
-  "status": "in_progress"
+  "status": "in_progress",
+  "review_plan": [
+    {
+      "step": 1,
+      "action": "明确机制分类与横向能力层边界，尤其是 EXP-01",
+      "status": "pending_product_owner_decision"
+    },
+    {
+      "step": 2,
+      "action": "定义 WAV-01、EM-04、EM-01/EM-02、MECH-02/03、MECH-01/06、MECH-06/07 的边界",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "action": "规范化 Crosswalk，去除重复摘要，逐条记录关联理由和无映射状态",
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "action": "逐条审查候选映射，保留证据并维护 candidate/reviewed/validated 状态",
+      "status": "pending"
+    }
+  ]
 }
