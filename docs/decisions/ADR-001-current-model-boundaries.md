@@ -1,9 +1,14 @@
-# ADR-001 — 当前模型边界
+# ADR-001 — Current Model Boundaries
 
-- 状态：Accepted（**记录已存在的架构决策**，不是本次新决策）
-- 日期：2026-12-11
-- 相关任务：AI-001
-- 受影响范围：`src/scene/`、`src/model/`、`src/physics/`、`src/render/`
+- Status: Documented / Observed
+- Date: 2026-12-11
+- Related task: AI-001
+
+This document records observed architecture boundaries from the existing implementation.
+
+It does not represent approval of a new architecture change or authorization for future refactoring.
+
+Any modification to these boundaries requires a separately approved architecture task.
 
 ## Context
 
@@ -15,9 +20,9 @@
 - `src/render/` 消费的是经 `toLegacyResult()` 转回的 `SimulationResult`；
 - golden 基线通过位级一致性约束保证重构前后行为不变。
 
-## Decision
+## Observed boundaries
 
-采用以下边界作为当前架构事实：
+以下边界是从当前源码观察到的架构事实，不是新批准的决策：
 
 1. **`src/model/` 是仿真真相源**。运动、力、约束、事件与积分逻辑都在这里，通过注册表按 `ModelSceneConfig` 装配。
 2. **`src/physics/` 保留为公共门面与共享类型层**。`simulate()` 是外部 API；`PhysicsState` / `SimulationResult` 仍是渲染层与测试使用的公共形状；`integrator.ts` 只保留数学工具。

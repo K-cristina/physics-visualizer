@@ -7,7 +7,23 @@
 1. `src/` 是运行时事实的唯一来源；文档、历史报告、README（当前不存在）都不能覆盖源码。
 2. 历史 `reports/*.md` 只记录当时的状态，**不得**作为当前测试通过的证据；每次任务必须重新执行命令。
 3. 信息缺失写 `TBD`，不根据常识补全产品决策。
-4. 文档与代码冲突时，先改文档；除非任务明确允许，否则不改代码。
+4. 文档、规格与源码冲突时，按下方 `Conflict Resolution Rules` 处理，不自动修改任一侧。
+
+## Conflict Resolution Rules
+
+When source code conflicts with documentation or approved specifications:
+
+1. Source code describes current runtime behavior.
+2. Approved specifications describe intended behavior.
+3. Historical reports describe past implementation states.
+4. Identify the discrepancy as one of:
+   - Documentation drift
+   - Implementation defect
+   - Unapproved requirement change
+5. Do not automatically modify either side.
+6. Report the discrepancy and evidence.
+7. Request human decision when the intended behavior or approved scope is unclear.
+8. Update source code or documentation only within the approved task scope.
 
 ## 2. 模块边界规则
 
@@ -37,11 +53,14 @@ model/adapters -> scene/types + physics/types  (兼容桥例外)
 ## 4. Golden 与确定性规则
 
 1. `tests/golden/PHYS-001-baseline.json` 是冻结行为，不允许为了“修好”数值而更新。
-2. 任何运行时改动都必须满足：
-   - `npm run typecheck` 退出 0；
-   - `npm run build` 退出 0；
-   - `npm test` 退出 0 且 48/48；
-   - 重新模拟的 `frames/events` SHA-256 与 golden 一致，或由人类明确批准差异。
+2. 验证门槛（不固定测试数量）：
+   - `npm run typecheck` must exit with code 0.
+   - `npm run build` must exit with code 0.
+   - `npm test` must exit with code 0.
+   - All discovered tests must pass.
+   - Test count may increase as coverage grows.
+   - Existing tests must not be removed or skipped merely to obtain a passing result.
+   - Golden comparison must follow the approved golden policy of the current task.
 3. 以下细节是 golden 的一部分，不得顺手修正：
    - `dt = 0.001`、`maxDuration = 20`；
    - `line.slopeAngle` 优先于切线反推角度；

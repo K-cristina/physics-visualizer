@@ -11,8 +11,8 @@
 | 默认分支 | `main` |
 | 基线提交 | `3b72c7e110387180e3ae6033788fd3f55d86fe94` |
 | 本次工作分支 | `chore/ai-engineering-context-v1` |
-| 本地工作区 | `/Users/tinakuang/physics-visualizer`（原本无 `.git`，审计时从远端 `main` 克隆对照，内容一致，仅多 `.DS_Store`） |
-| 本任务性质 | 仅新增工程文档与 schema；不改 `src/`、不改测试、不改 golden |
+| 工作目录 | `.`（仓库根目录；不记录本地绝对路径） |
+| AI-001 任务性质（历史） | 仅新增工程文档与 schema；该任务的文档-only 限制不是全局规则 |
 
 ## 2. 推荐阅读顺序
 
@@ -89,7 +89,7 @@ Golden：`tests/golden/PHYS-001-baseline.json`，`schemaVersion=1`，3336 帧、
 - 事件共 5 类：`ENTER_CIRCULAR_TRACK`、`DETACH_TRACK`、`RECONTACT_TRACK`、`EXIT_TRACK_END`、`LANDING`。
 - 脱离条件为圆弧支持力 `N <= 0`；撞回时投影掉法向速度（完全非弹性法向处理）；落地与滑回终点均终止。
 - 求解标识 `RK4 + bisection + recontact`；默认 `dt=0.001`，`maxDuration=20`。
-- Golden 基线受保护：任何运行时改动都必须重新计算哈希并解释差异；本任务不允许改 golden。
+- Golden 基线受保护：任何 golden 变更均须遵循当前任务批准的 golden policy 并取得人工审批；AI-001 任务自身不允许改 golden。
 
 ## 7. 公共入口
 
@@ -104,20 +104,40 @@ Golden：`tests/golden/PHYS-001-baseline.json`，`schemaVersion=1`，3336 帧、
 | `PlaybackController` | `src/render/playback.ts` | 播放、暂停、倍速、逐帧、事件跳转 |
 | `DEFAULT_RENDER_CONFIG` | `src/render/renderConfig.ts` | 颜色、箭头、标签、倍速白名单 |
 
-## 8. AI 改动约束
+## 8. AI Change Policy
 
-必须遵守：
+### General Rules
 
-- 不改 `src/` 下任何文件；不改现有测试；不改 `tests/golden/`。
-- 不新增物理引擎；不把 Historical report 当作当前验证结果。
-- 文档与源码冲突时，以源码为准；未知信息写 `TBD`，不要推测产品决策。
-- 新增任务应优先写 `specs/task.schema.json` 定义的 JSON，并经校验后再实施。
+- Changes to `src/`, `tests/`, and `tests/golden/` are allowed when explicitly included in an approved Task Specification.
+- Runtime changes must include relevant tests and verification results.
+- No unrelated refactoring is allowed.
+- AI must not independently change product scope, public contracts, or approved architecture.
+- Unknown information must be marked `TBD`; do not infer product decisions.
+- New tasks should be written as JSON validated by `specs/task.schema.json` before implementation.
 
-禁止：
+### Golden Baseline Protection
 
-- 顺手修 golden 中的 `1.2e-6 m` 入弧误差；这是冻结行为。
-- 把类型中声明但未注册的 `spring / tension / drag` 当成已实现能力。
-- 把 `airResistance` 配置字段当成已生效的阻力模型。
+- Golden baselines are protected by default.
+- Any golden baseline change requires explicit human approval.
+- Approved changes must include physical reasoning, expected behavior changes, and regression evidence.
+- Frozen behaviors, including the existing `~1.2e-6 m` entry-event offset, must not be “fixed” without approval.
+
+### Task-Specific Restrictions
+
+- Documentation-only tasks must not modify runtime source code or existing tests.
+- Every task must obey its own approved scope.
+- Task restrictions must not become permanent global engineering restrictions.
+- AI-001 was documentation-only; that constraint does not apply to future DEV tasks unless approved again.
+
+### Conflict resolution
+
+Conflict handling follows the `Conflict Resolution Rules` in `docs/architecture/architecture-rules.md`: source code describes current runtime behavior, approved specifications describe intended behavior, and historical reports describe past states. Discrepancies must be reported with evidence and changed only within an approved task scope.
+
+### Implementation notes (not policy)
+
+- Do not treat declared-but-unregistered `spring / tension / drag` force kinds as implemented capabilities.
+- Do not treat the `airResistance` configuration field as an active drag model.
+- Do not use historical reports as evidence of current test success; re-run the verification commands.
 
 ## 9. 复现命令
 

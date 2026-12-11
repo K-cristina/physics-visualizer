@@ -12,12 +12,11 @@
 
 本次没有把历史报告当作当前验证证据。实际动作：
 
-1. 检查本地工作区 `/Users/tinakuang/physics-visualizer`：目录存在，但**不是 Git 仓库**。
-2. 从 GitHub 克隆 `main` 到临时目录 `/tmp/physics-visualizer-ai001`，与本地工作区逐文件比对。
-3. 差异仅为本地多出的 `.DS_Store`；`src/`、`tests/`、`reports/`、`package*.json`、`tsconfig*.json`、`index.html` 完全一致。
-4. 在本地工作区按任务书顺序实际执行四条命令，并记录退出码与关键输出。
-5. 阅读 `src/scene/`、`src/model/`、`src/physics/`、`src/render/`、`tests/`、`reports/`、`package.json`、`tsconfig.json`、`tsconfig.build.json` 与 golden 元数据。
-6. 新增文档与 schema；PR 在远端克隆中从 `main` 切分支提交。
+1. 以仓库根目录（`.`）为工作目录；该目录未包含 Git 元数据，审计改从远端 `main` 的干净克隆进行内容比对。
+2. 比对确认源码、测试与配置内容和远端 `main` 一致；差异仅为本地多出的 `.DS_Store`。
+3. 在仓库根目录按任务书顺序实际执行四条命令，并记录退出码与关键输出。
+4. 阅读 `src/scene/`、`src/model/`、`src/physics/`、`src/render/`、`tests/`、`reports/`、`package.json`、`tsconfig.json`、`tsconfig.build.json` 与 golden 元数据。
+5. 新增文档与 schema；PR 在远端克隆中从 `main` 切分支提交。
 
 本地工作区因 `npm ci` / `npm run build` 生成 `node_modules/` 与 `dist/`，两者均被 `.gitignore` 忽略，不是交付变更。
 
@@ -119,10 +118,10 @@ Schema：`specs/task.schema.json`，Draft 2020-12。
 
 | 样例 | 期望 | 退出码 | 结果 |
 |---|---|---:|---|
-| `/tmp/task-valid.json`（代表性完整任务） | valid | 0 | `valid` |
+| 代表性完整任务（临时样例文件） | valid | 0 | `valid` |
 | schema 内嵌 `examples[0]` 提取后 | valid | 0 | `valid` |
-| `/tmp/task-invalid.json`（缺 `status`） | invalid | 1 | `must have required property 'status'` |
-| `/tmp/task-invalid-enum.json`（枚举非法） | invalid | 1 | `source_of_truth` 枚举校验失败 |
+| 缺 `status` 的样例（临时样例文件） | invalid | 1 | `must have required property 'status'` |
+| 枚举非法的样例（临时样例文件） | invalid | 1 | `source_of_truth` 枚举校验失败 |
 
 `ajv-cli` 依赖安装时输出了弃用警告（`inflight`、`glob`），不影响校验结论。
 
@@ -156,7 +155,7 @@ Schema：`specs/task.schema.json`，Draft 2020-12。
 
 | 风险 | 影响 | 缓解 |
 |---|---|---|
-| 本地工作区没有 `.git` | 无法直接在原地开 PR | 从远端 `main` 克隆、比对一致后在克隆中建分支提交；文档同步回工作区 |
+| 工作目录未包含 Git 元数据 | 无法直接在原地开 PR | 从远端 `main` 克隆、比对一致后在克隆中建分支提交；文档同步回工作目录 |
 | 文档与源码未来漂移 | AI 入口失真 | 规则要求源码优先；每次任务重跑四条命令 |
 | 未实现能力被误读为已支持 | 产品范围被错误扩大 | `current-mvp.md` 明确列出 Not in MVP；`domain-overview.md` 标注未注册模型 |
 | golden 被“顺手修正” | 行为回归不可见 | 规则明确禁止；任何差异需人工批准 |
