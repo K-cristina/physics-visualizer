@@ -1,0 +1,116 @@
+{
+  "task_id": "PHYS-FRICTION-P2-003-001",
+  "workflow_id": "phys-friction-p2-003-visual-hierarchy",
+  "objective": "将教学工作台重排为顶部全局时间控制与 A/E 主教学区域，并实现桌面并列、窄屏单列的响应式布局。",
+  "background": "学生反馈明确希望全局时间控制位于页面上方，且主要关注 A 场景和 E 规范解题过程。当前 P2-002 页面将 A、控制、B/C、E、D 纵向排列。本任务只调整布局，不改变教学模型和状态同步。",
+  "scope": {
+    "in_scope": [
+      "将全局时间控制 DOM 区域移动至页面内容顶部，确保其仍操作唯一 FrictionPlaybackController。",
+      "桌面端建立 A/E 并列主区域，A 略高视觉权重；E 五步内容保持足够阅读宽度。",
+      "窄屏采用时间控制→A→E→B/C→D 单列顺序。",
+      "调整画布容器与 CSS，保持 Canvas 比例、场景内容完整，不裁切受力箭头和事件标记。",
+      "更新结构与响应式测试，覆盖 DOM 顺序、桌面布局断点、窄屏单列和无横向溢出。"
+    ],
+    "out_of_scope": [
+      "修改物理求解器、案例参数、事件语义、PlaybackController 或 ViewModel。",
+      "修改 E 五步文案、模型或阶段映射。",
+      "紧凑化 B/C 内容（由 P2-003-002 负责）。",
+      "修改 D 曲线数据或默认折叠行为。",
+      "新增 UI 框架、CSS 框架、依赖或浏览器测试工具。",
+      "修改 PHYS-001 Golden。"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/phys-friction-p2-003-001-primary-layout",
+    "source_of_truth": "product_decision",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-003-VISUAL-HIERARCHY-DESIGN-01.md",
+      "specs/task.schema.json",
+      "friction.html",
+      "src/friction/casePage.ts",
+      "src/friction/teachingViewModel.ts",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "读取设计决策与当前 HTML/CSS、页面装配和测试，确认 main 基线；若结构与规格不符，先报告差异。",
+      "files": [
+        "specs/design/PHYS-FRICTION-P2-003-VISUAL-HIERARCHY-DESIGN-01.md",
+        "friction.html",
+        "src/friction/casePage.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "重排全局时间控制与 A/E DOM 容器；确保控制区在页面最上方，A/E 在同一主教学区域。",
+      "files": [
+        "friction.html"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "实现桌面 A/E 并列及窄屏单列样式；保持 A 场景画布比例和 E 内容可读性。",
+      "files": [
+        "friction.html"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "更新页面结构测试，验证顶部控制、A/E 顺序、响应式布局和无横向溢出。",
+      "files": [
+        "tests/frictionWorkbench.test.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "运行质量门禁并生成任务报告，提供桌面和窄屏截图。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-003-001-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "本任务是 P2-003-DEV 第一项，可在其 PR 合并前独立启动。",
+    "桌面端 A/E 并列；窄屏时间控制→A→E→B/C→D。",
+    "不得创建第二个播放器、计时器或时间状态源；render 仍只读取一次 snapshot。",
+    "不得因布局调整改变 A/E/B/C/D 的 ViewModel 输入或数值。",
+    "不引入新依赖，不修改 Golden，不重构通用引擎。"
+  ],
+  "acceptance_criteria": [
+    "全局时间控制位于页面主内容最上方且所有控制可操作。",
+    "桌面端 A/E 并列，A 视觉权重略高，E 五步内容可完整阅读。",
+    "窄屏按时间控制→A→E→B/C→D 单列排列。",
+    "Canvas 不变形、不裁切场景和受力/事件标记。",
+    "布局和窗口尺寸变化不改变仿真时间、播放状态或倍速。",
+    "DOM/响应式测试通过，质量门禁通过，Golden 无变化。"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有规定命令必须在当前任务分支实际执行并记录退出码；不得以历史 CI 结果替代。",
+      "新增或更新测试覆盖本任务验收标准。",
+      "PHYS-001 Golden 无 diff；报告列明修改文件、测试输出、截图证据和未解决问题。"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "用户已批准 D-PHYS-04。此任务只授权布局与响应式结构，不授权物理逻辑或新依赖变更。"
+  },
+  "status": "ready"
+}
