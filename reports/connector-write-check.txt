@@ -1,4 +1,0 @@
-GitHub connector write smoke test.
-Repository: K-cristina/physics-visualizer
-Branch: test/chatgpt-connector-write-check-20261211
-Purpose: verify create/read/delete permissions. This file is temporary.
