@@ -18,6 +18,7 @@ concurrency:
 jobs:
   quality-gate:
     name: quality-gate
+    # The frozen PHYS-001 Golden SHA is platform-sensitive; macOS reproduces the baseline.
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
