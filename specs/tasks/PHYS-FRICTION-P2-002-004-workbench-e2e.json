@@ -1,0 +1,155 @@
+{
+  "task_id": "PHYS-FRICTION-P2-002-004",
+  "workflow_id": "phys-friction-p2-002-dev",
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "source_of_truth": "product_decision",
+    "baseline_commit": "3fc3cf5a43b6f044b130300f545ac5abda924eb5",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-002-TEACHING-WORKBENCH-DESIGN-01.md",
+      "specs/task.schema.json",
+      "src/friction/types.ts",
+      "src/friction/teachingViewModel.ts",
+      "src/friction/casePage.ts",
+      "friction.html",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ],
+    "working_branch": "test/phys-friction-p2-002-04-workbench-e2e",
+    "depends_on": [
+      "PHYS-FRICTION-P2-002-001",
+      "PHYS-FRICTION-P2-002-002",
+      "PHYS-FRICTION-P2-002-003"
+    ],
+    "existing_e2e": "tests/e2e/frictionTeachingWorkbench.spec.mjs",
+    "e2e_runtime": "playwright-core + Chrome + local HTTP server on port 8765; verify availability before execution"
+  },
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "python3 -m http.server 8765",
+      "node tests/e2e/frictionTeachingWorkbench.spec.mjs",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "质量门禁实际执行并退出码为 0；附命令输出",
+      "本地 HTTP 服务可在 http://127.0.0.1:8765/friction.html 访问",
+      "playwright-core 与 Chrome 均可用，E2E 全部断言通过",
+      "若浏览器依赖/二进制不可用，停止 E2E 并记录 blocked，不得安装依赖或声称通过",
+      "输出临界前、临界时、临界后、4 秒终点及窄屏截图",
+      "PHYS-001 Golden 无 diff"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "用户已批准设计和本阶段执行。新增任何 E2E 依赖仍须单独请求批准；缺少现有运行环境时必须阻塞。"
+  },
+  "objective": "为 P2-002 重构后的教学工作台补充并执行浏览器端到端验收，证明新信息顺序、五步规范解题面板、D 默认折叠和统一时间状态联动均符合已批准设计。",
+  "background": "P2-002-003 完成页面集成后，需要用真实浏览器验证交互而非只依赖 DOM 字符串或单元测试。main 已存在 tests/e2e/frictionTeachingWorkbench.spec.mjs，使用 playwright-core、Chrome 和本地 8765 服务，并输出关键状态截图；但截图路径写死为开发机绝对路径，且当前 CI quality-gate 未将 E2E 纳入默认运行。本任务优先复用现有脚本和环境，不擅自引入浏览器依赖。",
+  "scope": {
+    "in_scope": [
+      "依赖 P2-002-001、002、003 均已验收并合并",
+      "更新 tests/e2e/frictionTeachingWorkbench.spec.mjs，验证页面新顺序、五步 E 面板、E 默认可见、D 默认折叠和展开后的五图",
+      "验证 D 展开/折叠不改变时间、播放/暂停状态和速度，展开后游标与当前 ViewModel 时间一致",
+      "覆盖 t<tc、t=tc、t>tc、t=4 四种状态，验证 E 当前步骤和临界 static/right-limit 双侧语义",
+      "覆盖播放、暂停、重置、逐帧、倍速、时间轴拖动和 SLIP_START 事件跳转",
+      "将 E2E 截图路径改为仓库相对路径或环境变量，不得保留开发机绝对路径",
+      "保存实际执行日志、关键截图/录屏和验收报告",
+      "检查桌面和窄屏视口下的 DOM 顺序、折叠行为和可读性"
+    ],
+    "out_of_scope": [
+      "重写物理模型、ViewModel 或页面布局",
+      "引入 Playwright、playwright-core、浏览器二进制或其他新依赖，除非单独取得用户批准",
+      "修改 PHYS-001 Golden",
+      "将定性学生反馈解释为正式学习效果证据",
+      "以模拟 DOM 单元测试替代实际浏览器 E2E"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "核对前三项任务的合并状态；检查 playwright-core 模块解析、Chrome channel 可用性和本地 HTTP 服务能力。任何运行时依赖缺失时暂停并报告，不得自行安装。",
+      "files": [
+        "package.json",
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "更新现有 E2E 脚本的页面结构断言：A→时间控制→B/C→E→D；E 五步存在且默认可见；D 默认折叠且可展开。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "增加 D disclosure 行为断言：折叠/展开不改变时间、播放状态和倍速；展开后五图游标和当前时间同步。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "更新四个关键时刻和所有播放交互的断言；验证临界帧 static 侧与 sliding 右极限独立展示。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "将截图输出路径改为可配置且可移植的仓库相对路径；输出临界前、临界时、临界后、4 秒终点和窄屏截图。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs",
+        "reports/friction/screenshots/"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "启动本地 HTTP 服务并实际运行 E2E；若 playwright-core 或 Chrome 不可用，停止并将任务标记 blocked，附缺失项和请求批准内容。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs",
+        "reports/friction/PHYS-FRICTION-P2-002-004-report.md"
+      ]
+    },
+    {
+      "step": 7,
+      "action": "执行全量质量门禁，整理日志、截图、E2E 通过/失败数量和遗留问题。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-002-004-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "必须等待前三个任务验收并合并后开始。",
+    "复用仓库现有 tests/e2e/frictionTeachingWorkbench.spec.mjs；先验证 playwright-core 与 Chrome 环境。",
+    "不得自行增加 Playwright、playwright-core、浏览器二进制或其他依赖；缺失时必须停止并请求人工批准。",
+    "E2E 截图不得写入开发者个人绝对路径；使用仓库相对路径或环境变量。",
+    "测试必须真实运行浏览器，不能仅检查静态 HTML 或模拟 ViewModel。",
+    "临界 t=1.96 当前帧取 static 侧，右极限独立展示。",
+    "折叠/展开 D 不得改变时间、playing 或 speed；展开后图表游标即时同步。",
+    "不修改 PHYS-001 Golden、物理模型或无关模块。",
+    "测试失败必须报告，不得降低断言或删除场景以获得绿色结果。"
+  ],
+  "acceptance_criteria": [
+    "浏览器确认页面 DOM 顺序为 A→时间控制→B/C→E→D。",
+    "E 显示五步规范解题过程，默认可见且没有旧六步工程式解释卡片。",
+    "D 默认折叠，点击入口后五条曲线可见，二次折叠恢复隐藏。",
+    "D 折叠/展开不改变全局时间、播放状态和倍速；展开游标与当前时间一致。",
+    "临界前、临界边界、临界后、4 秒终点四类状态的 E 内容正确。",
+    "临界边界显示 static 侧 f=3.92 N/a=0 与 sliding 右极限 f=2.94 N/a=0.98 m/s²。",
+    "播放/暂停/重置/逐帧/倍速/拖动/事件跳转均通过实际浏览器测试。",
+    "桌面与窄屏视口均保持信息顺序和可操作性。",
+    "E2E 截图路径可移植，实际测试日志和证据可供复核。",
+    "全量测试与构建通过，PHYS-001 Golden 无变化；若浏览器环境缺失则状态为 blocked，不得标记 done。"
+  ],
+  "status": "ready"
+}

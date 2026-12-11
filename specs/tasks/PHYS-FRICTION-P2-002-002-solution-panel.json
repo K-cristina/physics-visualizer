@@ -1,0 +1,128 @@
+{
+  "task_id": "PHYS-FRICTION-P2-002-002",
+  "workflow_id": "phys-friction-p2-002-dev",
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "source_of_truth": "product_decision",
+    "baseline_commit": "3fc3cf5a43b6f044b130300f545ac5abda924eb5",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-002-TEACHING-WORKBENCH-DESIGN-01.md",
+      "specs/task.schema.json",
+      "src/friction/types.ts",
+      "src/friction/teachingViewModel.ts",
+      "src/friction/casePage.ts",
+      "friction.html",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ],
+    "working_branch": "feat/phys-friction-p2-002-02-solution-panel",
+    "depends_on": [
+      "PHYS-FRICTION-P2-002-001"
+    ]
+  },
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有命令必须实际执行并退出码为 0；不得用历史 CI 结果替代当前任务执行记录",
+      "新增测试覆盖任务规定的阶段、临界边界和页面行为",
+      "PHYS-001 Golden 文件无 diff",
+      "报告列明修改文件、测试结果、证据路径和未解决问题"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "用户已批准 P2-002 设计。此规格授权范围内的实现；超出范围的依赖、物理模型或 Golden 变更仍须单独审批。"
+  },
+  "objective": "将 PHYS-FRICTION-001 的 E 面板实现为精简的五步规范解题过程，使用高中物理考试表达并根据统一教学状态突出当前解题步骤。",
+  "background": "P2-002-001 将先提供五步规范解题模型。当前 P1 的 causalRenderer.ts 将六步因果解释渲染为包含结论、原因、证据、曲线关联和事件元信息的列表，学生反馈其信息杂乱且不符合考试解题习惯。本任务建立新的案例专属解题面板渲染器，不接入页面。",
+  "scope": {
+    "in_scope": [
+      "依赖已验收的 PHYS-FRICTION-P2-002-001 solutionSteps 模型",
+      "新增 src/friction/solutionRenderer.ts，将五步模型渲染为简洁、语义化且可访问的 HTML 片段",
+      "展示五步标题、必要的规范表述、关键公式及当前步骤突出状态",
+      "临界步骤独立显示临界 static 侧读数与 sliding 右极限读数，并分别标注物理侧别",
+      "删除新 E 面板中的工程元数据、重复数值证据清单、曲线 ID 列表和冗长事件语义",
+      "确保动态数值安全格式化，所有动态文本经 HTML escaping 后输出",
+      "新增 tests/frictionSolutionRenderer.test.ts，验证文案、公式、状态、临界双侧语义和 HTML 安全"
+    ],
+    "out_of_scope": [
+      "修改 friction.html、src/friction/casePage.ts 或全局页面顺序",
+      "实现 D 曲线折叠",
+      "改变 P1 causalExplanation.ts/causalRenderer.ts 的历史行为，除非页面集成任务另行明确弃用",
+      "创建第二个时间源、播放控制器或 DOM 事件时间状态",
+      "添加参数编辑、预测答题或 AI 导师功能",
+      "修改物理求解器、Golden 或通用引擎"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "读取并核对已验收的 solutionSteps 输出接口与五步文案基线；若依赖未合并到 main，停止并报告。",
+      "files": [
+        "src/friction/solutionSteps.ts",
+        "specs/design/PHYS-FRICTION-P2-002-TEACHING-WORKBENCH-DESIGN-01.md"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "定义规范解题面板的展示结构，五步按解题逻辑纵向组织，使用短标题、结论/判断、必要公式和简短解释。",
+      "files": [
+        "src/friction/solutionRenderer.ts"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "实现 HTML 输出与 escaping；临界状态显示静止侧边界值及独立的滑动侧右极限，普通状态避免重复堆叠 B/C 已展示的数值。",
+      "files": [
+        "src/friction/solutionRenderer.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "增加 renderer 测试，断言五步内容、考试术语、公式、临界 side 标签、无工程字段及 HTML 转义。",
+      "files": [
+        "tests/frictionSolutionRenderer.test.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "运行质量门禁并输出报告；不得改页面装配文件。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-002-002-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "必须等待 P2-002-001 验收并合并后开始。",
+    "新 E 面板必须使用五步规范解题结构，不得把旧六步因果卡片简单改标题后继续使用。",
+    "表达遵循高中物理规范术语：研究对象、受力分析、平衡条件、最大静摩擦力、临界状态、滑动摩擦力、合力、牛顿第二定律。",
+    "静止阶段说明静摩擦力按需平衡拉力，且 0≤fs≤fs,max；禁止 fs 始终等于 fs,max 的错误表达。",
+    "本案例 N=mg、fk=2.94 N 恒定的表达必须明确依赖水平面与法向力恒定条件。",
+    "临界 t=tc 当前读数属于 static 侧，rightLimit 属于 sliding 侧，禁止合并。",
+    "不展示工程调试信息、曲线 ID 或重复证据列表；不把曲线作为解题前提。",
+    "动态 HTML 文本必须 escaping；不得插入 script/input/button 等非必要交互。",
+    "不改 friction.html、casePage.ts、Golden 或通用引擎，不新增依赖。"
+  ],
+  "acceptance_criteria": [
+    "新 renderer 输出五个逻辑步骤且标题顺序正确。",
+    "静止、临界、滑动、终点文案与已批准设计一致。",
+    "公式和数值与 solutionSteps/ViewModel 同源，无重复求解。",
+    "临界边界的 static 侧和 sliding 右极限明确分开。",
+    "新 E 面板不包含工程阶段字段、曲线关联清单、冗余证据列表或旧六步编号。",
+    "动态内容经过 HTML escaping，恶意字符不会形成 HTML 标签。",
+    "单元测试和质量门禁通过，页面装配文件无改动。"
+  ],
+  "status": "ready"
+}
