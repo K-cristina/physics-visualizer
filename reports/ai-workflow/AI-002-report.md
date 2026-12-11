@@ -6,9 +6,10 @@
 - Repository：`K-cristina/physics-visualizer`
 - Base：`main`
 - Working branch：`ci/ai-baseline-check`
-- PR：https://github.com/K-cristina/physics-visualizer/pull/6 （Draft，未合并）
-- 报告前最新实现提交 SHA：`5e03d369d05f5b829dc676ff120ff95d33f5bc18`
-- 报告提交后的 PR head：以 GitHub PR 页面为准（本报告与实现内容分两次提交）
+- PR：https://github.com/K-cristina/physics-visualizer/pull/6 （当前 `OPEN`、`isDraft=false`，未合并）
+- 审计快照 PR head SHA：`d755c6769f9cc56894a53e69cc030b7674cfec18`
+- 审计快照最新 CI Run ID：`48704492853`（`success`）
+- 说明：以下 Run/Head 为 AI-002-FIX 审计时的真实状态；本报告提交后会触发新 run，最终以 PR 页面为准。
 
 ## 1. 新增和修改文件
 
@@ -97,15 +98,16 @@ E7-1 通过，48/48 测试通过。
 - Run `48703709010`：Ubuntu + Node 22，E7-1 失败。
 - Run `48703860277`：Ubuntu + Node 22.23.4，E7-1 失败。
 - Run `48704043713`：macOS + Node 22.23.4，成功（验证平台根因）。
-- 最终 Run `48704177783`：macOS + Node 22.23.4，成功。
+- Run `48704177783`：macOS + Node 22.23.4，成功（工作流注释提交）。
+- 审计快照最新 Run `48704492853`：macOS + Node 22.23.4，成功（报告提交）。
 
 ## 6. GitHub Actions Workflow 与 Run
 
 - Workflow 文件：`.github/workflows/ci.yml`
 - Workflow 页面：https://github.com/K-cristina/physics-visualizer/actions/workflows/ci.yml
-- 最终 Workflow Run URL：https://github.com/K-cristina/physics-visualizer/actions/runs/48704177783
-- Workflow Run ID：`48704177783`
-- Head SHA：`5e03d369d05f5b829dc676ff120ff95d33f5bc18`
+- 审计快照 Workflow Run URL：https://github.com/K-cristina/physics-visualizer/actions/runs/48704492853
+- 审计快照 Workflow Run ID：`48704492853`
+- 审计快照 Head SHA：`d755c6769f9cc56894a53e69cc030b7674cfec18`
 - Event：`pull_request`
 - Job：`quality-gate`
 - 最终状态：`success`
@@ -125,30 +127,31 @@ on:
 
 ## 7. 最新 commit SHA
 
-实现提交（不含本报告）：
+审计快照 PR head：
 
 ```text
-5e03d369d05f5b829dc676ff120ff95d33f5bc18
+d755c6769f9cc56894a53e69cc030b7674cfec18
 ```
 
 提交历史：
 
 ```text
+d755c676 docs: add AI-002 report
 5e03d369 ci: document Golden platform requirement
 5af8f4c3 ci: test baseline platform alignment
 6f50d625 ci: pin Node.js to golden baseline version
 5f17c865 ci: add automated engineering quality gate
 ```
 
-本报告作为后续文档提交加入同一分支；最终 PR head 以 GitHub PR 页面为准。
+本次 AI-002-FIX 报告更新会再产生一个新提交；最新 PR head 与对应 run 以 GitHub PR 页面为准。
 
 ## 8. PR 地址与状态
 
 - PR：https://github.com/K-cristina/physics-visualizer/pull/6
 - Base：`main`
 - Head：`ci/ai-baseline-check`
-- 状态：`OPEN`、`isDraft=true`
-- 未合并，等待人工复审。
+- 审计快照状态：`OPEN`、`isDraft=false`（已转为 Ready for Review），未合并。
+- PR checks：All checks were successful，1 successful / 0 failing / 0 pending。
 
 ## 9. Branch Protection / Required Status Check
 
@@ -174,8 +177,8 @@ on:
 
 1. **Runner OS 偏差**：任务书最初要求 `ubuntu-latest`，但 Golden 在 Ubuntu 上失败、在 macOS 上通过；当前 workflow 使用 `macos-latest`。需要人工确认接受此偏差，或批准 Linux Golden 重基线任务。
 2. **管理员绕过**：`enforce_admins=false`，管理员可绕过必需检查；如需强制，需另行批准。
-3. PR #6 保持 Draft，等待人工复审后决定是否转 Ready / 合并。
-4. 本报告提交后 PR head 会更新；Ci run 成功对应的实现 head 为 `5e03d369...`。
+3. PR #6 当前为 `OPEN / isDraft=false`（Ready for Review），等待人工批准合并。
+4. 本报告提交后 PR head 会更新；CI run 与 head 的审计快照见文首及第 12 节。
 
 ## 11. 建议下一步
 
@@ -183,4 +186,101 @@ on:
 
 - 接受 `macos-latest` 作为 Golden 基线平台，或开启单独的 Golden 重基线任务。
 - 是否启用 `enforce_admins=true`。
-- 确认后可将 PR 转为 Ready for Review；合并前 `quality-gate` 已由分支保护要求通过。
+- PR #6 已处于 Ready for Review；合并前需确认 `quality-gate` 已通过且未被管理员绕过。
+
+## 12. AI-002-FIX — 审计闭环证据
+
+### 12.1 最新 Run / Head / PR 状态（审计快照）
+
+命令：
+
+```bash
+gh pr view 6 --repo K-cristina/physics-visualizer \
+  --json number,state,isDraft,url,baseRefName,headRefName,headRefOid,mergeable,reviewDecision
+gh run list --repo K-cristina/physics-visualizer \
+  --branch ci/ai-baseline-check --limit 5 \
+  --json databaseId,status,conclusion,url,headSha,event,createdAt
+```
+
+实际结果：
+
+| 项 | 值 |
+|---|---|
+| PR | #6，https://github.com/K-cristina/physics-visualizer/pull/6 |
+| PR state | `OPEN` |
+| isDraft | `false`（当前为 Ready for Review） |
+| mergeable | `MERGEABLE` |
+| reviewDecision | 空，尚无人工批准记录 |
+| Base / Head | `main` ← `ci/ai-baseline-check` |
+| Head SHA | `d755c6769f9cc56894a53e69cc030b7674cfec18` |
+| 最新 run ID | `48704492853` |
+| 最新 run 状态 | `success` |
+| 最新 run URL | https://github.com/K-cristina/physics-visualizer/actions/runs/48704492853 |
+| PR checks | 1 successful，0 failing，0 pending |
+
+### 12.2 Required Status Check 实际配置证据
+
+命令：
+
+```bash
+gh api repos/K-cristina/physics-visualizer/branches/main/protection \
+  --jq '{required_status_checks:{strict:.required_status_checks.strict,contexts:.required_status_checks.contexts,checks:.required_status_checks.checks},enforce_admins:.enforce_admins.enabled,allow_force_pushes:.allow_force_pushes.enabled,allow_deletions:.allow_deletions.enabled,required_pull_request_reviews:.required_pull_request_reviews,required_linear_history:.required_linear_history.enabled}'
+gh api repos/K-cristina/physics-visualizer/rulesets
+```
+
+实际返回：
+
+```json
+{
+  "allow_deletions": false,
+  "allow_force_pushes": false,
+  "enforce_admins": false,
+  "required_linear_history": false,
+  "required_pull_request_reviews": null,
+  "required_status_checks": {
+    "checks": [
+      { "app_id": 15368, "context": "quality-gate" }
+    ],
+    "contexts": ["quality-gate"],
+    "strict": true
+  }
+}
+```
+
+Rulesets 返回：`[]`。
+
+结论：
+
+- `main` 的 classic branch protection 已要求 `quality-gate` 成功，且 `strict=true` 要求分支与 main 同步。
+- **管理员允许绕过**：`enforce_admins=false`。该配置下，具有管理员权限的推送/合并可以绕过必需检查。普通协作者不能绕过。
+- 未启用 PR review 必需项（`required_pull_request_reviews=null`），未启用线性历史，未启用强制删除/force push。
+- 当前没有 repository ruleset 提供额外约束。
+
+### 12.3 Runner 平台选择的长期风险
+
+当前 workflow 使用 `macos-latest`，原因是 Golden 基线对平台数学库末位差异敏感。该选择解决了当前 CI 失败，但带来以下长期风险：
+
+1. **浮动 runner 标签风险**：`macos-latest` 会随 GitHub 镜像升级而迁移（macOS 版本、CPU 架构、Xcode/工具链、Node 二进制构建）。任何变化都可能再次改变 `Math.sin/cos` 的末位，导致 E7 Golden 突然失败。
+2. **单平台覆盖**：CI 只验证 macOS，Linux/Windows 开发者的本地测试结果可能与 CI 不同；物理代码存在未被发现的可移植性缺陷。
+3. **基线语义模糊**：当前 Golden 哈希没有记录“在哪个 OS/架构/Node build 上冻结”，未来很难判断数值差异是回归还是平台差异。
+4. **成本与排队**：macOS runner 通常更慢且可能有排队延迟，CI 反馈周期更长。
+5. **人工绕过风险**：`enforce_admins=false` 意味着即使质量门禁失败，管理员仍可能合并；门禁对管理员不是强制。
+
+### 12.4 后续处理建议
+
+短期（低风险、无需改 Golden）：
+
+- 将 `macos-latest` 固定到具体镜像标签（例如 `macos-14` 或当时验证通过的稳定标签），避免 runner 静默漂移；变更 runner 前先跑一次 Golden 验证。
+- 在 `tests/golden/PHYS-001-baseline.json` 的元数据或 `AI_CONTEXT.md` 中记录冻结平台与 Node 精确版本（需单独文档任务，不改 Golden 数据）。
+- 若要求管理员也不能绕过，提交单独配置变更将 `enforce_admins` 设为 `true`。
+
+中期（需架构/质量决策批准）：
+
+- 将逐字节 SHA 比较改为带明确容差的数值比较，或先对帧数值做规范化/舍入再哈希，降低平台末位差异影响。
+- 建立多平台基线矩阵：macOS 保留现有 Golden，Ubuntu 使用单独平台基线；CI 在每个平台验证对应基线。
+- 为 Golden policy 写 ADR，明确“平台相关差异”是否视为回归、谁有权批准重基线。
+
+长期（需工程决策）：
+
+- 若必须实现跨平台逐字节一致，考虑用确定性数学实现替代 `Math.sin/cos` 依赖，或定义全项目统一的数值序列化规范。
+- 在改动物理积分或数学工具前，先建立可复现的数值指纹测试与平台矩阵，避免再次出现无法区分的哈希差异。
