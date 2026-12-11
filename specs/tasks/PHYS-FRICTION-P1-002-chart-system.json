@@ -124,8 +124,8 @@
   "approval": {
     "required": true,
     "reviewer": "用户（会话人工验收）",
-    "status": "draft",
+    "status": "approved",
     "notes": "本任务须等待 P1-01 独立验收后方可开始；允许与 P1-03 并行，但禁止修改共享页面装配文件。"
   },
-  "status": "draft"
+  "status": "approved"
 }

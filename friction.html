@@ -3,59 +3,133 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PHYS-FRICTION-001 · 静摩擦到滑动</title>
+    <title>PHYS-FRICTION-001 · 静摩擦到滑动教学工作台</title>
     <style>
+      :root { --line: #dfe2e6; --muted: #646a73; --dim: #86909c; --blue: #3370ff; --red: #f53f3f; --green: #00b42a; --orange: #ff8800; }
       body { margin: 0; padding: 20px; font-family: system-ui, -apple-system, "PingFang SC", sans-serif; background: #f7f8fa; color: #1f2329; }
       h1 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
-      p { margin: 0 0 12px; font-size: 13px; color: #646a73; }
-      canvas { background: #fff; border: 1px solid #dfe2e6; border-radius: 8px; display: block; }
-      .panel { max-width: 960px; margin-top: 12px; padding: 12px; background: #fff; border: 1px solid #dfe2e6; border-radius: 8px; }
+      h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; color: #1f2329; border-left: 3px solid var(--blue); padding-left: 8px; }
+      p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+      .wrap { max-width: 1000px; margin: 0 auto; }
+      .panel { margin-top: 12px; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+      .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+      @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+      canvas { background: #fff; border: 1px solid var(--line); border-radius: 8px; display: block; width: 100%; height: auto; }
+      .params { font-size: 12px; color: var(--muted); background: #f7f8fa; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; }
       .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
       button { padding: 6px 12px; border: 1px solid #c9cdd4; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
       button:hover { background: #f2f3f5; }
-      button.event { border-color: #f53f3f; color: #f53f3f; }
+      button.event { border-color: var(--red); color: var(--red); }
       select { font-size: 13px; padding: 5px; }
       label { font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
       .timeline-wrap { position: relative; padding: 16px 0 4px; }
       input[type="range"] { width: 100%; }
       .markers { position: absolute; top: 2px; left: 0; right: 0; height: 14px; }
-      .marker { position: absolute; width: 2px; height: 12px; background: #f53f3f; cursor: pointer; }
-      .marker::after { content: attr(data-label); position: absolute; top: -2px; left: 4px; font-size: 11px; color: #646a73; white-space: nowrap; }
+      .marker { position: absolute; width: 2px; height: 12px; background: var(--red); cursor: pointer; }
+      .marker::after { content: attr(data-label); position: absolute; top: -2px; left: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; }
       .readout { font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.7; background: #f7f8fa; border-radius: 6px; padding: 8px 12px; }
-      .readout b { color: #3370ff; font-weight: 600; }
-      .stage-static { color: #00b42a; }
-      .stage-sliding { color: #ff8800; }
-      .hint { font-size: 12px; color: #86909c; margin-top: 8px; }
+      .readout b { color: var(--blue); font-weight: 600; }
+      .stage-static { color: var(--green); }
+      .stage-sliding { color: var(--orange); }
+      .clock { font-family: ui-monospace, monospace; font-size: 13px; background: #eef3ff; border-radius: 6px; padding: 6px 10px; color: #1f2329; }
+      .clock b { color: var(--blue); }
+      .hint { font-size: 12px; color: var(--dim); margin-top: 8px; }
+      #frictionCharts svg { width: 100%; height: auto; display: block; background: #fff; }
+      /* P1-02 曲线模块输出的是无内联样式的 SVG，集成层提供配色（物理数值仍来自 ViewModel）。 */
+      #frictionCharts .chart-bg { fill: #fff; }
+      #frictionCharts .panel-title { fill: #1f2329; font-size: 13px; font-weight: 600; }
+      #frictionCharts .panel-unit { fill: var(--dim); font-size: 11px; }
+      #frictionCharts .axis { stroke: #c9cdd4; stroke-width: 1; }
+      #frictionCharts .tick-x, #frictionCharts .tick-y { fill: var(--muted); font-size: 10px; font-family: ui-monospace, monospace; }
+      #frictionCharts .series-line { fill: none; stroke: var(--blue); stroke-width: 1.8; }
+      #frictionCharts .chart-panel[data-series-id="force-friction"] .series-line { stroke: #722ed1; }
+      #frictionCharts .chart-panel[data-series-id="acceleration"] .series-line { stroke: var(--orange); }
+      #frictionCharts .chart-panel[data-series-id="velocity"] .series-line { stroke: var(--green); }
+      #frictionCharts .chart-panel[data-series-id="position"] .series-line { stroke: #13c2c2; }
+      #frictionCharts .event-line { stroke: var(--red); stroke-width: 1; stroke-dasharray: 4 3; }
+      #frictionCharts .event-jump { stroke: var(--red); stroke-width: 2; }
+      #frictionCharts .event-label { fill: var(--red); font-size: 11px; }
+      #frictionCharts .cursor-line { stroke: #1f2329; stroke-width: 1; opacity: 0.55; }
+      #frictionCharts .cursor-dot { fill: var(--blue); stroke: #fff; stroke-width: 1; }
+      #frictionCharts .cursor-readout { fill: #1f2329; font-size: 11px; font-family: ui-monospace, monospace; }
+      .causal-panel { font-size: 13px; }
+      .causal-panel__header p { margin: 2px 0; font-size: 12px; color: var(--muted); }
+      .causal-panel__boundary { background: #fff7e8; border-radius: 6px; padding: 6px 8px; color: #a15c00 !important; }
+      .causal-panel__boundary.is-critical { background: #ffece8; color: #a8071a !important; }
+      .causal-step-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+      .causal-step { border: 1px solid var(--line); border-left-width: 3px; border-radius: 6px; padding: 8px 10px; background: #fff; }
+      .causal-step--active { border-left-color: var(--blue); background: #f5f8ff; }
+      .causal-step--completed { border-left-color: var(--green); }
+      .causal-step--upcoming { border-left-color: #c9cdd4; opacity: 0.72; }
+      .causal-step__head { display: flex; align-items: baseline; gap: 8px; }
+      .causal-step__id { font-family: ui-monospace, monospace; color: var(--blue); font-weight: 600; }
+      .causal-step__head h4 { margin: 0; font-size: 13px; flex: 1; }
+      .causal-step__status { font-size: 11px; color: var(--dim); }
+      .causal-step__conclusion { margin: 6px 0 2px; font-weight: 600; }
+      .causal-step__reason { margin: 0 0 6px; color: var(--muted); }
+      .causal-step__evidence { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
+      .causal-step__evidence li { font-family: ui-monospace, monospace; }
+      .causal-step__evidence b { color: var(--blue); }
+      .causal-step__curves, .causal-step__phase { font-size: 11px; color: var(--dim); margin-top: 4px; }
+      .causal-panel__summary { margin-top: 10px; font-size: 12px; color: var(--green); }
     </style>
   </head>
   <body>
-    <h1>PHYS-FRICTION-001 · 静摩擦 → 临界 → 滑动</h1>
-    <p>拉力 F(t)=kt 随时间线性增大；临界点 t=1.96 s 时摩擦力由 3.92 N 跳变为 2.94 N。摩擦力与加速度在临界点不平滑过渡。</p>
-    <canvas id="frictionScene" width="960" height="560"></canvas>
+    <div class="wrap">
+      <h1 id="caseTitle">PHYS-FRICTION-001 · 静摩擦 → 临界 → 滑动</h1>
+      <p>拉力 F(t)=kt 随时间线性增大；临界点 t=1.96 s 时摩擦力由 3.92 N 跳变为 2.94 N。摩擦力与加速度在临界点不平滑过渡。</p>
 
-    <div class="panel">
-      <div class="row">
-        <button id="toggle">播放</button>
-        <button id="reset">重置</button>
-        <button id="stepBack">上一帧</button>
-        <button id="stepForward">下一帧</button>
-        <button id="seekSlip" class="event">跳到临界事件</button>
-        <select id="speed">
-          <option value="0.5">0.5×</option>
-          <option value="1" selected>1×</option>
-          <option value="2">2×</option>
-        </select>
+      <div class="params" id="paramsSummary">
+        固定参数（不可编辑）：m=1 kg　g=9.8 m/s²　μs=0.4　μk=0.3　k=2 N/s　x₀=0 m　v₀=0 m/s　仿真窗口 0–4 s
       </div>
-      <div class="timeline-wrap">
-        <div class="markers" id="frictionMarkers"></div>
-        <input type="range" id="frictionTimeline" min="0" max="1" step="0.001" value="0" />
+
+      <div class="panel" id="globalControls">
+        <h2>全局时间控制（唯一时间状态源）</h2>
+        <div class="row">
+          <button id="toggle">播放</button>
+          <button id="reset">重置</button>
+          <button id="stepBack">上一帧</button>
+          <button id="stepForward">下一帧</button>
+          <button id="seekSlip" class="event">跳到临界事件</button>
+          <select id="speed" aria-label="播放速度">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+          <span class="clock" id="globalClock" aria-live="polite">t = <b>0.000000</b> s</span>
+        </div>
+        <div class="timeline-wrap">
+          <div class="markers" id="frictionMarkers"></div>
+          <input type="range" id="frictionTimeline" min="0" max="4" step="any" value="0" aria-label="仿真时间轴" />
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="frictionForces" checked />受力箭头</label>
+          <label><input type="checkbox" id="frictionEvent" checked />临界标记</label>
+        </div>
       </div>
-      <div class="row">
-        <label><input type="checkbox" id="frictionForces" checked />受力箭头</label>
-        <label><input type="checkbox" id="frictionEvent" checked />临界标记</label>
+
+      <div class="grid">
+        <div class="panel" id="channelA">
+          <h2>A · 物理场景</h2>
+          <canvas id="frictionScene" width="960" height="560"></canvas>
+          <div class="hint">场景动画可含帧插值；精确读数以 B/C 与 D/E 的同源数值为准。</div>
+        </div>
+        <div class="panel" id="channelBC">
+          <h2>B/C · 当前状态与受力读数</h2>
+          <div class="readout" id="frictionReadout"></div>
+          <div class="hint">t=1.96 s 停在临界事件的静止侧（a=0）；滑动侧右极限 f=2.94 N、a=0.98 m/s² 独立列出，不覆盖当前读数。</div>
+        </div>
       </div>
-      <div class="readout" id="frictionReadout"></div>
-      <div class="hint">读数全部来自当前帧数据；t=1.96 s 停在临界事件的静止侧（a=0），滑动侧右极限 a=0.98 m/s²。</div>
+
+      <div class="panel" id="channelD">
+        <h2>D · 五条同步物理量曲线</h2>
+        <div id="frictionCharts"></div>
+      </div>
+
+      <div class="panel" id="channelE">
+        <h2>E · 动态因果解释</h2>
+        <div id="causalPanel"></div>
+      </div>
     </div>
 
     <script type="module" src="./dist/friction/main.js"></script>

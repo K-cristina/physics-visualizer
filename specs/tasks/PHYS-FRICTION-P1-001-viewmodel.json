@@ -129,8 +129,8 @@
   "approval": {
     "required": true,
     "reviewer": "用户（会话人工验收）",
-    "status": "draft",
+    "status": "approved",
     "notes": "仅批准生成本任务规格；代码实现须在任务规格验收后单独启动。"
   },
-  "status": "draft"
+  "status": "approved"
 }
