@@ -7,7 +7,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --import tsx --test tests/*.test.ts",
-    "validate:task-specs": "node scripts/validate-task-specs.mjs"
+    "validate:task-specs": "node scripts/validate-task-specs.mjs",
+    "validate:workflow-specs": "node scripts/validate-workflow-specs.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

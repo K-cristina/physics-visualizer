@@ -1,0 +1,305 @@
+{
+  "workflow_id": "RES-001",
+  "name": "Research & Evidence",
+  "version": "1.0.0",
+  "status": "approved",
+  "category": "research",
+  "purpose": "围绕已明确的研究问题收集、比较并追溯证据，形成可审查的研究结论。",
+  "expected_outcome": "得到带来源、日期、支持论点和置信度的证据集，明确冲突证据与知识缺口。",
+  "responsibilities": [
+    "明确研究问题与排除范围",
+    "设计可覆盖问题的研究维度",
+    "收集可信资料并记录来源",
+    "比较冲突证据",
+    "形成结论、置信度与研究缺口"
+  ],
+  "boundaries": [
+    "不把搜索结果数量当作研究质量",
+    "不虚构来源、日期或数据",
+    "不把推断写成事实",
+    "不在证据不足时给出确定性结论"
+  ],
+  "trigger_conditions": [
+    "已有明确的问题定义",
+    "需要外部或内部证据才能回答关键问题",
+    "决策前需要事实基础"
+  ],
+  "when_to_use": [
+    "需要验证假设",
+    "需要比较技术或产品选项的事实依据",
+    "需要梳理已知与未知边界"
+  ],
+  "when_not_to_use": [
+    "只需要整理用户已有想法",
+    "已经拥有足够且被批准的事实基础",
+    "只需要执行已批准实现"
+  ],
+  "prerequisites": [
+    "明确的研究问题",
+    "可接受的研究范围与排除范围",
+    "可访问资料来源或检索渠道"
+  ],
+  "required_inputs": [
+    "研究问题",
+    "相关背景与已知约束",
+    "研究范围或排除范围"
+  ],
+  "optional_inputs": [
+    "已有证据清单",
+    "候选来源列表",
+    "时间范围要求"
+  ],
+  "input_sources": [
+    "用户提供的材料",
+    "项目文档与代码证据",
+    "官方文档",
+    "可信公开资料",
+    "既有研究报告"
+  ],
+  "input_validation": [
+    "研究问题必须可回答且边界明确",
+    "每个来源必须有可追溯标识",
+    "资料日期或版本必须记录；不可得时标注未知"
+  ],
+  "user_interaction": "研究范围、证据筛选标准和冲突处理方式需要用户确认；资料收集过程可自主进行但必须保留记录。",
+  "question_strategy": "先确认研究问题和排除范围，再确认来源可信度标准，最后只就影响结论的冲突证据请求裁决。",
+  "evidence_policy": "每条结论必须指向具体来源及其支持的论点；无法验证的内容只能列为假设或知识缺口。",
+  "assumption_policy": "推断必须与来源事实分栏记录；推断的前提、影响和置信度必须显式说明。",
+  "human_approval_policy": "研究结论不自动成为决策；人类需要确认研究范围、关键证据接受度和是否进入分析阶段。",
+  "steps": [
+    {
+      "step_id": "RES-S1",
+      "name": "明确研究问题",
+      "objective": "把澄清阶段的问题转成可研究、可回答的问题集合。",
+      "actions": [
+        "复述主研究问题",
+        "拆分为可独立完成的研究子问题",
+        "标记每个子问题的目标用途"
+      ],
+      "expected_outputs": [
+        "Research Questions"
+      ],
+      "completion_criteria": [
+        "每个研究问题都有明确 answerability",
+        "研究问题可追溯到原始目标"
+      ]
+    },
+    {
+      "step_id": "RES-S2",
+      "name": "确定研究范围与排除范围",
+      "objective": "限定研究边界，避免无边界检索。",
+      "actions": [
+        "定义时间、主题、系统或技术边界",
+        "明确排除项及排除理由",
+        "记录范围对人类审批的依赖"
+      ],
+      "expected_outputs": [
+        "Research Scope"
+      ],
+      "completion_criteria": [
+        "范围和排除项均已列出",
+        "排除理由不依赖未验证假设"
+      ]
+    },
+    {
+      "step_id": "RES-S3",
+      "name": "设计研究维度",
+      "objective": "确定从哪些角度收集证据以避免单一来源偏差。",
+      "actions": [
+        "按问题拆解证据维度",
+        "定义每个维度的关注点",
+        "为每个维度预设最小证据要求"
+      ],
+      "expected_outputs": [
+        "研究维度清单",
+        "最小证据要求"
+      ],
+      "completion_criteria": [
+        "所有研究问题至少映射到一个维度",
+        "每个维度有可判断的证据要求"
+      ]
+    },
+    {
+      "step_id": "RES-S4",
+      "name": "收集可信资料",
+      "objective": "从可追溯来源收集足以支持结论的资料。",
+      "actions": [
+        "按维度检索或读取资料",
+        "优先使用官方文档、源码与一手材料",
+        "记录来源标识、日期与访问位置"
+      ],
+      "expected_outputs": [
+        "Source Register",
+        "原始摘录"
+      ],
+      "completion_criteria": [
+        "每个来源可追溯",
+        "关键维度均有资料覆盖或缺口说明"
+      ]
+    },
+    {
+      "step_id": "RES-S5",
+      "name": "记录来源、日期与论点",
+      "objective": "把资料转成结构化证据，明确每条来源支持什么。",
+      "actions": [
+        "为每条证据填写来源与日期",
+        "标注支持、反驳或中立的论点",
+        "区分原文事实与解释"
+      ],
+      "expected_outputs": [
+        "Evidence Table"
+      ],
+      "completion_criteria": [
+        "每条证据包含来源、日期和具体论点",
+        "事实与解释未混合"
+      ]
+    },
+    {
+      "step_id": "RES-S6",
+      "name": "比较来源和冲突证据",
+      "objective": "识别相互矛盾的证据并评估其可信度。",
+      "actions": [
+        "按维度并列比较证据",
+        "标注冲突点及可能原因",
+        "评估来源权威性、时效性和适用范围"
+      ],
+      "expected_outputs": [
+        "Conflicting Evidence"
+      ],
+      "completion_criteria": [
+        "重要冲突已标记",
+        "冲突原因都有可追溯依据"
+      ]
+    },
+    {
+      "step_id": "RES-S7",
+      "name": "形成结论、置信度与研究缺口",
+      "objective": "在证据基础上给出可审查的结论而不是确定性断言。",
+      "actions": [
+        "基于证据写出 Findings",
+        "为每条结论给出置信度",
+        "列出未覆盖或证据不足的 Knowledge Gaps"
+      ],
+      "expected_outputs": [
+        "Findings",
+        "Confidence Assessment",
+        "Knowledge Gaps"
+      ],
+      "completion_criteria": [
+        "关键结论有来源支持",
+        "置信度与证据强度一致",
+        "知识缺口明确"
+      ]
+    },
+    {
+      "step_id": "RES-S8",
+      "name": "生成研究报告",
+      "objective": "交付完整、可追溯的研究结果并推荐下一步。",
+      "actions": [
+        "汇总所有必填字段",
+        "检查来源与结论对应关系",
+        "推荐下一 Workflow"
+      ],
+      "expected_outputs": [
+        "研究报告",
+        "Recommended Next Workflow"
+      ],
+      "completion_criteria": [
+        "所有必填字段存在且非空",
+        "推荐下一步与研究缺口一致"
+      ]
+    }
+  ],
+  "decision_gates": [
+    {
+      "gate_id": "RES-G1",
+      "condition": "研究问题或范围不明确",
+      "pass_condition": "研究问题和范围均被记录且获得必要确认",
+      "fail_action": "返回 CON-001 澄清问题或暂停请求范围确认",
+      "requires_human_approval": true
+    },
+    {
+      "gate_id": "RES-G2",
+      "condition": "关键结论缺乏可追溯来源",
+      "pass_condition": "每条关键结论均对应 Source Register 和 Evidence Table 条目",
+      "fail_action": "移除或降级为假设/知识缺口，不得作为已验证结论",
+      "requires_human_approval": false
+    },
+    {
+      "gate_id": "RES-G3",
+      "condition": "存在未处理的冲突证据",
+      "pass_condition": "冲突已标记并完成可信度评估",
+      "fail_action": "保留冲突并降低相关结论置信度，必要时请求人类裁决",
+      "requires_human_approval": false
+    }
+  ],
+  "artifact_type": "Research report",
+  "output_format": "Markdown 报告 + 证据表 + 结构化 Handoff Payload",
+  "required_fields": [
+    "Research Questions",
+    "Research Scope",
+    "Source Register",
+    "Evidence Table",
+    "Findings",
+    "Conflicting Evidence",
+    "Confidence Assessment",
+    "Knowledge Gaps",
+    "Recommended Next Workflow"
+  ],
+  "output_validation": [
+    "所有必填字段存在且非空",
+    "每条关键结论至少引用一个来源",
+    "来源不得虚构且日期或版本已记录",
+    "事实、推断和冲突证据分开呈现"
+  ],
+  "quality_criteria": [
+    "关键结论有来源支持",
+    "事实与推断明确区分",
+    "重要冲突已标记",
+    "信息时效性得到考虑",
+    "没有虚构来源和数据"
+  ],
+  "verification_method": [
+    "逐项核对 required_fields",
+    "抽样检查结论到来源的可追溯链",
+    "检查所有日期、版本和来源标识是否已填写或标注未知"
+  ],
+  "failure_conditions": [
+    "仅以搜索结果数量证明研究质量",
+    "虚构来源、日期或数据",
+    "把推断写成事实",
+    "忽略与结论相反的证据"
+  ],
+  "next_workflow_ids": [
+    "CON-001",
+    "ANA-001"
+  ],
+  "handoff_payload": [
+    "project_context",
+    "current_objective",
+    "confirmed_facts",
+    "assumptions",
+    "decisions",
+    "constraints",
+    "artifacts",
+    "open_questions",
+    "approval_status",
+    "recommended_next_workflow"
+  ],
+  "reentry_conditions": [
+    "研究发现原问题定义不成立",
+    "新证据推翻已有结论",
+    "分析阶段需要补充证据"
+  ],
+  "blocking_conditions": [
+    "关键问题没有可信来源",
+    "研究范围需要人类确认但无法获得",
+    "来源真实性无法验证"
+  ],
+  "escalation_policy": "当冲突证据会影响决策方向且无法依据可信度判断时，暂停研究并请求人类选择接受范围或补充资料。",
+  "stop_conditions": [
+    "研究报告完成且质量条件通过",
+    "关键研究问题无法获得可信证据并记录为知识缺口",
+    "用户明确终止研究"
+  ]
+}
