@@ -124,5 +124,5 @@
     "动态内容经过 HTML escaping，恶意字符不会形成 HTML 标签。",
     "单元测试和质量门禁通过，页面装配文件无改动。"
   ],
-  "status": "blocked"
+  "status": "approved"
 }
