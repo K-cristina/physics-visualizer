@@ -80,15 +80,15 @@ npm run validate:task-specs    Task Schema: valid / specifications: 4 valid / Re
 ```
 开发分支：feat/friction-threshold-mvp（远端克隆）
 PR：https://github.com/K-cristina/physics-visualizer/pull/9 （OPEN，isDraft=true）
-最终 head：f44c1d8daec3e92a4121958487ac0db72884c856
-CI run：48732579252（success，head=f44c1d8），PR checks：quality-gate SUCCESS
-工作区：干净；5 个提交，仅新增文件，无现有文件改动
+最终 head / 最新 CI run：以 PR #9 页面为准（本报告不记录自引用 SHA，
+  因为文档回填提交本身会推进 head）
+CI：每次 push 后 quality-gate 均 success；功能提交 bbf3b92 对应 run 48732456867（success）
+工作区：干净；仅新增文件，无现有文件改动
 合并状态：未合并到 main；PR 保持 Draft，等待人工审查
 ```
 
-提交序列：
+实质性提交序列（另有若干 `docs:` 回填提交推进 head，不含物理/测试变更）：
 ```
-f44c1d8 docs: fill verified PR and CI evidence in P0 report
 bbf3b92 test: add friction threshold integration and acceptance coverage
 2271331 feat: add friction case playback adapter and scene renderer
 1fe92a9 feat: add friction threshold case solver, events and frames
