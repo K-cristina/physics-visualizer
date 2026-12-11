@@ -142,8 +142,8 @@
   "approval": {
     "required": true,
     "reviewer": "用户（会话人工验收）",
-    "status": "draft",
+    "status": "approved",
     "notes": "本任务必须等待前三个任务分别验收。浏览器 E2E 工具若不存在，新增依赖须单独请求人工批准。"
   },
-  "status": "draft"
+  "status": "approved"
 }

@@ -33,6 +33,7 @@
       "type": "string",
       "enum": [
         "draft",
+        "approved",
         "ready",
         "in_progress",
         "blocked",

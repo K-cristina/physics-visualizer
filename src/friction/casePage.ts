@@ -1,7 +1,12 @@
+import { buildCausalExplanation } from "./causalExplanation.js";
+import { renderCausalPanel, renderCausalPanelHtml } from "./causalRenderer.js";
+import { renderFrictionChartFromViewModel } from "./chartRenderer.js";
 import { DEFAULT_FRICTION_CONFIG, validateFrictionConfig } from "./config.js";
 import { generateResult } from "./frames.js";
 import { FrictionPlaybackController } from "./playback.js";
 import { createFrictionView, drawFrictionScene } from "./renderer.js";
+import { selectTeachingViewModel } from "./teachingViewModel.js";
+import type { FrictionTeachingViewModel } from "./types.js";
 
 function must<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -13,6 +18,13 @@ export interface FrictionPageHandle {
   controller: FrictionPlaybackController;
 }
 
+/**
+ * P1-04 教学工作台装配。
+ *
+ * 单一 render/update 管线：每次界面更新只取一次 controller.snapshot()，
+ * 从该 snapshot 派生唯一 ViewModel，再把同一个 ViewModel 传给 A/B/C/D/E。
+ * 任何通道都不得自行 seek/tick 或读取第二个时间源。
+ */
 export function mountFrictionPage(): FrictionPageHandle {
   validateFrictionConfig(DEFAULT_FRICTION_CONFIG);
   const config = DEFAULT_FRICTION_CONFIG;
@@ -28,36 +40,64 @@ export function mountFrictionPage(): FrictionPageHandle {
   const toggleButton = must<HTMLButtonElement>("#toggle");
   const markers = must<HTMLDivElement>("#frictionMarkers");
   const readout = must<HTMLDivElement>("#frictionReadout");
+  const globalClock = must<HTMLDivElement>("#globalClock");
   const speedSelect = must<HTMLSelectElement>("#speed");
   const forcesCheck = must<HTMLInputElement>("#frictionForces");
   const eventCheck = must<HTMLInputElement>("#frictionEvent");
+  const charts = must<HTMLDivElement>("#frictionCharts");
+  const causalPanel = must<HTMLDivElement>("#causalPanel");
 
-  timeline.max = controller.duration.toString();
-  timeline.step = result.meta.dt.toString();
+  // 时间轴严格覆盖标准窗口 0–4 s；step=any 避免把 1.96 s 事件时间量化到 1/60 网格。
+  timeline.min = config.startTime.toString();
+  timeline.max = config.endTime.toString();
+  timeline.step = "any";
   speedSelect.value = "1";
 
-  function updateReadout(time: number): void {
-    const frame = controller.currentFrame();
-    const stageClass = frame.stage === "static" ? "stage-static" : "stage-sliding";
-    const stageText = frame.stage === "static" ? "static（静止）" : "sliding（滑动）";
+  function renderReadout(vm: FrictionTeachingViewModel): void {
+    const frame = vm.frame;
+    const stageClass = vm.readings.stage === "static" ? "stage-static" : "stage-sliding";
+    const stageText = vm.readings.stage === "static" ? "static（静止）" : "sliding（滑动）";
+    const r = vm.readings;
+    const right = vm.boundary.rightLimit;
+    const showBoundary = vm.boundary.isCriticalBoundary || vm.boundary.side === "after";
+    const boundaryLine = showBoundary
+      ? `<div>临界边界（static 侧）：f=${vm.boundary.staticSide.friction.toFixed(6)} N，a=${vm.boundary.staticSide.acceleration.toFixed(6)} m/s²${right ? `；滑动侧右极限 f=${right.friction.toFixed(6)} N，a=${right.acceleration.toFixed(6)} m/s²` : ""}</div>`
+      : "";
     readout.innerHTML = `
-      <div>时间：<b>${time.toFixed(6)} s</b>　阶段：<b class="${stageClass}">${stageText}</b>　${frame.isEventBoundary ? "临界事件帧" : ""}</div>
-      <div>位置 x：<b>${frame.position.x.toFixed(6)}</b> m　速度 v：<b>${frame.velocity.x.toFixed(6)}</b> m/s　加速度 a：<b>${frame.acceleration.x.toFixed(6)}</b> m/s²</div>
-      <div>拉力 F：<b>${frame.appliedForceMagnitude.toFixed(6)}</b> N　摩擦力 f：<b>${frame.frictionMagnitude.toFixed(6)}</b> N（${frame.frictionForce.type}）</div>
-      <div>支持力 N：<b>${frame.normalMagnitude.toFixed(6)}</b> N　重力 mg：<b>${Math.abs(frame.gravityForce.y).toFixed(6)}</b> N</div>
+      <div>时间：<b>${vm.time.toFixed(6)} s</b>　阶段：<b class="${stageClass}">${stageText}</b>　${frame.isEventBoundary ? "临界事件帧" : ""}</div>
+      <div>位置 x：<b>${r.position.toFixed(6)}</b> m　速度 v：<b>${r.velocity.toFixed(6)}</b> m/s　加速度 a：<b>${r.acceleration.toFixed(6)}</b> m/s²</div>
+      <div>拉力 F：<b>${r.appliedForce.toFixed(6)}</b> N　摩擦力 f：<b>${r.friction.toFixed(6)}</b> N（${r.frictionType}）</div>
+      <div>支持力 N：<b>${r.normalForce.toFixed(6)}</b> N　重力 mg：<b>${r.gravity.toFixed(6)}</b> N</div>
+      ${boundaryLine}
     `;
+    globalClock.innerHTML = `t = <b>${vm.time.toFixed(6)}</b> s`;
   }
 
+  /** 唯一渲染入口：所有通道共用同一个 vm。 */
   function render(): void {
     const snapshot = controller.snapshot();
-    drawFrictionScene(ctx!, canvas, view, snapshot.frame, {
+    const vm = selectTeachingViewModel(result, snapshot);
+
+    // A 场景：读动画帧。
+    drawFrictionScene(ctx!, canvas, view, vm.frame, {
       showForces: forcesCheck.checked,
       showEventMarker: eventCheck.checked,
       event: result.events[0],
     });
-    updateReadout(snapshot.time);
-    timeline.value = snapshot.time.toString();
-    toggleButton.textContent = snapshot.playing ? "暂停" : "播放";
+
+    // B/C 读数：读精确教学读数。
+    renderReadout(vm);
+
+    // D 曲线：从同一 ViewModel 投影游标。
+    charts.innerHTML = renderFrictionChartFromViewModel(result, vm).svg;
+
+    // E 因果：从同一 ViewModel 派生。
+    causalPanel.innerHTML = renderCausalPanelHtml(
+      renderCausalPanel(buildCausalExplanation(vm)),
+    );
+
+    timeline.value = vm.time.toString();
+    toggleButton.textContent = vm.playing ? "暂停" : "播放";
   }
 
   for (const event of result.events) {
@@ -95,6 +135,7 @@ export function mountFrictionPage(): FrictionPageHandle {
   });
   speedSelect.addEventListener("change", (event) => {
     controller.setSpeed(Number((event.target as HTMLSelectElement).value));
+    render();
   });
   timeline.addEventListener("input", () => {
     controller.pause();
