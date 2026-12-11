@@ -79,9 +79,19 @@ npm run validate:task-specs    Task Schema: valid / specifications: 4 valid / Re
 
 ```
 开发分支：feat/friction-threshold-mvp（远端克隆）
-最新 commit：<见最终推送回执，本节交付时由远端实际结果回填>
-工作区：本地内容变更均已落到指定文件；远端分支为独立提交
+PR：https://github.com/K-cristina/physics-visualizer/pull/9 （OPEN，isDraft=true）
+最新 commit：bbf3b920bec300acdc8eab202799f92b4bc7f8a3
+CI run：48732456867（success），PR checks 全通过
+工作区：干净；4 个提交，仅新增文件，无现有文件改动
 合并状态：未合并到 main；PR 保持 Draft，等待人工审查
 ```
 
-> 说明：本地 `/Users/tinakuang/physics-visualizer` 不是 git 仓库。按 C6 人工决定，沿用既有模式在远端克隆上提交到 `feat/friction-threshold-mvp` 并开 Draft PR。提交 SHA 与 PR 地址以推送后的真实回执为准，将在本节回填。
+提交序列：
+```
+bbf3b92 test: add friction threshold integration and acceptance coverage
+2271331 feat: add friction case playback adapter and scene renderer
+1fe92a9 feat: add friction threshold case solver, events and frames
+d4541d2 research: define PHYS-FRICTION-001 standard case and P0 review plan
+```
+
+> 说明：本地 `/Users/tinakuang/physics-visualizer` 不是 git 仓库。按 C6 人工决定，沿用既有模式在远端克隆上提交到 `feat/friction-threshold-mvp` 并开 Draft PR，未自行合并。
