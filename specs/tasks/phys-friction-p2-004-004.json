@@ -1,0 +1,124 @@
+{
+  "task_id": "PHYS-FRICTION-P2-004-004",
+  "workflow_id": "phys-friction-p2-004-workbench-math",
+  "objective": "完成顶部题目条件、A/E 主区域、B/C 融合、KaTeX 公式与高考规范数值表达的统一集成和浏览器验收。",
+  "background": "P2-004-001/002/003 分别完成布局、公式渲染和数值表达后，需要验证完整工作台在真实浏览器中的空间层级、公式可读性、数值一致性和统一时间状态。",
+  "scope": {
+    "in_scope": [
+      "依赖 001、002、003 均已验收合并。",
+      "复用现有浏览器 E2E 工具，验证顶部题目条件横向区、下方 A/E 并列、A 放大、B/C 融合、E 可读。",
+      "验证所有学生可见公式经 KaTeX 渲染，页面无原始 LaTeX 源裸露。",
+      "覆盖有理数最简分数、受控根式、有限小数和近似降级格式。",
+      "覆盖 t<tc、t=tc、t>tc、t=4 的 A/E/B/C/D 同步及临界双侧语义。",
+      "验证桌面与窄屏布局、Canvas 可观察性、公式换行/溢出和单位排版。",
+      "采集首屏、临界前/时/后、4 秒终点、窄屏截图与实际执行日志。"
+    ],
+    "out_of_scope": [
+      "新增 Playwright/playwright-core/Chrome 或其他浏览器依赖，除非用户另行批准。",
+      "以 DOM 测试代替实际浏览器 E2E。",
+      "修改物理模型、solver、案例参数或 Golden。",
+      "将界面验收宣称为正式学习效果验证。"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "test/phys-friction-p2-004-004-e2e",
+    "source_of_truth": "product_decision",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-004-WORKBENCH-MATH-DESIGN-01.md",
+      "specs/task.schema.json",
+      "friction.html",
+      "src/friction/casePage.ts",
+      "src/friction/solutionSteps.ts",
+      "src/friction/solutionRenderer.ts",
+      "src/friction/teachingViewModel.ts",
+      "src/friction/types.ts",
+      "package.json",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ],
+    "depends_on": [
+      "PHYS-FRICTION-P2-004-001",
+      "PHYS-FRICTION-P2-004-002",
+      "PHYS-FRICTION-P2-004-003"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "确认前三项已合并；检查现有 playwright-core、Chrome 和本地 HTTP server 可用性。缺失时阻塞，不得安装依赖。",
+      "files": [
+        "package.json",
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "更新现有 E2E 结构断言，验证题目条件顶部、A/E 主区域、B/C 融合及窄屏顺序。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "验证 KaTeX 实际渲染、公式失败降级、数值分数/根式/小数表达与无裸露 LaTeX。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "验证播放控制、临界事件、A/E/B/C/D 同步和所有状态读数。",
+      "files": [
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "采集截图和日志，输出统一验收报告。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-004-004-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "必须等待前三项验收合并。",
+    "必须使用仓库已有浏览器环境；缺失时暂停并报告，不新增 E2E 依赖。",
+    "所有公式和数值的真实浏览器输出必须检查，不能只检查 HTML 字符串。",
+    "不修改 solver、案例参数、Golden 或通用物理引擎。",
+    "真实浏览器 E2E 必须实际运行并提供日志和截图。"
+  ],
+  "acceptance_criteria": [
+    "顶部题目条件与 A/E 主区域结构正确，桌面与窄屏均可用。",
+    "A 场景明显可观察，B/C 融入 A 且数据完整。",
+    "所有数学公式经 KaTeX 正确渲染，无裸 LaTeX 或普通文本公式残留。",
+    "分数、根式、有限小数、近似值和单位遵循批准规范。",
+    "临界双侧读数与 A/E/B/C/D 同步正确。",
+    "浏览器 E2E 和质量门禁通过，PHYS-001 Golden 无 diff。"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有命令必须在当前任务分支实际执行并记录退出码，不得用历史 CI 结果替代。",
+      "新增测试覆盖任务验收标准，报告列出修改文件、测试输出和证据路径。",
+      "PHYS-001 Golden 无 diff。"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "用户已批准 P2-004 范围及 KaTeX 依赖。该集成验收任务等待 001/002/003 全部合并。"
+  },
+  "status": "blocked"
+}

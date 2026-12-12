@@ -1,0 +1,148 @@
+{
+  "task_id": "PHYS-FRICTION-P2-004-003",
+  "workflow_id": "phys-friction-p2-004-workbench-math",
+  "objective": "建立 PHYS-FRICTION-001 范围内的精确数值表达模型，使学生读数按高考规范显示最简分数、受控根式或合理有限小数。",
+  "background": "学生要求所有显示数据遵循高考标准，除不尽时使用最简分式或最简根式。当前 B/C 与 E 的展示直接使用 toFixed(6)，会暴露无意义小数，也无法表达精确分数/根式。",
+  "scope": {
+    "in_scope": [
+      "设计受控 ExactValue 类型，至少区分 integer、rational、radical、decimal/approximate。",
+      "有理数规范化为互质分子/分母且分母为正，显示最简分数。",
+      "根式只支持规格明确的受控形式，并输出最简根式 LaTeX；不得实现任意符号化简器。",
+      "有限小数按来源精度、题目要求和有效数字规则显示，不无意义补齐六位小数。",
+      "为 PHYS-FRICTION-001 的关键参数、检查点、五步解题读数和临界双侧读数提供可追溯精确表达。",
+      "精确表达来源必须是显式参数/符号表达或受控精确算术；禁止从 solver 浮点结果猜测分数或根式。",
+      "将格式化输出交给 P2-004-002 的 LaTeX renderer；普通文本数值与单位也需统一格式化。",
+      "增加有理数、根式、有限小数、近似降级、单位和 solver 一致性测试。"
+    ],
+    "out_of_scope": [
+      "从任意 JavaScript 浮点数自动猜测最简分数/根式。",
+      "开发通用 CAS、任意表达式解析器或多项式化简器。",
+      "改变 solver 的物理数值、计算精度或 Golden。",
+      "修改案例物理参数或解题逻辑。",
+      "在未能证明精确形式时伪装成精确分数/根式。"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/phys-friction-p2-004-003-exact-numeric",
+    "source_of_truth": "product_decision",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-004-WORKBENCH-MATH-DESIGN-01.md",
+      "specs/task.schema.json",
+      "friction.html",
+      "src/friction/casePage.ts",
+      "src/friction/solutionSteps.ts",
+      "src/friction/solutionRenderer.ts",
+      "src/friction/teachingViewModel.ts",
+      "src/friction/types.ts",
+      "package.json",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ],
+    "depends_on": [
+      "PHYS-FRICTION-P2-004-002"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "等待 P2-004-002 合并，读取其 LaTeX renderer API；盘点当前案例配置、ViewModel 和所有学生可见数值输出。",
+      "files": [
+        "src/friction/config.ts",
+        "src/friction/types.ts",
+        "src/friction/teachingViewModel.ts",
+        "src/friction/solutionSteps.ts",
+        "src/friction/mathRenderer.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "定义受控 ExactValue 数据类型与有理数规范化/比较/显示规则；明确 approximate 与 exact 的区别。",
+      "files": [
+        "src/friction/exactValue.ts",
+        "src/friction/types.ts"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "为本案例可追溯输入和关键结果建立精确表达映射；不从浮点数反推精确值。",
+      "files": [
+        "src/friction/exactFrictionCase.ts",
+        "src/friction/teachingViewModel.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "实现统一 formatter，输出最简分数、受控根式或符合精度要求的有限小数，并输出规范单位表达。",
+      "files": [
+        "src/friction/exactValue.ts",
+        "src/friction/numericFormatter.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "将 B/C、E、临界双侧读数接入统一格式化接口，保证同一物理量展示一致。",
+      "files": [
+        "src/friction/casePage.ts",
+        "src/friction/solutionSteps.ts",
+        "src/friction/solutionRenderer.ts"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "新增测试覆盖 1/3、受控根式 sqrt(2)、有限小数、近似值标记、单位及案例关键读数一致性。",
+      "files": [
+        "tests/frictionExactValue.test.ts",
+        "tests/frictionNumericFormatter.test.ts"
+      ]
+    },
+    {
+      "step": 7,
+      "action": "输出精确值来源映射表和实现报告，区分真实案例数值与 formatter 独立测试样例。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-004-003-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "必须等待 P2-004-002 合并后开始，以复用 LaTeX 输出接口。",
+    "精确值必须有可追溯来源；严禁从 IEEE-754 浮点数猜分数或根式。",
+    "有理数必须约分且分母为正；根式仅支持明确的受控形式。",
+    "solver 数值基准不变；精确显示值须与 solver 数值在验证容差内一致。",
+    "不能可靠确定精确形式时，必须显示明确近似值，不得伪装精确。",
+    "不开发通用 CAS，不修改 Golden，不新增其他依赖。"
+  ],
+  "acceptance_criteria": [
+    "ExactValue 明确区分精确值与近似值。",
+    "有理数输出最简分数，根式输出受控最简根式，有限小数遵循精度规则。",
+    "案例关键读数均有精确来源或明确近似标记，不存在浮点猜分数。",
+    "B/C、E 和临界双侧读数格式一致。",
+    "格式化结果与 solver 基准通过数值一致性测试。",
+    "typecheck/build/tests 通过，Golden 无变化。"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有命令必须在当前任务分支实际执行并记录退出码，不得用历史 CI 结果替代。",
+      "新增测试覆盖任务验收标准，报告列出修改文件、测试输出和证据路径。",
+      "PHYS-001 Golden 无 diff。"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "D-PHYS-08 已批准；本任务等待 P2-004-002 的 LaTeX renderer 合并。不得提前实现自己的公式输出通道。"
+  },
+  "status": "blocked"
+}

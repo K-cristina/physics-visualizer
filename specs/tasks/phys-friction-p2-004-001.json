@@ -1,0 +1,157 @@
+{
+  "task_id": "PHYS-FRICTION-P2-004-001",
+  "workflow_id": "phys-friction-p2-004-workbench-math",
+  "objective": "将题目与已知条件移至顶部横向区域，并重构 A/E 为主要并列区域；扩大 A 场景，将 B/C 融入 A 仿真区域。",
+  "background": "P2-003 已完成，但学生反馈 A 场景仍太小、A/E 是重点，题目条件应上移以释放 A/E 空间，B/C 应融合到 A。",
+  "scope": {
+    "in_scope": [
+      "题目描述与已知条件组成顶部横向区域，跨越工作台内容宽度。",
+      "顶部区域紧凑呈现题目标题、题干、已知条件和固定参数，不挤占 A/E 主区域。",
+      "顶部区域下方建立 A/E 并列主区域，桌面端初始比例约 58:42，可依据画布与公式可读性微调。",
+      "显著扩大 A Canvas 可用面积，确保物体、受力箭头、运动方向和临界事件标记清晰。",
+      "将 B/C 实时状态与受力读数融合进 A 区域，移除独立大块 B/C 面板，但完整保留现有字段、单位和临界双侧读数。",
+      "将全局播放控制、时间轴、倍速和事件跳转整合进 A 区域，与场景相邻。",
+      "D 曲线继续属于 A 仿真区域的辅助内容，默认折叠或低权重显示。",
+      "窄屏顺序为顶部题目条件→A（场景/控制/B/C/D）→E，避免横向溢出。",
+      "将 B/C 读数实现为 A 仿真画面内的四角 HTML/CSS HUD：左上时间/阶段，右上位置/速度/加速度，右下拉力/摩擦力/支持力/重力，左下仅放置不遮挡场景的辅助信息。",
+      "HUD 固定于仿真容器四角，使用低干扰半透明背景；中央物理观察安全区保持无遮挡。",
+      "HUD 在小画布和窄屏下自适应字号/间距，允许折叠次级受力读数，但全部数据仍可访问；临界 static 侧与 sliding right-limit 必须分开展示。"
+    ],
+    "out_of_scope": [
+      "修改物理模型、求解器、案例参数、事件语义或 ViewModel。",
+      "修改 E 五步内容或公式数据模型。",
+      "添加 KaTeX 或其他数学渲染依赖（由 002 负责）。",
+      "改变任何数值计算或精度表达逻辑。",
+      "新增参数编辑、预测答题或新案例。",
+      "修改 PHYS-001 Golden。",
+      "将 HUD 数据绘制进 Canvas 并因此改变 Canvas 绘制逻辑或场景坐标。",
+      "让 HUD 跟随物体移动或覆盖中央物理观察区以躲避遮挡。"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/phys-friction-p2-004-001-workbench-layout",
+    "source_of_truth": "product_decision",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-004-WORKBENCH-MATH-DESIGN-01.md",
+      "specs/task.schema.json",
+      "friction.html",
+      "src/friction/casePage.ts",
+      "src/friction/solutionSteps.ts",
+      "src/friction/solutionRenderer.ts",
+      "src/friction/teachingViewModel.ts",
+      "src/friction/types.ts",
+      "package.json",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ],
+    "depends_on": []
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "读取 P2-004 设计和当前 main 的 HTML/CSS/页面装配，确认选择器和 DOM 结构；结构不符先报告。",
+      "files": [
+        "specs/design/PHYS-FRICTION-P2-004-WORKBENCH-MATH-DESIGN-01.md",
+        "friction.html",
+        "src/friction/casePage.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "新增顶部题目条件区，并把题目、已知条件和固定参数整理为紧凑横向结构。",
+      "files": [
+        "friction.html"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "重构 A/E 主区域，放大 A Canvas，桌面端 A/E 并列、窄屏纵向。",
+      "files": [
+        "friction.html"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "把 B/C 读数和受力明细迁入 A 内部，移除独立 B/C 主面板，保留所有数值和边界语义。",
+      "files": [
+        "friction.html",
+        "src/friction/casePage.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "在 A 仿真容器内增加四角 HTML/CSS HUD：左上时间/阶段、右上 x/v/a、右下 F/f/N/mg；左下只放置不遮挡的辅助信息。保持中央观察安全区无遮挡，HUD 固定定位、低干扰半透明，并在小尺寸下自适应/折叠次级数据。",
+      "files": [
+        "friction.html",
+        "src/friction/casePage.ts",
+        "tests/frictionWorkbench.test.ts"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "将播放控制、时间轴和 D 曲线归入 A 区域；更新结构测试与响应式测试。",
+      "files": [
+        "friction.html",
+        "src/friction/casePage.ts",
+        "tests/frictionWorkbench.test.ts",
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 7,
+      "action": "运行质量门禁并生成桌面/窄屏截图和实现报告。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-004-001-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "本任务可与 P2-004-002 并行开发。",
+    "题目与条件在顶部独立横向区；A/E 位于其下方并列，A 为更宽的仿真区域。",
+    "B/C 必须融合进 A，不得删除任何既有读数、单位或临界双侧语义。",
+    "每次 render 仍只读取一次 controller.snapshot()，A/E/B/C/D 共用同一个 ViewModel。",
+    "不得修改物理计算、E 解题逻辑、Golden 或引入新依赖。",
+    "B/C 必须以 A 仿真画面内四角 HUD 呈现，而不是 A 外部状态条或独立面板；HUD 使用 HTML/CSS，不绘制进 Canvas。",
+    "HUD 固定在仿真容器四角，中央观察安全区无遮挡，不得覆盖物体、轨迹、受力箭头、接触点或临界事件标记。",
+    "HUD 在小画布/窄屏自适应；可折叠次级受力数据，但全部数据必须可访问，临界 static 侧与 sliding right-limit 分开展示。",
+    "HUD 位置不得跟随物体移动或随数值更新抖动；不得改变 Canvas 坐标、缩放、场景绘制或播放状态。"
+  ],
+  "acceptance_criteria": [
+    "顶部题目与已知条件区域跨全宽且紧凑。",
+    "A/E 位于顶部区下方并列，A 场景面积明显大于 P2-003，场景可读且无裁切。",
+    "B/C 不再作为独立大面板，所有数据在 A 区域内可访问。",
+    "控制、时间轴、事件跳转仍正常，D 辅助曲线行为不变。",
+    "窄屏按顶部条件→A→E排列，无横向溢出。",
+    "测试与质量门禁通过，Golden 无变化。",
+    "B/C 以四角 HUD 嵌入 A 仿真画面：左上时间/阶段、右上 x/v/a、右下 F/f/N/mg；左下仅放置不遮挡场景的辅助信息。",
+    "HUD 中央观察安全区无遮挡，物体、运动轨迹、受力箭头和临界标记始终清晰可见。",
+    "HUD 固定定位且低干扰，数据更新不造成位置抖动；小画布/窄屏自适应且所有次级数据仍可访问。",
+    "临界 static 侧与 sliding right-limit 在 HUD 中明确分开，不覆盖物理对象或关键箭头。"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有命令必须在当前任务分支实际执行并记录退出码，不得用历史 CI 结果替代。",
+      "新增测试覆盖任务验收标准，报告列出修改文件、测试输出和证据路径。",
+      "PHYS-001 Golden 无 diff。"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "用户已批准 D-PHYS-06。仅授权布局重构，不授权物理计算或公式模型变更。"
+  },
+  "status": "ready"
+}
