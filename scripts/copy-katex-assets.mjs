@@ -10,16 +10,27 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceDir = path.join(root, "node_modules", "katex", "dist");
 const targetDir = path.join(root, "dist", "vendor", "katex");
 
-const files = ["katex.mjs", "katex.min.css"];
+const sourceFile = "katex.mjs";
+// Some static preview servers only serve .js/.css assets. Keep the original
+// .mjs artifact for compatibility and publish an identical .js ESM alias so
+// the import map works in both environments.
+const assets = [
+  { source: sourceFile, target: "katex.mjs" },
+  { source: sourceFile, target: "katex.js" },
+  { source: "katex.min.css", target: "katex.min.css" },
+];
 
-if (!fs.existsSync(path.join(sourceDir, "katex.mjs"))) {
+if (!fs.existsSync(path.join(sourceDir, sourceFile))) {
   console.error("copy-katex-assets: 找不到 node_modules/katex/dist/katex.mjs，请先执行 npm ci");
   process.exit(1);
 }
 
 fs.mkdirSync(targetDir, { recursive: true });
-for (const file of files) {
-  fs.copyFileSync(path.join(sourceDir, file), path.join(targetDir, file));
+for (const asset of assets) {
+  fs.copyFileSync(
+    path.join(sourceDir, asset.source),
+    path.join(targetDir, asset.target),
+  );
 }
 fs.cpSync(path.join(sourceDir, "fonts"), path.join(targetDir, "fonts"), {
   recursive: true,
@@ -27,5 +38,5 @@ fs.cpSync(path.join(sourceDir, "fonts"), path.join(targetDir, "fonts"), {
 });
 
 console.log(
-  `copy-katex-assets: 已复制 ${files.length} 个运行时文件与字体到 ${path.relative(root, targetDir)}`,
+  `copy-katex-assets: 已复制 ${assets.length} 个运行时文件与字体到 ${path.relative(root, targetDir)}`,
 );
