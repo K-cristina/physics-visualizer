@@ -29,8 +29,16 @@
       .markers { position: absolute; top: 2px; left: 0; right: 0; height: 14px; }
       .marker { position: absolute; width: 2px; height: 12px; background: var(--red); cursor: pointer; }
       .marker::after { content: attr(data-label); position: absolute; top: -2px; left: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; }
-      .readout { font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.7; background: #f7f8fa; border-radius: 6px; padding: 8px 12px; }
+      /* P2-003-002：B/C 紧凑辅助读数（核心运动读数优先，受力明细次级，全部保留）。 */
+      #channelBC { padding: 8px 12px; margin-top: 8px; }
+      #channelBC h2 { font-size: 12px; margin-bottom: 6px; }
+      #channelBC .hint { margin-top: 6px; font-size: 11px; }
+      .readout { font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.5; background: #f7f8fa; border-radius: 6px; padding: 6px 10px; }
       .readout b { color: var(--blue); font-weight: 600; }
+      .readout__primary, .readout__secondary { display: flex; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
+      .readout__secondary { font-size: 11px; color: var(--muted); opacity: 0.9; margin-top: 2px; }
+      .readout__boundary { margin-top: 4px; font-size: 11px; color: #a15c00; }
+      .readout__event { color: var(--red); font-size: 11px; }
       .stage-static { color: var(--green); }
       .stage-sliding { color: var(--orange); }
       .clock { font-family: ui-monospace, monospace; font-size: 13px; background: #eef3ff; border-radius: 6px; padding: 6px 10px; color: #1f2329; }

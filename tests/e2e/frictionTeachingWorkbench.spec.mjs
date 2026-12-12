@@ -42,6 +42,24 @@ await page.waitForTimeout(300);
 
 const clock = async () => (await page.locator("#globalClock").innerText()).match(/[\d.]+/)?.[0] ?? "";
 const readoutText = () => page.locator("#frictionReadout").innerText();
+const readoutGroups = () =>
+  page.evaluate(() => ({
+    primary: document.querySelector("#frictionReadout .readout__primary")?.textContent ?? "",
+    secondary: document.querySelector("#frictionReadout .readout__secondary")?.textContent ?? "",
+    boundary: document.querySelector("#frictionReadout .readout__boundary")?.textContent ?? "",
+  }));
+const bcCompact = () =>
+  page.evaluate(() => {
+    const bc = document.getElementById("channelBC").getBoundingClientRect();
+    const a = document.getElementById("channelA").getBoundingClientRect();
+    const e = document.getElementById("channelE").getBoundingClientRect();
+    return {
+      bcHeight: bc.height,
+      mainHeight: Math.min(a.height, e.height),
+      primary: document.querySelectorAll("#frictionReadout .readout__primary").length,
+      secondary: document.querySelectorAll("#frictionReadout .readout__secondary").length,
+    };
+  });
 const solutionText = () => page.locator("#solutionPanel").innerText();
 const focusTitles = () =>
   page.locator("#solutionPanel .solution-step--focus .solution-step__title").allInnerTexts();
@@ -109,6 +127,28 @@ check(
 );
 check("E 不再使用旧六步因果插槽", (await page.locator("#causalPanel").count()) === 0);
 check("E 不含旧六步编号", !/E[1-6]/.test(await solutionText()));
+const compact = await bcCompact();
+check("B/C 采用两级读数分层", compact.primary === 1 && compact.secondary === 1, `primary=${compact.primary} secondary=${compact.secondary}`);
+check("B/C 高度明显低于 A/E 主区域", compact.bcHeight < compact.mainHeight * 0.8, `BC=${compact.bcHeight.toFixed(0)} main=${compact.mainHeight.toFixed(0)}`);
+const initialReadout = await readoutGroups();
+const primaryFields = ["时间", "阶段", "x", "v", "a"];
+const secondaryFields = ["拉力 F", "摩擦力 f", "支持力 N", "重力 mg"];
+check(
+  "B/C 核心运动读数全部保留",
+  primaryFields.every((field) => initialReadout.primary.includes(field)),
+  initialReadout.primary.replace(/\s+/g, " ").trim(),
+);
+check(
+  "B/C 受力明细全部保留",
+  secondaryFields.every((field) => initialReadout.secondary.includes(field)),
+  initialReadout.secondary.replace(/\s+/g, " ").trim(),
+);
+check(
+  "B/C 数值仍保持 6 位小数",
+  (initialReadout.primary.match(/\d+\.\d{6}/g)?.length ?? 0) >= 4 &&
+    (initialReadout.secondary.match(/\d+\.\d{6}/g)?.length ?? 0) >= 4,
+  `primary=${initialReadout.primary.match(/\d+\.\d{6}/g)?.length ?? 0} secondary=${initialReadout.secondary.match(/\d+\.\d{6}/g)?.length ?? 0}`,
+);
 check("D 默认折叠", (await page.locator("#chartDisclosure").evaluate((el) => el.open)) === false);
 check("折叠时D不绘制图表", (await chartSvgCount()) === 0, `svg=${await chartSvgCount()}`);
 check(
@@ -162,6 +202,12 @@ check("事件跳转精确到 1.960000", (await clock()) === "1.960000", await cl
 const atReadout = await readoutText();
 check("边界当前读数 static 侧 f=3.92/a=0", atReadout.includes("3.920000") && atReadout.includes("0.000000"));
 check("边界右极限 f=2.94/a=0.98", atReadout.includes("2.940000") && atReadout.includes("0.980000"));
+const atBoundary = await readoutGroups();
+check(
+  "B/C 临界边界仍独立标注 static 与 sliding right-limit",
+  atBoundary.boundary.includes("临界边界（static 侧）") && atBoundary.boundary.includes("滑动侧右极限"),
+  atBoundary.boundary.replace(/\s+/g, " ").trim(),
+);
 check("临界突出临界条件", (await focusTitles()).join("、") === "临界条件", (await focusTitles()).join("、"));
 const atSolution = await solutionText();
 check("E 临界静止侧带标签与数值", atSolution.includes("临界静止侧") && atSolution.includes("f = 3.92 N，a = 0 m/s²"));
