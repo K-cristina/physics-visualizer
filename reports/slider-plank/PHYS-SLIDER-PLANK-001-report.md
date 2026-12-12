@@ -6,9 +6,9 @@
 - Working branch：`feat/phys-slider-plank-001`
 - Base：`main`
 - Task card baseline：`cef904a945a8fdc730aac4f0f6ed3bb90035703b`
-- Actual implementation HEAD：`e0603f91cf040556b7587b7502ee53ec1cccd006`
+- Actual implementation HEAD：`2a09ae4bbf2cbaafece43af3575224c0145fe288`
 - Task card status：`in_review`
-- PR：待创建 / Draft，保持打开等待人工审核，未合并
+- PR：https://github.com/K-cristina/physics-visualizer/pull/57 ，Draft / Open，保持打开等待人工审核，未合并
 
 ## 2. 基线说明
 
@@ -45,8 +45,9 @@ s_rel = M*v0^2 / (2*mu_k*g*(M+m))
 - `frames.ts`：按当前 `tc` 动态生成 `0–tc` 帧，精确事件帧在末帧。
 - `playback.ts`：动态时长播放控制，共速后停止，不推进到共速之后。
 - `teachingViewModel.ts`：从 `result + snapshot` 派生唯一 ViewModel。
-- `renderer.ts`：滑块/木板双物体 Canvas 场景；视野随位移动态适配。
-- `chartRenderer.ts`：速度、对地位移、滑块相对木板位移三组 SVG 曲线。
+- `renderer.ts`：滑块/木板双物体 Canvas 场景；视野、木板长度和滑块像素尺寸固定，不随 `v0` 变化。
+- `notation.ts`：高考标准物理量符号、SI 单位与三位有效数字格式化；所有动态读数统一走 KaTeX 安全渲染入口。
+- `chartRenderer.ts`：速度、对地位移、滑块相对木板位移三组 SVG 曲线；标题、图例和事件标记分层，不与曲线叠画。
 - `solutionRenderer.ts`：相对运动五步解题说明，公式经现有 KaTeX 安全渲染入口输出。
 - `casePage.ts` / `main.ts`：页面装配、唯一 render 管线与初速度交互。
 
@@ -73,18 +74,21 @@ s_rel = M*v0^2 / (2*mu_k*g*(M+m))
 - `SP-SOLVER-06` 参数校验
 - `SP-SOLVER-07` 相对位移不等于对地位移
 
-新增 `tests/sliderPlankViewModel.test.ts`（5 项）：
+新增 `tests/sliderPlankViewModel.test.ts`（7 项）：
 
 - `SP-VM-01` snapshot 与 ViewModel 同时间源
 - `SP-VM-02` 共速后停止
 - `SP-VM-03` `v0=0` 页面投影
 - `SP-VM-04` 曲线/解题/游标同源
 - `SP-VM-05` 时间轴动态变化
+- `SP-VM-06` 场景视觉尺度固定，物体不随初速度变化
+- `SP-VM-07` 曲线图例使用标准物理量记号且不重叠堆叠
 
-新增浏览器验收 `tests/e2e/sliderPlankWorkbench.spec.mjs`：12/12 检查通过，覆盖并排布局、唯一滑块、标准值、相对位移标注、跳事件、`v0=0`、`v0=10`、中间值和曲线同步。截图：
+新增浏览器验收 `tests/e2e/sliderPlankWorkbench.spec.mjs`：15/15 检查通过，覆盖并排布局、唯一滑块、标准值、相对位移标注、跳事件、`v0=0`、`v0=10`、中间值、曲线同步、Canvas 几何稳定、标准物理量记号和曲线布局无重叠。截图：
 
 - `reports/slider-plank/screenshots/PHYS-SLIDER-PLANK-001-v0-5.png`
 - `reports/slider-plank/screenshots/PHYS-SLIDER-PLANK-001-v0-0.png`
+- `reports/slider-plank/screenshots/PHYS-SLIDER-PLANK-001-charts.png`
 
 ## 7. 实际执行命令与结果
 
@@ -94,14 +98,15 @@ s_rel = M*v0^2 / (2*mu_k*g*(M+m))
 | --- | ---: | --- |
 | `npm ci` | 0 | added 14 packages, audited 15 packages, found 0 vulnerabilities |
 | `npm run validate:task-specs` | 0 | Task Schema valid；23 valid；2 negative rejected；PASS |
+| `npm run validate:problem-solving-case` | 0 | Draft 2020-12 compilation passed |
 | `npm run typecheck` | 0 | `tsc -p tsconfig.json` 通过 |
-| `npm test` | 0 | 269 tests / 269 pass / 0 fail；duration_ms 1748.4505 |
+| `npm test` | 0 | 271 tests / 271 pass / 0 fail；duration_ms 1591.321833 |
 | `npm run build` | 0 | `tsc -p tsconfig.build.json` 与 KaTeX 资源复制通过 |
 | `git diff --check` | 0 | 无空白错误 |
 | `git diff --exit-code cef904a..HEAD -- tests/golden/PHYS-001-baseline.json` | 0 | Golden 无变化 |
 | `git diff --exit-code cef904a..HEAD -- src/friction/` | 0 | 生产 friction 代码无变化 |
 | `git diff --exit-code cef904a..HEAD -- package.json package-lock.json` | 0 | 无依赖变化 |
-| `node tests/e2e/sliderPlankWorkbench.spec.mjs` | 0 | 12/12 browser checks passed |
+| `node tests/e2e/sliderPlankWorkbench.spec.mjs` | 0 | 15/15 browser checks passed |
 
 浏览器脚本使用环境中已缓存的 `playwright-core`（临时 symlink 到 `node_modules`，不提交、不改依赖清单），连接本机 `127.0.0.1:8765` 静态服务。
 
@@ -117,7 +122,7 @@ s_rel = M*v0^2 / (2*mu_k*g*(M+m))
 
 ## 9. Reviewer 交接
 
-Reviewer 应 checkout `e0603f91cf040556b7587b7502ee53ec1cccd006`，重点复核：
+Reviewer 应 checkout `2a09ae4bbf2cbaafece43af3575224c0145fe288`，重点复核：
 
 1. 物理公式是否严格采用首次共速口径，而非任务卡错误的 `v0/(μk·g)`；
 2. `v0=0` 是否无虚假事件、无 NaN / Infinity；
@@ -125,10 +130,33 @@ Reviewer 应 checkout `e0603f91cf040556b7587b7502ee53ec1cccd006`，重点复核�
 4. HUD 与曲线是否明确区分相对位移和对地位移；
 5. 所有展示通道是否读取同一 snapshot / ViewModel；
 6. Golden、`src/friction/**` 和依赖清单是否保持不变；
-7. 浏览器证据与本报告数值是否一致。
+7. 浏览器证据与本报告数值是否一致；
+8. 场景物体像素尺寸与木板长度是否在 `v0=0/5/10` 下保持一致；
+9. 四角 HUD、参数摘要、事件摘要和时钟是否统一使用高考标准物理符号、SI 单位与三位有效数字；
+10. 曲线标题、图例和事件标记是否位于 SVG 外部且无重叠，旧叠图标签是否已移除。
 
 ## 10. 已知限制
 
 - 任务卡验收文本中的 `v0=5, tc≈3.401360544 s` 和 `v0=10, tc≈6.802721088 s` 未被执行；它们与任务卡自身物理公式矛盾。本次按用户确认的物理公式实现。
 - 浏览器验收依赖本机 Chrome 与缓存的 `playwright-core`，未写入仓库依赖。
 - 静态预览服务仅用于本地验收，未部署到公网。
+
+## 11. 用户反馈修订（视觉尺度、标准记号与曲线布局）
+
+用户反馈原话：
+
+> 为什么我调节速度的时候，木板m会变长，预期中间动画里的物体不会变，页面上所有变量数值都要按照高考标准写，现在只有e模块内容符合标准，查看物理量变化曲线里面，标记重叠了
+
+本轮修订内容：
+
+- `src/slider-plank/renderer.ts` 移除按位移自适应缩放，固定世界视野 `18 m`、木板长度 `13 m` 和滑块像素边长 `38 px`；`createSliderPlankView(canvas)` 不再接收 `config` / `derived`，因此调节 `v0` 只改变运动状态，不改变物体视觉尺寸。
+- 新增 `src/slider-plank/notation.ts`，用统一入口输出 `t / t_c / v_0 / v_c / v_m / v_M / a_m / a_M / s_rel` 等 LaTeX 符号、SI 单位与三位有效数字；固定参数为精确等号，播放读数为近似值。
+- `src/slider-plank/casePage.ts` 将全局时钟、参数摘要、首次共速摘要、四角 HUD 全部接入标准记号入口；E 模块仍复用 `renderFormula` 白名单，所有公式均经同一安全渲染链路。
+- `slider-plank.html` 收紧四角 HUD 的 `> span` 布局与 KaTeX 字号，避免公式竖排或溢出；曲线区新增独立头部、图例、事件标记和面板标题容器。
+- `src/slider-plank/chartRenderer.ts` 删除叠在 SVG 上的 `.series-label` / `.panel-title`，将标题放在每张 SVG 上方，图例与 `FIRST_COMMON_VELOCITY` 事件标签放在曲线区域头部，游标点仍在同一时间源上。
+
+复验结果：
+
+- 单元/ViewModel 专项新增 `SP-VM-06`、`SP-VM-07`；全量测试 269 → **271 pass / 0 fail**。
+- 真实浏览器 E2E 12 → **15/15 pass**：Canvas 几何检测得到滑块宽度 `[39, 39, 39]`、木板宽度 `[539, 539, 539]`；标准记号检测 `clock=true, params=6, event=3, hud=12`；曲线布局检测 `titleAboveSvg=true, legendAboveEvent=true, legacyOverlapLabels=0`。
+- 人工复核 `PHYS-SLIDER-PLANK-001-v0-5.png` 与 `PHYS-SLIDER-PLANK-001-charts.png`：HUD 公式单行可读，中央观察区无遮挡，曲线图例与事件标记分层清晰。
