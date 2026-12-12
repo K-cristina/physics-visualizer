@@ -1,0 +1,179 @@
+{
+  "task_id": "PHYS-SLIDER-PLANK-001",
+  "workflow_id": "PHYS-SLIDER-PLANK",
+  "objective": "新增独立的滑块—滑板教学案例，实现滑块具有初速度、木板初始静止且地面光滑时，从开始滑动到首次共速的物理求解、同步动画与单参数交互。",
+  "background": "产品负责人已确认本案例的质量比（滑块:木板）为1:2、动摩擦因数为0.3、初速度范围为0–10 m/s。本任务以当前 main 的摩擦力教学工作台为展示结构参考，但滑块—滑板属于双物体接触问题，必须建立独立案例模型，不得把 PHYS-FRICTION-001 的单物体摩擦求解语义当作本案例求解器。",
+  "scope": {
+    "in_scope": [
+      "新增 src/slider-plank/ 独立案例模块及 slider-plank.html 页面入口。",
+      "复用 friction 教学工作台的整体展示结构与视觉布局；题目区和初速度调参区域并排放置，其余区块保持相同的信息层级。",
+      "调参区域仅新增一个可拖动初速度滑块，范围0–10 m/s，步长0.1 m/s；质量比、动摩擦因数和重力加速度固定。",
+      "固定滑块质量m=1 kg、木板质量M=2 kg、动摩擦因数μk=0.3、重力加速度g=9.8 m/s²；初速度默认展示值建议5 m/s，作为实现默认值而非额外产品决策。",
+      "实现滑块与木板的独立运动状态、摩擦作用、首次共速求解及 FIRST_COMMON_VELOCITY 事件。",
+      "以统一snapshot和ViewModel驱动场景动画、HUD、时间轴、曲线及解题说明，保证各展示通道读取同一时刻状态。",
+      "展示首次共速时间、共速速度和滑块相对木板位移；不得把相对位移标注为滑块对地位移。",
+      "时间轴和动画时长根据当前初速度对应的首次共速时间动态适配。"
+    ],
+    "out_of_scope": [
+      "修改通用物理引擎、PHYS-001模型或通用事件注册表。",
+      "修改 src/friction/**、现有摩擦力案例行为或其 Golden 基线。",
+      "增加木板初速度、质量、摩擦因数、重力加速度等其他调参控件。",
+      "模拟首次共速之后的运动或扩展到地面有摩擦、反向初速度、弹性碰撞等情形。",
+      "新增第三方依赖或改变全局页面导航、产品架构。"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/phys-slider-plank-001",
+    "source_of_truth": "product_decision",
+    "baseline_commit": "cef904a945a8fdc730aac4f0f6ed3bb90035703b",
+    "related_documents": [
+      "AI_CONTEXT.md",
+      "friction.html",
+      "src/friction/",
+      "specs/task.schema.json",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ],
+    "fixed_parameters": {
+      "block_mass_kg": 1,
+      "plank_mass_kg": 2,
+      "kinetic_friction_coefficient": 0.3,
+      "gravity_m_s2": 9.8,
+      "initial_block_velocity_range_m_s": [
+        0,
+        10
+      ],
+      "initial_block_velocity_step_m_s": 0.1,
+      "initial_block_velocity_default_m_s": 5
+    },
+    "physics_contract": {
+      "block_acceleration_m_s2": "-mu_k*g",
+      "plank_acceleration_m_s2": "mu_k*m*g/M",
+      "relative_acceleration_m_s2": "-mu_k*g*(1+m/M)",
+      "first_common_velocity_time_s": "M*v0/(mu_k*g*(M+m))",
+      "common_velocity_m_s": "m*v0/(M+m)",
+      "relative_displacement_m": "M*v0^2/(2*mu_k*g*(M+m))",
+      "stop_condition": "首次共速事件 FIRST_COMMON_VELOCITY；共速后停止本案例仿真"
+    }
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "检查 friction 页面结构、样式、状态管线和现有浏览器验收脚本，确认可复用的展示层边界，不复制摩擦案例物理语义。",
+      "files": [
+        "friction.html",
+        "src/friction/",
+        "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "建立 slider-plank 独立配置、领域类型、解析求解器和首次共速事件；覆盖v0=0的初始已共速边界。",
+      "files": [
+        "src/slider-plank/config.ts",
+        "src/slider-plank/types.ts",
+        "src/slider-plank/solver.ts",
+        "src/slider-plank/events.ts"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "实现帧生成、播放控制、统一snapshot与教学ViewModel，确保双物体运动和各展示通道状态一致。",
+      "files": [
+        "src/slider-plank/frames.ts",
+        "src/slider-plank/playback.ts",
+        "src/slider-plank/teachingViewModel.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "建立独立页面入口与调参交互，复用工作台展示结构；仅允许初速度滑块改变求解输入。",
+      "files": [
+        "slider-plank.html",
+        "src/slider-plank/casePage.ts",
+        "src/slider-plank/renderer.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "补充解析物理测试、边界测试和页面交互测试；必要时按现有Playwright脚本的环境约定执行浏览器检查，不新增依赖。",
+      "files": [
+        "tests/sliderPlankSolver.test.ts",
+        "tests/sliderPlankViewModel.test.ts",
+        "tests/e2e/sliderPlankWorkbench.spec.mjs"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "运行任务规格校验、类型检查、构建、单元测试和diff检查；记录浏览器基线结果、截图及验证报告。",
+      "files": [
+        "reports/slider-plank/PHYS-SLIDER-PLANK-001-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "仅在 feat/phys-slider-plank-001 分支开发，不得直接写入 main。",
+    "不得修改通用物理引擎或 src/friction/**；只复用经检查确认的展示结构和样式。",
+    "SI单位；正方向定义为滑块初始运动方向，木板初速度为0，地面光滑。",
+    "滑块加速度为-μk*g，木板加速度为μk*m*g/M，相对加速度为-μk*g*(1+m/M)。",
+    "首次共速时间tc=M*v0/[μk*g*(M+m)]；共速速度vc=m*v0/(M+m)；相对位移s_rel=M*v0²/[2μk*g*(M+m)]。",
+    "相对位移必须明确表示滑块相对木板的位移，不得与滑块对地位移混淆。",
+    "v0=0时视为初始已共速，tc=0且相对位移为0；不得生成虚假滑动事件、NaN或除零错误。",
+    "仿真在首次共速时终止；时间轴、帧数和动画窗口必须随tc动态适配，不能沿用摩擦案例固定0–4s窗口。",
+    "动量守恒；机械能减少量应与摩擦耗散功一致，数值误差需设置明确容差。",
+    "初速度控件范围0–10 m/s、步长0.1 m/s；其他物理参数不允许通过UI修改。",
+    "不新增依赖；如果现有环境无法运行浏览器检查，记录阻塞和所需环境，不得伪称通过或擅自安装依赖。",
+    "PHYS-001 Golden及PHYS-FRICTION-001现有测试基线必须保持不变；任何Golden变更均需另行审批。",
+    "不得在未完成人工审核前合并PR或将任务标记为done。"
+  ],
+  "acceptance_criteria": [
+    "独立页面 slider-plank.html 可启动，不影响原 friction.html。",
+    "页面题目区与初速度滑块区域并排；页面其余展示区保持摩擦力工作台相同的信息层级。",
+    "初速度滑块仅允许0–10 m/s、步长0.1 m/s，并能触发重新求解和同步更新。",
+    "v0=0时页面明确显示初始已共速，tc=0、vc=0、相对位移=0，且无异常事件或数值。",
+    "v0=5 m/s时结果与理论值一致：tc约3.401360544 s、vc约1.666666667 m/s、相对位移约2.834467120 m。",
+    "v0=10 m/s时tc约6.802721088 s，时间轴和动画窗口能完整覆盖至首次共速。",
+    "至少覆盖v0=0、5、10及一个非整数中间值的求解与页面验证。",
+    "事件系统准确产生 FIRST_COMMON_VELOCITY，事件时间与解析tc一致，且首次共速后不再推进仿真。",
+    "滑块和木板的速度在首次共速时一致；总动量守恒；机械能损失与摩擦耗散功在约定容差内一致。",
+    "HUD、曲线、时间轴、动画和解题说明来自同一snapshot/ViewModel，不出现时刻错位。",
+    "原 friction 页面行为、PHYS-001 Golden及既有测试不发生非预期变化。",
+    "提交可复核的命令输出、浏览器检查结果和验证报告；未实际执行的检查必须明确标记未验证。"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff -- tests/golden/PHYS-001-baseline.json",
+      "git diff -- src/friction/"
+    ],
+    "expected_results": [
+      "任务规格通过 specs/task.schema.json 的 JSON Schema Draft 2020-12 校验。",
+      "所有类型检查、构建和单元测试通过。",
+      "PHYS-001 Golden无变化，src/friction/**无变化。",
+      "v0=0、5、10及中间值的解析结果与理论值在约定数值容差内一致。",
+      "浏览器检查确认滑块交互、并排布局、首次共速终止和展示同步；若环境不具备，报告明确列为未验证。",
+      "验证报告包含实际执行的命令、退出结果、浏览器证据和已知限制。"
+    ],
+    "golden_policy": "unchanged",
+    "schema_validation": {
+      "schema": "specs/task.schema.json",
+      "validator": "npm run validate:task-specs",
+      "examples": [
+        "specs/tasks/PHYS-SLIDER-PLANK-001.json"
+      ]
+    }
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（产品范围与物理结果验收）",
+    "status": "approved",
+    "notes": "用户已批准本任务范围及固定参数：滑块:木板质量比1:2、动摩擦因数0.3、初速度范围0–10 m/s。此批准仅授权将任务卡写入独立分支并进行任务规格校验，不授权Coding Agent开始实现、向main写入、合并PR或修改任务范围。默认初速度5 m/s是实现建议值。"
+  },
+  "status": "ready"
+}
