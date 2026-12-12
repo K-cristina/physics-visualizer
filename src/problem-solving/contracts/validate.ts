@@ -33,7 +33,13 @@ function collectEvidenceReferences(value: unknown, path: string, refs: Array<{ i
   if (!value || typeof value !== "object") return;
   for (const [key, child] of Object.entries(value)) {
     const childPath = path ? `${path}.${key}` : key;
-    if (key === "sourceEvidenceIds" && Array.isArray(child)) {
+    if (
+      (key === "sourceEvidenceIds" ||
+        key === "derivedFromEvidenceIds" ||
+        key === "dependsOnEvidenceIds" ||
+        key === "invalidatedByEvidenceIds") &&
+      Array.isArray(child)
+    ) {
       child.forEach((id, index) => {
         if (typeof id === "string") refs.push({ id, path: `${childPath}[${index}]` });
       });
@@ -47,6 +53,103 @@ function collectEvidenceReferences(value: unknown, path: string, refs: Array<{ i
     } else {
       collectEvidenceReferences(child, childPath, refs);
     }
+  }
+}
+
+function validateEvidenceLineage(
+  value: ProblemSolvingCase,
+  issues: ValidationIssue[],
+  evidenceIds: Set<string>,
+): void {
+  const parentsById = new Map<string, string[]>();
+  value.evidence.forEach((item, index) => {
+    if (
+      item.revision !== undefined &&
+      (!Number.isInteger(item.revision) || item.revision < 1)
+    ) {
+      issue(issues, "INVALID_EVIDENCE_REVISION", `evidence[${index}].revision`, "Evidence revision must be a positive integer.");
+    }
+    const parents = item.derivedFromEvidenceIds;
+    if (!parents) return;
+    if (parents.length === 0) {
+      issue(issues, "EVIDENCE_LINEAGE_INVALID", `evidence[${index}].derivedFromEvidenceIds`, "Derived evidence must name at least one parent.");
+      return;
+    }
+    if (new Set(parents).size !== parents.length) {
+      issue(issues, "DUPLICATE_EVIDENCE_PARENT", `evidence[${index}].derivedFromEvidenceIds`, "A parent evidence ID must not repeat.");
+    }
+    parents.forEach((parentId, parentIndex) => {
+      const path = `evidence[${index}].derivedFromEvidenceIds[${parentIndex}]`;
+      if (parentId === item.evidenceId) {
+        issue(issues, "EVIDENCE_SELF_REFERENCE", path, "Evidence must not derive from itself.");
+      } else if (!evidenceIds.has(parentId)) {
+        issue(issues, "EVIDENCE_PARENT_NOT_FOUND", path, `Parent evidence does not exist: ${parentId}`);
+      }
+    });
+    parentsById.set(item.evidenceId, parents);
+  });
+
+  const state = new Map<string, 0 | 1 | 2>();
+  const visit = (id: string): void => {
+    const current = state.get(id) ?? 0;
+    if (current === 1) {
+      issue(issues, "EVIDENCE_LINEAGE_CYCLE", "evidence", `Evidence lineage cycle detected at ${id}.`);
+      return;
+    }
+    if (current === 2) return;
+    state.set(id, 1);
+    for (const parentId of parentsById.get(id) ?? []) {
+      if (evidenceIds.has(parentId)) visit(parentId);
+    }
+    state.set(id, 2);
+  };
+  for (const id of evidenceIds) visit(id);
+}
+
+function validateArtifactDependencies(
+  value: ProblemSolvingCase,
+  issues: ValidationIssue[],
+): void {
+  const seenArtifactIds = new Set<string>();
+  const terminalSolvingKinds = new Set([
+    "solutionPlan",
+    "derivation",
+    "computedResult",
+    "verification",
+    "presentation",
+  ]);
+  const terminalStages = new Set(["solving", "verification", "presentation"]);
+  let terminalArtifactStale = false;
+  for (const [index, dependency] of (value.artifactDependencies ?? []).entries()) {
+    if (seenArtifactIds.has(dependency.artifactId)) {
+      issue(issues, "DUPLICATE_ARTIFACT_DEPENDENCY", `artifactDependencies[${index}].artifactId`, `Duplicate artifactId: ${dependency.artifactId}`);
+    }
+    seenArtifactIds.add(dependency.artifactId);
+    if (dependency.artifactKind === "stage" && !dependency.stage) {
+      issue(issues, "ARTIFACT_STAGE_REQUIRED", `artifactDependencies[${index}].stage`, "Stage artifacts must name their stage.");
+    }
+    if (dependency.status === "stale" && !(dependency.invalidatedByEvidenceIds?.length)) {
+      issue(issues, "STALE_ARTIFACT_REASON_REQUIRED", `artifactDependencies[${index}].invalidatedByEvidenceIds`, "A stale artifact must record invalidating evidence IDs.");
+    }
+    if (dependency.status === "current" && (dependency.invalidatedByEvidenceIds?.length ?? 0) > 0) {
+      issue(issues, "CURRENT_ARTIFACT_HAS_INVALIDATION", `artifactDependencies[${index}].status`, "A current artifact must not retain invalidation evidence IDs.");
+    }
+    const staleTerminalArtifact =
+      dependency.status === "stale" && terminalSolvingKinds.has(dependency.artifactKind);
+    const staleTerminalStage =
+      dependency.status === "stale" &&
+      dependency.artifactKind === "stage" &&
+      dependency.stage !== undefined &&
+      terminalStages.has(dependency.stage);
+    if (staleTerminalArtifact || staleTerminalStage) {
+      terminalArtifactStale = true;
+    }
+  }
+  if (
+    terminalArtifactStale &&
+    ["solved_verified", "solved_with_caveats"].includes(value.status)
+  ) {
+    issue(issues, "STALE_ARTIFACT_CANNOT_BE_CURRENT", "status", "A solved case cannot retain stale solving, verification, or presentation artifacts.");
   }
 }
 
@@ -69,6 +172,8 @@ export function validateProblemSolvingCaseDomain(
       issue(issues, "EVIDENCE_REFERENCE_NOT_FOUND", ref.path, `Evidence reference does not exist: ${ref.id}`);
     }
   }
+  validateEvidenceLineage(value, issues, evidenceIds);
+  validateArtifactDependencies(value, issues);
 
   for (const [groupName, fields] of [
     ["statement.knownConditions", value.statement?.knownConditions ?? []],
@@ -77,6 +182,12 @@ export function validateProblemSolvingCaseDomain(
     fields.forEach((field, index) => {
       if (typeof field.value === "number" && !field.unit) {
         issue(issues, "NUMERIC_VALUE_UNIT_REQUIRED", `${groupName}[${index}].unit`, "Numeric physical values must include an explicit unit.");
+      }
+      if (
+        ["inferred", "confirmed"].includes(field.status) &&
+        (!field.sourceEvidenceIds || field.sourceEvidenceIds.length === 0)
+      ) {
+        issue(issues, "FIELD_PROVENANCE_REQUIRED", `${groupName}[${index}].sourceEvidenceIds`, "Inferred and confirmed fields must reference existing evidence.");
       }
     });
   }
