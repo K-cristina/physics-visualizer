@@ -1,0 +1,153 @@
+{
+  "task_id": "MVP-D-001",
+  "workflow_id": "MVP-001",
+  "objective": "Integrate friction intake, solving, independent verification and five-step presentation into one student-facing flow and prepare an evidence-based exploratory user test.",
+  "background": "MVP-D is the final integration slice of the friction-first MVP. It is only meaningful after A/B/C have been implemented and accepted independently. Existing friction.html workbench remains the dynamic visualization surface; WQ-01 remains the text-first intake boundary.",
+  "scope": {
+    "in_scope": [
+      "Audit accepted MVP-A/B/C interfaces and current WQ-01 intake UI plus friction.html workbench before integration.",
+      "Provide one discoverable entry point for text question and confusion description, retaining the existing confirmation and unsupported states.",
+      "Connect the confirmed case to solving, verification and presentation stages with explicit loading, success, needs-confirmation, unsupported, failed and stale states.",
+      "Integrate verified solution presentation with the existing PHYS-FRICTION-001 dynamic workbench; all readouts, curves and explanation must use the same accepted result and time state.",
+      "Show clear source/assumption/caveat information and never display stale or unverified results as correct.",
+      "Add lightweight student feedback on whether the original confusion was resolved, which step remains unclear, exam-expression usefulness and willingness to use the product on another difficult question.",
+      "Implement browser E2E for standard input, confirmation, unsupported input, solver failure, verification failure, full solution, playback synchronization and stale invalidation.",
+      "Prepare an exploratory user-test protocol and report template; conduct testing only with appropriate consent and record anonymized observations."
+    ],
+    "out_of_scope": [
+      "Accounts, server, database, persistent wrong-question history or cross-device sync.",
+      "Image/PDF upload, OCR, LLM or external providers.",
+      "High-school topics beyond the accepted friction mechanism.",
+      "Student prediction/transfer exercises as first-use requirements.",
+      "Claims of proven learning gains based only on satisfaction, completion or time-on-page.",
+      "New browser testing dependencies without explicit approval."
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/mvp-d-001-friction-user-test",
+    "source_of_truth": "src",
+    "baseline_commit": "set after MVP-C-001 accepted merge",
+    "related_documents": [
+      "docs/product/MVP-001-friction-first.md",
+      "docs/product/northstar.md",
+      "docs/product/current-mvp.md",
+      "specs/tasks/MVP-A-001-friction-solver-closure.json",
+      "specs/tasks/MVP-B-001-friction-independent-verification.json",
+      "specs/tasks/MVP-C-001-friction-solution-presentation.json",
+      "specs/tasks/WQ-01-001.json",
+      "friction.html",
+      "src/problem-solving/"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "确认 A/B/C 的验收报告、稳定接口和最终合并基线；未通过时停止整合。",
+      "files": [
+        "reports/problem-solving/",
+        "src/problem-solving/"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "设计并实现学生从题目输入、困惑描述、条件确认到结果展示的最短流程。",
+      "files": [
+        "index.html",
+        "src/main.ts",
+        "src/problem-solving/intake/"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "串联 intake→solve→verify→present 状态机，确保各阶段状态、evidence 和 stale 传播一致。",
+      "files": [
+        "src/problem-solving/"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "将 passed presentation 与现有摩擦力动态工作台连接，验证读数、曲线、临界事件和题解同步。",
+      "files": [
+        "friction.html",
+        "src/friction/casePage.ts",
+        "src/problem-solving/"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "实现用户可理解的错误/阻断状态和轻量反馈，不新增账号、持久化或无关学习任务。",
+      "files": [
+        "index.html",
+        "src/problem-solving/",
+        "tests/"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "运行浏览器 E2E 和全量回归，编写探索性用户测试脚本、同意说明和匿名记录模板。",
+      "files": [
+        "tests/e2e/",
+        "specs/user-testing/",
+        "reports/problem-solving/"
+      ]
+    },
+    {
+      "step": 7,
+      "action": "完成端到端验收并整理用户测试就绪报告；实际学生测试结果单独记录，不预先宣称成功。",
+      "files": [
+        "reports/problem-solving/MVP-D-001-report.md",
+        "reports/user-testing/"
+      ]
+    }
+  ],
+  "constraints": [
+    "必须等待 MVP-A-001、MVP-B-001、MVP-C-001 分别通过独立审查和产品验收。",
+    "输入范围严格沿用已验收的 WQ-01 摩擦力支持域。",
+    "只有 passed 且 current 的 verification/presentation 可以作为正确题解展示。",
+    "所有动态通道必须消费同一 verified result/view model/time state，不允许平行计算或独立计时。",
+    "超范围、歧义、失败、过期和核验不通过必须清晰呈现，不得静默回退成演示答案。",
+    "不引入账号、数据库、持久化、OCR/LLM/provider 或未经批准的新依赖。",
+    "学生测试须获得适当同意并匿名记录；不收集不必要个人信息。",
+    "不得把满意度、停留时长或播放完成率当作学习效果证明。",
+    "不得在未完成实际用户测试前标记学习价值已验证；不合并 PR。"
+  ],
+  "acceptance_criteria": [
+    "学生能从统一入口提交支持范围内的文字题目和困惑描述，并完成必要条件确认。",
+    "标准案例可从输入完整走到独立核验通过的五步题解。",
+    "超范围、歧义、输入错误、solver failure、verification failure 和 stale result 均有正确状态与用户可理解反馈。",
+    "题解与场景、受力/运动读数、曲线和时间轴一致；临界时刻语义正确。",
+    "浏览器 E2E 实际覆盖完整成功路径及主要失败路径，日志/证据保存。",
+    "学生反馈收集聚焦困惑是否解决、步骤清晰度、考试表达价值和继续使用意愿。",
+    "形成探索性用户测试方案、匿名记录模板、逐题物理正确性审查表和问题清单。",
+    "最终报告区分工程验收、用户可用性反馈和学习效果证据；不夸大结论。",
+    "全量质量门禁和 Golden 检查通过。"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run validate:problem-solving-case",
+      "npm run typecheck",
+      "npm test",
+      "npm run build",
+      "git diff --check",
+      "git diff --exit-code <base>...HEAD -- tests/golden"
+    ],
+    "expected_results": [
+      "所有质量门禁实际退出码为 0。",
+      "真实浏览器 E2E 成功与失败路径通过。",
+      "用户测试资产可执行且不收集不必要个人数据。",
+      "报告清晰标注用户测试是否实际执行以及样本限制。"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "Independent Reviewer; Product Owner performs final acceptance",
+    "status": "approved",
+    "notes": "范围已获批准，但启动受 MVP-A/B/C 完成和验收约束；不得并行开发。"
+  },
+  "status": "blocked"
+}
