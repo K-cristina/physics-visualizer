@@ -10,7 +10,7 @@
     "caseId": {"type": "string", "minLength": 1},
     "schemaVersion": {"const": "1.0.0"},
     "createdAt": {"type": "string", "format": "date-time"},
-    "status": {"enum": ["received", "processing", "solved_verified", "solved_with_caveats", "needs_clarification", "unable_to_solve"]},
+    "status": {"enum": ["received", "processing", "solved_pending_verification", "solved_verified", "solved_with_caveats", "needs_clarification", "unable_to_solve"]},
     "input": {"$ref": "#/$defs/problemInput"},
     "recognition": {"$ref": "#/$defs/recognitionResult"},
     "statement": {"$ref": "#/$defs/problemStatement"},
@@ -43,6 +43,18 @@
         "properties": {
           "verification": { "properties": { "status": { "const": "inconclusive" } }, "required": ["status"] },
           "presentation": { "properties": { "caveats": { "minItems": 1 } }, "required": ["caveats"] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "solved_pending_verification" } }, "required": ["status"] },
+      "then": {
+        "required": ["solutionPlan", "derivation", "computedResult"],
+        "not": {
+          "anyOf": [
+            {"required": ["verification"]},
+            {"required": ["presentation"]}
+          ]
         }
       }
     }

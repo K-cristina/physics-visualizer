@@ -1,6 +1,7 @@
 export type CaseStatus =
   | "received"
   | "processing"
+  | "solved_pending_verification"
   | "solved_verified"
   | "solved_with_caveats"
   | "needs_clarification"
