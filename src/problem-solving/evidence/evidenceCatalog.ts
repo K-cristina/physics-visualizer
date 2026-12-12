@@ -97,26 +97,33 @@ export function appendCorrectionEvidence(
   });
 }
 
-/** Returns newest-first lineage; throws on missing parents or cycles. */
+/** Returns all ancestors newest-first; throws on missing parents or cycles. */
 export function getEvidenceChain(
   value: ProblemSolvingCase,
   evidenceId: string,
 ): EvidenceRef[] {
   const chain: EvidenceRef[] = [];
   const visited = new Set<string>();
-  let currentId: string | undefined = evidenceId;
-  while (currentId) {
-    if (visited.has(currentId)) {
-      throw new Error(`Evidence lineage cycle at ${currentId}`);
+
+  const walk = (id: string, path: Set<string>): void => {
+    if (path.has(id)) {
+      throw new Error(`Evidence lineage cycle at ${id}`);
     }
-    const evidence = findEvidence(value, currentId);
+    if (visited.has(id)) return;
+    const evidence = findEvidence(value, id);
     if (!evidence) {
-      throw new Error(`Evidence does not exist: ${currentId}`);
+      throw new Error(`Evidence does not exist: ${id}`);
     }
-    visited.add(currentId);
+    visited.add(id);
     chain.push(evidence);
+    const nextPath = new Set(path).add(id);
     const parents = evidence.derivedFromEvidenceIds ?? [];
-    currentId = parents.length > 0 ? parents[parents.length - 1] : undefined;
-  }
+    // Declared parent order is preserved in the returned chain.
+    for (const parentId of parents) {
+      walk(parentId, nextPath);
+    }
+  };
+
+  walk(evidenceId, new Set<string>());
   return chain;
 }

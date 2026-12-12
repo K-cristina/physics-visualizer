@@ -118,6 +118,7 @@ function validateArtifactDependencies(
     "verification",
     "presentation",
   ]);
+  const terminalStages = new Set(["solving", "verification", "presentation"]);
   let terminalArtifactStale = false;
   for (const [index, dependency] of (value.artifactDependencies ?? []).entries()) {
     if (seenArtifactIds.has(dependency.artifactId)) {
@@ -133,7 +134,14 @@ function validateArtifactDependencies(
     if (dependency.status === "current" && (dependency.invalidatedByEvidenceIds?.length ?? 0) > 0) {
       issue(issues, "CURRENT_ARTIFACT_HAS_INVALIDATION", `artifactDependencies[${index}].status`, "A current artifact must not retain invalidation evidence IDs.");
     }
-    if (dependency.status === "stale" && terminalSolvingKinds.has(dependency.artifactKind)) {
+    const staleTerminalArtifact =
+      dependency.status === "stale" && terminalSolvingKinds.has(dependency.artifactKind);
+    const staleTerminalStage =
+      dependency.status === "stale" &&
+      dependency.artifactKind === "stage" &&
+      dependency.stage !== undefined &&
+      terminalStages.has(dependency.stage);
+    if (staleTerminalArtifact || staleTerminalStage) {
       terminalArtifactStale = true;
     }
   }

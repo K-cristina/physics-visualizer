@@ -268,3 +268,80 @@ test("DEV02-INVALIDATE-03 invalid artifact dependency metadata is rejected", () 
   ];
   assert.ok(hasIssue(currentWithInvalidation, "CURRENT_ARTIFACT_HAS_INVALIDATION"));
 });
+
+test("DEV02-EVID-03 evidence chain includes every parent branch", () => {
+  let value = appendCorrectionEvidence(makeCase(), {
+    fieldKey: "mass",
+    description: "Student-confirmed mass: 2 kg",
+    derivedFromEvidenceIds: ["evidence-question"],
+  }).case;
+  value = appendEvidence(value, {
+    evidenceId: "ev-model-branch",
+    sourceType: "model_inference",
+    description: "Independent model branch",
+  }).case;
+  value = appendEvidence(value, {
+    evidenceId: "ev-merged",
+    sourceType: "human_correction",
+    description: "Merged correction",
+    revision: 1,
+    subjectField: "mass",
+    derivedFromEvidenceIds: ["evidence-confirmation-mass-rev-1", "ev-model-branch"],
+  }).case;
+
+  assert.deepEqual(
+    getEvidenceChain(value, "ev-merged").map((item) => item.evidenceId),
+    ["ev-merged", "evidence-confirmation-mass-rev-1", "evidence-question", "ev-model-branch"],
+  );
+});
+
+test("DEV02-INVALIDATE-04 stale terminal stage markers are rejected in solved cases", () => {
+  let value = makeCase();
+  value.status = "solved_verified";
+  for (const stage of value.stages) stage.status = "completed";
+  value.verification = { status: "passed", checks: [] };
+  value = registerArtifactDependency(value, {
+    artifactId: "stage-solving",
+    artifactKind: "stage",
+    stage: "solving",
+    status: "stale",
+    dependsOnEvidenceIds: ["evidence-question"],
+    invalidatedByEvidenceIds: ["evidence-question"],
+  });
+
+  assert.ok(hasIssue(value, "STALE_ARTIFACT_CANNOT_BE_CURRENT"));
+});
+
+test("DEV02-INVALIDATE-05 restoring an owner artifact also restores its stage marker", () => {
+  const correction = appendCorrectionEvidence(makeCase(), {
+    fieldKey: "mass",
+    description: "Student-confirmed mass: 2 kg",
+    derivedFromEvidenceIds: ["evidence-question"],
+  });
+  let value = registerArtifactDependency(correction.case, {
+    artifactId: "artifact-statement",
+    artifactKind: "statement",
+    dependsOnEvidenceIds: ["evidence-question"],
+  });
+  value = registerArtifactDependency(value, {
+    artifactId: "stage-understanding",
+    artifactKind: "stage",
+    stage: "understanding",
+    dependsOnEvidenceIds: ["evidence-question"],
+  });
+
+  const invalidated = invalidateDependents(value, ["evidence-question"]);
+  assert.ok(getStaleArtifactIds(invalidated.case).includes("stage-understanding"));
+
+  const restored = restoreCurrent(invalidated.case, invalidated.staleArtifactIds);
+  const marker = restored.artifactDependencies!.find(
+    (item) => item.artifactId === "stage-understanding",
+  );
+  assert.equal(marker?.status, "current");
+  assert.equal(marker?.invalidatedByEvidenceIds, undefined);
+  assert.equal(
+    restored.stages.find((item) => item.stage === "understanding")?.status,
+    "completed",
+  );
+  assert.deepEqual(getStaleArtifactIds(restored), []);
+});

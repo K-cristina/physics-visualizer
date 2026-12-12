@@ -143,7 +143,9 @@ export function restoreCurrent(
   const next = cloneCase(value);
   const restore = new Set(artifactIds);
   const restoredStages = new Set<StageName>();
-  for (const dependency of next.artifactDependencies ?? []) {
+  const stageEvidence = new Map<StageName, string[]>();
+  const dependencies = (next.artifactDependencies ??= []);
+  for (const dependency of dependencies) {
     if (!restore.has(dependency.artifactId)) continue;
     dependency.status = "current";
     delete dependency.invalidatedByEvidenceIds;
@@ -151,9 +153,29 @@ export function restoreCurrent(
       dependency.artifactKind === "stage"
         ? dependency.stage
         : ARTIFACT_OWNER_STAGE[dependency.artifactKind];
-    if (ownerStage) restoredStages.add(ownerStage);
+    if (!ownerStage) continue;
+    restoredStages.add(ownerStage);
+    stageEvidence.set(ownerStage, [
+      ...(stageEvidence.get(ownerStage) ?? []),
+      ...dependency.dependsOnEvidenceIds,
+    ]);
   }
   for (const stage of restoredStages) {
+    const artifactId = stageArtifactId(stage);
+    let marker = dependencies.find((item) => item.artifactId === artifactId);
+    if (!marker) {
+      marker = {
+        artifactId,
+        artifactKind: "stage",
+        status: "current",
+        stage,
+        dependsOnEvidenceIds: uniqueSorted(stageEvidence.get(stage) ?? []),
+      };
+      dependencies.push(marker);
+    } else {
+      marker.status = "current";
+      delete marker.invalidatedByEvidenceIds;
+    }
     const stageRecord = next.stages.find((item) => item.stage === stage);
     if (stageRecord) stageRecord.status = "completed";
   }
