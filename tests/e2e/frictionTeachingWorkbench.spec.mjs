@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 /**
- * PHYS-FRICTION-P2-004-001：顶部题目区、A/E 主区域与 A 内四角 HUD 的真实浏览器验收。
+ * PHYS-FRICTION-P2-004-004：P2-004 布局、KaTeX 公式、精确数值与统一时间状态的真实浏览器集成验收。
  *
  * 运行方式（不向仓库新增依赖）：
  *   NODE_PATH=<已缓存 playwright-core 的 node_modules> \
@@ -18,7 +18,7 @@ const BASE = process.env.FRICTION_E2E_BASE ?? "http://127.0.0.1:8765/friction.ht
 const SHOT = resolve(
   process.env.FRICTION_E2E_SHOT_DIR ?? "reports/friction/screenshots",
 );
-const SHOT_PREFIX = process.env.FRICTION_E2E_SHOT_PREFIX ?? "P2-004-001";
+const SHOT_PREFIX = process.env.FRICTION_E2E_SHOT_PREFIX ?? "P2-004-004";
 mkdirSync(SHOT, { recursive: true });
 
 const results = [];
@@ -128,6 +128,89 @@ async function assertChannelSync(label) {
   );
   return state;
 }
+
+// P2-004-004：真实浏览器内检查 KaTeX DOM、公式溢出与裸 LaTeX 残留。
+const mathDomState = () =>
+  page.evaluate(() => {
+    const root = document.querySelector("#solutionPanel");
+    if (!root) {
+      return { katex: 0, fallback: 1, display: 0, rawLatex: true, overflow: true, docOverflow: true };
+    }
+    const mathNodes = Array.from(root.querySelectorAll(".math"));
+    const visibleText = root.innerText ?? "";
+    const rawLatex =
+      visibleText.includes("\\") ||
+      /\\(?:frac|sqrt|mathrm|mu|cdot|le|ge|neq|approx|quad|qquad|max|min|Delta|alpha|beta|theta)/.test(
+        visibleText,
+      );
+    const overflow = mathNodes.some(
+      (node) => node.clientWidth > 0 && node.scrollWidth > node.clientWidth + 2,
+    );
+    return {
+      katex: root.querySelectorAll(".katex").length,
+      fallback: root.querySelectorAll(".math--fallback").length,
+      display: root.querySelectorAll(".math--display").length,
+      rawLatex,
+      overflow,
+      panelWidth: Math.round(root.getBoundingClientRect().width),
+      docOverflow:
+        document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    };
+  });
+
+// 在真实浏览器里执行 formatter，验证分数/根式/有限小数/近似值不是仅靠 Node 单测。
+const browserExactFormatting = () =>
+  page.evaluate(async () => {
+    const exact = await import("./dist/friction/exactValue.js");
+    const fmt = await import("./dist/friction/numericFormatter.js");
+    const oneThird = exact.exactFromRational(exact.makeRational(1n, 3n), "test-sample");
+    const sqrt8 = exact.exactRadical(
+      8n,
+      exact.makeRational(1n),
+      exact.makeRational(1n),
+      "test-sample",
+    );
+    const finite = exact.exactDecimal(9.8, 6, "test-sample");
+    const approx = fmt.asApproximate(3.229643, 3);
+    return {
+      rationalText: fmt.formatExactText(oneThird),
+      rationalLatex: fmt.formatExactLatex(oneThird),
+      radicalText: fmt.formatExactText(sqrt8, "m"),
+      radicalLatex: fmt.formatExactLatex(sqrt8, "m"),
+      finiteText: fmt.formatExactText(finite, "m/s²"),
+      approxText: fmt.formatExactText(approx, "s"),
+      approxLatex: fmt.formatExactLatex(approx, "s"),
+    };
+  });
+
+// 在真实浏览器里触发非法公式，检查单条降级且 accessibleText 已被转义。
+const browserFormulaFallback = () =>
+  page.evaluate(async () => {
+    const { renderFormula } = await import("./dist/friction/mathRenderer.js");
+    const rendered = renderFormula({
+      id: "e2e-invalid-formula",
+      source: "\\write18{bad}",
+      mode: "inline",
+      accessibleText: "降级 <b>可读</b>",
+    });
+    const host = document.createElement("div");
+    host.dataset.e2eProbe = "1";
+    host.style.position = "absolute";
+    host.style.left = "-9999px";
+    host.innerHTML = rendered.html;
+    document.body.appendChild(host);
+    const fallbackNode = host.querySelector(".math--fallback");
+    const result = {
+      rendered: rendered.rendered,
+      hasFallback: Boolean(fallbackNode),
+      text: fallbackNode?.textContent ?? "",
+      reason: fallbackNode?.getAttribute("data-fallback") ?? "",
+      hasInjectedTag: host.querySelector("b") !== null,
+    };
+    host.remove();
+    return result;
+  });
+
 async function dragTimelineTo(time) {
   const slider = page.locator("#frictionTimeline");
   const box = await slider.boundingBox();
@@ -282,6 +365,42 @@ check(
 check("E 不再使用旧六步因果插槽", (await page.locator("#causalPanel").count()) === 0);
 check("E 不含旧六步编号", !/E[1-6]/.test(await solutionText()));
 
+const initialMath = await mathDomState();
+check(
+  "E 公式实际由 KaTeX 排版且无裸 LaTeX",
+  initialMath.katex >= 9 && initialMath.fallback === 0 && !initialMath.rawLatex,
+  JSON.stringify(initialMath),
+);
+check(
+  "E 公式与工作台无横向溢出",
+  !initialMath.overflow && !initialMath.docOverflow && initialMath.panelWidth >= 400,
+  JSON.stringify(initialMath),
+);
+
+const browserFormat = await browserExactFormatting();
+check(
+  "真实浏览器 formatter 覆盖分数/根式/有限小数/近似值",
+  browserFormat.rationalText === "1/3" &&
+    browserFormat.rationalLatex.includes(String.raw`\frac{1}{3}`) &&
+    browserFormat.radicalText === "2√2 m" &&
+    browserFormat.radicalLatex === String.raw`2\sqrt{2} \mathrm{m}` &&
+    browserFormat.finiteText === "9.8 m/s²" &&
+    browserFormat.approxText === "≈ 3.23 s" &&
+    browserFormat.approxLatex === String.raw`\approx 3.23 \mathrm{s}`,
+  JSON.stringify(browserFormat),
+);
+
+const browserFallback = await browserFormulaFallback();
+check(
+  "真实浏览器公式失败只降级该公式且文本已转义",
+  browserFallback.rendered === false &&
+    browserFallback.hasFallback &&
+    browserFallback.reason.includes("不允许的 LaTeX 命令") &&
+    browserFallback.text.includes("降级 <b>可读</b>") &&
+    browserFallback.hasInjectedTag === false,
+  JSON.stringify(browserFallback),
+);
+
 const hud = await bcCompact();
 check(
   "B/C 以四角 HUD 融入 A 仿真画面",
@@ -405,6 +524,15 @@ check(
     slidingBlock.includes("2.94") &&
     slidingBlock.includes("0.98"),
   slidingBlock.replace(/\s+/g, " ").trim().slice(0, 180),
+);
+const criticalMath = await mathDomState();
+check(
+  "临界态 9 条步骤公式 + 2 条边界公式均由 KaTeX 排版",
+  criticalMath.katex === 11 &&
+    criticalMath.fallback === 0 &&
+    !criticalMath.rawLatex &&
+    !criticalMath.overflow,
+  JSON.stringify(criticalMath),
 );
 await assertChannelSync("临界 t=1.96");
 await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-at-critical.png`, fullPage: true });
@@ -545,6 +673,16 @@ check(
 );
 await verifyBcSecondaryInteraction("窄屏");
 check("窄屏 E 五步可见", (await stepCount()) === 5 && (await page.locator("#channelE").boundingBox()).height > 100);
+const narrowMath = await mathDomState();
+check(
+  "窄屏公式仍由 KaTeX 排版且不溢出",
+  narrowMath.katex >= 9 &&
+    narrowMath.fallback === 0 &&
+    !narrowMath.rawLatex &&
+    !narrowMath.overflow &&
+    !narrowMath.docOverflow,
+  JSON.stringify(narrowMath),
+);
 check("窄屏 D 默认折叠", (await page.locator("#chartDisclosure").evaluate((el) => el.open)) === false);
 await page.locator("#chartDisclosure > summary").focus();
 await page.keyboard.press("Enter");
