@@ -16,6 +16,7 @@ import { FrictionPlaybackController } from "../src/friction/playback.js";
 import {
   buildFrictionArrows,
   computeFrameForceScale,
+  createFrictionView,
   frictionEventAnnotation,
 } from "../src/friction/renderer.js";
 import { deriveFriction, stateAt } from "../src/friction/solver.js";
@@ -455,6 +456,23 @@ test("F7-9 FIX-004 事件注记声明时间刻度语义，不暗示空间障碍"
   assert.match(note.primary, /1\.960 s/);
   assert.match(note.secondary, /不是空间障碍/);
   assert.match(note.secondary, /物体位置/);
+});
+
+test("F7-12 场景轨迹位于中央观察区，Canvas 不再绘制左上事件注记", () => {
+  const canvas = { width: 960, height: 560 } as HTMLCanvasElement;
+  const view = createFrictionView(canvas, cfg);
+  const start = view.toScreen({ x: 0, y: 0 });
+  const duration = cfg.endTime - cfg.startTime;
+  const maxDisplacement = (cfg.forceGrowthRate / (6 * cfg.mass)) * duration ** 3;
+  const end = view.toScreen({ x: maxDisplacement, y: 0 });
+  assert.ok(Math.abs(start.x / canvas.width - 0.35) < 0.01, "起点约在 35% 宽度");
+  assert.ok(Math.abs(end.x / canvas.width - 0.65) < 0.01, "终点约在 65% 宽度");
+  assert.ok(Math.abs(start.y / canvas.height - 0.58) < 0.01, "地面线约在 58% 高度");
+  const rendererSource = readFileSync(
+    new URL("../src/friction/renderer.ts", import.meta.url),
+    "utf8",
+  );
+  assert.ok(!rendererSource.includes("badgeX"), "Canvas 不再在左上 HUD 下方绘制事件注记");
 });
 
 // ---------- FIX-005：边界帧生成 ----------

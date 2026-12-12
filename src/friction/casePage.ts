@@ -62,24 +62,29 @@ export function mountFrictionPage(): FrictionPageHandle {
     const right = vm.boundary.rightLimit;
     const showBoundary = vm.boundary.isCriticalBoundary || vm.boundary.side === "after";
     const boundaryLine = showBoundary
-      ? `<div class="readout__boundary">临界边界（static 侧）：f=${vm.boundary.staticSide.friction.toFixed(6)} N，a=${vm.boundary.staticSide.acceleration.toFixed(6)} m/s²${right ? `；滑动侧右极限 f=${right.friction.toFixed(6)} N，a=${right.acceleration.toFixed(6)} m/s²` : ""}</div>`
+      ? `<span>临界边界（static 侧）：f=${vm.boundary.staticSide.friction.toFixed(6)} N，a=${vm.boundary.staticSide.acceleration.toFixed(6)} m/s²${right ? `；滑动侧右极限 f=${right.friction.toFixed(6)} N，a=${right.acceleration.toFixed(6)} m/s²` : ""}</span>`
       : "";
-    // P2-003-002：核心运动读数优先，受力明细降为次级行；数值、单位、精度与临界双侧语义不变。
+    // P2-004-001：B/C 融入 A 仿真画面，固定四角 HUD；数值、单位、精度与临界双侧语义不变。
     readout.innerHTML = `
-      <div class="readout__primary">
+      <div class="hud-corner hud-corner--tl readout__primary">
         <span>时间：<b>${vm.time.toFixed(6)} s</b></span>
-        <span class="${stageClass}">阶段：<b>${stageText}</b></span>${frame.isEventBoundary ? '<span class="readout__event">临界事件帧</span>' : ""}
+        <span class="${stageClass}">阶段：<b>${stageText}</b></span>
+      </div>
+      <div class="hud-corner hud-corner--tr readout__motion">
         <span>x <b>${r.position.toFixed(6)}</b> m</span>
         <span>v <b>${r.velocity.toFixed(6)}</b> m/s</span>
         <span>a <b>${r.acceleration.toFixed(6)}</b> m/s²</span>
       </div>
-      <div class="readout__secondary">
+      <div class="hud-corner hud-corner--br readout__secondary">
         <span>拉力 F <b>${r.appliedForce.toFixed(6)}</b> N</span>
         <span>摩擦力 f <b>${r.friction.toFixed(6)}</b> N（${r.frictionType}）</span>
         <span>支持力 N <b>${r.normalForce.toFixed(6)}</b> N</span>
         <span>重力 mg <b>${r.gravity.toFixed(6)}</b> N</span>
       </div>
-      ${boundaryLine}
+      <div class="hud-corner hud-corner--bl readout__boundary">
+        ${boundaryLine || '<span class="hud-idle">辅助观察区 · 中央物理画面保持无遮挡</span>'}
+        ${frame.isEventBoundary ? '<span class="readout__event">临界事件帧</span>' : ""}
+      </div>
     `;
     globalClock.innerHTML = `t = <b>${vm.time.toFixed(6)}</b> s`;
   }
