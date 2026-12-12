@@ -25,6 +25,27 @@
     "errors": {"type": "array", "items": {"$ref": "#/$defs/problemError"}},
     "extensions": {"type": "object"}
   },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "solved_verified" } }, "required": ["status"] },
+      "then": {
+        "required": ["derivation", "computedResult", "verification", "presentation"],
+        "properties": {
+          "verification": { "properties": { "status": { "const": "passed" } }, "required": ["status"] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "solved_with_caveats" } }, "required": ["status"] },
+      "then": {
+        "required": ["verification", "presentation"],
+        "properties": {
+          "verification": { "properties": { "status": { "const": "inconclusive" } }, "required": ["status"] },
+          "presentation": { "properties": { "caveats": { "minItems": 1 } }, "required": ["caveats"] }
+        }
+      }
+    }
+  ],
   "$defs": {
     "evidenceRef": {
       "type": "object", "additionalProperties": false,
