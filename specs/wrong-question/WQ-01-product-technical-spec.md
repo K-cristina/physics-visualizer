@@ -297,4 +297,3 @@ The Coding Agent must:
 6. stop if actual exports, schema constraints, or app entry-point structure differ from this specification.
 
 No expansion to other mechanisms. No merge authorization is included. Independent Reviewer approval is required before merge.
-

@@ -28,7 +28,7 @@
   },
   "context": {
     "repository": "K-cristina/physics-visualizer",
-    "base_branch": "docs/lv-001-01-technical-spec",
+    "base_branch": "main",
     "working_branch": "feat/wq-01-intake-implementation",
     "source_of_truth": "src",
     "baseline_commit": "79d49b6491575d3bd0158fe67fc919d3cc0acf7a",
@@ -172,7 +172,7 @@
     "required": true,
     "reviewer": "独立 Reviewer + 用户（合并验收）",
     "status": "approved",
-    "notes": "用户已明确同意对照当前 GitHub 代码修订 WQ-01 并单独启动开发。仅批准本任务范围；不授权合并。实际实施分支按用户指定改为 feat/wq-01-intake-implementation；合并前须经独立 Reviewer 与用户验收。"
+    "notes": "用户已明确同意对照当前 GitHub 代码修订 WQ-01 并单独启动开发。仅批准本任务范围；不授权合并。实际实施分支按用户指定改为 feat/wq-01-intake-implementation。原 base_branch 记录为 docs/lv-001-01-technical-spec，但该远端分支已不存在；实际基线与 PR base 均为 main 上的 DEV-01 合并提交 79d49b6491575d3bd0158fe67fc919d3cc0acf7a。合并前须经独立 Reviewer 与用户验收。"
   },
   "status": "in_review"
 }

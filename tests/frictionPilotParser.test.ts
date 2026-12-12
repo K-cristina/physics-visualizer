@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mapWrongQuestionIntakeToCase } from "../src/problem-solving/intake/wrongQuestionIntake.js";
+import { validateProblemSolvingCaseDomain } from "../src/problem-solving/contracts/validate.js";
 import {
   parseFrictionPilot,
   type FrictionPilotConfirmation,
@@ -76,6 +77,10 @@ test("WQ-PARSE-01 canonical question extracts all supported values with units an
   assert.equal(understanding.fields.gravity?.source, "student");
   assert.equal(understanding.assumptions.length, 5);
   assert.ok(understanding.assumptions.every((item) => item.confirmed === false));
+  assert.deepEqual(validateProblemSolvingCaseDomain(understanding.case), {
+    valid: true,
+    issues: [],
+  });
 });
 
 test("WQ-PARSE-02 full confirmation marks every field and assumption confirmed", () => {
@@ -86,6 +91,10 @@ test("WQ-PARSE-02 full confirmation marks every field and assumption confirmed",
   assert.ok(understanding.assumptions.every((item) => item.confirmed));
   assert.equal(understanding.case.status, "processing");
   assert.deepEqual(understanding.case.statement?.ambiguities, []);
+  assert.deepEqual(validateProblemSolvingCaseDomain(understanding.case), {
+    valid: true,
+    issues: [],
+  });
 });
 
 test("WQ-PARSE-03 conflicting numeric matches require confirmation", () => {

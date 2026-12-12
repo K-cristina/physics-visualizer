@@ -410,7 +410,12 @@ function markUnderstandingStages(target: ProblemSolvingCase): void {
   const byName = new Map(target.stages.map((stage) => [stage.stage, stage]));
   const recognition = byName.get("recognition");
   const understanding = byName.get("understanding");
-  if (recognition) recognition.status = "not_started";
+  // Text intake needs no OCR; recognition is a verbatim passthrough and is
+  // therefore complete before understanding runs.
+  if (recognition) {
+    recognition.status = "completed";
+    recognition.outputVersion = "text-passthrough-v1";
+  }
   if (understanding) understanding.status = "completed";
 }
 

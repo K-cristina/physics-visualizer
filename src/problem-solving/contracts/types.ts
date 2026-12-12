@@ -78,7 +78,8 @@ export interface TextProblemInput extends ProblemInputBase {
 export interface MediaProblemInput extends ProblemInputBase {
   /** Legacy media input; optional text may accompany it. */
   studentQuestion?: string;
-  media: ProblemMediaRef[];
+  /** Schema requires at least one media entry on this branch. */
+  media: [ProblemMediaRef, ...ProblemMediaRef[]];
 }
 
 /**
