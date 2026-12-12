@@ -22,6 +22,7 @@ const STAGE_ORDER = [
 ] as const;
 
 const SOLVED_PENDING_VERIFICATION = "solved_pending_verification";
+const VERIFIED_PENDING_PRESENTATION = "verified_pending_presentation";
 
 function issue(issues: ValidationIssue[], code: string, path: string, message: string): void {
   issues.push({ code, path, message });
@@ -36,7 +37,8 @@ function collectEvidenceReferences(value: unknown, path: string, refs: Array<{ i
   for (const [key, child] of Object.entries(value)) {
     const childPath = path ? `${path}.${key}` : key;
     if (
-      (key === "sourceEvidenceIds" ||
+      (        key === "sourceEvidenceIds" ||
+        key === "solverEvidenceIds" ||
         key === "derivedFromEvidenceIds" ||
         key === "dependsOnEvidenceIds" ||
         key === "invalidatedByEvidenceIds") &&
@@ -149,7 +151,7 @@ function validateArtifactDependencies(
   }
   if (
     terminalArtifactStale &&
-    ["solved_verified", "solved_with_caveats", SOLVED_PENDING_VERIFICATION].includes(value.status)
+    ["solved_verified", "solved_with_caveats", SOLVED_PENDING_VERIFICATION, VERIFIED_PENDING_PRESENTATION].includes(value.status)
   ) {
     issue(issues, "STALE_ARTIFACT_CANNOT_BE_CURRENT", "status", "A solved case cannot retain stale solving, verification, or presentation artifacts.");
   }
@@ -254,11 +256,31 @@ export function validateProblemSolvingCaseDomain(
     if (!value.solutionPlan || !value.derivation || !value.computedResult) {
       issue(issues, "PENDING_VERIFICATION_ARTIFACTS_REQUIRED", "solutionPlan", "Pending-verification case requires solutionPlan, derivation and computedResult.");
     }
-    if (value.verification) {
-      issue(issues, "PENDING_VERIFICATION_HAS_VERIFICATION", "verification", "Pending-verification case must not contain a verification report.");
+    if (value.verification?.status === "passed") {
+      issue(issues, "PENDING_VERIFICATION_HAS_PASSED_REPORT", "verification.status", "A pending-verification case cannot carry a passed verification report.");
     }
     if (value.presentation) {
       issue(issues, "PENDING_VERIFICATION_HAS_PRESENTATION", "presentation", "Pending-verification case must not contain final presentation.");
+    }
+  }
+
+  if (value.status === VERIFIED_PENDING_PRESENTATION) {
+    const verificationIndex = STAGE_ORDER.indexOf("verification");
+    for (const stageName of STAGE_ORDER.slice(0, verificationIndex + 1)) {
+      const stage = stageByName.get(stageName);
+      if (!stage || stage.status !== "completed") {
+        issue(issues, "VERIFIED_PRESENTATION_STAGE_INCOMPLETE", "stages", `Verified-pending-presentation case requires completed stage: ${stageName}.`);
+      }
+    }
+    const presentationStage = stageByName.get("presentation");
+    if (presentationStage && presentationStage.status !== "not_started") {
+      issue(issues, "VERIFIED_PRESENTATION_STAGE_NOT_PENDING", "stages.presentation", "Presentation must remain not_started until MVP-C runs.");
+    }
+    if (value.verification?.status !== "passed") {
+      issue(issues, "VERIFIED_PRESENTATION_REPORT_NOT_PASSED", "verification.status", "Verified-pending-presentation requires verification.status=passed.");
+    }
+    if (value.presentation) {
+      issue(issues, "VERIFIED_PRESENTATION_HAS_PRESENTATION", "presentation", "Verified-pending-presentation case must not contain final presentation yet.");
     }
   }
 

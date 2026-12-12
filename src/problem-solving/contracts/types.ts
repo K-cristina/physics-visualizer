@@ -2,6 +2,7 @@ export type CaseStatus =
   | "received"
   | "processing"
   | "solved_pending_verification"
+  | "verified_pending_presentation"
   | "solved_verified"
   | "solved_with_caveats"
   | "needs_clarification"
@@ -69,6 +70,8 @@ export interface ArtifactDependency {
   dependsOnEvidenceIds: string[];
   invalidatedByEvidenceIds?: string[];
   stage?: StageName;
+  /** Version of the bound artifact output, when the artifact is versioned. */
+  outputVersion?: string;
 }
 
 export interface FieldValue<T = unknown> {
@@ -141,16 +144,72 @@ export interface ProblemStageRecord {
   outputVersion?: string;
 }
 
+export type VerificationCheckStatus = "passed" | "failed" | "not_applicable" | "inconclusive";
+
+export interface VerificationCheck {
+  checkId: string;
+  status: VerificationCheckStatus;
+  description: string;
+  evidenceIds?: string[];
+}
+
+export type FrictionVerificationCheckCategory =
+  | "provenance"
+  | "artifact_binding"
+  | "force_balance"
+  | "threshold"
+  | "phase_condition"
+  | "critical_boundary"
+  | "continuity"
+  | "jump"
+  | "endpoint_motion"
+  | "unit_sign"
+  | "domain";
+
+export interface FrictionVerificationCheck extends VerificationCheck {
+  category: FrictionVerificationCheckCategory;
+  expected: number | string;
+  observed?: number | string | null;
+  unit?: string;
+  tolerance?: number;
+  /** Independent derivation path used to produce the expected value. */
+  method: string;
+  sourceEvidenceIds?: string[];
+}
+
+export type FrictionArtifactBindingStatus = "current" | "stale" | "missing";
+
+export interface FrictionVerificationArtifactBinding {
+  artifactId: string;
+  artifactKind: ArtifactKind;
+  status: FrictionArtifactBindingStatus;
+  outputVersion?: string;
+  evidenceIds: string[];
+}
+
+export interface FrictionVerificationBinding {
+  artifactId: string;
+  artifactKind: Extract<ArtifactKind, "derivation" | "computedResult">;
+  outputVersion: string;
+  sourceEvidenceIds: string[];
+  solverEvidenceIds: string[];
+}
+
 export interface VerificationReport {
   status: "passed" | "failed" | "inconclusive";
-  checks: Array<{
-    checkId: string;
-    status: "passed" | "failed" | "not_applicable" | "inconclusive";
-    description: string;
-    evidenceIds?: string[];
-  }>;
+  checks: VerificationCheck[];
   reviewer?: string;
   verifiedAt?: string;
+}
+
+/** Friction-only extension of VerificationReport. It never reuses solver output as oracle. */
+export interface FrictionVerificationReport extends VerificationReport {
+  mechanismId: "friction-threshold-static-kinetic-v1";
+  independentMethod: "newton-force-balance-and-integral-reconstruction-v1";
+  binding: FrictionVerificationBinding;
+  bindings?: FrictionVerificationArtifactBinding[];
+  reasonCode?: string;
+  checks: FrictionVerificationCheck[];
 }
 
 export interface SolutionPresentation {

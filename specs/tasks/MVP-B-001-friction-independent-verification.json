@@ -128,5 +128,5 @@
     "status": "approved",
     "notes": "产品负责人于 2026-12-12 明确指示启动 MVP-B-001。基于已合并的 MVP-A-001 main HEAD 49d0c6655a95a96b36a05bd7618f43f5cba7eb4b 开始；独立 Reviewer 对 A 最终合并版本的补充复审与产品验收仍需单独记录，不得将其视为已完成。B 仅限摩擦力独立核验，不得并行启动 C/D。"
   },
-  "status": "in_progress"
+  "status": "in_review"
 }

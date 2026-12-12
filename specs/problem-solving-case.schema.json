@@ -10,7 +10,7 @@
     "caseId": {"type": "string", "minLength": 1},
     "schemaVersion": {"const": "1.0.0"},
     "createdAt": {"type": "string", "format": "date-time"},
-    "status": {"enum": ["received", "processing", "solved_pending_verification", "solved_verified", "solved_with_caveats", "needs_clarification", "unable_to_solve"]},
+    "status": {"enum": ["received", "processing", "solved_pending_verification", "verified_pending_presentation", "solved_verified", "solved_with_caveats", "needs_clarification", "unable_to_solve"]},
     "input": {"$ref": "#/$defs/problemInput"},
     "recognition": {"$ref": "#/$defs/recognitionResult"},
     "statement": {"$ref": "#/$defs/problemStatement"},
@@ -37,6 +37,16 @@
       }
     },
     {
+      "if": { "properties": { "status": { "const": "verified_pending_presentation" } }, "required": ["status"] },
+      "then": {
+        "required": ["solutionPlan", "derivation", "computedResult", "verification"],
+        "properties": {
+          "verification": { "properties": { "status": { "const": "passed" } }, "required": ["status"] }
+        },
+        "not": {"required": ["presentation"]}
+      }
+    },
+    {
       "if": { "properties": { "status": { "const": "solved_with_caveats" } }, "required": ["status"] },
       "then": {
         "required": ["verification", "presentation"],
@@ -50,12 +60,13 @@
       "if": { "properties": { "status": { "const": "solved_pending_verification" } }, "required": ["status"] },
       "then": {
         "required": ["solutionPlan", "derivation", "computedResult"],
-        "not": {
-          "anyOf": [
-            {"required": ["verification"]},
-            {"required": ["presentation"]}
-          ]
-        }
+        "properties": {
+          "verification": {
+            "properties": { "status": { "not": { "const": "passed" } } },
+            "required": ["status"]
+          }
+        },
+        "not": {"required": ["presentation"]}
       }
     }
   ],
@@ -87,7 +98,8 @@
         "status": {"enum": ["current", "stale"]},
         "dependsOnEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "invalidatedByEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
-        "stage": {"enum": ["intake", "recognition", "understanding", "knowledge", "solving", "verification", "presentation"]}
+        "stage": {"enum": ["intake", "recognition", "understanding", "knowledge", "solving", "verification", "presentation"]},
+        "outputVersion": {"type": "string", "minLength": 1}
       }
     },
     "fieldValue": {
@@ -228,9 +240,43 @@
         "status": {"enum": ["passed", "failed", "inconclusive"]},
         "checks": {"type": "array", "items": {"type": "object", "required": ["checkId", "status", "description"], "properties": {
           "checkId": {"type": "string"}, "status": {"enum": ["passed", "failed", "not_applicable", "inconclusive"]},
-          "description": {"type": "string"}, "evidenceIds": {"type": "array", "items": {"type": "string"}}
+          "description": {"type": "string"}, "evidenceIds": {"type": "array", "items": {"type": "string"}},
+          "category": {"enum": ["provenance", "artifact_binding", "force_balance", "threshold", "phase_condition", "critical_boundary", "continuity", "jump", "endpoint_motion", "unit_sign", "domain"]},
+          "expected": {"type": ["number", "string"]},
+          "observed": {"type": ["number", "string", "null"]},
+          "unit": {"type": "string"},
+          "tolerance": {"type": "number", "minimum": 0},
+          "method": {"type": "string"},
+          "sourceEvidenceIds": {"type": "array", "items": {"type": "string"}}
         }}},
+        "mechanismId": {"const": "friction-threshold-static-kinetic-v1"},
+        "independentMethod": {"const": "newton-force-balance-and-integral-reconstruction-v1"},
+        "binding": {"$ref": "#/$defs/frictionVerificationBinding"},
+        "bindings": {"type": "array", "items": {"$ref": "#/$defs/frictionVerificationArtifactBinding"}},
+        "reasonCode": {"type": "string", "minLength": 1},
         "reviewer": {"type": "string"}, "verifiedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "frictionVerificationBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifactId", "artifactKind", "outputVersion", "sourceEvidenceIds", "solverEvidenceIds"],
+      "properties": {
+        "artifactId": {"type": "string", "minLength": 1},
+        "artifactKind": {"enum": ["derivation", "computedResult"]},
+        "outputVersion": {"type": "string", "minLength": 1},
+        "sourceEvidenceIds": {"type": "array", "items": {"type": "string"}},
+        "solverEvidenceIds": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "frictionVerificationArtifactBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifactId", "artifactKind", "status", "evidenceIds"],
+      "properties": {
+        "artifactId": {"type": "string", "minLength": 1},
+        "artifactKind": {"enum": ["statement", "knowledgeMapping", "solutionPlan", "derivation", "computedResult", "verification", "presentation", "stage"]},
+        "status": {"enum": ["current", "stale", "missing"]},
+        "outputVersion": {"type": "string", "minLength": 1},
+        "evidenceIds": {"type": "array", "items": {"type": "string"}}
       }
     },
     "solutionPresentation": {
