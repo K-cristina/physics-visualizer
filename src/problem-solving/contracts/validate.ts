@@ -70,6 +70,17 @@ export function validateProblemSolvingCaseDomain(
     }
   }
 
+  for (const [groupName, fields] of [
+    ["statement.knownConditions", value.statement?.knownConditions ?? []],
+    ["statement.constraints", value.statement?.constraints ?? []],
+  ] as const) {
+    fields.forEach((field, index) => {
+      if (typeof field.value === "number" && !field.unit) {
+        issue(issues, "NUMERIC_VALUE_UNIT_REQUIRED", `${groupName}[${index}].unit`, "Numeric physical values must include an explicit unit.");
+      }
+    });
+  }
+
   const ambiguityList = value.statement?.ambiguities ?? [];
   const hasBlockingAmbiguity = ambiguityList.some((item) => item.blocking);
   const solvingStage = value.stages.find((item) => item.stage === "solving");
