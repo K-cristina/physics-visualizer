@@ -181,5 +181,6 @@
     "status": "approved",
     "notes": "Product owner approved starting DEV-02 as the sole next development task after WQ-01. Approval is limited to this task card and implementation branch; it does not authorize DEV-03/DEV-05/WQ-02, schema major-version changes, or PR merge. Any schemaVersion bump must pause for separate approval."
   },
-  "status": "in_review"
+
+  "status": "approved"
 }
