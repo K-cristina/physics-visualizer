@@ -26,7 +26,7 @@
     "base_branch": "main",
     "working_branch": "feat/mvp-b-001-friction-verification",
     "source_of_truth": "src",
-    "baseline_commit": "set after MVP-A-001 accepted merge",
+    "baseline_commit": "49d0c6655a95a96b36a05bd7618f43f5cba7eb4b",
     "related_documents": [
       "docs/product/MVP-001-friction-first.md",
       "specs/tasks/MVP-A-001-friction-solver-closure.json",
@@ -126,7 +126,7 @@
     "required": true,
     "reviewer": "Independent Reviewer; Product Owner performs acceptance",
     "status": "approved",
-    "notes": "范围已获批准，但启动受 MVP-A-001 完成和验收约束；不得并行开发。"
+    "notes": "产品负责人于 2026-12-12 明确指示启动 MVP-B-001。基于已合并的 MVP-A-001 main HEAD 49d0c6655a95a96b36a05bd7618f43f5cba7eb4b 开始；独立 Reviewer 对 A 最终合并版本的补充复审与产品验收仍需单独记录，不得将其视为已完成。B 仅限摩擦力独立核验，不得并行启动 C/D。"
   },
-  "status": "blocked"
+  "status": "in_progress"
 }
