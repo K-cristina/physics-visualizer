@@ -8,7 +8,8 @@
 - Implementation branch: `feat/dev-02-evidence-provenance-impl`
 - Implementation HEAD: `5f059c1190745c30f41e0b3e97476c7b7aea5311`
 - Reviewer-remediation HEAD: `b4773a824a7fb3d0eb57f05a741c6106eade7e70`
-- Reviewer checkout: `b4773a824a7fb3d0eb57f05a741c6106eade7e70`
+- Final code HEAD: `4ae5bdd974cf8af312c81714c99fbe7aed9a6e91`
+- Reviewer checkout: `4ae5bdd974cf8af312c81714c99fbe7aed9a6e91`
 - Merge authorization: **无**。必须经独立 Reviewer 复审，并由产品负责人完成合并验收。
 - Schema version: `1.0.0`（保持兼容）
 
@@ -16,7 +17,7 @@
 
 DEV-02 已完成 `ProblemSolvingCase` 的字段级 provenance、append-only 证据目录和确定性下游失效机制。修复了 WQ-01 中“同一字段二次修正会复用固定 evidence ID”的真实缺陷，并补充了 schema、TypeScript 契约、domain validator、可复用 helper、专项测试和实施报告。
 
-本报告最终绑定 Reviewer 修复后的 HEAD `b4773a824a7fb3d0eb57f05a741c6106eade7e70`；初始实现 HEAD 为 `5f059c1190745c30f41e0b3e97476c7b7aea5311`。修复仅针对独立 Reviewer 提出的 3 个 major finding，不扩大任务范围。
+本报告最终绑定代码 HEAD `4ae5bdd974cf8af312c81714c99fbe7aed9a6e91`；初始实现 HEAD 为 `5f059c1190745c30f41e0b3e97476c7b7aea5311`，major 修复 HEAD 为 `b4773a824a7fb3d0eb57f05a741c6106eade7e70`。后续变更仅针对独立 Reviewer 提出的 finding，不扩大任务范围。
 
 本任务**没有**：
 
@@ -161,11 +162,11 @@ evidence-question
 8. `DEV02-INVALIDATE-03`：stale 无原因、current 仍保留失效原因均被拒绝。
 9. `DEV02-EVID-03`：多 parent lineage 遍历全部祖先分支，按声明顺序返回且无重复。
 10. `DEV02-INVALIDATE-04`：`stage-solving` 等 terminal stage 标记 stale 时，solved case 被拒绝。
-11. `DEV02-INVALIDATE-05`：恢复 owner artifact 时同步恢复 stage 依赖标记与 stage record，不留下 current record + stale marker 的不一致状态。
+11. `DEV02-INVALIDATE-05`：仅恢复 owner artifact 的部分恢复场景下，同步恢复 stage 依赖标记与 stage record；后续未恢复阶段仍保持 stale，且不留下 current record + stale marker 的不一致状态。
 
 ## 8. 质量门禁记录
 
-所有命令均在 `/tmp/pv-p2-001`、最终 Reviewer 修复 HEAD `b4773a8` 上实际执行。
+所有命令均在 `/tmp/pv-p2-001`、最终代码 HEAD `4ae5bdd` 上实际执行。
 
 | 命令 | 退出码 | 实际输出摘要 |
 | --- | ---: | --- |
@@ -173,7 +174,7 @@ evidence-question
 | `npm run validate:task-specs` | 0 | `Task Schema: valid`；`Task specifications: 23 valid`；`Negative validation: 2 invalid samples rejected`；`Result: PASS` |
 | `npm run validate:problem-solving-case` | 0 | `ProblemSolvingCase Schema: Draft 2020-12 compilation passed` |
 | `npm run typecheck` | 0 | 无错误输出 |
-| `npm test` | 0 | `# tests 268`；`# pass 268`；`# fail 0`；`# skipped 0`；`duration_ms 931.93125` |
+| `npm test` | 0 | `# tests 268`；`# pass 268`；`# fail 0`；`# skipped 0`；`duration_ms 954.877125` |
 | `npm run build` | 0 | `copy-katex-assets: 已复制 3 个运行时文件与字体到 dist/vendor/katex` |
 | `git diff --check` | 0 | 无输出 |
 | `git diff --exit-code 13a95c3...HEAD -- tests/golden fixtures/friction` | 0 | 无输出 |
@@ -194,7 +195,7 @@ evidence-question
 
 ## 10. Reviewer 交接
 
-Reviewer 应 checkout `b4773a824a7fb3d0eb57f05a741c6106eade7e70`，重点复核：
+Reviewer 应 checkout `4ae5bdd974cf8af312c81714c99fbe7aed9a6e91`，重点复核：
 
 1. `specs/problem-solving-case.schema.json` 的 additive 字段是否保持向后兼容；
 2. `src/problem-solving/evidence/evidenceCatalog.ts` 是否真正 append-only、无输入 mutation；
@@ -232,4 +233,13 @@ git diff --exit-code 13a95c3...HEAD -- src/model src/physics src/render src/fric
 - `getEvidenceChain()` 改为遍历全部 parent 分支并保留声明顺序；
 - 新增 `DEV02-EVID-03`、`DEV02-INVALIDATE-04`、`DEV02-INVALIDATE-05` 三项回归测试，专项测试由 8 增至 11。
 
-修复后全部门禁在 `b4773a8` 重跑通过。复审结论记录在复审完成后追加；复审通过前不得合并。
+修复后全部门禁在 `b4773a8` 重跑通过。复审 verdict 为 `APPROVED`，`BLOCKING: none`、`MAJOR: none`，12 条 acceptance criteria 均为 satisfied。
+
+复审仅提出 1 个 minor：`DEV02-INVALIDATE-05` 原先使用全量 stale IDs，不能锁定部分恢复场景。已在最终代码 HEAD `4ae5bdd` 改为仅恢复 `artifact-statement`，并断言：
+
+- `stage-understanding` 依赖标记恢复为 current；
+- `stage-understanding` stage record 恢复为 completed；
+- 未恢复的 `stage-presentation` 仍为 stale；
+- 部分恢复后的 case 仍通过 domain validation。
+
+最终全部门禁在 `4ae5bdd` 重跑通过。独立 Reviewer 已批准合并前审查结论；实际合并仍由产品负责人决定。
