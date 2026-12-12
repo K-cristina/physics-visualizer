@@ -22,6 +22,7 @@
     "presentation": {"$ref": "#/$defs/solutionPresentation"},
     "stages": {"type": "array", "items": {"$ref": "#/$defs/stageRecord"}},
     "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidenceRef"}},
+    "artifactDependencies": {"type": "array", "items": {"$ref": "#/$defs/artifactDependency"}},
     "errors": {"type": "array", "items": {"$ref": "#/$defs/problemError"}},
     "extensions": {"type": "object"}
   },
@@ -59,7 +60,22 @@
           "x": {"type": "number", "minimum": 0}, "y": {"type": "number", "minimum": 0},
           "width": {"type": "number", "exclusiveMinimum": 0}, "height": {"type": "number", "exclusiveMinimum": 0}
         }},
-        "provider": {"type": "string"}, "modelVersion": {"type": "string"}
+        "provider": {"type": "string"}, "modelVersion": {"type": "string"},
+        "revision": {"type": "integer", "minimum": 1},
+        "subjectField": {"type": "string", "minLength": 1},
+        "derivedFromEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}
+      }
+    },
+    "artifactDependency": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifactId", "artifactKind", "status", "dependsOnEvidenceIds"],
+      "properties": {
+        "artifactId": {"type": "string", "minLength": 1},
+        "artifactKind": {"enum": ["statement", "knowledgeMapping", "solutionPlan", "derivation", "computedResult", "verification", "presentation", "stage"]},
+        "status": {"enum": ["current", "stale"]},
+        "dependsOnEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "invalidatedByEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "stage": {"enum": ["intake", "recognition", "understanding", "knowledge", "solving", "verification", "presentation"]}
       }
     },
     "fieldValue": {
