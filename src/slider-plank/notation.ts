@@ -5,6 +5,10 @@ import type { MathFormula } from "../friction/types.js";
  * 高考式读数排版：统一使用物理符号、SI 单位与三位有效数字。
  * 只生成案例模块内部可信公式，最终仍经过 friction/mathRenderer 白名单校验。
  */
+
+/** 用户可见事件名称统一使用中文；内部事件 ID 保持 FIRST_COMMON_VELOCITY 不变。 */
+export const EVENT_LABEL_FIRST_COMMON = "首次共速";
+
 export function sig(value: number, digits = 3): string {
   if (!Number.isFinite(value)) return "?";
   if (Object.is(value, -0) || value === 0) return "0";

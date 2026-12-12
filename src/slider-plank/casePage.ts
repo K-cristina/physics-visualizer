@@ -1,6 +1,7 @@
 import { renderSliderPlankCharts } from "./chartRenderer.js";
 import { createSliderPlankConfig, validateSliderPlankConfig } from "./config.js";
 import {
+  EVENT_LABEL_FIRST_COMMON,
   math,
   mathHtml,
   quantity,
@@ -79,7 +80,7 @@ function readoutHtml(vm: SliderPlankTeachingViewModel): string {
     </div>
     <div class="hud-corner hud-corner--bl readout__boundary">
       <span>${eventText}</span>
-      ${vm.isAtFirstCommon ? '<span class="readout__event">FIRST_COMMON_VELOCITY</span>' : ""}
+      ${vm.isAtFirstCommon ? `<span class="readout__event">${EVENT_LABEL_FIRST_COMMON}事件</span>` : ""}
     </div>
   `;
 }
@@ -159,7 +160,7 @@ export function mountSliderPlankPage(root: ParentNode = document): SliderPlankPa
       marker.className = "marker";
       marker.style.left = `${(event.timeS / Math.max(result.derived.durationS, 1e-9)) * 100}%`;
       marker.dataset.label = "共速";
-      marker.title = `FIRST_COMMON_VELOCITY @ ${sig(event.timeS)} s`;
+      marker.title = `${EVENT_LABEL_FIRST_COMMON}：t_c≈${sig(event.timeS)} s`;
       marker.addEventListener("click", () => {
         controller.seekToEvent("FIRST_COMMON_VELOCITY");
         render();

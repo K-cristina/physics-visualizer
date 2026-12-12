@@ -1,3 +1,4 @@
+import { EVENT_LABEL_FIRST_COMMON, sig } from "./notation.js";
 import type {
   SliderPlankDerived,
   SliderPlankFrame,
@@ -75,7 +76,7 @@ export function createSliderPlankViewFromSize(
 }
 
 export function sliderPlankEventAnnotation(tc: number): string {
-  return `时间轴事件  FIRST_COMMON_VELOCITY @ ${tc.toFixed(3)} s`;
+  return `时间轴事件  ${EVENT_LABEL_FIRST_COMMON}：t_c≈${sig(tc)} s`;
 }
 
 /** 绘制双物体相对运动场景；只读帧数据，不重算物理。 */
@@ -145,7 +146,7 @@ export function drawSliderPlankScene(
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = cfg.colors.event;
-    ctx.font = "12px ui-monospace, monospace";
-    ctx.fillText("FIRST_COMMON_VELOCITY", blockX + 30, blockY + half + 4);
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillText(EVENT_LABEL_FIRST_COMMON, blockX + 30, blockY + half + 4);
   }
 }

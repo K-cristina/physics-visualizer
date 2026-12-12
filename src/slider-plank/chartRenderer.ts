@@ -1,4 +1,5 @@
 import {
+  EVENT_LABEL_FIRST_COMMON,
   math,
   mathHtml,
   quantity,
@@ -229,7 +230,7 @@ export function renderSliderPlankCharts(
     <header class="chart-global-head">
       <h4>物理量变化曲线</h4>
       ${renderLegend(vm)}
-      <span class="chart-event-tag">FIRST_COMMON_VELOCITY：${eventText}</span>
+      <span class="chart-event-tag">${EVENT_LABEL_FIRST_COMMON}：${eventText}</span>
     </header>
     ${panels.map((panel, index) => renderPanel(panel, vm, index)).join("")}
   </div>`;

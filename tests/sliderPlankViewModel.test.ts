@@ -2,9 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createSliderPlankConfig } from "../src/slider-plank/config.js";
 import { generateSliderPlankResult } from "../src/slider-plank/frames.js";
+import { EVENT_LABEL_FIRST_COMMON } from "../src/slider-plank/notation.js";
 import { SliderPlankPlaybackController } from "../src/slider-plank/playback.js";
 import { renderSliderPlankCharts } from "../src/slider-plank/chartRenderer.js";
-import { createSliderPlankViewFromSize } from "../src/slider-plank/renderer.js";
+import {
+  createSliderPlankViewFromSize,
+  drawSliderPlankScene,
+  sliderPlankEventAnnotation,
+} from "../src/slider-plank/renderer.js";
 import { renderSliderPlankSolution } from "../src/slider-plank/solutionRenderer.js";
 import { selectSliderPlankViewModel } from "../src/slider-plank/teachingViewModel.js";
 
@@ -87,4 +92,46 @@ test("SP-VM-07 曲线图例使用标准物理量记号且不重叠堆叠", () =>
   assert.doesNotMatch(charts, /滑块\s*=/);
   assert.doesNotMatch(charts, /木板\s*=/);
   assert.ok((charts.match(/chart-panel__head/g) ?? []).length >= 3);
+});
+
+test("SP-VM-08 事件可见标签全部使用中文，内部事件 ID 保持不变", () => {
+  assert.equal(EVENT_LABEL_FIRST_COMMON, "首次共速");
+  const annotation = sliderPlankEventAnnotation(1.133786848);
+  assert.match(annotation, /首次共速/);
+  assert.match(annotation, /t_c≈1\.13 s/);
+  assert.doesNotMatch(annotation, /FIRST_COMMON_VELOCITY/);
+
+  const result = generateSliderPlankResult(createSliderPlankConfig(5));
+  const frame = result.frames.find((item) => item.isEventBoundary);
+  assert.ok(frame, "应存在首次共速事件帧");
+  const drawnText: string[] = [];
+  const ctx = {
+    clearRect() {},
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    stroke() {},
+    fillRect() {},
+    strokeRect() {},
+    arc() {},
+    closePath() {},
+    fill() {},
+    fillText(text: string) {
+      drawnText.push(text);
+    },
+    strokeStyle: "",
+    fillStyle: "",
+    lineWidth: 1,
+    font: "",
+  } as unknown as CanvasRenderingContext2D;
+  const canvas = { width: 960, height: 560 } as HTMLCanvasElement;
+  drawSliderPlankScene(
+    ctx,
+    canvas,
+    createSliderPlankViewFromSize(960, 560),
+    frame,
+    { showFriction: true, showEventMarker: true },
+  );
+  assert.ok(drawnText.some((text) => text.includes("首次共速")));
+  assert.ok(!drawnText.some((text) => text.includes("FIRST_COMMON_VELOCITY")));
 });

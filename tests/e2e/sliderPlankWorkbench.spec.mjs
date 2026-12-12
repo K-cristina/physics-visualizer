@@ -152,6 +152,11 @@ await page.locator("#seekCommon").click();
 await page.waitForTimeout(120);
 const atCommon = await syncState();
 check("跳到首次共速后停止在 tc", Math.abs(atCommon.clock - 1.13) < 1e-2 && atCommon.readout.includes("首次共速"), `t=${atCommon.clock}`);
+check(
+  "共速事件 HUD 使用中文事件名",
+  atCommon.readout.includes("首次共速事件") && !atCommon.readout.includes("FIRST_COMMON_VELOCITY"),
+);
+await page.screenshot({ path: resolve(SHOT, "PHYS-SLIDER-PLANK-001-event-chinese.png"), fullPage: true });
 
 await setVelocity(0);
 const zero = await syncState();
@@ -206,6 +211,20 @@ check(
     chartLayout.legendAboveEvent &&
     chartLayout.legacyOverlapLabels === 0,
   JSON.stringify(chartLayout),
+);
+const visibleEventLabels = await page.evaluate(() => ({
+  bodyHtmlHasEnglishId: document.body.innerHTML.includes("FIRST_COMMON_VELOCITY"),
+  bodyTextHasEnglishId: document.body.innerText.includes("FIRST_COMMON_VELOCITY"),
+  eventSummaryChinese: (document.querySelector("#eventSummary")?.textContent ?? "").includes("首次共速"),
+  chartTagChinese: (document.querySelector("#sliderPlankCharts .chart-event-tag")?.textContent ?? "").includes("首次共速"),
+}));
+check(
+  "页面可见事件标签全部使用中文",
+  !visibleEventLabels.bodyHtmlHasEnglishId &&
+    !visibleEventLabels.bodyTextHasEnglishId &&
+    visibleEventLabels.eventSummaryChinese &&
+    visibleEventLabels.chartTagChinese,
+  JSON.stringify(visibleEventLabels),
 );
 await page.screenshot({ path: resolve(SHOT, "PHYS-SLIDER-PLANK-001-charts.png"), fullPage: true });
 
