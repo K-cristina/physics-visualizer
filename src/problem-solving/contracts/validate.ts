@@ -39,7 +39,7 @@ function collectEvidenceReferences(value: unknown, path: string, refs: Array<{ i
       });
     } else if (key === "evidenceId" && typeof child === "string") {
       // The evidence catalog defines IDs; every other singular evidenceId is a reference.
-      if (!/^evidence\\[\\d+\\]$/.test(path)) refs.push({ id: child, path: childPath });
+      if (!/^evidence\[\d+\]$/.test(path)) refs.push({ id: child, path: childPath });
     } else if (key === "evidenceIds" && Array.isArray(child)) {
       child.forEach((id, index) => {
         if (typeof id === "string") refs.push({ id, path: `${childPath}[${index}]` });
