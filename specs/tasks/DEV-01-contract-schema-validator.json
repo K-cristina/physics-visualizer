@@ -1,0 +1,83 @@
+{
+  "task_id": "LV-DEV-001",
+  "workflow_id": "LV-001-01",
+  "objective": "Implement and verify the ProblemSolvingCase contract, Draft 2020-12 schema validator, and cross-field domain validation.",
+  "background": "The independent review of PR #34 approved DEV-01 only. The current repository already uses Ajv 8.20.0 as a development dependency and has a Node test runner based on node:test and tsx.",
+  "scope": {
+    "in_scope": [
+      "Add TypeScript contract types for ProblemSolvingCase",
+      "Compile the ProblemSolvingCase JSON Schema with Ajv 2020",
+      "Implement domain validation for evidence references, duplicate IDs, blocking ambiguity, stage ordering, and terminal states",
+      "Add positive and negative tests and a schema validation command"
+    ],
+    "out_of_scope": [
+      "OCR or multimodal provider integration",
+      "LLM problem solving",
+      "UI or upload flow",
+      "Physics solver implementation",
+      "DEV-02 through DEV-09"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "docs/lv-001-01-technical-spec",
+    "working_branch": "feat/dev-01-case-contract-validator",
+    "source_of_truth": "specs",
+    "baseline_commit": "b0c0212ae95ea8210a3d1d0b3f5ca39257d67856",
+    "related_documents": [
+      "docs/architecture/problem-solving-architecture.md",
+      "specs/problem-solving-case.schema.json",
+      "specs/tasks/LV-001-01-implementation-plan.md"
+    ]
+  },
+  "implementation_plan": [
+    { "step": 1, "action": "Add typed ProblemSolvingCase DTOs", "files": ["src/problem-solving/contracts/types.ts"] },
+    { "step": 2, "action": "Add domain-level cross-reference and state validation", "files": ["src/problem-solving/contracts/validate.ts"] },
+    { "step": 3, "action": "Add Draft 2020-12 schema compilation command", "files": ["scripts/validate-problem-solving-case.mjs", "package.json"] },
+    { "step": 4, "action": "Add positive and negative schema/domain fixtures and tests", "files": ["tests/problemSolvingCase.test.ts"] }
+  ],
+  "constraints": [
+    "Do not modify existing physics runtime behavior",
+    "Do not modify PHYS-001 Golden files",
+    "Do not add OCR, LLM, UI, or solver capabilities",
+    "Use the existing Ajv 8.20.0 development dependency",
+    "Do not claim verification until commands have actually run"
+  ],
+  "acceptance_criteria": [
+    "The ProblemSolvingCase schema compiles with Ajv 2020 Draft 2020-12",
+    "Valid received and solved_verified fixtures are accepted",
+    "Missing fields, unknown fields, and invalid terminal-state combinations are rejected",
+    "Domain validation rejects dangling evidence references and duplicate evidence IDs",
+    "Blocking ambiguity prevents solving",
+    "Stage ordering and required terminal-stage completion are enforced",
+    "TypeScript strict typecheck and the full existing test suite pass"
+  ],
+  "verification": {
+    "commands": [
+      "npm run validate:problem-solving-case",
+      "npm run typecheck",
+      "npm test",
+      "npm run build"
+    ],
+    "expected_results": [
+      "Schema compiles under Ajv2020",
+      "All positive fixtures pass and all negative fixtures are rejected",
+      "TypeScript strict check exits 0",
+      "All existing and new tests pass",
+      "Build exits 0"
+    ],
+    "golden_policy": "unchanged",
+    "schema_validation": {
+      "schema": "specs/problem-solving-case.schema.json",
+      "validator": "Ajv 8.20.0 Ajv2020",
+      "examples": ["tests/problemSolvingCase.test.ts"]
+    }
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "Independent Reviewer",
+    "status": "approved",
+    "notes": "DEV-01 approved by product owner on 2026-12-12; approval limited to this task."
+  },
+  "status": "in_progress"
+}
