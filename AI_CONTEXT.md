@@ -1,6 +1,6 @@
 # AI_CONTEXT.md — AI 可读工程入口
 
-> 任务：AI-001。本文只描述**当前已实现的事实**，不新增产品决策，不修改运行时代码。
+> 本文是 AI 可读工程入口：工程实现状态以源码为准；产品方向与已批准使用场景以 `docs/product/northstar.md` 为准；当前代码能力与非目标以 `docs/product/current-mvp.md` 为准。
 > 最后核验：2026-12-12。运行时能力以 `src/` 为事实源；测试状态引用时必须注明对应 PR/CI 或验收报告及日期，不得把历史报告写成当前重新实跑结果。
 
 ## 1. 仓库与分支
@@ -10,7 +10,7 @@
 | 仓库 | `K-cristina/physics-visualizer` |
 | 默认分支 | `main` |
 | 文档更新基线 | `a0c74214d935beb0907e230e39bd2acdf1f17a2e`（PR #32 合并后 main） |
-| 本次工作分支 | `chore/ai-engineering-context-v1` |
+| 本次工作分支 | `docs/doc-001-current-product-context` |
 | 工作目录 | `.`（仓库根目录；不记录本地绝对路径） |
 | AI-001 任务性质（历史） | 仅新增工程文档与 schema；该任务的文档-only 限制不是全局规则 |
 
