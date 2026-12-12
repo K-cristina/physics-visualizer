@@ -10,7 +10,7 @@
     "caseId": {"type": "string", "minLength": 1},
     "schemaVersion": {"const": "1.0.0"},
     "createdAt": {"type": "string", "format": "date-time"},
-    "status": {"enum": ["received", "processing", "solved_pending_verification", "solved_verified", "solved_with_caveats", "needs_clarification", "unable_to_solve"]},
+    "status": {"enum": ["received", "processing", "solved_verified", "solved_with_caveats", "needs_clarification", "unable_to_solve"]},
     "input": {"$ref": "#/$defs/problemInput"},
     "recognition": {"$ref": "#/$defs/recognitionResult"},
     "statement": {"$ref": "#/$defs/problemStatement"},
@@ -22,7 +22,6 @@
     "presentation": {"$ref": "#/$defs/solutionPresentation"},
     "stages": {"type": "array", "items": {"$ref": "#/$defs/stageRecord"}},
     "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidenceRef"}},
-    "artifactDependencies": {"type": "array", "items": {"$ref": "#/$defs/artifactDependency"}},
     "errors": {"type": "array", "items": {"$ref": "#/$defs/problemError"}},
     "extensions": {"type": "object"}
   },
@@ -45,18 +44,6 @@
           "presentation": { "properties": { "caveats": { "minItems": 1 } }, "required": ["caveats"] }
         }
       }
-    },
-    {
-      "if": { "properties": { "status": { "const": "solved_pending_verification" } }, "required": ["status"] },
-      "then": {
-        "required": ["solutionPlan", "derivation", "computedResult"],
-        "not": {
-          "anyOf": [
-            {"required": ["verification"]},
-            {"required": ["presentation"]}
-          ]
-        }
-      }
     }
   ],
   "$defs": {
@@ -72,22 +59,7 @@
           "x": {"type": "number", "minimum": 0}, "y": {"type": "number", "minimum": 0},
           "width": {"type": "number", "exclusiveMinimum": 0}, "height": {"type": "number", "exclusiveMinimum": 0}
         }},
-        "provider": {"type": "string"}, "modelVersion": {"type": "string"},
-        "revision": {"type": "integer", "minimum": 1},
-        "subjectField": {"type": "string", "minLength": 1},
-        "derivedFromEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}
-      }
-    },
-    "artifactDependency": {
-      "type": "object", "additionalProperties": false,
-      "required": ["artifactId", "artifactKind", "status", "dependsOnEvidenceIds"],
-      "properties": {
-        "artifactId": {"type": "string", "minLength": 1},
-        "artifactKind": {"enum": ["statement", "knowledgeMapping", "solutionPlan", "derivation", "computedResult", "verification", "presentation", "stage"]},
-        "status": {"enum": ["current", "stale"]},
-        "dependsOnEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
-        "invalidatedByEvidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
-        "stage": {"enum": ["intake", "recognition", "understanding", "knowledge", "solving", "verification", "presentation"]}
+        "provider": {"type": "string"}, "modelVersion": {"type": "string"}
       }
     },
     "fieldValue": {

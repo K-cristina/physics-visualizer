@@ -186,10 +186,7 @@ test("WQ-PARSE-10 human correction creates new evidence without overwriting orig
   assert.equal(field?.value, 0);
   assert.equal(field?.status, "confirmed");
   assert.equal(field?.source, "confirmation");
-  assert.equal(
-    field?.sourceEvidenceId,
-    "evidence-confirmation-kineticFrictionCoefficient-rev-1",
-  );
+  assert.equal(field?.sourceEvidenceId, "evidence-confirmation-kineticFrictionCoefficient");
   assert.ok(understanding.case.evidence.some((item) => item.evidenceId === "evidence-question"));
   assert.ok(understanding.case.evidence.some((item) => item.sourceType === "human_correction"));
   assert.equal(original.input.studentQuestion, canonicalQuestion);

@@ -3,11 +3,6 @@ import type {
   ProblemAmbiguity,
   ProblemSolvingCase,
 } from "../contracts/types.js";
-import {
-  appendCorrectionEvidence,
-  registerArtifactDependency,
-  stageArtifactId,
-} from "../evidence/index.js";
 
 /** Stable machine-readable codes used by the WQ-01 UI and tests. */
 export const WQ01_REASON_CODES = [
@@ -326,39 +321,6 @@ function appendEvidenceOnce(
   }
 }
 
-type EvidenceEntry = ProblemSolvingCase["evidence"][number];
-
-/** Newest correction for a field; ties resolve to the later catalog entry. */
-function findLatestCorrectionEvidence(
-  value: ProblemSolvingCase,
-  fieldKey: ConfirmableFieldKey,
-): EvidenceEntry | undefined {
-  let latest: EvidenceEntry | undefined;
-  for (const item of value.evidence) {
-    if (item.sourceType !== "human_correction" || item.subjectField !== fieldKey) {
-      continue;
-    }
-    if (!latest || (item.revision ?? 1) >= (latest.revision ?? 1)) {
-      latest = item;
-    }
-  }
-  return latest;
-}
-
-/** Reads the value that a prior correction made authoritative, if available. */
-function findEvidenceBackedValue(
-  value: ProblemSolvingCase,
-  evidenceId: string,
-): ConfirmableValue | undefined {
-  const field = value.statement?.knownConditions.find((item) =>
-    item.sourceEvidenceIds.includes(evidenceId),
-  );
-  const candidate = field?.value;
-  if (typeof candidate === "number" && Number.isFinite(candidate)) return candidate;
-  if (candidate === "right" || candidate === "horizontal_rough") return candidate;
-  return undefined;
-}
-
 function collectNumbers(text: string, patterns: RegExp[]): number[] {
   const values = new Set<number>();
   for (const pattern of patterns) {
@@ -546,12 +508,11 @@ export function parseFrictionPilot(
     );
   }
 
-  let working = cloneCase(original);
+  const working = cloneCase(original);
   appendEvidenceOnce(working, {
     evidenceId: ASSUMPTION_EVIDENCE_ID,
     sourceType: "model_inference",
     description: "App-controlled fixed assumptions displayed for student confirmation.",
-    subjectField: "app-assumptions",
   });
 
   for (const rule of HARD_UNSUPPORTED_RULES) {
@@ -724,35 +685,16 @@ export function parseFrictionPilot(
     }
 
     const existing = fields[key];
-    const latestCorrection = findLatestCorrectionEvidence(working, key);
-    const previousEvidenceId =
-      latestCorrection?.evidenceId ?? existing?.sourceEvidenceId ?? QUESTION_EVIDENCE_ID;
-    const previousValue =
-      (latestCorrection
-        ? findEvidenceBackedValue(original, latestCorrection.evidenceId)
-        : undefined) ?? existing?.value;
-    if (previousValue === supplied) {
-      fields[key] = makeField(
-        key,
-        supplied,
-        "confirmed",
-        latestCorrection ? "confirmation" : "student",
-        previousEvidenceId,
-      );
+    if (existing && existing.value === supplied) {
+      fields[key] = { ...existing, status: "confirmed" };
     } else {
-      const correction = appendCorrectionEvidence(working, {
-        fieldKey: key,
+      const evidenceId = `evidence-confirmation-${key}`;
+      appendEvidenceOnce(working, {
+        evidenceId,
+        sourceType: "human_correction",
         description: `Student-confirmed ${FIELD_LABELS[key]}: ${String(supplied)}`,
-        derivedFromEvidenceIds: [previousEvidenceId],
       });
-      working = correction.case;
-      fields[key] = makeField(
-        key,
-        supplied,
-        "confirmed",
-        "confirmation",
-        correction.evidence.evidenceId,
-      );
+      fields[key] = makeField(key, supplied, "confirmed", "confirmation", evidenceId);
     }
     delete fieldIssues[key];
   }
@@ -761,27 +703,6 @@ export function parseFrictionPilot(
     ...definition,
     confirmed: confirmation.assumptions?.[definition.key] === true,
   }));
-
-  const provenanceEvidenceIds = [
-    ...new Set([
-      ...Object.values(fields)
-        .map((field) => field?.sourceEvidenceId)
-        .filter((id): id is string => Boolean(id)),
-      ...assumptions.map((assumption) => assumption.sourceEvidenceId),
-    ]),
-  ].sort((a, b) => a.localeCompare(b));
-
-  working = registerArtifactDependency(working, {
-    artifactId: "artifact-statement",
-    artifactKind: "statement",
-    dependsOnEvidenceIds: provenanceEvidenceIds,
-  });
-  working = registerArtifactDependency(working, {
-    artifactId: stageArtifactId("understanding"),
-    artifactKind: "stage",
-    stage: "understanding",
-    dependsOnEvidenceIds: provenanceEvidenceIds,
-  });
 
   const blockingFields: string[] = [];
   for (const key of CONFIRMABLE_KEYS) {

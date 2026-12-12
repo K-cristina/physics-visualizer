@@ -1,7 +1,6 @@
 export type CaseStatus =
   | "received"
   | "processing"
-  | "solved_pending_verification"
   | "solved_verified"
   | "solved_with_caveats"
   | "needs_clarification"
@@ -25,15 +24,6 @@ export type FieldStatus =
   | "needs_confirmation"
   | "unavailable";
 
-export type StageName =
-  | "intake"
-  | "recognition"
-  | "understanding"
-  | "knowledge"
-  | "solving"
-  | "verification"
-  | "presentation";
-
 export interface EvidenceRef {
   evidenceId: string;
   sourceType: EvidenceSourceType;
@@ -42,33 +32,6 @@ export interface EvidenceRef {
   region?: { x: number; y: number; width: number; height: number };
   provider?: string;
   modelVersion?: string;
-  /** 1-based revision for correction evidence; omitted for original evidence. */
-  revision?: number;
-  /** Field key this evidence supports or corrects. */
-  subjectField?: string;
-  /** Earlier evidence items this item derives from, forming an append-only chain. */
-  derivedFromEvidenceIds?: string[];
-}
-
-export type ArtifactState = "current" | "stale";
-
-export type ArtifactKind =
-  | "statement"
-  | "knowledgeMapping"
-  | "solutionPlan"
-  | "derivation"
-  | "computedResult"
-  | "verification"
-  | "presentation"
-  | "stage";
-
-export interface ArtifactDependency {
-  artifactId: string;
-  artifactKind: ArtifactKind;
-  status: ArtifactState;
-  dependsOnEvidenceIds: string[];
-  invalidatedByEvidenceIds?: string[];
-  stage?: StageName;
 }
 
 export interface FieldValue<T = unknown> {
@@ -133,7 +96,7 @@ export interface ProblemAmbiguity {
 }
 
 export interface ProblemStageRecord {
-  stage: StageName;
+  stage: "intake" | "recognition" | "understanding" | "knowledge" | "solving" | "verification" | "presentation";
   status: "not_started" | "running" | "completed" | "failed" | "blocked" | "stale";
   attempt: number;
   startedAt?: string;
@@ -224,8 +187,6 @@ export interface ProblemSolvingCase {
   presentation?: SolutionPresentation;
   stages: ProblemStageRecord[];
   evidence: EvidenceRef[];
-  /** Current/stale markers with explicit evidence dependencies for downstream outputs. */
-  artifactDependencies?: ArtifactDependency[];
   errors: Array<{ code: string; stage: string; message: string; userMessage?: string; retryable: boolean; evidenceIds?: string[] }>;
   extensions?: Record<string, unknown>;
 }

@@ -162,11 +162,7 @@ function listTypeScriptFiles(directory: string): string[] {
 }
 
 test("WQ-ADAPTER-08 WQ-01 source never imports or invokes solver functions", () => {
-  // MVP-A's frictionSolverClosure is the authorized solver boundary; WQ-01
-  // intake/parser/preview modules remain solver-free.
-  const files = listTypeScriptFiles(path.join(root, "src/problem-solving")).filter(
-    (file) => !file.endsWith("frictionSolverClosure.ts"),
-  );
+  const files = listTypeScriptFiles(path.join(root, "src/problem-solving"));
   assert.ok(files.length >= 5);
   const forbiddenCall = /\b(generateResult|stateAt|slipRightState|generateFrames|deriveFriction|pullForce|stageAt)\s*\(/;
   const forbiddenImport = /from\s+["'][^"']*friction\/(solver|frames)\.js["']/;
