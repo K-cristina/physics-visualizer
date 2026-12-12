@@ -16,7 +16,10 @@
       "实现精确输入模式，编辑两个物体的位置、初速度、加速度及仿真时间范围",
       "实现条件变化滑块模式，调整输入条件并触发同一 solver 重新计算",
       "实时同步场景、HUD、相对量图表、事件列表和解题说明",
-      "展示参数变化前后关键结果及简明因果反馈"
+      "展示参数变化前后关键结果及简明因果反馈",
+      "增加参数边界测试，覆盖合法边界、非法/非有限输入、滑块范围与步长及无效输入回滚",
+      "增加参数修改后的重新计算测试，验证精确输入与滑块共用 solver 且产生一致结果",
+      "增加图表与动画同步测试，验证场景、HUD、图表、事件标记和解题说明消费同一新状态"
     ],
     "out_of_scope": [
       "修改 PHYS-001 通用物理引擎或重构通用多物体能力",
@@ -101,12 +104,15 @@
     },
     {
       "step": 7,
-      "action": "实现精确输入与条件变化滑块双模式，共享配置状态和 solver；增加输入校验、派生量只读展示及参数变化因果反馈。",
+      "action": "实现精确输入与条件变化滑块双模式，共享配置状态和 solver；增加参数边界、参数修改重新计算、图表与动画同步专项测试，并实现输入校验、派生量只读展示及参数变化因果反馈。",
       "files": [
         "src/motion-pursuit/parameterEditor.ts",
         "src/motion-pursuit/parameterControls.ts",
         "tests/motionPursuitParameters.test.ts",
-        "tests/e2e/motionPursuitParameters.spec.mjs"
+        "tests/motionPursuitParameterBoundaries.test.ts",
+        "tests/motionPursuitRecompute.test.ts",
+        "tests/e2e/motionPursuitParameters.spec.mjs",
+        "tests/e2e/motionPursuitSynchronization.spec.mjs"
       ]
     }
   ],
@@ -146,7 +152,10 @@
     "条件变化滑块可调整上述输入条件，且与精确输入模式共享同一配置和 solver。",
     "参数改变后，场景、HUD、相对量图表、事件列表和解题说明同步更新到同一计算状态。",
     "派生物理量和事件结果只读，不允许通过 UI 独立修改。",
-    "参数变化前后结果可比较，并能解释相对运动及相遇/距离极值变化。"
+    "参数变化前后结果可比较，并能解释相对运动及相遇/距离极值变化。",
+    "参数边界测试覆盖正负值、零值、允许范围边界、越界/非有限输入、非法时间区间及滑块范围/步长；非法输入不得污染最近一次有效配置。",
+    "参数修改后重新计算测试证明精确输入和滑块均调用同一 solver，且同一参数修改产生一致的位置、速度、相对量及事件结果。",
+    "图表与动画同步测试在参数修改、播放/暂停和时间轴定位后，验证场景、HUD、相对量曲线、事件标记和解题说明来自同一状态与时间点。"
   ],
   "verification": {
     "commands": [
@@ -157,7 +166,9 @@
       "npm run validate:task-specs",
       "git diff --check",
       "node tests/e2e/motionPursuitWorkbench.spec.mjs（按仓库现有 E2E 环境变量/本地服务约定执行）",
-      "node tests/e2e/motionPursuitParameters.spec.mjs（按仓库现有 E2E 环境约定执行）"
+      "node tests/e2e/motionPursuitParameters.spec.mjs（按仓库现有 E2E 环境约定执行）",
+      "npm test -- --run tests/motionPursuitParameterBoundaries.test.ts tests/motionPursuitRecompute.test.ts（按仓库测试运行器参数约定执行）",
+      "node tests/e2e/motionPursuitSynchronization.spec.mjs（按仓库现有 E2E 环境约定执行）"
     ],
     "expected_results": [
       "所有命令退出码为 0；如 E2E 环境缺失，记录具体阻塞并等待人工决策，不新增依赖。",
@@ -167,7 +178,9 @@
       "PHYS-001 Golden 内容不变；摩擦和滑块—滑板既有测试无非预期回归。",
       "任务卡通过 specs/task.schema.json 校验。",
       "精确输入和滑块修改同一参数时产生一致的 solver 结果；非法输入被拒绝且不污染当前有效状态。",
-      "参数变化后场景、HUD、图表、事件和解题说明保持一致；参数变化反馈与计算结果一致。"
+      "参数变化后场景、HUD、图表、事件和解题说明保持一致；参数变化反馈与计算结果一致。",
+      "参数边界、重新计算和图表/动画同步专项测试全部通过；无效输入保留最近一次有效状态。",
+      "参数变更后的场景、HUD、图表、事件与解题说明共享同一 solver 结果及逻辑时间状态。"
     ],
     "golden_policy": "unchanged",
     "schema_validation": {
