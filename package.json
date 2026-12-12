@@ -8,7 +8,8 @@
     "postbuild": "node scripts/copy-katex-assets.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --import tsx --test tests/*.test.ts",
-    "validate:task-specs": "node scripts/validate-task-specs.mjs"
+    "validate:task-specs": "node scripts/validate-task-specs.mjs",
+    "validate:problem-solving-case": "node scripts/validate-problem-solving-case.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
