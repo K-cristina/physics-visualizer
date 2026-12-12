@@ -3,21 +3,22 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 /**
- * PHYS-FRICTION-P2-002-004：P2-002 重构后的真实浏览器端到端验收。
+ * PHYS-FRICTION-P2-003-003：P2-003 视觉层级与统一时间状态的真实浏览器验收。
  *
  * 运行方式（不向仓库新增依赖）：
  *   NODE_PATH=<已缓存 playwright-core 的 node_modules> \
  *     node tests/e2e/frictionTeachingWorkbench.spec.mjs
  * 需要先启动 http://127.0.0.1:8765 静态服务并提供生产构建。
  * 截图目录默认为仓库相对路径 reports/friction/screenshots，可用
- * FRICTION_E2E_SHOT_DIR 覆盖；页面地址可用 FRICTION_E2E_BASE 覆盖。
+ * FRICTION_E2E_SHOT_DIR 覆盖；页面地址可用 FRICTION_E2E_BASE 覆盖；
+ * 截图前缀可用 FRICTION_E2E_SHOT_PREFIX 覆盖，避免覆盖前序任务证据。
  */
 
 const BASE = process.env.FRICTION_E2E_BASE ?? "http://127.0.0.1:8765/friction.html";
 const SHOT = resolve(
   process.env.FRICTION_E2E_SHOT_DIR ?? "reports/friction/screenshots",
 );
-const SHOT_PREFIX = process.env.FRICTION_E2E_SHOT_PREFIX ?? "P2-002-004";
+const SHOT_PREFIX = process.env.FRICTION_E2E_SHOT_PREFIX ?? "P2-003-003";
 mkdirSync(SHOT, { recursive: true });
 
 const results = [];
@@ -68,6 +69,77 @@ const chartPanelCount = () => page.locator("#frictionCharts .chart-panel").count
 const chartSvgCount = () => page.locator("#frictionCharts svg").count();
 const cursorX = () =>
   page.evaluate(() => document.querySelector("#frictionCharts .cursor-line")?.getAttribute("x1") ?? null);
+// 同一时刻的 A/E/B/C/D 快照：时钟、B/C 读数、E 高亮、D 游标、A canvas 均来自同一页面状态。
+const syncState = () =>
+  page.evaluate(() => {
+    const clockText = document.querySelector("#globalClock")?.textContent ?? "";
+    const primaryText = document.querySelector("#frictionReadout .readout__primary")?.textContent ?? "";
+    const canvas = document.querySelector("#frictionScene");
+    return {
+      clock: clockText.match(/\d+\.\d{6}/)?.[0] ?? "",
+      readoutTime: primaryText.match(/时间：(\d+\.\d{6})/)?.[1] ?? "",
+      focus: Array.from(
+        document.querySelectorAll("#solutionPanel .solution-step--focus .solution-step__title"),
+      ).map((node) => node.textContent.trim()),
+      cursor: document.querySelector("#frictionCharts .cursor-line")?.getAttribute("x1") ?? null,
+      canvasReady: Boolean(canvas && canvas.width > 0 && canvas.height > 0),
+      secondaryVisible: Boolean(
+        document.querySelector("#frictionReadout .readout__secondary")?.getClientRects().length,
+      ),
+    };
+  });
+async function assertChannelSync(label) {
+  const state = await syncState();
+  const ok =
+    state.clock !== "" &&
+    state.clock === state.readoutTime &&
+    state.canvasReady &&
+    state.focus.length > 0 &&
+    state.cursor !== null &&
+    state.secondaryVisible;
+  check(
+    `${label}：A/E/B/C/D 同一时间状态`,
+    ok,
+    `t=${state.clock} readout=${state.readoutTime} focus=${state.focus.join("、")} cursor=${state.cursor}`,
+  );
+  return state;
+}
+async function dragTimelineTo(time) {
+  const slider = page.locator("#frictionTimeline");
+  const box = await slider.boundingBox();
+  const min = Number((await slider.getAttribute("min")) ?? 0);
+  const max = Number((await slider.getAttribute("max")) ?? 4);
+  const x = box.x + ((time - min) / (max - min)) * box.width;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.05, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(120);
+}
+// P2-003-002 最终采用“常驻次级行”而非 disclosure；若后续实现改用 details，此检查自动覆盖展开/收起。
+async function verifyBcSecondaryInteraction(label) {
+  const details = page.locator("#channelBC details, #frictionReadout details");
+  const before = {
+    time: await clock(),
+    play: await page.locator("#toggle").innerText(),
+    speed: await page.locator("#speed").inputValue(),
+  };
+  if ((await details.count()) === 0) {
+    check(`${label}：B/C 次级信息常驻可访问`, await page.locator("#frictionReadout .readout__secondary").isVisible());
+    return;
+  }
+  const wasOpen = await details.first().evaluate((el) => el.open);
+  await details.first().locator("summary").click();
+  await page.waitForTimeout(100);
+  check(`${label}：B/C 次级信息可展开/收起`, (await details.first().evaluate((el) => el.open)) !== wasOpen);
+  check(
+    `${label}：B/C 次级信息切换不改时间状态`,
+    (await clock()) === before.time &&
+      (await page.locator("#toggle").innerText()) === before.play &&
+      (await page.locator("#speed").inputValue()) === before.speed,
+  );
+}
 const regionTops = () =>
   page.evaluate(() =>
     ["globalControls", "channelA", "channelE", "channelBC", "chartDisclosure"].map(
@@ -100,6 +172,12 @@ async function toggleDisclosure() {
 
 const initialTops = await regionTops();
 check("DOM 顺序 时间控制→A→E→B/C→D", await domSequenceOk(), initialTops.join(" / "));
+check(
+  "全局时间控制位于所有主区域顶部",
+  initialTops[0] < initialTops[1] && initialTops[0] < initialTops[2],
+  initialTops.join(" / "),
+);
+await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-desktop-first-screen.png`, fullPage: false });
 
 const layout = await page.evaluate(() => {
   const a = document.getElementById("channelA").getBoundingClientRect();
@@ -125,6 +203,16 @@ check(
   "E 默认可见",
   (await page.locator("#channelE").boundingBox()).height > 100,
 );
+const eReadability = await page.evaluate(() => {
+  const e = document.getElementById("channelE").getBoundingClientRect();
+  const fontSize = parseFloat(getComputedStyle(document.querySelector("#solutionPanel")).fontSize);
+  return { width: e.width, height: e.height, fontSize };
+});
+check(
+  "E 五步主区域宽度足够阅读",
+  eReadability.width > 350 && eReadability.fontSize >= 12,
+  `width=${eReadability.width.toFixed(0)} fontSize=${eReadability.fontSize}`,
+);
 check("E 不再使用旧六步因果插槽", (await page.locator("#causalPanel").count()) === 0);
 check("E 不含旧六步编号", !/E[1-6]/.test(await solutionText()));
 const compact = await bcCompact();
@@ -149,6 +237,7 @@ check(
     (initialReadout.secondary.match(/\d+\.\d{6}/g)?.length ?? 0) >= 4,
   `primary=${initialReadout.primary.match(/\d+\.\d{6}/g)?.length ?? 0} secondary=${initialReadout.secondary.match(/\d+\.\d{6}/g)?.length ?? 0}`,
 );
+await verifyBcSecondaryInteraction("初始");
 check("D 默认折叠", (await page.locator("#chartDisclosure").evaluate((el) => el.open)) === false);
 check("折叠时D不绘制图表", (await chartSvgCount()) === 0, `svg=${await chartSvgCount()}`);
 check(
@@ -179,6 +268,7 @@ await page.keyboard.press("Enter");
 await page.waitForTimeout(120);
 check("键盘 Enter 可展开 D", (await page.locator("#chartDisclosure").evaluate((el) => el.open)) === true);
 check("键盘展开后五图可见", (await chartPanelCount()) === 5, `panels=${await chartPanelCount()}`);
+await assertChannelSync("初始 t=0");
 
 // ---------- Step 4：四类时间状态 ----------
 
@@ -193,6 +283,7 @@ await seek(1.5);
 check("临界前时间显示", (await clock()) === "1.500000", await clock());
 check("临界前阶段 static", (await readoutText()).includes("static"));
 check("临界前突出静止阶段", (await focusTitles()).join("、") === "静止阶段", (await focusTitles()).join("、"));
+await assertChannelSync("临界前 t=1.5");
 const cursorBefore = await cursorX();
 await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-before-critical.png`, fullPage: true });
 
@@ -212,6 +303,7 @@ check("临界突出临界条件", (await focusTitles()).join("、") === "临界�
 const atSolution = await solutionText();
 check("E 临界静止侧带标签与数值", atSolution.includes("临界静止侧") && atSolution.includes("f = 3.92 N，a = 0 m/s²"));
 check("E 滑动侧右极限独立带标签与数值", atSolution.includes("滑动侧右极限") && atSolution.includes("f = 2.94 N，a = 0.98 m/s²"));
+await assertChannelSync("临界 t=1.96");
 await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-at-critical.png`, fullPage: true });
 
 await seek(2.5);
@@ -219,12 +311,14 @@ check("临界后时间显示", (await clock()) === "2.500000", await clock());
 check("临界后阶段 sliding", (await readoutText()).includes("sliding"));
 check("临界后突出滑动阶段与运动分析", (await focusTitles()).join("、") === "滑动阶段、运动分析", (await focusTitles()).join("、"));
 check("临界后 E 含牛顿第二定律", (await solutionText()).includes("牛顿第二定律"));
+await assertChannelSync("临界后 t=2.5");
 const cursorAfter = await cursorX();
 check("D 游标随时间更新", cursorAfter !== cursorBefore, `${cursorBefore} -> ${cursorAfter}`);
 await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-after-critical.png`, fullPage: true });
 
 // 折叠/展开不更改时间、播放状态与倍速，展开后游标即时恢复。
 await page.locator("#speed").selectOption("2");
+await assertChannelSync("倍速 2x");
 const timeBeforeFold = await clock();
 const playLabelBeforeFold = await page.locator("#toggle").innerText();
 const speedBeforeFold = await page.locator("#speed").inputValue();
@@ -234,6 +328,21 @@ check("折叠/展开不改时间", (await clock()) === timeBeforeFold, `${timeBe
 check("折叠/展开不改播放状态", (await page.locator("#toggle").innerText()) === playLabelBeforeFold);
 check("折叠/展开不改倍速", (await page.locator("#speed").inputValue()) === speedBeforeFold);
 check("展开后游标恢复当前时间", (await cursorX()) === cursorAfter, `${cursorAfter} -> ${await cursorX()}`);
+
+// 滚动不改变唯一时间状态，B/C 次级信息在滚动后仍可访问。
+const beforeScroll = {
+  time: await clock(),
+  play: await page.locator("#toggle").innerText(),
+  speed: await page.locator("#speed").inputValue(),
+};
+await page.evaluate(() => window.scrollTo(0, 360));
+await page.waitForTimeout(120);
+check("滚动不改时间", (await clock()) === beforeScroll.time, `${beforeScroll.time} -> ${await clock()}`);
+check("滚动不改播放状态", (await page.locator("#toggle").innerText()) === beforeScroll.play);
+check("滚动不改倍速", (await page.locator("#speed").inputValue()) === beforeScroll.speed);
+await verifyBcSecondaryInteraction("滚动后");
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.waitForTimeout(80);
 
 // ---------- Step 4：播放交互 ----------
 
@@ -246,16 +355,26 @@ check("下一帧前进一步", (await clock()) !== "0.000000", await clock());
 await page.locator("#stepBack").click();
 await page.waitForTimeout(80);
 check("上一帧回到 0.000000", (await clock()) === "0.000000", await clock());
+await assertChannelSync("逐帧回到 t=0");
+
+// 真实鼠标拖动时间轴（非程序化 dispatch），验证所有通道同步。
+await dragTimelineTo(3.2);
+const draggedT = await clock();
+check("真实拖动时间轴推进时间", Math.abs(Number(draggedT) - 3.2) < 0.2, `0.000000 -> ${draggedT}`);
+await assertChannelSync("拖动到 t≈3.2");
+await seek(0);
 
 await page.locator("#toggle").click();
 await page.waitForTimeout(300);
 const playingT = await clock();
 check("播放推进时间", playingT !== "0.000000", playingT);
+await assertChannelSync("播放中");
 await page.locator("#toggle").click();
 await page.waitForTimeout(120);
 const pausedT = await clock();
 await page.waitForTimeout(250);
 check("暂停后时间不变", (await clock()) === pausedT, `${pausedT} -> ${await clock()}`);
+await assertChannelSync("暂停后");
 
 await seek(4);
 const endReadout = await readoutText();
@@ -264,6 +383,7 @@ check("终点 v=6.160800", endReadout.includes("6.160800"));
 check("终点 x=4.869072", endReadout.includes("4.869072"));
 check("终点突出运动分析", (await focusTitles()).join("、") === "运动分析", (await focusTitles()).join("、"));
 check("终点 E 总结出现", (await solutionText()).includes("6.1608") && (await solutionText()).includes("4.869072"));
+await assertChannelSync("终点 t=4");
 await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-end-4s.png`, fullPage: true });
 
 check("无页面运行时错误", consoleErrors.length === 0, consoleErrors.slice(0, 3).join(" | "));
@@ -293,6 +413,13 @@ const narrowLayout = await page.evaluate(() => {
 });
 check("窄屏 A/E 单列不横挤", narrowLayout.stacked);
 check("窄屏无横向溢出", !narrowLayout.overflow);
+const narrowBc = await bcCompact();
+check(
+  "窄屏 B/C 仍紧凑且分层",
+  narrowBc.primary === 1 && narrowBc.secondary === 1 && narrowBc.bcHeight < narrowBc.mainHeight * 0.8,
+  `BC=${narrowBc.bcHeight.toFixed(0)} main=${narrowBc.mainHeight.toFixed(0)}`,
+);
+await verifyBcSecondaryInteraction("窄屏");
 check("窄屏 E 五步可见", (await stepCount()) === 5 && (await page.locator("#channelE").boundingBox()).height > 100);
 check("窄屏 D 默认折叠", (await page.locator("#chartDisclosure").evaluate((el) => el.open)) === false);
 await page.locator("#chartDisclosure > summary").focus();
