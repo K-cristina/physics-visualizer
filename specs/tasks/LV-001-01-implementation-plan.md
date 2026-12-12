@@ -52,7 +52,7 @@ DEV-03 与 DEV-04 可并行研究；DEV-05 依赖 DEV-01/02/04；DEV-06 依赖 D
 
 **范围：** 只实现数据契约、验证与测试；不接 OCR/LLM、不做 UI。验证字段来源、单位、证据引用、阶段状态和任务终态。JSON Schema 无法表达的跨引用约束由 domain validator 实现。
 
-**验收：** Draft 2020-12 可加载；正向 fixture 通过；缺字段、未知字段、无证据推断、非法状态 fixture 被拒绝；blocking 歧义不能进入 solving；TypeScript strict 与测试通过。
+**验收：** 使用正式 Draft 2020-12 validator 执行验证（仅 JSON.parse 不算）；正向 fixture 通过；缺字段、未知字段、无证据推断、非法状态 fixture 被拒绝；`solved_verified` 缺少 derivation/computedResult/verification/presentation 或 verification 非 passed 时必须拒绝；`solved_with_caveats` 缺少 inconclusive verification 或非空 caveats 时必须拒绝；跨对象 evidence ID 引用、blocking 歧义与阶段顺序由 domain validator 测试；TypeScript strict 与测试通过。
 
 ### DEV-02：Evidence 与 Provenance
 
