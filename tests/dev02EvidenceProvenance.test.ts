@@ -318,7 +318,12 @@ test("DEV02-INVALIDATE-05 restoring an owner artifact also restores its stage ma
     description: "Student-confirmed mass: 2 kg",
     derivedFromEvidenceIds: ["evidence-question"],
   });
-  let value = registerArtifactDependency(correction.case, {
+  let value = correction.case;
+  for (const stageName of ["recognition", "understanding"] as const) {
+    const stage = value.stages.find((item) => item.stage === stageName);
+    if (stage) stage.status = "completed";
+  }
+  value = registerArtifactDependency(value, {
     artifactId: "artifact-statement",
     artifactKind: "statement",
     dependsOnEvidenceIds: ["evidence-question"],
@@ -333,7 +338,7 @@ test("DEV02-INVALIDATE-05 restoring an owner artifact also restores its stage ma
   const invalidated = invalidateDependents(value, ["evidence-question"]);
   assert.ok(getStaleArtifactIds(invalidated.case).includes("stage-understanding"));
 
-  const restored = restoreCurrent(invalidated.case, invalidated.staleArtifactIds);
+  const restored = restoreCurrent(invalidated.case, ["artifact-statement"]);
   const marker = restored.artifactDependencies!.find(
     (item) => item.artifactId === "stage-understanding",
   );
@@ -343,5 +348,7 @@ test("DEV02-INVALIDATE-05 restoring an owner artifact also restores its stage ma
     restored.stages.find((item) => item.stage === "understanding")?.status,
     "completed",
   );
-  assert.deepEqual(getStaleArtifactIds(restored), []);
+  assert.equal(getStaleArtifactIds(restored).includes("stage-understanding"), false);
+  assert.ok(getStaleArtifactIds(restored).includes("stage-presentation"));
+  assert.deepEqual(validateProblemSolvingCaseDomain(restored), { valid: true, issues: [] });
 });
