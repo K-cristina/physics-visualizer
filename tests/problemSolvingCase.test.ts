@@ -86,6 +86,19 @@ test("domain validator rejects dangling evidence references", () => {
   assert.ok(result.issues.some((item) => item.code === "EVIDENCE_REFERENCE_NOT_FOUND"));
 });
 
+test("domain validator checks singular evidenceId references in recognition output", () => {
+  const value = baseCase();
+  value.recognition = {
+    recognitionId: "rec-001",
+    status: "completed",
+    textBlocks: [{ blockId: "block-1", text: "m=1kg", status: "confirmed", evidenceId: "missing-recognition-evidence" }],
+    formulas: [],
+    diagramRegions: [],
+  };
+  const result = validateProblemSolvingCaseDomain(value);
+  assert.ok(result.issues.some((item) => item.code === "EVIDENCE_REFERENCE_NOT_FOUND"));
+});
+
 test("domain validator rejects duplicate evidence IDs", () => {
   const value = baseCase();
   value.evidence.push({ evidenceId: "ev-input", sourceType: "ocr", description: "Duplicate." });
@@ -109,6 +122,13 @@ test("domain validator rejects stage progression gaps", () => {
     { stage: "recognition", status: "running", attempt: 1 },
     { stage: "understanding", status: "completed", attempt: 1 },
   ];
+  const result = validateProblemSolvingCaseDomain(value);
+  assert.ok(result.issues.some((item) => item.code === "STAGE_ORDER_VIOLATION"));
+});
+
+test("domain validator rejects a stage whose predecessor record is missing", () => {
+  const value = baseCase();
+  value.stages = [{ stage: "understanding", status: "running", attempt: 1 }];
   const result = validateProblemSolvingCaseDomain(value);
   assert.ok(result.issues.some((item) => item.code === "STAGE_ORDER_VIOLATION"));
 });
