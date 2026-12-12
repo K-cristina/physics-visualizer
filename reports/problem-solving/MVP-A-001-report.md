@@ -6,7 +6,7 @@
 - Task-card pinned baseline: `bfb5dc061f03132326339b52b1cb0d98f78e0204`
 - Actual implementation base (`main` at task start): `5035163db32d6feeea4477cfd2eb719d169e3559`
 - Implementation branch: `feat/mvp-a-001-friction-solver-closure`
-- Implementation HEAD: `a5e5a01f0659d1179aaca71426db8e2fbdcdbbfb`
+- Implementation HEAD: `802a9d267f23197c39cb6be0e1b8e4401c7487e1`
 - Merge authorization: **无**。必须经独立 Reviewer 审查，并由产品负责人完成验收。
 - Result status: `solved_pending_verification`，**不是** `solved_verified`。
 
@@ -100,10 +100,11 @@ export function solveFrictionClosure(
 2. 调用方传入的 preview 只有在 status 与 config 完全匹配时才被接受，外部伪造 config 返回 `invalid_input / CONFIG_MISMATCH`；
 3. 只接受 `understanding.status === "ready_for_adapter"` 且所有字段/假设 confirmed 的输入；
 4. 验证传入 case 与 understanding 属于同一次输入；
-5. 再次调用 `validateFrictionConfig()`；
-6. 调用现有 solver API；solver 异常返回 `solver_failed`，不生成 solved artifacts；
-7. 输入 case 始终通过 `cloneCase()` 复制，不被修改；
-8. 提供 `solverApi` 注入点，仅用于确定性失败测试，生产默认调用现有 solver。
+5. 交叉校验 `understanding.fields` / `assumptions` 与 `case.statement.knownConditions` / `constraints` 的值和 evidence 来源，拒绝伪造 understanding；
+6. 再次调用 `validateFrictionConfig()`；
+7. 调用现有 solver API；solver 异常返回 `solver_failed`，不生成 solved artifacts；
+8. 输入 case 始终通过 `cloneCase()` 复制，不被修改；
+9. 提供 `solverApi` 注入点，仅用于确定性失败测试，生产默认调用现有 solver。
 
 ## 7. ProblemSolvingCase 填充
 
@@ -151,7 +152,7 @@ export function solveFrictionClosure(
 3. `MVP-A-03` aggregate schema/domain 合法且 pending verification；
 4. `MVP-A-04` 参数变体结果匹配；
 5. `MVP-A-05` needs_confirmation / unsupported 不进入 solved；
-6. `MVP-A-06` 伪造/mismatch/dangling 输入拒绝；
+6. `MVP-A-06` 伪造 preview、mismatch case、dangling evidence 与伪造 understanding 输入拒绝；
 7. `MVP-A-07` solver failure 通过注入验证；
 8. `MVP-A-08` 上游修正导致 stale，拒绝消费并重处理恢复。
 
@@ -161,15 +162,15 @@ export function solveFrictionClosure(
 
 ## 10. 质量门禁记录
 
-所有命令均在 `/tmp/pv-p2-001`、实现 HEAD `a5e5a01` 上实际执行。
+所有命令均在 `/tmp/pv-p2-001`、代码 HEAD `802a9d267f23197c39cb6be0e1b8e4401c7487e1` 上实际执行；随后只追加本报告提交，不包含运行时代码变更。
 
 | 命令 | 退出码 | 实际输出摘要 |
 | --- | ---: | --- |
-| `npm ci` | 0 | `added 14 packages, and audited 15 packages in 3s`；`found 0 vulnerabilities` |
+| `npm ci` | 0 | `added 14 packages, and audited 15 packages in 4s`；`found 0 vulnerabilities` |
 | `npm run validate:task-specs` | 0 | `Task Schema: valid`；`Task specifications: 27 valid`；`Negative validation: 2 invalid samples rejected`；`Result: PASS` |
 | `npm run validate:problem-solving-case` | 0 | `ProblemSolvingCase Schema: Draft 2020-12 compilation passed` |
 | `npm run typecheck` | 0 | 无错误输出 |
-| `npm test` | 0 | `# tests 276`；`# pass 276`；`# fail 0`；`# skipped 0`；`duration_ms 1129.908667` |
+| `npm test` | 0 | `# tests 276`；`# pass 276`；`# fail 0`；`# skipped 0`；`duration_ms 1234.479833` |
 | `npm run build` | 0 | `copy-katex-assets: 已复制 3 个运行时文件与字体到 dist/vendor/katex` |
 | `git diff --check` | 0 | 无输出 |
 | Golden diff vs `5035163` | 0 | `tests/golden fixtures/friction` 无差异 |
@@ -182,6 +183,8 @@ export function solveFrictionClosure(
 
 `unknown format "date-time" ignored` 是 Ajv 8 的既有提示，schema 编译与验证仍通过。
 
+独立 Reviewer 首轮对 `d33968d` 给出 `VERDICT: APPROVED`、`BLOCKING: none`、`MAJOR: none`，并提出非阻塞 minor。其中最关键的“伪造 `FrictionPilotUnderstanding` 可能绕过 WQ-01 一致性”已在 `802a9d2` 加固：新增 `UNDERSTANDING_MISMATCH` 拒绝伪造 understanding，并加入 `MVP-A-06` 回归。加固后上表所有门禁在最终代码 HEAD 上重新执行且全部通过。
+
 ## 11. 已知限制
 
 - 结果是 `solved_pending_verification`，未经过 MVP-B 的独立物理核验，不得展示为已验证答案。
@@ -192,7 +195,9 @@ export function solveFrictionClosure(
 
 ## 12. Reviewer 交接
 
-Reviewer 应 checkout `a5e5a01f0659d1179aaca71426db8e2fbdcdbbfb`，重点复核：
+交付 PR：https://github.com/K-cristina/physics-visualizer/pull/53 （Draft，保持打开，不合并）。
+
+Reviewer 应 checkout 代码 HEAD `802a9d267f23197c39cb6be0e1b8e4401c7487e1` 或 PR #53 最新 head，重点复核：
 
 1. adapter 是否只接受 WQ-01 确定性产生的 config；
 2. 是否真实调用现有 solver，且未复制或改动摩擦公式；
@@ -200,7 +205,8 @@ Reviewer 应 checkout `a5e5a01f0659d1179aaca71426db8e2fbdcdbbfb`，重点复核�
 4. artifact dependencies 与 stale 规则是否覆盖所有 solving outputs；
 5. 临界 static 当前值与 sliding right-limit 是否分离；
 6. `WQ-ADAPTER-08` 范围调整是否只排除授权 closure 文件；
-7. fixture、报告与实际命令输出是否一致。
+7. `UNDERSTANDING_MISMATCH` 是否阻止伪造 understanding 绕过 WQ-01 一致性；
+8. fixture、报告与实际命令输出是否一致。
 
 复现命令：
 
