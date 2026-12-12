@@ -40,7 +40,7 @@ export type FrictionSolverClosureReasonCode =
   | "CONFIG_MISMATCH"
   | "SOLVER_FAILED"
   | "CASE_VALIDATION_FAILED"
-  | "MISSING_CRITICAL_EVENT";
+  | "UNDERSTANDING_MISMATCH";
 
 export interface FrictionSolverApi {
   generateResult: typeof generateResult;
@@ -76,6 +76,15 @@ const ASSUMPTION_EVIDENCE_ID = "evidence-app-assumptions";
 const CAPABILITY_ID = "friction-threshold-static-kinetic-v1";
 const SOLVER_OUTPUT_VERSION = "friction-threshold-analytic-v1";
 const TIME_EPS = 1e-9;
+const CONDITION_FIELD_KEYS = [
+  "mass",
+  "gravity",
+  "staticFrictionCoefficient",
+  "kineticFrictionCoefficient",
+  "forceGrowthRate",
+  "forceDirection",
+  "surface",
+] as const;
 
 function uniqueSorted(values: string[]): string[] {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b));
@@ -104,6 +113,34 @@ function questionText(value: ProblemSolvingCase): string {
 
 function format(value: number): string {
   return Number.isFinite(value) ? value.toFixed(6) : String(value);
+}
+
+/** Confirms that the understanding is the WQ-01 derivation of this case statement. */
+function understandingMatchesStatement(
+  understanding: FrictionPilotUnderstanding,
+  value: ProblemSolvingCase,
+): boolean {
+  const conditions = CONDITION_FIELD_KEYS.map((key) => understanding.fields[key]).filter(
+    (field): field is NonNullable<typeof field> => Boolean(field),
+  );
+  const knownConditions = value.statement?.knownConditions ?? [];
+  if (conditions.length !== knownConditions.length) return false;
+  for (let index = 0; index < conditions.length; index += 1) {
+    const field = conditions[index];
+    const record = knownConditions[index];
+    if (field.value !== record.value) return false;
+    if (record.sourceEvidenceIds[0] !== field.sourceEvidenceId) return false;
+  }
+
+  const constraints = value.statement?.constraints ?? [];
+  if (understanding.assumptions.length !== constraints.length) return false;
+  for (let index = 0; index < understanding.assumptions.length; index += 1) {
+    const assumption = understanding.assumptions[index];
+    const record = constraints[index];
+    if (assumption.value !== record.value) return false;
+    if (record.sourceEvidenceIds[0] !== assumption.sourceEvidenceId) return false;
+  }
+  return true;
 }
 
 function setStageStatus(
@@ -396,6 +433,9 @@ export function solveFrictionClosure(input: FrictionSolverClosureInput): Frictio
     questionText(input.case) !== questionText(input.understanding.case)
   ) {
     return fail(input, "invalid_input", "INVALID_INPUT", "传入的 ProblemSolvingCase 与 WQ-01 理解结果不属于同一次输入。");
+  }
+  if (!understandingMatchesStatement(input.understanding, input.case)) {
+    return fail(input, "invalid_input", "UNDERSTANDING_MISMATCH", "理解结果与 ProblemSolvingCase.statement 的字段值或证据来源不一致；不能视为 WQ-01 产物。");
   }
 
   const fields = Object.values(input.understanding.fields).filter(

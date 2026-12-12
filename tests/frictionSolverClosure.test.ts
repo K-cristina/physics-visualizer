@@ -236,6 +236,18 @@ test("MVP-A-06 forged or mismatched inputs are rejected before solver", () => {
   });
   assert.equal(dangling.status, "invalid_input");
   assert.equal(dangling.reasonCode, "INVALID_INPUT");
+
+  const forgedUnderstanding = structuredClone(understanding);
+  forgedUnderstanding.fields.mass = {
+    ...forgedUnderstanding.fields.mass!,
+    value: 1.5,
+  };
+  const forgedUnderstandingResult = solveFrictionClosure({
+    case: understanding.case,
+    understanding: forgedUnderstanding,
+  });
+  assert.equal(forgedUnderstandingResult.status, "invalid_input");
+  assert.equal(forgedUnderstandingResult.reasonCode, "UNDERSTANDING_MISMATCH");
 });
 
 test("MVP-A-07 solver failure is surfaced without producing solved artifacts", () => {
