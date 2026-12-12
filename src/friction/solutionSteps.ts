@@ -1,8 +1,12 @@
+import { buildExactFrictionCase, caseDisplayValues } from "./exactFrictionCase.js";
+import { exactInteger, type ExactValue } from "./exactValue.js";
 import { fillFormulaSource } from "./mathRenderer.js";
+import { asApproximate, formatExactText, toMathFill } from "./numericFormatter.js";
 import type {
   FrictionStage,
   FrictionCaseParameters,
   FrictionTeachingViewModel,
+  MathFill,
   MathFormula,
 } from "./types.js";
 import { FRICTION_CASE_ID, FRICTION_CASE_SCHEMA_VERSION } from "./types.js";
@@ -120,6 +124,10 @@ export interface SolutionValue {
   value: number;
   unit: string;
   source: SolutionValueSource;
+  /** 受控精确表达；solver 读数在不能证明精确形式时为 approximate。 */
+  exact: ExactValue;
+  /** 统一格式化后的学生可见文本。 */
+  display: string;
 }
 
 /** 单步视图：插值后的文本 + LaTeX 公式 + 状态 + 精简数值。无事件语义/曲线关联等工程字段。 */
@@ -150,6 +158,11 @@ export interface SolutionBoundary {
   /** 临界读数统一走公式渲染入口：静止侧与滑动右极限各自独立。 */
   readonly staticFormula: MathFormula;
   readonly slidingFormula: MathFormula | null;
+  /** 临界读数统一精确表达，供 E/B/C 使用同一 formatter。 */
+  readonly staticFrictionExact: ExactValue;
+  readonly staticAccelerationExact: ExactValue;
+  readonly slidingFrictionExact: ExactValue | null;
+  readonly slidingAccelerationExact: ExactValue | null;
 }
 
 /** 完整五步解题模型，供后续 E 面板消费。 */
@@ -168,12 +181,7 @@ export interface SolutionStepsModel {
   readonly steps: readonly SolutionStepView[];
 }
 
-/** 通用数值格式化：最多 6 位小数，去掉尾随零，避免浮点尾噪。 */
-function fmt(value: number): string {
-  return Number(value.toFixed(6)).toString();
-}
-
-/** 从 ViewModel 汇总插值占位符，全部同源。 */
+/** 从精确案例映射汇总插值占位符；文案文本与 LaTeX 源共用同一 ExactValue。 */
 interface TemplateValues {
   normalForce: string;
   fMax: string;
@@ -181,13 +189,15 @@ interface TemplateValues {
   tc: string;
 }
 
-function templateValues(vm: FrictionTeachingViewModel): TemplateValues {
-  const fk = vm.boundary.rightLimit?.friction;
+function templateValues(
+  vm: FrictionTeachingViewModel,
+  exactCase: ReturnType<typeof buildExactFrictionCase>,
+): TemplateValues {
   return {
-    normalForce: fmt(vm.readings.normalForce),
-    fMax: fmt(vm.boundary.staticSide.friction),
-    fk: fk === undefined || fk === null ? "不可用" : fmt(fk),
-    tc: fmt(vm.boundary.criticalTime),
+    normalForce: formatExactText(exactCase.normalForce),
+    fMax: formatExactText(exactCase.maxStaticFriction),
+    fk: vm.boundary.rightLimit ? formatExactText(exactCase.kineticFriction) : "不可用",
+    tc: formatExactText(exactCase.criticalTime),
   };
 }
 
@@ -197,18 +207,21 @@ function interpolate(template: string, values: TemplateValues): string {
   );
 }
 
-/** LaTeX 插值数值全部来自 ViewModel；缺失的右极限保持 undefined，填入 "?"。 */
-function latexValues(vm: FrictionTeachingViewModel): Record<string, number | undefined> {
-  const right = vm.boundary.rightLimit;
+/** 公式插值只接受 formatter 产出的 MathFillValue；缺失右极限填入 "?"。 */
+function latexValues(
+  vm: FrictionTeachingViewModel,
+  exactCase: ReturnType<typeof buildExactFrictionCase>,
+): Record<string, MathFill> {
+  const hasRight = Boolean(vm.boundary.rightLimit);
   return {
-    normalForce: vm.readings.normalForce,
-    fMax: vm.boundary.staticSide.friction,
-    fk: right?.friction,
-    tc: vm.boundary.criticalTime,
-    fStatic: vm.boundary.staticSide.friction,
-    aStatic: vm.boundary.staticSide.acceleration,
-    fRight: right?.friction,
-    aRight: right?.acceleration,
+    normalForce: toMathFill(exactCase.normalForce),
+    fMax: toMathFill(exactCase.maxStaticFriction),
+    fk: hasRight ? toMathFill(exactCase.kineticFriction) : undefined,
+    tc: toMathFill(exactCase.criticalTime),
+    fStatic: toMathFill(exactCase.maxStaticFriction),
+    aStatic: toMathFill(exactInteger(0, "analytic-reading")),
+    fRight: hasRight ? toMathFill(exactCase.kineticFriction) : undefined,
+    aRight: hasRight ? toMathFill(exactCase.rightAcceleration) : undefined,
   };
 }
 
@@ -216,7 +229,7 @@ function latexValues(vm: FrictionTeachingViewModel): Record<string, number | und
 function buildStepFormulas(
   step: SolutionStepDefinition,
   textual: TemplateValues,
-  numeric: Record<string, number | undefined>,
+  numeric: Record<string, MathFill>,
 ): MathFormula[] {
   return step.formulas.map((template, index) => ({
     id: `${step.id}-${index + 1}`,
@@ -228,7 +241,8 @@ function buildStepFormulas(
 
 function buildBoundaryFormulas(
   vm: FrictionTeachingViewModel,
-  numeric: Record<string, number | undefined>,
+  numeric: Record<string, MathFill>,
+  exactCase: ReturnType<typeof buildExactFrictionCase>,
 ): { staticFormula: MathFormula; slidingFormula: MathFormula | null } {
   const staticFormula: MathFormula = {
     id: "boundary-static",
@@ -237,7 +251,7 @@ function buildBoundaryFormulas(
       numeric,
     ),
     mode: "inline",
-    accessibleText: `f = ${fmt(vm.boundary.staticSide.friction)} N，a = ${fmt(vm.boundary.staticSide.acceleration)} m/s²`,
+    accessibleText: `f = ${formatExactText(exactCase.maxStaticFriction)} N，a = ${formatExactText(exactInteger(0, "analytic-reading"))} m/s²`,
   };
   const slidingFormula: MathFormula | null = vm.boundary.rightLimit
     ? {
@@ -247,7 +261,7 @@ function buildBoundaryFormulas(
           numeric,
         ),
         mode: "inline",
-        accessibleText: `f = ${fmt(vm.boundary.rightLimit.friction)} N，a = ${fmt(vm.boundary.rightLimit.acceleration)} m/s²`,
+        accessibleText: `f = ${formatExactText(exactCase.kineticFriction)} N，a = ${formatExactText(exactCase.rightAcceleration)} m/s²`,
       }
     : null;
   return { staticFormula, slidingFormula };
@@ -287,52 +301,104 @@ export function mapSolutionStepStatuses(
 function stepValues(
   id: SolutionStepId,
   vm: FrictionTeachingViewModel,
+  exactCase: ReturnType<typeof buildExactFrictionCase>,
+  display: ReturnType<typeof caseDisplayValues>,
 ): readonly SolutionValue[] {
   const p = vm.parameters;
   const r = vm.readings;
   const s = vm.boundary.staticSide;
   const right = vm.boundary.rightLimit;
+  const item = (
+    label: string,
+    value: number,
+    unit: string,
+    source: SolutionValueSource,
+    exact: ExactValue,
+  ): SolutionValue => ({
+    label,
+    value,
+    unit,
+    source,
+    exact,
+    display: formatExactText(exact, unit),
+  });
   switch (id) {
     case "S1":
       return [
-        { label: "质量 m", value: p.mass, unit: "kg", source: "parameters" },
-        { label: "重力加速度 g", value: p.gravity, unit: "m/s²", source: "parameters" },
-        { label: "支持力 N", value: r.normalForce, unit: "N", source: "readings" },
+        item("质量 m", p.mass, "kg", "parameters", exactCase.mass),
+        item("重力加速度 g", p.gravity, "m/s²", "parameters", exactCase.gravity),
+        item("支持力 N", r.normalForce, "N", "readings", display.normalForce),
       ];
     case "S2":
       return [
-        { label: "最大静摩擦力 f_s,max", value: s.friction, unit: "N", source: "boundary.staticSide" },
+        item(
+          "最大静摩擦力 f_s,max",
+          s.friction,
+          "N",
+          "boundary.staticSide",
+          exactCase.maxStaticFriction,
+        ),
       ];
     case "S3":
       return [
-        { label: "临界时刻 t_c", value: vm.boundary.criticalTime, unit: "s", source: "boundary.staticSide" },
-        { label: "拉力增长率 k", value: p.forceGrowthRate, unit: "N/s", source: "parameters" },
-        { label: "静摩擦因数 μs", value: p.staticFrictionCoefficient, unit: "", source: "parameters" },
+        item(
+          "临界时刻 t_c",
+          vm.boundary.criticalTime,
+          "s",
+          "boundary.staticSide",
+          exactCase.criticalTime,
+        ),
+        item("拉力增长率 k", p.forceGrowthRate, "N/s", "parameters", exactCase.forceGrowthRate),
+        item(
+          "静摩擦因数 μs",
+          p.staticFrictionCoefficient,
+          "",
+          "parameters",
+          exactCase.staticCoefficient,
+        ),
       ];
     case "S4":
       return [
-        { label: "滑动摩擦力 f_k", value: right ? right.friction : r.friction, unit: "N", source: right ? "boundary.rightLimit" : "readings" },
-        { label: "动摩擦因数 μk", value: p.kineticFrictionCoefficient, unit: "", source: "parameters" },
+        item(
+          "滑动摩擦力 f_k",
+          right ? right.friction : r.friction,
+          "N",
+          right ? "boundary.rightLimit" : "readings",
+          right ? exactCase.kineticFriction : asApproximate(r.friction),
+        ),
+        item(
+          "动摩擦因数 μk",
+          p.kineticFrictionCoefficient,
+          "",
+          "parameters",
+          exactCase.kineticCoefficient,
+        ),
       ];
     case "S5":
       return [
-        { label: "当前拉力 F", value: r.appliedForce, unit: "N", source: "readings" },
-        { label: "当前摩擦力 f", value: r.friction, unit: "N", source: "readings" },
-        { label: "当前加速度 a", value: r.acceleration, unit: "m/s²", source: "readings" },
-        { label: "当前速度 v", value: r.velocity, unit: "m/s", source: "readings" },
-        { label: "当前位移 x", value: r.position, unit: "m", source: "readings" },
+        item("当前拉力 F", r.appliedForce, "N", "readings", display.appliedForce),
+        item("当前摩擦力 f", r.friction, "N", "readings", display.friction),
+        item("当前加速度 a", r.acceleration, "m/s²", "readings", display.acceleration),
+        item("当前速度 v", r.velocity, "m/s", "readings", display.velocity),
+        item("当前位移 x", r.position, "m", "readings", display.position),
       ];
   }
 }
 
 function buildBoundary(
   vm: FrictionTeachingViewModel,
-  numeric: Record<string, number | undefined>,
+  numeric: Record<string, MathFill>,
+  exactCase: ReturnType<typeof buildExactFrictionCase>,
 ): SolutionBoundary {
   const s = vm.boundary.staticSide;
   const r = vm.boundary.rightLimit;
+  const zero = exactInteger(0, "analytic-reading");
   return {
-    ...buildBoundaryFormulas(vm, numeric),
+    ...buildBoundaryFormulas(vm, numeric, exactCase),
+    staticFrictionExact: exactCase.maxStaticFriction,
+    staticAccelerationExact: zero,
+    slidingFrictionExact: r ? exactCase.kineticFriction : null,
+    slidingAccelerationExact: r ? exactCase.rightAcceleration : null,
     criticalTime: vm.boundary.criticalTime,
     staticSide: {
       side: "static",
@@ -355,12 +421,15 @@ function buildBoundary(
   };
 }
 
-function buildSummary(vm: FrictionTeachingViewModel): string | null {
+function buildSummary(
+  vm: FrictionTeachingViewModel,
+  exactCase: ReturnType<typeof buildExactFrictionCase>,
+): string | null {
   if (Math.abs(vm.time - vm.duration) > TIME_EPS) return null;
   return (
-    `本案例 ${fmt(vm.parameters.startTime)}–${fmt(vm.parameters.endTime)} s 内：` +
-    `物体先静止至 t_c = ${fmt(vm.boundary.criticalTime)} s，随后向右加速；` +
-    `终点 v = ${fmt(vm.readings.velocity)} m/s、x = ${fmt(vm.readings.position)} m。`
+    `本案例 ${formatExactText(exactCase.startTime)}–${formatExactText(exactCase.endTime)} s 内：` +
+    `物体先静止至 t_c = ${formatExactText(exactCase.criticalTime)} s，随后向右加速；` +
+    `终点 v = ${formatExactText(exactCase.endpointVelocity)} m/s、x = ${formatExactText(exactCase.endpointPosition)} m。`
   );
 }
 
@@ -371,8 +440,10 @@ function buildSummary(vm: FrictionTeachingViewModel): string | null {
 export function buildSolutionSteps(vm: FrictionTeachingViewModel): SolutionStepsModel {
   const timeState = mapSolutionTimeState(vm);
   const statuses = mapSolutionStepStatuses(timeState);
-  const values = templateValues(vm);
-  const numeric = latexValues(vm);
+  const exactCase = buildExactFrictionCase(vm);
+  const display = caseDisplayValues(vm, exactCase);
+  const values = templateValues(vm, exactCase);
+  const numeric = latexValues(vm, exactCase);
   return {
     caseId: FRICTION_CASE_ID,
     schemaVersion: FRICTION_CASE_SCHEMA_VERSION,
@@ -380,9 +451,9 @@ export function buildSolutionSteps(vm: FrictionTeachingViewModel): SolutionSteps
     timeState,
     stage: vm.readings.stage,
     isEndpoint: timeState === "endpoint",
-    summary: buildSummary(vm),
+    summary: buildSummary(vm, exactCase),
     parameters: vm.parameters,
-    boundary: buildBoundary(vm, numeric),
+    boundary: buildBoundary(vm, numeric, exactCase),
     steps: SOLUTION_STEPS.map((step) => ({
       ...step,
       status: statuses[step.id],
@@ -390,7 +461,7 @@ export function buildSolutionSteps(vm: FrictionTeachingViewModel): SolutionSteps
       formulaLatex: buildStepFormulas(step, values, numeric),
       formulasText: step.formulaTexts.map((formula) => interpolate(formula, values)),
       explanationText: interpolate(step.explanation, values),
-      values: stepValues(step.id, vm),
+      values: stepValues(step.id, vm, exactCase, display),
     })),
   };
 }

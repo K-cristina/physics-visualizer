@@ -1,5 +1,5 @@
 import katex from "katex";
-import type { MathFormula, MathRenderResult } from "./types.js";
+import type { MathFill, MathFormula, MathRenderResult } from "./types.js";
 
 /**
  * 统一 LaTeX 公式渲染入口（P2-004-002）。
@@ -87,7 +87,8 @@ export function latexNumber(value: number, fallback = "?"): string {
 }
 
 /**
- * 只接受数值或受控占位符替换；任何非数值字符串都不会进入 LaTeX 源。
+ * 只接受数值或由精确 formatter 生成的 MathFillValue；任意非数值字符串不会进入 LaTeX 源。
+ * 即使 MathFillValue 来自 formatter，最终 source 仍会经过 renderFormula 的白名单校验。
  * 缺少值时填入 "?"（合法字符），由可读文本说明不可用。
  */
 const FILL_KEYS = [
@@ -103,13 +104,22 @@ const FILL_KEYS = [
 
 export function fillFormulaSource(
   template: string,
-  values: Readonly<Record<string, number | undefined>>,
+  values: Readonly<Record<string, MathFill>>,
 ): string {
   return template.replace(
     new RegExp(`\\{(${FILL_KEYS.join("|")})\\}`, "g"),
     (_match, key: string) => {
       const value = values[key];
-      return typeof value === "number" ? latexNumber(value) : "?";
+      if (typeof value === "number") return latexNumber(value);
+      if (
+        value &&
+        typeof value === "object" &&
+        typeof value.latex === "string" &&
+        typeof value.text === "string"
+      ) {
+        return value.latex;
+      }
+      return "?";
     },
   );
 }

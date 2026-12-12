@@ -1,4 +1,5 @@
 import { renderFormula } from "./mathRenderer.js";
+import { formatExactText } from "./numericFormatter.js";
 import type {
   SolutionStepId,
   SolutionStepStatus,
@@ -23,11 +24,6 @@ const STATUS_LABEL: Record<SolutionStepStatus, string> = {
   established: "已建立",
   upcoming: "后续分析",
 };
-
-/** 精简数值格式化：最多 6 位小数，去尾零；只做展示，不参与计算。 */
-function formatNumber(value: number): string {
-  return Number(value.toFixed(6)).toString();
-}
 
 /** 所有动态文本在插入 HTML 前都必须经过此函数。 */
 export function escapeSolutionHtml(value: string): string {
@@ -108,11 +104,15 @@ export function renderSolutionPanel(model: SolutionStepsModel): FrictionSolution
     model.timeState === "at-critical" && critical
       ? {
           staticLabel: model.boundary.staticSide.sideLabel,
-          staticFrictionText: formatNumber(model.boundary.staticSide.friction),
-          staticAccelerationText: formatNumber(model.boundary.staticSide.acceleration),
+          staticFrictionText: formatExactText(model.boundary.staticFrictionExact),
+          staticAccelerationText: formatExactText(model.boundary.staticAccelerationExact),
           slidingLabel: right?.sideLabel ?? "滑动侧右极限",
-          slidingFrictionText: right ? formatNumber(right.friction) : "不可用",
-          slidingAccelerationText: right ? formatNumber(right.acceleration) : "不可用",
+          slidingFrictionText: model.boundary.slidingFrictionExact
+            ? formatExactText(model.boundary.slidingFrictionExact)
+            : "不可用",
+          slidingAccelerationText: model.boundary.slidingAccelerationExact
+            ? formatExactText(model.boundary.slidingAccelerationExact)
+            : "不可用",
           staticFormula: model.boundary.staticFormula,
           slidingFormula: model.boundary.slidingFormula,
         }

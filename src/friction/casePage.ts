@@ -1,6 +1,9 @@
 import { renderFrictionChartFromViewModel } from "./chartRenderer.js";
 import { DEFAULT_FRICTION_CONFIG, validateFrictionConfig } from "./config.js";
+import { buildExactFrictionCase, caseDisplayValues } from "./exactFrictionCase.js";
+import { exactDecimal } from "./exactValue.js";
 import { generateResult } from "./frames.js";
+import { formatExactText } from "./numericFormatter.js";
 import { FrictionPlaybackController } from "./playback.js";
 import { createFrictionView, drawFrictionScene } from "./renderer.js";
 import { renderSolutionHtmlFromModel } from "./solutionRenderer.js";
@@ -59,34 +62,36 @@ export function mountFrictionPage(): FrictionPageHandle {
     const stageClass = vm.readings.stage === "static" ? "stage-static" : "stage-sliding";
     const stageText = vm.readings.stage === "static" ? "static（静止）" : "sliding（滑动）";
     const r = vm.readings;
-    const right = vm.boundary.rightLimit;
+    const exactCase = buildExactFrictionCase(vm);
+    const display = caseDisplayValues(vm, exactCase);
+    const num = (value: Parameters<typeof formatExactText>[0]) => formatExactText(value);
     const showBoundary = vm.boundary.isCriticalBoundary || vm.boundary.side === "after";
     const boundaryLine = showBoundary
-      ? `<span>临界边界（static 侧）：f=${vm.boundary.staticSide.friction.toFixed(6)} N，a=${vm.boundary.staticSide.acceleration.toFixed(6)} m/s²${right ? `；滑动侧右极限 f=${right.friction.toFixed(6)} N，a=${right.acceleration.toFixed(6)} m/s²` : ""}</span>`
+      ? `<span>临界边界（static 侧）：f=${num(display.staticFriction)} N，a=${num(display.staticAcceleration)} m/s²；滑动侧右极限 f=${num(display.slidingFriction)} N，a=${num(display.slidingAcceleration)} m/s²</span>`
       : "";
-    // P2-004-001：B/C 融入 A 仿真画面，固定四角 HUD；数值、单位、精度与临界双侧语义不变。
+    // P2-004-003：B/C 全部数值经统一 ExactValue formatter；近似读数带 ≈ 标记，不再固定补六位小数。
     readout.innerHTML = `
       <div class="hud-corner hud-corner--tl readout__primary">
-        <span>时间：<b>${vm.time.toFixed(6)} s</b></span>
+        <span>时间：<b>${num(display.time)} s</b></span>
         <span class="${stageClass}">阶段：<b>${stageText}</b></span>
       </div>
       <div class="hud-corner hud-corner--tr readout__motion">
-        <span>x <b>${r.position.toFixed(6)}</b> m</span>
-        <span>v <b>${r.velocity.toFixed(6)}</b> m/s</span>
-        <span>a <b>${r.acceleration.toFixed(6)}</b> m/s²</span>
+        <span>x <b>${num(display.position)}</b> m</span>
+        <span>v <b>${num(display.velocity)}</b> m/s</span>
+        <span>a <b>${num(display.acceleration)}</b> m/s²</span>
       </div>
       <div class="hud-corner hud-corner--br readout__secondary">
-        <span>拉力 F <b>${r.appliedForce.toFixed(6)}</b> N</span>
-        <span>摩擦力 f <b>${r.friction.toFixed(6)}</b> N（${r.frictionType}）</span>
-        <span>支持力 N <b>${r.normalForce.toFixed(6)}</b> N</span>
-        <span>重力 mg <b>${r.gravity.toFixed(6)}</b> N</span>
+        <span>拉力 F <b>${num(display.appliedForce)}</b> N</span>
+        <span>摩擦力 f <b>${num(display.friction)}</b> N（${r.frictionType}）</span>
+        <span>支持力 N <b>${num(display.normalForce)}</b> N</span>
+        <span>重力 mg <b>${num(display.gravity)}</b> N</span>
       </div>
       <div class="hud-corner hud-corner--bl readout__boundary">
         ${boundaryLine || '<span class="hud-idle">辅助观察区 · 中央物理画面保持无遮挡</span>'}
         ${frame.isEventBoundary ? '<span class="readout__event">临界事件帧</span>' : ""}
       </div>
     `;
-    globalClock.innerHTML = `t = <b>${vm.time.toFixed(6)}</b> s`;
+    globalClock.innerHTML = `t = <b>${num(display.time)}</b> s`;
   }
 
   /** 唯一渲染入口：所有通道共用同一个 vm。 */
@@ -123,7 +128,7 @@ export function mountFrictionPage(): FrictionPageHandle {
     marker.className = "marker";
     marker.style.left = `${(event.time / controller.duration) * 100}%`;
     marker.dataset.label = "临界";
-    marker.title = `SLIP_START @ ${event.time.toFixed(6)} s`;
+    marker.title = `SLIP_START @ ${formatExactText(exactDecimal(event.time, 6, "analytic-reading"))} s`;
     marker.addEventListener("click", () => {
       controller.seekToEvent("SLIP_START");
       render();
