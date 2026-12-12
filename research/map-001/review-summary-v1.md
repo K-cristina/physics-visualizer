@@ -53,7 +53,7 @@ The P0 capability batch consists of 20 edges:
 6. Recorded unresolved and stale relationships rather than silently changing stable IDs or canonical documents.
 
 Key curriculum source references:
-- [cn2020, required B2, pp.14–16](`https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=24`)
+- [cn2020, required B2, p.14](https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=24); [pp.15–16](https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=25)
 - [cn2020, required B3, static electricity (p.18)](https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=27); [circuits (p.19)](https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=28)
 - [cn2020, required B3, electromagnetic field/waves (p.20)](https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=29); [energy (p.21)](https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=30)
 
