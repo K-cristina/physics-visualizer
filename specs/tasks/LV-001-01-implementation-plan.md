@@ -3,7 +3,7 @@
 - Parent: LV-001-01
 - Architecture: docs/architecture/problem-solving-architecture.md
 - Contract: specs/problem-solving-case.schema.json
-- Status: proposed_for_independent_review
+- Status: DEV-01 approved_to_start; DEV-02..DEV-09 not_authorized
 - Baseline: main @ 0a80ec1969c9b1a17932d15ddb0879eb9e024daa
 
 ## 1. 实施原则
@@ -45,6 +45,8 @@ DEV-03 与 DEV-04 可并行研究；DEV-05 依赖 DEV-01/02/04；DEV-06 依赖 D
 ## 3. 任务卡
 
 ### DEV-01：ProblemSolvingCase 契约与 Schema 验证器
+
+<escape>Status: approved_to_start (2026-12-12 independent review)</escape>
 
 **输入：** 架构文档、ProblemSolvingCase JSON Schema、现有 task.schema.json 治理约定（仅参考，不混用）。
 
