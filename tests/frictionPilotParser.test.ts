@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { mapWrongQuestionIntakeToCase } from "../src/problem-solving/intake/wrongQuestionIntake.js";
 import { validateProblemSolvingCaseDomain } from "../src/problem-solving/contracts/validate.js";
+import { buildFrictionAdapterPreview } from "../src/problem-solving/solving/frictionAdapterPreview.js";
 import {
   parseFrictionPilot,
   type FrictionPilotConfirmation,
@@ -197,4 +198,36 @@ test("WQ-PARSE-11 original case is not mutated by parsing", () => {
   const before = structuredClone(original);
   parseFrictionPilot(original, canonicalConfirmation);
   assert.deepEqual(original, before);
+});
+
+const latexQuestion = String.raw`一个质量为 \(1.0\,\mathrm{kg}\) 的物块放在粗糙水平地面上，物块与地面之间的最大静摩擦力对应的静摩擦因数为 \(0.40\)，动摩擦因数为 \(0.30\)。
+现对物块施加一个水平向右的拉力，拉力大小随时间均匀增加，其变化规律为：
+\[
+F(t)=2t\ \mathrm{N}
+\]
+物块初始时静止，取重力加速度 \(g=9.8\,\mathrm{m/s^2}\)。
+求：
+1. 物块从什么时候开始运动？
+2. 物块静止时受到的摩擦力如何变化？
+3. 物块开始运动后受到的摩擦力是多少？
+4. 物块开始运动后的加速度如何变化？
+5. 在 \(0\sim4\,\mathrm{s}\) 内，物块的速度和位移如何变化？`;
+
+test("WQ-PARSE-12 LaTeX-formatted units use the same bounded grammar", () => {
+  const understanding = parseFrictionPilot(caseFor(latexQuestion));
+  assert.notEqual(understanding.reasonCode, "FORCE_FUNCTION_UNSUPPORTED");
+  assert.equal(understanding.status, "needs_confirmation");
+  assert.equal(understanding.fields.mass?.value, 1);
+  assert.equal(understanding.fields.gravity?.value, 9.8);
+  assert.equal(understanding.fields.staticFrictionCoefficient?.value, 0.4);
+  assert.equal(understanding.fields.kineticFrictionCoefficient?.value, 0.3);
+  assert.equal(understanding.fields.forceGrowthRate?.value, 2);
+  assert.equal(understanding.fields.forceDirection?.value, "right");
+  assert.equal(understanding.fields.surface?.value, "horizontal_rough");
+
+  const confirmed = parseFrictionPilot(caseFor(latexQuestion), canonicalConfirmation);
+  assert.equal(confirmed.status, "ready_for_adapter");
+  const preview = buildFrictionAdapterPreview(confirmed);
+  assert.equal(preview.status, "supported");
+  assert.equal(preview.config?.forceGrowthRate, 2);
 });

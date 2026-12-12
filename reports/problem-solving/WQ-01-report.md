@@ -104,6 +104,7 @@ WQ-01 已完成文字优先的错题输入、确定性窄语法题目理解、�
 `parseFrictionPilot()` 仅消费 `input.studentQuestion`：
 
 - 支持规格列出的中英文窄语法：`m=1kg` / `质量为 1 kg` / `A 1.0 kg block`；`μs` / `静摩擦因数` / 英文系数对；`g=9.8`；`F(t)=2t N` / `按 2 N/s 均匀增加`；`水平向右` / `directed to the right`；`粗糙水平面` / `rough horizontal surface`。
+- 对同一窄语法追加受控 LaTeX 展示兼容：`\(1.0\,\mathrm{kg}\)`、`\(0.40\)`、`g=9.8\,\mathrm{m/s^2}`、`F(t)=2t\ \mathrm{N}`、`0\sim4\,\mathrm{s}`；只接受 `\mathrm{}`/`\text{}` 与常见 LaTeX 间距命令，不扩展物理语义。
 - 每个数值条件包含值、单位、`sourceEvidenceIds` 和来源状态；
 - 重复一致值去重，冲突值生成 `CONFLICTING_FIELD` blocking ambiguity；
 - 缺失字段生成 `MISSING_REQUIRED_FIELD` blocking ambiguity；
@@ -181,20 +182,20 @@ EXIT_TYPECHECK=0
 ### 9.3 `npm test`
 
 ```text
-# tests 256
-# pass 256
+# tests 257
+# pass 257
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1013.077667
+# duration_ms 1101.847416
 EXIT_TEST=0
 ```
 
-新增 WQ-01 测试共 42 项：
+新增 WQ-01 测试共 43 项：
 
 - `wrongQuestionIntake.test.ts`：6 项；
-- `frictionPilotParser.test.ts`：11 项；
+- `frictionPilotParser.test.ts`：12 项；
 - `frictionAdapterPreview.test.ts`：8 项；
 - `wq01IntakePageState.test.ts`：9 项；
 - `problemSolvingCase.test.ts` 新增 schema 用例：8 项。
@@ -275,6 +276,7 @@ FORBIDDEN_DIFF=0
 4. 报告在实现提交之后单独提交；最终代码 HEAD 为 Reviewer 修复提交 `43e07b4`，所有质量门禁均在该代码上复跑。
 5. Reviewer 首轮指出 `WQ-01-product-technical-spec.md` 文件末尾多余空行导致范围化 diff check 返回 2；已删除空行并复跑为 0。
 6. Reviewer 首轮指出理解阶段 `recognition=not_started` 而 `understanding=completed` 会触发领域校验的 stage order violation；现将 text-only 输入的 recognition 视为逐字透传完成，并新增 domain validator 断言。
+7. 用户实测使用 LaTeX 展示（`\(1.0\,\mathrm{kg}\)`、`F(t)=2t\ \mathrm{N}`）时，初版窄语法将其误判为 `FORCE_FUNCTION_UNSUPPORTED`。现扩展受控的 LaTeX 间距/单位展示兼容，不新增物理语义，并以用户原文作为 `WQ-PARSE-12` 回归用例。
 
 除上述事项外，无超出授权范围的代码差异。
 
@@ -290,4 +292,6 @@ FORBIDDEN_DIFF=0
 4. `MediaProblemInput.media` 收紧为非空元组后是否仍兼容旧 media-only case；
 5. 首轮已确认通过的项目是否保持无回归。
 
-**当前判断：修复已完成，等待独立 Reviewer 复审与用户合并验收。尚未合并，也未授权合并。**
+独立 Reviewer 复审结论为 `APPROVED`，同意进入用户合并验收但未自行合并。复审后根据用户实测又补充了受控 LaTeX 展示兼容，并复跑全部门禁（257/257）通过。
+
+**当前判断：等待用户合并验收。尚未合并，也未授权合并。**

@@ -217,10 +217,36 @@ const HARD_UNSUPPORTED_RULES: HardUnsupportedRule[] = [
   },
 ];
 
+// LaTeX inputs frequently place spacing/commands between a number and its
+// unit, e.g. `1.0\,\mathrm{kg}`. These fragments keep the grammar bounded to
+// the same supported units while accepting that presentation form.
+const LATEX_GAP = String.raw`(?:\\,|\\;|\\!|\\:|\\ |\s)*`;
+const KG_UNIT = String.raw`(?:kg|\\mathrm\{kg\}|\\text\{kg\})`;
+const NEWTON_UNIT = String.raw`(?:N|\\mathrm\{N\}|\\text\{N\})`;
+const SECOND_UNIT = String.raw`(?:s|\\mathrm\{s\}|\\text\{s\})`;
+
 const MASS_PATTERNS: RegExp[] = [
-  /(?:质量为|质量)\s*(\d+(?:\.\d+)?)\s*(?:kg|千克)/gi,
-  /\bm\s*=\s*(\d+(?:\.\d+)?)\s*(?:kg|千克)/gi,
-  /(?:a|the)\s+(\d+(?:\.\d+)?)\s*(?:kg|千克)\s+block/gi,
+  new RegExp(
+    String.raw`(?:质量为|质量)\s*\\?\(?\s*(\d+(?:\.\d+)?)\s*` +
+      LATEX_GAP +
+      KG_UNIT +
+      String.raw`\s*\\?\)?`,
+    "gi",
+  ),
+  new RegExp(
+    String.raw`\bm\s*=\s*\\?\(?\s*(\d+(?:\.\d+)?)\s*` +
+      LATEX_GAP +
+      KG_UNIT +
+      String.raw`\s*\\?\)?`,
+    "gi",
+  ),
+  new RegExp(
+    String.raw`(?:a|the)\s+\\?\(?\s*(\d+(?:\.\d+)?)\s*` +
+      LATEX_GAP +
+      KG_UNIT +
+      String.raw`\s*\)?\s+block`,
+    "gi",
+  ),
 ];
 
 const GRAVITY_PATTERNS: RegExp[] = [
@@ -229,18 +255,23 @@ const GRAVITY_PATTERNS: RegExp[] = [
 ];
 
 const STATIC_PATTERNS: RegExp[] = [
-  /(?:最大静摩擦(?:力)?因数(?:为|=)?|静摩擦因数)\s*(?:[μµ]\s*_?\s*s\s*=\s*)?(\d+(?:\.\d+)?)/gi,
+  /(?:最大静摩擦(?:力)?因数|静摩擦因数)(?:为|=)?\s*(?:[μµ]\s*_?\s*s\s*=\s*)?\\?\(?\s*(\d+(?:\.\d+)?)/gi,
   /(?:maximum\s+)?static\s+friction\s+coefficient\s*(?:is|=)?\s*(\d+(?:\.\d+)?)/gi,
   /[μµ]\s*_?\s*s\s*=\s*(\d+(?:\.\d+)?)/gi,
 ];
 
 const KINETIC_PATTERNS: RegExp[] = [
-  /(?:动摩擦因数(?:为|=)?)\s*(?:[μµ]\s*_?\s*k\s*=\s*)?(\d+(?:\.\d+)?)/gi,
+  /(?:动摩擦因数(?:为|=)?)\s*(?:[μµ]\s*_?\s*k\s*=\s*)?\\?\(?\s*(\d+(?:\.\d+)?)/gi,
   /kinetic\s+friction\s+coefficient\s*(?:is|=)?\s*(\d+(?:\.\d+)?)/gi,
   /[μµ]\s*_?\s*k\s*=\s*(\d+(?:\.\d+)?)/gi,
 ];
 
-const LINEAR_FORCE_PATTERN = /F\s*\(\s*t\s*\)\s*=\s*(\d+(?:\.\d+)?)\s*t\s*N/gi;
+const LINEAR_FORCE_PATTERN = new RegExp(
+  String.raw`F\s*\(\s*t\s*\)\s*=\s*(\d+(?:\.\d+)?)\s*t\s*` +
+    LATEX_GAP +
+    NEWTON_UNIT,
+  "gi",
+);
 const CHINESE_FORCE_RATE_PATTERNS: RegExp[] = [
   /(?:拉力大小|拉力)(?:随时间)?(?:按|以)\s*(\d+(?:\.\d+)?)\s*N\s*\/\s*s\s*(?:均匀)?增加/gi,
   /(?:拉力大小|拉力)(?:随时间)?每秒增加\s*(\d+(?:\.\d+)?)\s*N/gi,
@@ -509,7 +540,12 @@ export function parseFrictionPilot(
     );
   }
 
-  const timeWindowPattern = /0\s*[–—\-~至到]\s*(\d+(?:\.\d+)?)\s*s/gi;
+  const timeWindowPattern = new RegExp(
+    String.raw`0\s*(?:[–—\-~至到]|\\sim)\s*(\d+(?:\.\d+)?)\s*` +
+      LATEX_GAP +
+      SECOND_UNIT,
+    "gi",
+  );
   let timeWindowMatch: RegExpExecArray | null;
   while ((timeWindowMatch = timeWindowPattern.exec(questionText)) !== null) {
     const end = Number(timeWindowMatch[1]);
