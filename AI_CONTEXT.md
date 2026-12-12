@@ -1,7 +1,7 @@
 # AI_CONTEXT.md — AI 可读工程入口
 
 > 任务：AI-001。本文只描述**当前已实现的事实**，不新增产品决策，不修改运行时代码。
-> 最后核验：2026-12-11。唯一事实来源是 `src/`；历史报告仅作为历史记录，不作为当前测试通过的证据。
+> 最后核验：2026-12-12。运行时能力以 `src/` 为事实源；测试状态引用时必须注明对应 PR/CI 或验收报告及日期，不得把历史报告写成当前重新实跑结果。
 
 ## 1. 仓库与分支
 
@@ -9,7 +9,7 @@
 |---|---|
 | 仓库 | `K-cristina/physics-visualizer` |
 | 默认分支 | `main` |
-| 基线提交 | `3b72c7e110387180e3ae6033788fd3f55d86fe94` |
+| 文档更新基线 | `a0c74214d935beb0907e230e39bd2acdf1f17a2e`（PR #32 合并后 main） |
 | 本次工作分支 | `chore/ai-engineering-context-v1` |
 | 工作目录 | `.`（仓库根目录；不记录本地绝对路径） |
 | AI-001 任务性质（历史） | 仅新增工程文档与 schema；该任务的文档-only 限制不是全局规则 |
@@ -28,7 +28,7 @@
 
 ## 3. 当前执行管线
 
-任务书给出的逻辑管线：
+旧版通用 PHYS-001 物理引擎的逻辑管线：
 
 ```text
 PhysicsScene
@@ -56,14 +56,33 @@ index.html
   -> staticScene.ts / playback.ts / dynamicScene.ts -> Canvas
 ```
 
+独立摩擦力案例链路（不经过上述通用引擎）：
+
+```text
+friction.html
+  -> src/friction/casePage.ts::mountFrictionPage()
+  -> DEFAULT_FRICTION_CONFIG
+  -> generateResult() / friction solver / SLIP_START event
+  -> FrictionPlaybackController.snapshot()
+  -> selectTeachingViewModel()
+  -> A 场景 + B/C HUD + D 五条曲线 + E 五步规范解题
+  -> KaTeX 公式渲染与 ExactValue 数值格式化
+```
+
+两条链路当前是独立入口。PHYS-FRICTION-001 是独立案例实现，不代表通用物理引擎已支持任意摩擦/接触问题。
+
 ## 4. 实跑基线（不要引用历史报告替代）
 
 | 命令 | 退出码 | 实际结果 |
 |---|---:|---|
-| `npm ci` | 0 | `added 7 packages, and audited 8 packages in 2s`；`found 0 vulnerabilities` |
-| `npm run typecheck` | 0 | `tsc -p tsconfig.json`，无错误 |
-| `npm run build` | 0 | `tsc -p tsconfig.build.json`，输出 `dist/` |
-| `npm test` | 0 | `tests 48`、`pass 48`、`fail 0`、`skipped 0`、`duration_ms 758.157542` |
+| `npm ci` | 已由 P2-004-004 分支实跑 | `added 14 packages`；`0 vulnerabilities` |
+| `npm run validate:task-specs` | 已由 P2-004-004 分支实跑 | `20 valid`，2 个负向样例被拒 |
+| `npm run typecheck` | 已由 P2-004-004 分支实跑 | 通过 |
+| `npm run build` | 已由 P2-004-004 分支实跑 | 通过，包含本地 KaTeX 资源复制 |
+| `npm test` | 已由 P2-004-004 分支实跑 | `199 / 199 pass` |
+| 真实 Chrome E2E | 已由 P2-004-004 分支实跑 | `103 pass / 0 fail / 103 total` |
+
+证据：`reports/friction/PHYS-FRICTION-P2-004-004-report.md`、`reports/friction/P2-004-004-e2e-output.txt`；PR #32。以上是 2026-12-12 的任务分支验收记录，不表示本次 DOC-001 重新执行了这些命令。
 
 环境：Node `v22.23.4`，npm `10.9.9`。
 
@@ -78,7 +97,7 @@ Golden：`tests/golden/PHYS-001-baseline.json`，`schemaVersion=1`，3336 帧、
 | `src/physics/` | 公共仿真 API、共享类型、向量/RK4 数学工具 | `simulator.ts`、`types.ts`、`integrator.ts` |
 | `src/render/` | 静态绘制计划、帧插值、回放控制、动态图层、展示配置、页面装配 | `pageRenderer.ts`、`staticScene.ts`、`dynamicScene.ts`、`frameInterpolation.ts`、`playback.ts`、`renderConfig.ts` |
 | `src/main.ts` | 仅调用 `mountPage()` | `main.ts` |
-| `src/friction/` | PHYS-FRICTION-001 独立案例链路（解析求解/事件/帧/播放/渲染） | `solver.ts`、`frames.ts`、`playback.ts`、`renderer.ts` |
+| `src/friction/` | PHYS-FRICTION-001 独立案例链路（解析求解/事件/帧/播放/教学 ViewModel/规范解题/曲线/公式与数值表达） | `casePage.ts`、`config.ts`、`solver.ts`、`events.ts`、`frames.ts`、`playback.ts`、`teachingViewModel.ts`、`solutionSteps.ts`、`solutionRenderer.ts`、`chartSeries.ts`、`chartRenderer.ts`、`mathRenderer.ts`、`exactValue.ts`、`numericFormatter.ts` |
 | `tests/` | A/B/C 验收测试与 E3–E8 重构等价性测试、golden 基线 | `milestone*.test.ts`、`frictionThreshold.test.ts`、`golden/` |
 | `docs/` | 已批准 Northstar 与产品战略 + 架构/领域/产品事实文档 + MAP-001 课程/机制地图 | `product/northstar.md`、`product/current-mvp.md`、`product/curriculum-knowledge-map.md`、`product/curriculum-mechanism-crosswalk.md`、`domain/physics-mechanism-map.md`、`architecture/*` |
 | `research/` | 研究资产：PHYS-FRICTION-001 标准测试案例 | `friction-model/PHYS-FRICTION-001.md` |
@@ -87,7 +106,8 @@ Golden：`tests/golden/PHYS-001-baseline.json`，`schemaVersion=1`，3336 帧、
 
 ## 6. 关键不变量
 
-- 单场景 `PHYS-001`、单物体 `block_001`；页面调用 `buildScene()` 时无参数覆盖。
+- 通用物理引擎当前仍以单场景 `PHYS-001`、单物体 `block_001` 为基线；页面调用 `buildScene()` 时无参数覆盖。
+- `PHYS-FRICTION-001` 是 `src/friction/` 下的独立固定案例，默认参数集中于 `config.ts`，标准仿真窗口 0–4 s；不是通用引擎任意场景能力。
 - 坐标系 `world-xy-y-up`，原点 `P0=(0,0)`，y 轴向上，SI 单位；Canvas 只做 `screenY = originY - scale*y` 的呈现翻转。
 - 阶段共 5 个：`incline`、`circular`、`projectile`、`landed`、`settled`。终止阶段为 `landed`、`settled`。
 - 事件共 5 类：`ENTER_CIRCULAR_TRACK`、`DETACH_TRACK`、`RECONTACT_TRACK`、`EXIT_TRACK_END`、`LANDING`。
@@ -156,7 +176,8 @@ npm test
 
 | 项 | 状态 |
 |---|---|
-| 产品 Northstar、目标用户、路线图 | **已批准**：`docs/product/northstar.md`（STR-001）；目标用户画像与学习效果仍待访谈/实验验证 |
+| 产品 Northstar、目标用户、路线图 | **已批准**：`docs/product/northstar.md`（STR-001）；2026-12-12 补充错题优先场景：学生提交的是自己想不通的题目，首先验证讲解准确性、清晰度与信任，再开展迁移验证；通用题目提交/导入能力尚未实现 |
+| 当前产品阶段 | Phase 0 技术可行性验证已完成；处于 Phase 1 学习价值验证准备/执行阶段。P2-004 是界面与数据流工程验收，不等于学习效果验证 |
 | 是否开放参数编辑 / 多题目切换 UI | Phase 4 规划中（见 northstar.md）；当前 Phase 1 不实现 |
 | CI / PR 模板 / 审批流 | CI 已实现（`.github/workflows/ci.yml`）；PR 模板 / 审批人 TBD |
 | `specs/task.schema.json` 的版本治理策略 | TBD：本次只建立 v1 结构 |
