@@ -178,6 +178,17 @@ export interface FrictionCaseParameters {
  */
 export type MathDisplayMode = "inline" | "display";
 
+/**
+ * 公式插值值：latex 只能由精确数值 formatter 生成。
+ * renderFormula 仍会对最终 source 做白名单校验，任意字符串不得直接进入公式。
+ */
+export interface MathFillValue {
+  readonly latex: string;
+  readonly text: string;
+}
+
+export type MathFill = number | MathFillValue | undefined;
+
 export interface MathFormula {
   readonly id: string;
   readonly source: string;

@@ -1,0 +1,130 @@
+PASS  DOM 顺序 题目条件→A→E  | 20 / 143 / 143
+PASS  顶部题目条件区跨全宽且紧凑  | top=20 height=111 width=1240 wrap=1240
+PASS  题目标题/题干/已知条件齐全  | PHYS-FRICTION-001 · 静摩擦 → 临界 → 滑动 | 已知：m=1 kg，g=9.8 m/s²，μs=0.4，μk
+PASS  控制/HUD/D 归入 A，且无独立 B/C 面板  | {"controls":true,"readout":true,"d":true,"charts":true,"bcPanel":false}
+PASS  桌面 A/E 并列且 A 在前  | A.right=730.9 E.left=744.9
+PASS  A/E 宽度约 58:42，A 场景显著放大  | share=0.580 canvas=687
+PASS  Canvas 保持 960:560 比例且不溢出容器  | ratio=1.711
+PASS  桌面无横向溢出
+PASS  A 场景 canvas 存在
+PASS  E 五步规范解题存在  | steps=5
+PASS  E 默认可见
+PASS  E 五步主区域宽度足够阅读  | width=515 fontSize=16
+PASS  E 不再使用旧六步因果插槽
+PASS  E 不含旧六步编号
+PASS  B/C 以四角 HUD 融入 A 仿真画面  | corners=4 primary=1 secondary=1
+PASS  HUD 不遮挡中央物理观察安全区  | clear=true
+PASS  HUD 角块不覆盖大半画布  | maxRatio=0.286
+PASS  B/C 核心运动读数全部保留  | 时间：0 s 阶段：static（静止） | x 0 m v 0 m/s a 0 m/s²
+PASS  B/C 受力明细全部保留  | 拉力 F 0 N 摩擦力 f 0 N（static） 支持力 N 9.8 N 重力 mg 9.8 N
+PASS  B/C 不再无意义补齐六位小数  | 时间：0 s 阶段：static（静止）
+PASS  初始：B/C 次级信息常驻可访问
+PASS  D 默认折叠
+PASS  折叠时D不绘制图表  | svg=0
+PASS  D summary 文案符合设计
+PASS  无参数编辑入口
+PASS  时间轴 step=any / max=4
+PASS  点击入口展开 D
+PASS  展开后渲染一个 SVG  | svg=1
+PASS  展开后含五张子图  | panels=5
+PASS  临界事件标记仍存在
+PASS  二次点击折叠 D
+PASS  折叠后图表隐藏  | svg=0
+PASS  键盘 Enter 可展开 D
+PASS  键盘展开后五图可见  | panels=5
+PASS  初始 t=0：A/E/B/C/D 同一时间状态  | t=0 readout=0 focus=静止阶段 cursor=78.000
+PASS  初始 t=0  | 0
+PASS  初始 S1 前置且突出静止阶段
+PASS  临界前时间显示  | 1.5
+PASS  临界前阶段 static
+PASS  临界前突出静止阶段  | 静止阶段
+PASS  临界前 t=1.5：A/E/B/C/D 同一时间状态  | t=1.5 readout=1.5 focus=静止阶段 cursor=398.250
+PASS  事件跳转精确到 1.96  | 1.96
+PASS  边界当前读数 static 侧 f=3.92/a=0  | 时间：1.96 s
+阶段：static（静止）
+x 0 m
+v 0 m/s
+a 0 m/s²
+拉力 F 3.92 N
+摩擦力 f 3.92 N（static）
+支持力 N 9.8 N
+重力 mg 9.8 N
+临界边界（static 侧）：f=3.92 N，a=0 m/s²；滑动侧右极限 f=2.94 N，a=0.98 m/s²
+临界事件帧
+PASS  边界右极限 f=2.94/a=0.98  | 时间：1.96 s
+阶段：static（静止）
+x 0 m
+v 0 m/s
+a 0 m/s²
+拉力 F 3.92 N
+摩擦力 f 3.92 N（static）
+支持力 N 9.8 N
+重力 mg 9.8 N
+临界边界（static 侧）：f=3.92 N，a=0 m/s²；滑动侧右极限 f=2.94 N，a=0.98 m/s²
+临界事件帧
+PASS  临界解析点不显示近似标记  | 时间：1.96 s
+阶段：static（静止）
+x 0 m
+v 0 m/s
+a 0 m/s²
+拉力 F 3.92 N
+摩擦力 f 3.92 N（static）
+支持力 N 9.8 N
+重力 mg 9.8 N
+临界边界（static 侧）：f=3.92 N，a=0 m/s²；滑动侧右极限 f=2.94 N，a=0.98 m/s²
+临界事件帧
+PASS  B/C 临界边界仍独立标注 static 与 sliding right-limit  | 临界边界（static 侧）：f=3.92 N，a=0 m/s²；滑动侧右极限 f=2.94 N，a=0.98 m/s² 临界事件帧
+PASS  临界事件标签位于左下 HUD，左上 HUD 下方无内容
+PASS  临界突出临界条件  | 临界条件
+PASS  E 临界静止侧带标签与数值  | 临界静止侧 𝑓 𝑠 = 3.92 N , 𝑎 = 0 m / s 2 f s ​ =3.92N,a=0m/s 2
+PASS  E 滑动侧右极限独立带标签与数值  | 滑动侧右极限 𝑓 𝑘 = 2.94 N , 𝑎 ( 𝑡 𝑐 + ) = 0.98 m / s 2 f k ​ =2.94N,a(t c + ​ )=0.98m/s 2
+PASS  临界 t=1.96：A/E/B/C/D 同一时间状态  | t=1.96 readout=1.96 focus=临界条件 cursor=496.460
+PASS  临界后时间显示  | 2.5
+PASS  临界后阶段 sliding
+PASS  非解析点读数显式标记近似  | 时间：≈ 2.5 s 阶段：sliding（滑动） x ≈ 0.195 m v ≈ 0.821 m/s a ≈ 2.06 m/s² 拉力 F ≈ 5 N 摩擦力 f 2.94 N（kinetic） 支持力 N 9.8 N 重力 mg 9.8 N 临界边界（static 侧）：f=3.92 N，a=0 m/s²；滑动侧右极限 f=2.94 N，a=0.98 m/s²
+PASS  临界后突出滑动阶段与运动分析  | 滑动阶段、运动分析
+PASS  临界后 E 含牛顿第二定律
+PASS  临界后 t=2.5：A/E/B/C/D 同一时间状态  | t=2.5 readout=2.5 focus=滑动阶段、运动分析 cursor=611.750
+PASS  HUD 四角位置不随数值更新抖动  | [[41,192],[710,192],[710,578],[41,578]] -> [[41,192],[710,192],[710,578],[41,578]]
+PASS  D 游标随时间更新  | 398.250 -> 611.750
+PASS  倍速 2x：A/E/B/C/D 同一时间状态  | t=2.5 readout=2.5 focus=滑动阶段、运动分析 cursor=611.750
+PASS  折叠/展开不改时间  | 2.5 -> 2.5
+PASS  折叠/展开不改播放状态
+PASS  折叠/展开不改倍速
+PASS  展开后游标恢复当前时间  | 611.750 -> 611.750
+PASS  滚动不改时间  | 2.5 -> 2.5
+PASS  滚动不改播放状态
+PASS  滚动不改倍速
+PASS  滚动后：B/C 次级信息常驻可访问
+PASS  重置回 0  | 0
+PASS  下一帧前进一步  | 0.017
+PASS  上一帧回到 0  | 0
+PASS  逐帧回到 t=0：A/E/B/C/D 同一时间状态  | t=0 readout=0 focus=静止阶段 cursor=78.000
+PASS  真实拖动时间轴推进时间  | 0 -> 3.23
+PASS  拖动到 t≈3.2：A/E/B/C/D 同一时间状态  | t=3.23 readout=3.23 focus=滑动阶段、运动分析 cursor=767.529
+PASS  播放推进时间  | 0.6
+PASS  播放中：A/E/B/C/D 同一时间状态  | t=0.6 readout=0.6 focus=静止阶段 cursor=206.057
+PASS  暂停后时间不变  | 0.7 -> 0.7
+PASS  暂停后：A/E/B/C/D 同一时间状态  | t=0.7 readout=0.7 focus=静止阶段 cursor=227.450
+PASS  终点时间 4  | 4
+PASS  终点 v=6.1608
+PASS  终点 x=4.869072
+PASS  终点突出运动分析  | 运动分析
+PASS  终点 E 总结出现
+PASS  终点 t=4：A/E/B/C/D 同一时间状态  | t=4 readout=4 focus=运动分析 cursor=932.000
+PASS  无页面运行时错误
+PASS  窗口 resize 不改时间  | 4 -> 4
+PASS  窗口 resize 不改播放状态
+PASS  窗口 resize 不改倍速
+PASS  窄屏视觉顺序为 题目条件→A→E  | 12 < 276 < 846.328125
+PASS  窄屏题目条件区仍在前且不横向溢出  | height=252 width=366
+PASS  窄屏 A/E 单列不横挤
+PASS  窄屏无横向溢出
+PASS  窄屏 B/C 四角 HUD 仍完整且不遮挡中央  | corners=4 clear=true maxRatio=0.440
+PASS  窄屏：B/C 次级信息常驻可访问
+PASS  窄屏 E 五步可见
+PASS  窄屏 D 默认折叠
+PASS  窄屏键盘展开后五图可见  | panels=5
+
+=== E2E 汇总: 97 pass / 0 fail / 97 total ===
+截图目录: /tmp/pv-p2-001/reports/friction/screenshots

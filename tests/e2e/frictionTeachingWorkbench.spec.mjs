@@ -100,8 +100,8 @@ const syncState = () =>
     const primaryText = document.querySelector("#frictionReadout .readout__primary")?.textContent ?? "";
     const canvas = document.querySelector("#frictionScene");
     return {
-      clock: clockText.match(/\d+\.\d{6}/)?.[0] ?? "",
-      readoutTime: primaryText.match(/时间：(\d+\.\d{6})/)?.[1] ?? "",
+      clock: clockText.match(/≈?\s*(\d+(?:\.\d+)?)/)?.[1] ?? "",
+      readoutTime: primaryText.match(/时间：\s*≈?\s*(\d+(?:\.\d+)?)/)?.[1] ?? "",
       focus: Array.from(
         document.querySelectorAll("#solutionPanel .solution-step--focus .solution-step__title"),
       ).map((node) => node.textContent.trim()),
@@ -307,13 +307,13 @@ check(
   secondaryFields.every((field) => initialReadout.secondary.includes(field)),
   initialReadout.secondary.replace(/\s+/g, " ").trim(),
 );
-const primaryDecimals = initialReadout.primary.match(/\d+\.\d{6}/g)?.length ?? 0;
-const motionDecimals = initialReadout.motion.match(/\d+\.\d{6}/g)?.length ?? 0;
-const secondaryDecimals = initialReadout.secondary.match(/\d+\.\d{6}/g)?.length ?? 0;
+const sixDigitTail = /\d+\.\d{6}/.test(
+  [initialReadout.primary, initialReadout.motion, initialReadout.secondary].join(" "),
+);
 check(
-  "B/C 数值仍保持 6 位小数",
-  primaryDecimals >= 1 && motionDecimals >= 3 && secondaryDecimals >= 4,
-  `primary=${primaryDecimals} motion=${motionDecimals} secondary=${secondaryDecimals}`,
+  "B/C 不再无意义补齐六位小数",
+  !sixDigitTail && initialReadout.primary.includes("0 s"),
+  `${initialReadout.primary.replace(/\s+/g, " ").trim()}`,
 );
 await verifyBcSecondaryInteraction("初始");
 check("D 默认折叠", (await page.locator("#chartDisclosure").evaluate((el) => el.open)) === false);
@@ -350,7 +350,7 @@ await assertChannelSync("初始 t=0");
 
 // ---------- Step 4：四类时间状态 ----------
 
-check("初始 t=0.000000", (await clock()) === "0.000000", await clock());
+check("初始 t=0", (await clock()) === "0", await clock());
 check(
   "初始 S1 前置且突出静止阶段",
   (await page.locator("#solutionPanel .solution-step--prerequisite .solution-step__title").innerText()) === "研究对象与受力分析" &&
@@ -358,7 +358,7 @@ check(
 );
 
 await seek(1.5);
-check("临界前时间显示", (await clock()) === "1.500000", await clock());
+check("临界前时间显示", (await clock()) === "1.5", await clock());
 check("临界前阶段 static", (await readoutText()).includes("static"));
 check("临界前突出静止阶段", (await focusTitles()).join("、") === "静止阶段", (await focusTitles()).join("、"));
 await assertChannelSync("临界前 t=1.5");
@@ -367,10 +367,11 @@ await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-before-critical.png`, full
 
 await page.locator("#seekSlip").click();
 await page.waitForTimeout(120);
-check("事件跳转精确到 1.960000", (await clock()) === "1.960000", await clock());
+check("事件跳转精确到 1.96", (await clock()) === "1.96", await clock());
 const atReadout = await readoutText();
-check("边界当前读数 static 侧 f=3.92/a=0", atReadout.includes("3.920000") && atReadout.includes("0.000000"));
-check("边界右极限 f=2.94/a=0.98", atReadout.includes("2.940000") && atReadout.includes("0.980000"));
+check("边界当前读数 static 侧 f=3.92/a=0", atReadout.includes("f=3.92 N，a=0 m/s²"), atReadout);
+check("边界右极限 f=2.94/a=0.98", atReadout.includes("f=2.94 N，a=0.98 m/s²"), atReadout);
+check("临界解析点不显示近似标记", !atReadout.includes("≈"), atReadout);
 const atBoundary = await readoutGroups();
 check(
   "B/C 临界边界仍独立标注 static 与 sliding right-limit",
@@ -384,14 +385,35 @@ check(
 );
 check("临界突出临界条件", (await focusTitles()).join("、") === "临界条件", (await focusTitles()).join("、"));
 const atSolution = await solutionText();
-check("E 临界静止侧带标签与数值", atSolution.includes("临界静止侧") && atSolution.includes("f = 3.92 N，a = 0 m/s²"));
-check("E 滑动侧右极限独立带标签与数值", atSolution.includes("滑动侧右极限") && atSolution.includes("f = 2.94 N，a = 0.98 m/s²"));
+const staticBlock = await page
+  .locator("#solutionPanel .solution-boundary__side--static")
+  .innerText();
+const slidingBlock = await page
+  .locator("#solutionPanel .solution-boundary__side--sliding")
+  .innerText();
+check(
+  "E 临界静止侧带标签与数值",
+  atSolution.includes("临界静止侧") &&
+    staticBlock.includes("3.92") &&
+    /\b0\b/.test(staticBlock) &&
+    !staticBlock.includes("2.94"),
+  staticBlock.replace(/\s+/g, " ").trim().slice(0, 180),
+);
+check(
+  "E 滑动侧右极限独立带标签与数值",
+  atSolution.includes("滑动侧右极限") &&
+    slidingBlock.includes("2.94") &&
+    slidingBlock.includes("0.98"),
+  slidingBlock.replace(/\s+/g, " ").trim().slice(0, 180),
+);
 await assertChannelSync("临界 t=1.96");
 await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-at-critical.png`, fullPage: true });
 
 await seek(2.5);
-check("临界后时间显示", (await clock()) === "2.500000", await clock());
-check("临界后阶段 sliding", (await readoutText()).includes("sliding"));
+check("临界后时间显示", (await clock()) === "2.5", await clock());
+const afterReadout = await readoutText();
+check("临界后阶段 sliding", afterReadout.includes("sliding"));
+check("非解析点读数显式标记近似", afterReadout.includes("≈"), afterReadout.replace(/\s+/g, " ").trim());
 check("临界后突出滑动阶段与运动分析", (await focusTitles()).join("、") === "滑动阶段、运动分析", (await focusTitles()).join("、"));
 check("临界后 E 含牛顿第二定律", (await solutionText()).includes("牛顿第二定律"));
 await assertChannelSync("临界后 t=2.5");
@@ -437,26 +459,26 @@ await page.waitForTimeout(80);
 
 await page.locator("#reset").click();
 await page.waitForTimeout(80);
-check("重置回 0.000000", (await clock()) === "0.000000", await clock());
+check("重置回 0", (await clock()) === "0", await clock());
 await page.locator("#stepForward").click();
 await page.waitForTimeout(80);
-check("下一帧前进一步", (await clock()) !== "0.000000", await clock());
+check("下一帧前进一步", (await clock()) !== "0", await clock());
 await page.locator("#stepBack").click();
 await page.waitForTimeout(80);
-check("上一帧回到 0.000000", (await clock()) === "0.000000", await clock());
+check("上一帧回到 0", (await clock()) === "0", await clock());
 await assertChannelSync("逐帧回到 t=0");
 
 // 真实鼠标拖动时间轴（非程序化 dispatch），验证所有通道同步。
 await dragTimelineTo(3.2);
 const draggedT = await clock();
-check("真实拖动时间轴推进时间", Math.abs(Number(draggedT) - 3.2) < 0.2, `0.000000 -> ${draggedT}`);
+check("真实拖动时间轴推进时间", Math.abs(Number(draggedT) - 3.2) < 0.2, `0 -> ${draggedT}`);
 await assertChannelSync("拖动到 t≈3.2");
 await seek(0);
 
 await page.locator("#toggle").click();
 await page.waitForTimeout(300);
 const playingT = await clock();
-check("播放推进时间", playingT !== "0.000000", playingT);
+check("播放推进时间", playingT !== "0", playingT);
 await assertChannelSync("播放中");
 await page.locator("#toggle").click();
 await page.waitForTimeout(120);
@@ -467,8 +489,8 @@ await assertChannelSync("暂停后");
 
 await seek(4);
 const endReadout = await readoutText();
-check("终点时间 4.000000", (await clock()) === "4.000000", await clock());
-check("终点 v=6.160800", endReadout.includes("6.160800"));
+check("终点时间 4", (await clock()) === "4", await clock());
+check("终点 v=6.1608", endReadout.includes("6.1608"));
 check("终点 x=4.869072", endReadout.includes("4.869072"));
 check("终点突出运动分析", (await focusTitles()).join("、") === "运动分析", (await focusTitles()).join("、"));
 check("终点 E 总结出现", (await solutionText()).includes("6.1608") && (await solutionText()).includes("4.869072"));

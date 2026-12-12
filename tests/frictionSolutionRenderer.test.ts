@@ -211,10 +211,12 @@ test("SR-10 HTML 不含工程字段、曲线关联或冗余证据列表", () => 
 
 test("SR-11 渲染模块是纯函数：不改输入、无 DOM/计时器/求解依赖", () => {
   const { model, panel } = solutionAt(2.5);
-  const before = JSON.stringify(model);
+  const replacer = (_key: string, value: unknown) =>
+    typeof value === "bigint" ? value.toString() : value;
+  const before = JSON.stringify(model, replacer);
   assert.deepEqual(renderSolutionPanel(model), panel, "相同输入产出相同面板");
   assert.equal(renderSolutionPanelHtml(panel), renderSolutionPanelHtml(panel));
-  assert.equal(JSON.stringify(model), before, "输入未被修改");
+  assert.equal(JSON.stringify(model, replacer), before, "输入未被修改");
 
   const source = readFileSync(
     new URL("../src/friction/solutionRenderer.ts", import.meta.url),
@@ -272,24 +274,21 @@ test("SR-13 临界边界读数走统一公式入口，static 与 sliding 两侧�
   assert.equal((html.match(/class="katex"/g) ?? []).length, 11, "9 条步骤公式 + 2 条边界公式");
 });
 
-test("SR-14 LaTeX 数值随 ViewModel 更新，不硬编码基准值", () => {
+test("SR-14 LaTeX 数值随 ViewModel 参数更新，不硬编码基准值", () => {
   const base = solutionAt(2).panel;
+  const vm = selectTeachingViewModel(result, new FrictionPlaybackController(result).snapshot());
   const mutatedVm = {
-    ...selectTeachingViewModel(result, new FrictionPlaybackController(result).snapshot()),
-    readings: { ...selectTeachingViewModel(result, new FrictionPlaybackController(result).snapshot()).readings, normalForce: 12.5 },
-    boundary: {
-      ...selectTeachingViewModel(result, new FrictionPlaybackController(result).snapshot()).boundary,
-      staticSide: { ...selectTeachingViewModel(result, new FrictionPlaybackController(result).snapshot()).boundary.staticSide, friction: 5.5 },
-    },
+    ...vm,
+    parameters: { ...vm.parameters, gravity: 12.5 },
   };
   const changed = renderSolutionPanel(buildSolutionSteps(mutatedVm));
   assert.notEqual(
     changed.steps[0].formulas[1].source,
     base.steps[0].formulas[1].source,
-    "S1 支持力公式随读数更新",
+    "S1 支持力公式随参数更新",
   );
   assert.match(changed.steps[0].formulas[1].source, /12\.5 \\mathrm\{N\}/);
-  assert.match(changed.steps[2].formulas[0].source, /5\.5 \\mathrm\{N\}/);
+  assert.match(changed.steps[2].formulas[0].source, /5 \\mathrm\{N\}/);
   assert.ok(!changed.steps[0].formulas[1].source.includes("9.8"));
 });
 

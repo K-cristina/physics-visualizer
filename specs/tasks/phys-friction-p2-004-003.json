@@ -144,5 +144,5 @@
     "status": "approved",
     "notes": "D-PHYS-08 已批准；本任务等待 P2-004-002 的 LaTeX renderer 合并。不得提前实现自己的公式输出通道。"
   },
-  "status": "blocked"
+  "status": "ready"
 }

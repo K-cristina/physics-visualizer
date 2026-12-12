@@ -241,20 +241,14 @@ test("SOL-9 文案占位符全部由 ViewModel 插值，不硬编码基线数值
     assert.ok(text.includes(expected), `文案含 ViewModel 数值 ${expected}`);
   }
 
+  // P2-004-003：精确表达来自 ViewModel 的显式参数与符号派生，不从浮点猜值。
   const mutated: FrictionTeachingViewModel = {
     ...vm,
-    readings: { ...vm.readings, normalForce: 12.5 },
-    boundary: {
-      ...vm.boundary,
-      staticSide: { ...vm.boundary.staticSide, friction: 5.5 },
-      rightLimit: vm.boundary.rightLimit
-        ? { ...vm.boundary.rightLimit, friction: 1.25 }
-        : null,
-    },
+    parameters: { ...vm.parameters, gravity: 12.5 },
   };
   const changedText = allText(buildSolutionSteps(mutated));
-  for (const expected of ["12.5 N", "5.5 N", "1.25 N"]) {
-    assert.ok(changedText.includes(expected), `插值随 ViewModel 更新为 ${expected}`);
+  for (const expected of ["12.5 N", "5 N", "3.75 N"]) {
+    assert.ok(changedText.includes(expected), `插值随参数更新为 ${expected}`);
   }
   for (const stale of ["9.8 N", "3.92 N", "2.94 N"]) {
     assert.ok(!changedText.includes(stale), `旧基线数值 ${stale} 未被硬编码`);

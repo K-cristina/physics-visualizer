@@ -295,32 +295,33 @@ test("W4-1 B/C 全部字段保留并分层进入 A 内 HUD", () => {
   assert.match(readoutBody, /class="[^"]*readout__primary"/, "核心运动读数层");
   assert.match(readoutBody, /class="[^"]*readout__secondary"/, "受力明细层");
   for (const field of [
-    "vm.time.toFixed(6)",
+    "display.time",
     "stageText",
-    "r.position.toFixed(6)",
-    "r.velocity.toFixed(6)",
-    "r.acceleration.toFixed(6)",
-    "r.appliedForce.toFixed(6)",
-    "r.friction.toFixed(6)",
+    "display.position",
+    "display.velocity",
+    "display.acceleration",
+    "display.appliedForce",
+    "display.friction",
     "r.frictionType",
-    "r.normalForce.toFixed(6)",
-    "r.gravity.toFixed(6)",
+    "display.normalForce",
+    "display.gravity",
   ]) {
     assert.ok(readoutBody.includes(field), `保留读数字段 ${field}`);
   }
   for (const unit of [" m/s²", " m/s", " N", " m"]) {
     assert.ok(readoutBody.includes(unit), `保留单位 ${unit}`);
   }
-  assert.ok(readoutBody.includes("toFixed(6)"), "精度仍为 6 位小数");
+  assert.match(readoutBody, /const num = \(value: Parameters<typeof formatExactText>\[0\]\)/, "B/C 使用统一 formatter");
+  assert.equal(readoutBody.includes("toFixed(6)"), false, "不再固定补齐六位小数");
 });
 
 test("W4-2 临界双侧仍独立标注 static 与 sliding right-limit", () => {
   assert.match(readoutBody, /readout__boundary/);
   assert.match(readoutBody, /临界边界（static 侧）/);
   assert.match(readoutBody, /滑动侧右极限/);
-  assert.match(readoutBody, /vm\.boundary\.staticSide\.friction\.toFixed\(6\)/);
-  assert.match(readoutBody, /right\.friction\.toFixed\(6\)/);
-  assert.match(readoutBody, /right\.acceleration\.toFixed\(6\)/);
+  assert.match(readoutBody, /num\(display\.staticFriction\)/);
+  assert.match(readoutBody, /num\(display\.slidingFriction\)/);
+  assert.match(readoutBody, /num\(display\.slidingAcceleration\)/);
   assert.ok(readoutBody.includes("vm.boundary.isCriticalBoundary"), "仍按临界状态显示");
 });
 
@@ -380,15 +381,15 @@ test("W5-3 B/C 读数由同一 ViewModel 渲染到四个固定 HUD 角", () => {
     assert.ok(readoutBody.includes(cls), `HUD 含 ${cls}`);
   }
   for (const field of [
-    "vm.time.toFixed(6)",
+    "display.time",
     "stageText",
-    "r.position.toFixed(6)",
-    "r.velocity.toFixed(6)",
-    "r.acceleration.toFixed(6)",
-    "r.appliedForce.toFixed(6)",
-    "r.friction.toFixed(6)",
-    "r.normalForce.toFixed(6)",
-    "r.gravity.toFixed(6)",
+    "display.position",
+    "display.velocity",
+    "display.acceleration",
+    "display.appliedForce",
+    "display.friction",
+    "display.normalForce",
+    "display.gravity",
   ]) {
     assert.ok(readoutBody.includes(field), `HUD 保留 ${field}`);
   }
