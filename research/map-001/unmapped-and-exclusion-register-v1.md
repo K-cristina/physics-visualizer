@@ -6,7 +6,7 @@
 
 ## 1. Intentionally unmapped curriculum nodes
 
-The Crosswalk lists eight course nodes as `unmapped_by_design`. These are intentional exclusions, not missing links to be auto-filled.
+The baseline Crosswalk lists eight course nodes as `unmapped_by_design`. P1 review rejects one additional science-history mapping, bringing the review register to nine intentional exclusions. These are not missing links to be auto-filled.
 
 | Course node ID | Current reason | Review result |
 |---|---|---|
@@ -54,10 +54,10 @@ The mechanism map defines WAV-01 as mechanical vibration, mechanical waves and o
 
 - No course node wording, stable IDs, course standard baseline, or mechanism IDs were changed.
 - No runtime code, tests, or Golden baselines were changed.
-- P1 exclusions remain provisional until the P1 review batch.
+- P1 relationships have been reviewed; held candidates and rejected links are recorded separately.
 
 
-## 4A. P1 legacy candidate links rejected
+## 6. P1 legacy candidate links rejected
 
 The following additional course-map entries still use the removed EXP-01 mechanism or assign electromagnetic waves to WAV-01. They are not canonical Crosswalk edges.
 
@@ -71,7 +71,7 @@ The following additional course-map entries still use the removed EXP-01 mechani
 | `CN2020-SELECTIVE-SB2-2.3.3` | WAV-01 | rejected | 电磁波发射、传播和接收归 EM-04。 |
 | `CN2020-SELECTIVE-SB2-2.3.4` | WAV-01 | rejected | 电磁波谱归 EM-04。 |
 
-## 4B. P1 unresolved mechanism boundaries
+## 7. P1 unresolved mechanism boundaries
 
 1. `CN2020-SELECTIVE-SB2-2.4.1–2.4.3 → EM-02`: keep candidate. The requirements describe sensor transduction and simple automatic control; EM-02 currently defines circuit state and electrical energy conversion, not a sensor model.
 2. `CN2020-SELECTIVE-SB3-3.1.3 → TH-01`: keep candidate. Solid microstructure, crystal/amorphous distinctions and liquid crystals are not explicit in the current TH-01 definition.
