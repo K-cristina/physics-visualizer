@@ -76,15 +76,31 @@
     "problemInput": {
       "type": "object", "additionalProperties": false, "required": ["inputId", "media"],
       "properties": {
-        "inputId": {"type": "string"}, "studentQuestion": {"type": "string"},
-        "media": {"type": "array", "minItems": 1, "items": {
+        "inputId": {"type": "string"},
+        "studentQuestion": {"type": "string", "pattern": "\\S"},
+        "media": {"type": "array", "items": {
           "type": "object", "additionalProperties": false, "required": ["mediaId", "mediaType", "assetRef"],
           "properties": {
             "mediaId": {"type": "string"}, "mediaType": {"enum": ["image", "pdf_page"]},
             "assetRef": {"type": "string"}, "pageNumber": {"type": "integer", "minimum": 1},
             "mimeType": {"type": "string"}, "width": {"type": "integer", "minimum": 1}, "height": {"type": "integer", "minimum": 1}
           }
-        }}
+        }},
+        "studentContext": {"$ref": "#/$defs/studentContext"}
+      },
+      "anyOf": [
+        {"properties": {"studentQuestion": {"type": "string", "pattern": "\\S"}}, "required": ["studentQuestion"]},
+        {"properties": {"media": {"type": "array", "minItems": 1}}, "required": ["media"]}
+      ]
+    },
+    "studentContext": {
+      "type": "object", "additionalProperties": false,
+      "required": ["confusionText"],
+      "properties": {
+        "confusionText": {"type": "string", "pattern": "\\S"},
+        "attemptedAnswer": {"type": "string"},
+        "expectedAnswer": {"type": "string"},
+        "sourceLabel": {"type": "string"}
       }
     },
     "recognitionResult": {

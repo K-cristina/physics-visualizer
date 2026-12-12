@@ -43,19 +43,49 @@ export interface FieldValue<T = unknown> {
   notes?: string;
 }
 
-export interface ProblemInput {
-  inputId: string;
-  studentQuestion?: string;
-  media: Array<{
-    mediaId: string;
-    mediaType: "image" | "pdf_page";
-    assetRef: string;
-    pageNumber?: number;
-    mimeType?: string;
-    width?: number;
-    height?: number;
-  }>;
+export interface ProblemMediaRef {
+  mediaId: string;
+  mediaType: "image" | "pdf_page";
+  assetRef: string;
+  pageNumber?: number;
+  mimeType?: string;
+  width?: number;
+  height?: number;
 }
+
+export interface StudentContext {
+  /** The student's own explanation of what they do not understand. */
+  confusionText: string;
+  /** Context only: never authoritative for extracted question conditions. */
+  attemptedAnswer?: string;
+  /** Context only: never authoritative for extracted question conditions. */
+  expectedAnswer?: string;
+  sourceLabel?: string;
+}
+
+interface ProblemInputBase {
+  inputId: string;
+  media: ProblemMediaRef[];
+  studentContext?: StudentContext;
+}
+
+export interface TextProblemInput extends ProblemInputBase {
+  /** Required for text-only input; preserved byte-for-byte from the UI. */
+  studentQuestion: string;
+  media: [];
+}
+
+export interface MediaProblemInput extends ProblemInputBase {
+  /** Legacy media input; optional text may accompany it. */
+  studentQuestion?: string;
+  media: ProblemMediaRef[];
+}
+
+/**
+ * At least one non-empty studentQuestion or non-empty media entry is required.
+ * `media` stays required for backward compatibility; text-only input uses `[]`.
+ */
+export type ProblemInput = TextProblemInput | MediaProblemInput;
 
 export interface ProblemAmbiguity {
   ambiguityId: string;

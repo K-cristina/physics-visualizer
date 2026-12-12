@@ -41,6 +41,66 @@ test("Draft 2020-12 schema compiles with Ajv2020", () => {
   assert.equal(validateSchema(baseCase()), true);
 });
 
+test("schema accepts text-only ProblemInput without fabricated media", () => {
+  const value = baseCase();
+  value.input = {
+    inputId: "input-text",
+    studentQuestion: "质量为 1 kg 的物块。",
+    media: [],
+    studentContext: {
+      confusionText: "不清楚为什么临界时刻按静摩擦侧读数。",
+      attemptedAnswer: "3.92 N",
+      expectedAnswer: "1.96 s",
+      sourceLabel: "练习册",
+    },
+  };
+  assert.equal(validateSchema(value), true);
+  assert.equal(validateProblemSolvingCaseDomain(value).valid, true);
+});
+
+test("schema accepts legacy media-only ProblemInput", () => {
+  assert.equal(validateSchema(baseCase()), true);
+});
+
+test("schema accepts combined text and media ProblemInput", () => {
+  const value = baseCase();
+  value.input = {
+    ...value.input,
+    studentQuestion: "请解释这道题。",
+  };
+  assert.equal(validateSchema(value), true);
+});
+
+test("schema rejects ProblemInput with neither text nor media", () => {
+  const value = baseCase() as unknown as Record<string, unknown>;
+  value.input = { inputId: "input-empty", media: [] };
+  assert.equal(validateSchema(value), false);
+
+  const blank = baseCase() as unknown as Record<string, unknown>;
+  blank.input = { inputId: "input-blank", media: [], studentQuestion: "   " };
+  assert.equal(validateSchema(blank), false);
+});
+
+test("schema validates studentContext shape and rejects unknown context fields", () => {
+  const value = baseCase();
+  value.input = {
+    inputId: "input-context",
+    studentQuestion: "题目原文",
+    media: [],
+    studentContext: { confusionText: "不明白滑动阶段" },
+  };
+  assert.equal(validateSchema(value), true);
+
+  const invalid = { ...value, input: { ...value.input, studentContext: { confusionText: "   " } } };
+  assert.equal(validateSchema(invalid), false);
+
+  const extra = {
+    ...value,
+    input: { ...value.input, studentContext: { confusionText: "疑问", invented: true } },
+  };
+  assert.equal(validateSchema(extra), false);
+});
+
 test("schema rejects missing required fields and unknown top-level fields", () => {
   const missing = baseCase() as unknown as Record<string, unknown>;
   delete missing.caseId;
