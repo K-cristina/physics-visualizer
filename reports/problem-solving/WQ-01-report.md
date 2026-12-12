@@ -4,7 +4,8 @@
 - Workflow: `LV-001-01`
 - Baseline commit: `79d49b6491575d3bd0158fe67fc919d3cc0acf7a`
 - Implementation branch: `feat/wq-01-intake-implementation`
-- Implementation HEAD: `210a0202cd0e9a733081c018923d35f6ff50e670`
+- Implementation commit: `210a0202cd0e9a733081c018923d35f6ff50e670`
+- Reviewer-remediation HEAD: `43e07b48e15e81aefb3e4fb9a62a7dda326ba9f9`
 - Task-card status: `in_review`
 - Merge authorization: **无**。合并前必须由独立 Reviewer 审查，并由用户完成合并验收。
 
@@ -41,11 +42,13 @@ WQ-01 已完成文字优先的错题输入、确定性窄语法题目理解、�
 
 ## 3. 变更文件
 
-实现提交 `210a020` 包含 16 个文件：
+相对基线 `79d49b6`，最终 PR 共 18 个变更文件（含分支原有 2 个 WQ-01 文档、本报告及 Reviewer 修复）：
 
 - `index.html`
+- `reports/problem-solving/WQ-01-report.md`
 - `specs/problem-solving-case.schema.json`
 - `specs/tasks/WQ-01-001.json`
+- `specs/wrong-question/WQ-01-product-technical-spec.md`
 - `src/problem-solving/contracts/types.ts`
 - `src/problem-solving/intake/intakePage.ts`
 - `src/problem-solving/intake/intakePageState.ts`
@@ -60,7 +63,7 @@ WQ-01 已完成文字优先的错题输入、确定性窄语法题目理解、�
 - `tests/wrongQuestionIntake.test.ts`
 - `wrong-question.html`
 
-本报告将在实现提交之后单独补入报告提交；报告内容绑定上述实现 HEAD。
+其中 `210a020` 实现提交包含 16 个代码/测试/契约文件；`6d059b4` 加入本报告；`43e07b4` 落实独立 Reviewer 修复。本报告绑定最终代码 HEAD `43e07b4`。
 
 ## 4. 契约修订
 
@@ -184,7 +187,7 @@ EXIT_TYPECHECK=0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1033.901625
+# duration_ms 1013.077667
 EXIT_TEST=0
 ```
 
@@ -232,12 +235,17 @@ EXIT_BUILD=0
 ### 9.7 Diff 门禁
 
 ```text
-git diff --check                                    -> 0
+git diff --check 79d49b...HEAD -> 0
+EXIT_RANGE_DIFFCHECK=0
 git diff --exit-code 79d49b...HEAD -- tests/golden fixtures/friction -> 0
+GOLDEN_DIFF=0
 git diff --exit-code 79d49b...HEAD -- src/model src/physics src/render \
   src/friction/solver.ts src/friction/frames.ts \
-  src/friction/types.ts src/friction/config.ts      -> 0
+  src/friction/types.ts src/friction/config.ts -> 0
+FORBIDDEN_DIFF=0
 ```
+
+范围化 diff check 在 Reviewer 首轮审查时曾返回 2（`WQ-01-product-technical-spec.md` 文件末尾多一个空行）；已在 `43e07b4` 删除该空行后复跑为 0。
 
 ## 10. 验收矩阵
 
@@ -262,22 +270,24 @@ git diff --exit-code 79d49b...HEAD -- src/model src/physics src/render \
 ## 11. 与规格的偏差
 
 1. 任务卡原 `context.working_branch` 为 `feat/wq-01-wrong-question-intake`，用户明确指定实际分支为 `feat/wq-01-intake-implementation`。任务卡已按用户指令更新，并在 `approval.notes` 中记录。
-2. 为覆盖 UI 八状态且避免 DOM 环境依赖，新增纯 reducer `intakePageState.ts`；DOM 挂载层只做事件绑定与渲染，不改变状态语义。
-3. 报告在实现提交之后单独提交，因此实现提交 HEAD 为 `210a020`，报告绑定该实现 SHA。所有质量门禁均在该实现代码上执行。
+2. 任务卡原 `base_branch` 为 `docs/lv-001-01-technical-spec`，但远端分支不存在；实际基线与 PR base 均为 main 上的 DEV-01 合并提交 `79d49b6`。任务卡已更新并在 `approval.notes` 中记录。
+3. 为覆盖 UI 八状态且避免 DOM 环境依赖，新增纯 reducer `intakePageState.ts`；DOM 挂载层只做事件绑定与渲染，不改变状态语义。
+4. 报告在实现提交之后单独提交；最终代码 HEAD 为 Reviewer 修复提交 `43e07b4`，所有质量门禁均在该代码上复跑。
+5. Reviewer 首轮指出 `WQ-01-product-technical-spec.md` 文件末尾多余空行导致范围化 diff check 返回 2；已删除空行并复跑为 0。
+6. Reviewer 首轮指出理解阶段 `recognition=not_started` 而 `understanding=completed` 会触发领域校验的 stage order violation；现将 text-only 输入的 recognition 视为逐字透传完成，并新增 domain validator 断言。
 
 除上述事项外，无超出授权范围的代码差异。
 
 ## 12. Reviewer 清单与合并判断
 
-独立 Reviewer 应重点核对：
+独立 Reviewer 首轮结论为 `CHANGES REQUESTED`：核心功能、测试、禁改路径与 Golden 均通过；两个阻塞项为范围化 diff check 失败与报告文件数不实。已通过 `43e07b4` 修复，并把 stage order 潜在不一致一并修正。
 
-1. Schema 兼容放宽是否破坏 DEV-01 旧 case；
-2. parser 是否可能从 attempt/reference answer 推断条件；
-3. 缺失、冲突、不支持单位是否均无法生成 config；
-4. `tc = 4` 是否严格拒绝，`tc < 4` 是否放行；
-5. 是否存在任何 solver/frame 调用；
-6. 禁改路径与 Golden diff 是否保持为 0；
-7. UI 编辑是否真正清除旧 parse/confirmation/preview；
-8. 任务卡分支修正与用户指令是否一致。
+复审应重点核对：
 
-**当前判断：待独立 Reviewer 审查。尚未合并，也未授权合并。**
+1. 范围化 `git diff --check 79d49b...HEAD` 是否确为 0；
+2. 报告 18 文件清单是否与最终 diff 一致；
+3. `recognition` 改为 `text-passthrough-v1` completed 后，domain validator 是否对 needs_confirmation/ready 两类 case 均通过；
+4. `MediaProblemInput.media` 收紧为非空元组后是否仍兼容旧 media-only case；
+5. 首轮已确认通过的项目是否保持无回归。
+
+**当前判断：修复已完成，等待独立 Reviewer 复审与用户合并验收。尚未合并，也未授权合并。**
