@@ -79,6 +79,19 @@ test("domain validator accepts a complete verified case", () => {
   assert.deepEqual(result, { valid: true, issues: [] });
 });
 
+test("domain validator requires units for numeric physical conditions", () => {
+  const value = baseCase();
+  value.statement = {
+    normalizedText: "Mass is provided.",
+    knownConditions: [{ value: 2, status: "confirmed", sourceEvidenceIds: ["ev-input"] }],
+    unknownTargets: [],
+    constraints: [],
+    ambiguities: [],
+  };
+  const result = validateProblemSolvingCaseDomain(value);
+  assert.ok(result.issues.some((item) => item.code === "NUMERIC_VALUE_UNIT_REQUIRED"));
+});
+
 test("domain validator rejects dangling evidence references", () => {
   const value = verifiedCase();
   value.derivation!.steps[0].evidenceIds = ["missing-evidence"];
