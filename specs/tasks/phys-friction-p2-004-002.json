@@ -1,0 +1,135 @@
+{
+  "task_id": "PHYS-FRICTION-P2-004-002",
+  "workflow_id": "phys-friction-p2-004-workbench-math",
+  "objective": "引入 KaTeX 生产依赖并建立统一 LaTeX 公式渲染接口，将 PHYS-FRICTION-001 五步解题公式迁移为 LaTeX。",
+  "background": "学生反馈指出界面公式以普通文本显示，难以理解。用户已明确批准新增 KaTeX 依赖，要求所有界面公式统一使用 LaTeX 排版。",
+  "scope": {
+    "in_scope": [
+      "新增兼容当前 TypeScript/浏览器构建的 KaTeX 运行时生产依赖，并同步 package-lock.json。",
+      "建立统一公式模型与 renderer，支持 inline 与 display/block 两种模式。",
+      "将五步解题模型中的公式源迁移为 LaTeX，不再把普通文本公式作为最终 UI。",
+      "将临界边界读数及公式、必要的物理量表达纳入统一公式渲染入口。",
+      "KaTeX 使用本地依赖打包，不依赖运行时 CDN。",
+      "设置安全渲染选项，动态非公式文本不得拼接进 LaTeX 源；保留可访问文本/aria。",
+      "公式解析失败时显示安全、可读的降级文本。",
+      "增加测试覆盖分式、上下标、希腊字母、根式、单位、行内/块级和失败降级。"
+    ],
+    "out_of_scope": [
+      "修改物理求解器、ViewModel、案例参数或数值计算。",
+      "实现通用 CAS 或精确分数/根式推导（由 003 负责）。",
+      "新增其他公式引擎、UI 框架或 CDN 依赖。",
+      "修改 PHYS-001 Golden。"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/phys-friction-p2-004-002-katex",
+    "source_of_truth": "product_decision",
+    "related_documents": [
+      "specs/design/PHYS-FRICTION-P2-004-WORKBENCH-MATH-DESIGN-01.md",
+      "specs/task.schema.json",
+      "friction.html",
+      "src/friction/casePage.ts",
+      "src/friction/solutionSteps.ts",
+      "src/friction/solutionRenderer.ts",
+      "src/friction/teachingViewModel.ts",
+      "src/friction/types.ts",
+      "package.json",
+      "tests/frictionWorkbench.test.ts",
+      "tests/e2e/frictionTeachingWorkbench.spec.mjs"
+    ],
+    "depends_on": []
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "读取当前公式字符串模型、solutionRenderer、构建配置与锁文件，确认 KaTeX 集成路径和版本兼容性。",
+      "files": [
+        "src/friction/solutionSteps.ts",
+        "src/friction/solutionRenderer.ts",
+        "package.json",
+        "package-lock.json"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "新增 KaTeX 生产依赖并更新锁文件；确认构建产物包含本地 KaTeX 运行时代码和样式资源。",
+      "files": [
+        "package.json",
+        "package-lock.json"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "建立统一 LaTeX 公式类型、inline/display renderer 与安全降级接口。",
+      "files": [
+        "src/friction/mathRenderer.ts",
+        "src/friction/types.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "将五步规范解题公式和临界边界公式源改为 LaTeX，集成统一 renderer。",
+      "files": [
+        "src/friction/solutionSteps.ts",
+        "src/friction/solutionRenderer.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "增加公式渲染和安全性测试，运行 typecheck/build/unit tests。",
+      "files": [
+        "tests/frictionMathRenderer.test.ts",
+        "tests/frictionSolutionRenderer.test.ts"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "生成实现报告，列明依赖版本、锁文件变化、公式清单、测试结果和本地资源验证。",
+      "files": [
+        "reports/friction/PHYS-FRICTION-P2-004-002-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "用户已明确批准新增 KaTeX 运行时生产依赖；不得再请求重复批准。",
+    "必须使用 LaTeX 源作为公式单一事实来源，禁止最终 UI 直接显示原始公式字符串。",
+    "KaTeX 必须本地打包，不使用运行时 CDN。",
+    "不得将未经转义的动态文本插入 LaTeX 源；渲染器需有安全配置和错误降级。",
+    "本任务不实现精确数值格式化、不修改 solver/ViewModel/Golden。",
+    "不得新增其他依赖或通用 CAS。"
+  ],
+  "acceptance_criteria": [
+    "KaTeX 生产依赖与 lockfile 已更新，干净安装和构建通过。",
+    "统一 renderer 支持 inline/display LaTeX。",
+    "五步解题公式与临界公式已迁移，UI 不再显示原始公式文本。",
+    "分式、上下标、希腊字母、根式、规范单位渲染正确。",
+    "非法公式有可读降级，动态文本安全测试通过。",
+    "公式可访问文本可用；typecheck/build/tests 通过，Golden 无变化。"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "git diff --check",
+      "git diff --exit-code main...HEAD -- tests/golden/PHYS-001-baseline.json"
+    ],
+    "expected_results": [
+      "所有命令必须在当前任务分支实际执行并记录退出码，不得用历史 CI 结果替代。",
+      "新增测试覆盖任务验收标准，报告列出修改文件、测试输出和证据路径。",
+      "PHYS-001 Golden 无 diff。"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "用户（会话人工验收）",
+    "status": "approved",
+    "notes": "D-PHYS-07 已由用户明确批准，允许新增 KaTeX 生产依赖。版本选择由 Coding Agent 核对兼容性并锁定，不得引入其他依赖。"
+  },
+  "status": "ready"
+}
