@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "study_id": "USR-001",
+  "evidence_status": "template_only_no_student_data",
+  "participant": {
+    "participant_id": "PXX",
+    "broad_course_level": null,
+    "studied_force_diagrams": null,
+    "studied_friction": null,
+    "topic_recency": null,
+    "self_rated_familiarity": null,
+    "session_language": null,
+    "consent_verified": false,
+    "recording_permission": "not_requested"
+  },
+  "session": {
+    "session_id": "SXX",
+    "date": null,
+    "facilitator_id": null,
+    "protocol_version": "USR-001-v1.0",
+    "demo_build_id": null,
+    "transfer_prompt_version": null,
+    "technical_issues": [],
+    "session_status": "not_started"
+  },
+  "episodes": [
+    {
+      "evidence_id": "E001",
+      "task_id": "BASELINE",
+      "stage": "pre",
+      "sequence_or_timestamp": null,
+      "prompt_version": null,
+      "observation_type": "verbatim_quote_or_observable_action",
+      "observation": null,
+      "artifact_reference": null,
+      "facilitator_prompt": null,
+      "candidate_codes": [],
+      "positive_tags": [],
+      "researcher_interpretation": null,
+      "interpretation_status": "not_assessed",
+      "alternative_explanations": [],
+      "counterevidence": [],
+      "reviewer_id": null,
+      "coding_status": "uncoded"
+    }
+  ],
+  "session_synthesis": {
+    "observed_patterns": [],
+    "interpretations": [],
+    "hypotheses_for_follow_up": [],
+    "unknowns": [],
+    "counterexamples": [],
+    "limitations": [],
+    "no_population_prevalence_claim": true,
+    "no_learning_efficacy_claim": true
+  },
+  "privacy": {
+    "pseudonymized": true,
+    "identifiers_stored_separately": true,
+    "storage_location_approved": false,
+    "retention_policy_approved": false,
+    "raw_recording_present": false,
+    "raw_recording_deletion_due": null
+  }
+}
