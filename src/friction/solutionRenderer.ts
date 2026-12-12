@@ -1,8 +1,10 @@
+import { renderFormula } from "./mathRenderer.js";
 import type {
   SolutionStepId,
   SolutionStepStatus,
   SolutionStepsModel,
 } from "./solutionSteps.js";
+import type { MathFormula } from "./types.js";
 
 /**
  * 规范解题 E 面板展示层（P2-002-002）。
@@ -43,7 +45,8 @@ export interface FrictionSolutionPanelStep {
   readonly status: SolutionStepStatus;
   readonly statusLabel: string;
   readonly conclusion: string;
-  readonly formulas: readonly string[];
+  /** LaTeX 公式对象；HTML 中一律经统一 renderer 输出，不直接显示源字符串。 */
+  readonly formulas: readonly MathFormula[];
   readonly explanation: string;
   readonly className: string;
 }
@@ -56,6 +59,8 @@ export interface FrictionSolutionBoundaryView {
   readonly slidingLabel: string;
   readonly slidingFrictionText: string;
   readonly slidingAccelerationText: string;
+  readonly staticFormula: MathFormula;
+  readonly slidingFormula: MathFormula | null;
 }
 
 export interface FrictionSolutionPanel {
@@ -86,7 +91,7 @@ function panelStep(
     status: step.status,
     statusLabel: STATUS_LABEL[step.status],
     conclusion: step.conclusionText,
-    formulas: step.formulasText,
+    formulas: step.formulaLatex,
     explanation: step.explanationText,
     className: stepClassName(step.status),
   };
@@ -108,6 +113,8 @@ export function renderSolutionPanel(model: SolutionStepsModel): FrictionSolution
           slidingLabel: right?.sideLabel ?? "滑动侧右极限",
           slidingFrictionText: right ? formatNumber(right.friction) : "不可用",
           slidingAccelerationText: right ? formatNumber(right.acceleration) : "不可用",
+          staticFormula: model.boundary.staticFormula,
+          slidingFormula: model.boundary.slidingFormula,
         }
       : null;
 
@@ -124,13 +131,17 @@ export function renderSolutionPanel(model: SolutionStepsModel): FrictionSolution
 const esc = escapeSolutionHtml;
 
 function renderBoundary(boundary: FrictionSolutionBoundaryView): string {
+  const staticHtml = renderFormula(boundary.staticFormula).html;
+  const slidingHtml = boundary.slidingFormula
+    ? renderFormula(boundary.slidingFormula).html
+    : `<span class="math math--inline math--fallback" role="math">临界滑动侧读数不可用</span>`;
   const staticSide = `<div class="solution-boundary__side solution-boundary__side--static">
         <span class="solution-boundary__label">${esc(boundary.staticLabel)}</span>
-        <span class="solution-boundary__value">f = ${esc(boundary.staticFrictionText)} N，a = ${esc(boundary.staticAccelerationText)} m/s²</span>
+        <span class="solution-boundary__value">${staticHtml}</span>
       </div>`;
   const slidingSide = `<div class="solution-boundary__side solution-boundary__side--sliding">
         <span class="solution-boundary__label">${esc(boundary.slidingLabel)}</span>
-        <span class="solution-boundary__value">f = ${esc(boundary.slidingFrictionText)} N，a = ${esc(boundary.slidingAccelerationText)} m/s²</span>
+        <span class="solution-boundary__value">${slidingHtml}</span>
       </div>`;
   return `<div class="solution-step__boundary" role="group" aria-label="临界边界两侧读数">${staticSide}${slidingSide}</div>`;
 }
@@ -145,7 +156,7 @@ export function renderSolutionPanelHtml(panel: FrictionSolutionPanel): string {
       const boundary =
         step.order === 3 && panel.boundary ? renderBoundary(panel.boundary) : "";
       const formulas = step.formulas
-        .map((formula) => `<li>${esc(formula)}</li>`)
+        .map((formula) => `<li>${renderFormula(formula).html}</li>`)
         .join("");
       const current = step.status === "focus" ? ' aria-current="step"' : "";
       return `<li class="${esc(step.className)}" data-step="${esc(String(step.order))}" data-status="${esc(step.status)}"${current}>

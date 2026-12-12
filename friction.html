@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PHYS-FRICTION-001 · 静摩擦到滑动教学工作台</title>
+    <!-- KaTeX 样式与运行时均由本地构建产物提供，不使用 CDN（P2-004-002）。 -->
+    <link rel="stylesheet" href="./dist/vendor/katex/katex.min.css" />
+    <script type="importmap">
+      { "imports": { "katex": "./dist/vendor/katex/katex.mjs" } }
+    </script>
     <style>
       :root { --line: #dfe2e6; --muted: #646a73; --dim: #86909c; --blue: #3370ff; --red: #f53f3f; --green: #00b42a; --orange: #ff8800; }
       body { margin: 0; padding: 20px; font-family: system-ui, -apple-system, "PingFang SC", sans-serif; background: #f7f8fa; color: #1f2329; }
@@ -88,7 +93,11 @@
       .solution-step__head h4 { margin: 0; font-size: 13px; flex: 1; }
       .solution-step__status { font-size: 11px; color: var(--dim); }
       .solution-step__conclusion { margin: 6px 0 2px; font-weight: 600; }
-      .solution-step__formulas { margin: 4px 0; padding-left: 20px; font-family: ui-monospace, monospace; font-size: 12px; }
+      .solution-step__formulas { margin: 4px 0; padding-left: 20px; font-size: 12px; }
+      .math--inline { display: inline-block; }
+      .math--display { display: block; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+      .math--fallback { color: #874d00; font-family: ui-monospace, monospace; }
+      .solution-boundary__value .math--inline { vertical-align: middle; }
       .solution-step__explanation { margin: 0; color: var(--muted); font-size: 12px; }
       .solution-step__boundary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
       .solution-boundary__side { border-radius: 6px; padding: 6px 8px; }

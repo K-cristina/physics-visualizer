@@ -1,7 +1,9 @@
+import { fillFormulaSource } from "./mathRenderer.js";
 import type {
   FrictionStage,
   FrictionCaseParameters,
   FrictionTeachingViewModel,
+  MathFormula,
 } from "./types.js";
 import { FRICTION_CASE_ID, FRICTION_CASE_SCHEMA_VERSION } from "./types.js";
 
@@ -34,13 +36,17 @@ export type SolutionValueSource =
   | "boundary.staticSide"
   | "boundary.rightLimit";
 
-/** 步骤定义：模板文本中的 {占位符} 由同源数值插值。 */
+/**
+ * 步骤定义：formulas 是 LaTeX 源（唯一显示来源）；
+ * formulaTexts 是等效可读文本，只用于 aria-label 与解析失败降级，不直接显示。
+ */
 export interface SolutionStepDefinition {
   readonly id: SolutionStepId;
   readonly order: number;
   readonly title: string;
   readonly conclusion: string;
   readonly formulas: readonly string[];
+  readonly formulaTexts: readonly string[];
   readonly explanation: string;
 }
 
@@ -51,7 +57,11 @@ export const SOLUTION_STEPS: readonly SolutionStepDefinition[] = [
     order: 1,
     title: "研究对象与受力分析",
     conclusion: "研究对象为水平面上的物体，受重力 mg、支持力 N、水平向右的拉力 F 和水平方向的摩擦力 f。",
-    formulas: ["N − mg = 0", "N = mg = {normalForce} N"],
+    formulas: [
+      String.raw`N - mg = 0`,
+      String.raw`N = mg = {normalForce} \mathrm{N}`,
+    ],
+    formulaTexts: ["N − mg = 0", "N = mg = {normalForce} N"],
     explanation: "竖直方向平衡，本案例中支持力等于重力。",
   },
   {
@@ -59,7 +69,11 @@ export const SOLUTION_STEPS: readonly SolutionStepDefinition[] = [
     order: 2,
     title: "静止阶段",
     conclusion: "物体尚未滑动时，水平方向合力为零，静摩擦力按需平衡拉力。",
-    formulas: ["f_s = F", "0 ≤ f_s ≤ f_s,max"],
+    formulas: [
+      String.raw`f_s = F`,
+      String.raw`0 \le f_s \le f_{s,\max}`,
+    ],
+    formulaTexts: ["f_s = F", "0 ≤ f_s ≤ f_s,max"],
     explanation: "静摩擦力随拉力变化，满足 0 ≤ f_s ≤ {fMax} N；不能写成静摩擦力始终等于最大静摩擦力。",
   },
   {
@@ -68,6 +82,10 @@ export const SOLUTION_STEPS: readonly SolutionStepDefinition[] = [
     title: "临界条件",
     conclusion: "拉力增大到最大静摩擦力时，物体达到即将滑动的临界状态。",
     formulas: [
+      String.raw`F = f_{s,\max} = \mu_s N = \mu_s mg = {fMax} \mathrm{N}`,
+      String.raw`t_c = \frac{f_{s,\max}}{k} = {tc} \mathrm{s}`,
+    ],
+    formulaTexts: [
       "F = f_s,max = μs·N = μs·mg = {fMax} N",
       "t_c = f_s,max / k = {tc} s",
     ],
@@ -78,7 +96,8 @@ export const SOLUTION_STEPS: readonly SolutionStepDefinition[] = [
     order: 4,
     title: "滑动阶段",
     conclusion: "拉力超过最大静摩擦力后物体开始向右滑动，摩擦力转为滑动摩擦力，方向与相对运动方向相反。",
-    formulas: ["f_k = μk·N = μk·mg = {fk} N"],
+    formulas: [String.raw`f_k = \mu_k N = \mu_k mg = {fk} \mathrm{N}`],
+    formulaTexts: ["f_k = μk·N = μk·mg = {fk} N"],
     explanation: "本案例 N = mg 恒定，故滑动摩擦力保持 {fk} N；这是本案例特例，不是普遍结论。",
   },
   {
@@ -86,7 +105,11 @@ export const SOLUTION_STEPS: readonly SolutionStepDefinition[] = [
     order: 5,
     title: "运动分析",
     conclusion: "滑动时由牛顿第二定律，拉力大于滑动摩擦力，合力向右，物体向右加速。",
-    formulas: ["F − f_k = m·a", "a = (F − f_k)/m"],
+    formulas: [
+      String.raw`F - f_k = m a`,
+      String.raw`a = \frac{F - f_k}{m}`,
+    ],
+    formulaTexts: ["F − f_k = m·a", "a = (F − f_k)/m"],
     explanation: "本案例拉力继续增大而滑动摩擦力不变，合力向右，速度与位移持续增长。",
   },
 ] as const;
@@ -99,10 +122,12 @@ export interface SolutionValue {
   source: SolutionValueSource;
 }
 
-/** 单步视图：插值后的文本 + 状态 + 精简数值。无事件语义/曲线关联等工程字段。 */
+/** 单步视图：插值后的文本 + LaTeX 公式 + 状态 + 精简数值。无事件语义/曲线关联等工程字段。 */
 export interface SolutionStepView extends SolutionStepDefinition {
   status: SolutionStepStatus;
   conclusionText: string;
+  /** 供 UI 渲染的 LaTeX 公式；普通文本 formulasText 只作 aria/降级用途。 */
+  formulaLatex: readonly MathFormula[];
   formulasText: readonly string[];
   explanationText: string;
   values: readonly SolutionValue[];
@@ -122,6 +147,9 @@ export interface SolutionBoundary {
   readonly criticalTime: number;
   readonly staticSide: SolutionBoundarySide;
   readonly slidingRightLimit: SolutionBoundarySide | null;
+  /** 临界读数统一走公式渲染入口：静止侧与滑动右极限各自独立。 */
+  readonly staticFormula: MathFormula;
+  readonly slidingFormula: MathFormula | null;
 }
 
 /** 完整五步解题模型，供后续 E 面板消费。 */
@@ -167,6 +195,62 @@ function interpolate(template: string, values: TemplateValues): string {
   return template.replace(/\{(normalForce|fMax|fk|tc)\}/g, (match, key: keyof TemplateValues) =>
     key in values ? values[key] : match,
   );
+}
+
+/** LaTeX 插值数值全部来自 ViewModel；缺失的右极限保持 undefined，填入 "?"。 */
+function latexValues(vm: FrictionTeachingViewModel): Record<string, number | undefined> {
+  const right = vm.boundary.rightLimit;
+  return {
+    normalForce: vm.readings.normalForce,
+    fMax: vm.boundary.staticSide.friction,
+    fk: right?.friction,
+    tc: vm.boundary.criticalTime,
+    fStatic: vm.boundary.staticSide.friction,
+    aStatic: vm.boundary.staticSide.acceleration,
+    fRight: right?.friction,
+    aRight: right?.acceleration,
+  };
+}
+
+/** 公式源只来自步骤定义中的 LaTeX 模板；可读文本单独作为 aria/降级文本。 */
+function buildStepFormulas(
+  step: SolutionStepDefinition,
+  textual: TemplateValues,
+  numeric: Record<string, number | undefined>,
+): MathFormula[] {
+  return step.formulas.map((template, index) => ({
+    id: `${step.id}-${index + 1}`,
+    source: fillFormulaSource(template, numeric),
+    mode: "display",
+    accessibleText: interpolate(step.formulaTexts[index], textual),
+  }));
+}
+
+function buildBoundaryFormulas(
+  vm: FrictionTeachingViewModel,
+  numeric: Record<string, number | undefined>,
+): { staticFormula: MathFormula; slidingFormula: MathFormula | null } {
+  const staticFormula: MathFormula = {
+    id: "boundary-static",
+    source: fillFormulaSource(
+      String.raw`f_s = {fStatic} \mathrm{N}, \quad a = {aStatic} \mathrm{m/s^2}`,
+      numeric,
+    ),
+    mode: "inline",
+    accessibleText: `f = ${fmt(vm.boundary.staticSide.friction)} N，a = ${fmt(vm.boundary.staticSide.acceleration)} m/s²`,
+  };
+  const slidingFormula: MathFormula | null = vm.boundary.rightLimit
+    ? {
+        id: "boundary-sliding-right-limit",
+        source: fillFormulaSource(
+          String.raw`f_k = {fRight} \mathrm{N}, \quad a(t_c^+) = {aRight} \mathrm{m/s^2}`,
+          numeric,
+        ),
+        mode: "inline",
+        accessibleText: `f = ${fmt(vm.boundary.rightLimit.friction)} N，a = ${fmt(vm.boundary.rightLimit.acceleration)} m/s²`,
+      }
+    : null;
+  return { staticFormula, slidingFormula };
 }
 
 /** 四状态映射：先看临界边界，再看终点，最后按 side 分静止/滑动。 */
@@ -241,10 +325,14 @@ function stepValues(
   }
 }
 
-function buildBoundary(vm: FrictionTeachingViewModel): SolutionBoundary {
+function buildBoundary(
+  vm: FrictionTeachingViewModel,
+  numeric: Record<string, number | undefined>,
+): SolutionBoundary {
   const s = vm.boundary.staticSide;
   const r = vm.boundary.rightLimit;
   return {
+    ...buildBoundaryFormulas(vm, numeric),
     criticalTime: vm.boundary.criticalTime,
     staticSide: {
       side: "static",
@@ -284,6 +372,7 @@ export function buildSolutionSteps(vm: FrictionTeachingViewModel): SolutionSteps
   const timeState = mapSolutionTimeState(vm);
   const statuses = mapSolutionStepStatuses(timeState);
   const values = templateValues(vm);
+  const numeric = latexValues(vm);
   return {
     caseId: FRICTION_CASE_ID,
     schemaVersion: FRICTION_CASE_SCHEMA_VERSION,
@@ -293,12 +382,13 @@ export function buildSolutionSteps(vm: FrictionTeachingViewModel): SolutionSteps
     isEndpoint: timeState === "endpoint",
     summary: buildSummary(vm),
     parameters: vm.parameters,
-    boundary: buildBoundary(vm),
+    boundary: buildBoundary(vm, numeric),
     steps: SOLUTION_STEPS.map((step) => ({
       ...step,
       status: statuses[step.id],
       conclusionText: interpolate(step.conclusion, values),
-      formulasText: step.formulas.map((formula) => interpolate(formula, values)),
+      formulaLatex: buildStepFormulas(step, values, numeric),
+      formulasText: step.formulaTexts.map((formula) => interpolate(formula, values)),
       explanationText: interpolate(step.explanation, values),
       values: stepValues(step.id, vm),
     })),

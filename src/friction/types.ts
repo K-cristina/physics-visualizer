@@ -171,6 +171,30 @@ export interface FrictionCaseParameters {
  * 统一教学 ViewModel。A/B/C/D/E 全部从此单一结构读取。
  * 纯派生：只由 result + snapshot 决定，不持有播放状态、不含计时器。
  */
+/**
+ * 统一 LaTeX 公式契约（P2-004-002）。
+ * source 必须是由本案例模块编写的可信 LaTeX；任何动态文本只能作为数值占位符
+ * 经受控校验后填入，不得把学生输入或不可信字符串拼进 source。
+ */
+export type MathDisplayMode = "inline" | "display";
+
+export interface MathFormula {
+  readonly id: string;
+  readonly source: string;
+  readonly mode: MathDisplayMode;
+  /** 供 aria-label 与解析失败降级使用的可读文本，不参与 LaTeX 编译。 */
+  readonly accessibleText: string;
+}
+
+export interface MathRenderResult {
+  readonly id: string;
+  readonly mode: MathDisplayMode;
+  readonly html: string;
+  readonly accessibleText: string;
+  /** true 表示由 KaTeX 成功排版；false 表示已走安全降级。 */
+  readonly rendered: boolean;
+}
+
 export interface FrictionTeachingViewModel {
   caseId: typeof FRICTION_CASE_ID;
   schemaVersion: typeof FRICTION_CASE_SCHEMA_VERSION;
