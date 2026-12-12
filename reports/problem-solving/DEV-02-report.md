@@ -7,15 +7,16 @@
 - Actual implementation base (`main` at task start): `13a95c3`
 - Implementation branch: `feat/dev-02-evidence-provenance-impl`
 - Implementation HEAD: `5f059c1190745c30f41e0b3e97476c7b7aea5311`
-- Reviewer checkout: `5f059c1190745c30f41e0b3e97476c7b7aea5311`
-- Merge authorization: **无**。必须经独立 Reviewer 审查，并由产品负责人完成合并验收。
+- Reviewer-remediation HEAD: `b4773a824a7fb3d0eb57f05a741c6106eade7e70`
+- Reviewer checkout: `b4773a824a7fb3d0eb57f05a741c6106eade7e70`
+- Merge authorization: **无**。必须经独立 Reviewer 复审，并由产品负责人完成合并验收。
 - Schema version: `1.0.0`（保持兼容）
 
 ## 1. 执行摘要
 
 DEV-02 已完成 `ProblemSolvingCase` 的字段级 provenance、append-only 证据目录和确定性下游失效机制。修复了 WQ-01 中“同一字段二次修正会复用固定 evidence ID”的真实缺陷，并补充了 schema、TypeScript 契约、domain validator、可复用 helper、专项测试和实施报告。
 
-本报告绑定实现 HEAD `5f059c1190745c30f41e0b3e97476c7b7aea5311`。后续仅追加本报告和任务卡状态更新，不修改实现代码。
+本报告最终绑定 Reviewer 修复后的 HEAD `b4773a824a7fb3d0eb57f05a741c6106eade7e70`；初始实现 HEAD 为 `5f059c1190745c30f41e0b3e97476c7b7aea5311`。修复仅针对独立 Reviewer 提出的 3 个 major finding，不扩大任务范围。
 
 本任务**没有**：
 
@@ -68,7 +69,7 @@ DEV-02 已完成 `ProblemSolvingCase` 的字段级 provenance、append-only 证�
 - `nextFieldRevision()`：按字段与 `human_correction` 类型计算下一 revision；
 - `buildCorrectionEvidenceId()`：确定性生成 `evidence-confirmation-<field>-rev-<revision>`；
 - `appendCorrectionEvidence()`：追加新的修正证据，写入 `revision`、`subjectField`、`derivedFromEvidenceIds`，保留历史证据；
-- `getEvidenceChain()`：按 newest-first 返回可检查的 lineage。
+- `getEvidenceChain()`：按 newest-first 遍历所有 parent 分支，完整返回可达祖先；同一祖先只出现一次，缺失 parent 或路径环会抛错。
 
 domain validator 拒绝：
 
@@ -92,7 +93,7 @@ domain validator 拒绝：
 - `stageArtifactId(stage)`：稳定的 `stage-<name>` artifact ID；
 - `registerArtifactDependency()`：以 add-or-replace 方式注册显式依赖，不产生重复 artifactId；
 - `invalidateDependents()`：仅把 `dependsOnEvidenceIds` 命中变化集合的 artifact 标为 stale；stage 依赖按固定阶段顺序向后传播；stale 必须记录 `invalidatedByEvidenceIds`；
-- `restoreCurrent()`：合法重处理后把 artifact 恢复为 current，清除失效原因，并把对应 owner stage 恢复为 `completed`；不删除任何历史 evidence；
+- `restoreCurrent()`：合法重处理后把 artifact 恢复为 current，清除失效原因，并同步恢复 owner stage 的依赖标记与 stage record；若标记不存在则补建 current 标记，不删除任何历史 evidence；
 - `getStaleArtifactIds()`：读取当前 stale 集合。
 
 domain validator 拒绝：
@@ -103,7 +104,7 @@ domain validator 拒绝：
 - `CURRENT_ARTIFACT_HAS_INVALIDATION`
 - `STALE_ARTIFACT_CANNOT_BE_CURRENT`
 
-`solutionPlan`、`derivation`、`computedResult`、`verification`、`presentation` 任一保持 stale 时，case 不得标记为 `solved_verified` 或 `solved_with_caveats`。
+`solutionPlan`、`derivation`、`computedResult`、`verification`、`presentation` 任一保持 stale，或 `stage-solving`、`stage-verification`、`stage-presentation` 依赖标记保持 stale 时，case 不得标记为 `solved_verified` 或 `solved_with_caveats`。
 
 ## 5. WQ-01 集成
 
@@ -148,7 +149,7 @@ evidence-question
 
 ## 7. 新增测试
 
-`tests/dev02EvidenceProvenance.test.ts` 共 8 项：
+`tests/dev02EvidenceProvenance.test.ts` 共 11 项：
 
 1. `DEV02-SCHEMA-01`：additive 字段保持 `schemaVersion: 1.0.0`，非法 revision 被 schema 拒绝。
 2. `DEV02-EVID-01`：同字段两次修正产生不同 ID、revision 递增、chain 可追踪、原 case 不变。
@@ -158,10 +159,13 @@ evidence-question
 6. `DEV02-INVALIDATE-01`：上游变化只失效依赖的 artifact/stage；stage 向后传播；无关变化不失效；输入不变。
 7. `DEV02-INVALIDATE-02`：stale solving artifact 不能与 solved 状态共存；合法重处理后 stale 清空且 solving stage 恢复 completed。
 8. `DEV02-INVALIDATE-03`：stale 无原因、current 仍保留失效原因均被拒绝。
+9. `DEV02-EVID-03`：多 parent lineage 遍历全部祖先分支，按声明顺序返回且无重复。
+10. `DEV02-INVALIDATE-04`：`stage-solving` 等 terminal stage 标记 stale 时，solved case 被拒绝。
+11. `DEV02-INVALIDATE-05`：恢复 owner artifact 时同步恢复 stage 依赖标记与 stage record，不留下 current record + stale marker 的不一致状态。
 
 ## 8. 质量门禁记录
 
-所有命令均在 `/tmp/pv-p2-001`、实现 HEAD `5f059c1` 上实际执行。
+所有命令均在 `/tmp/pv-p2-001`、最终 Reviewer 修复 HEAD `b4773a8` 上实际执行。
 
 | 命令 | 退出码 | 实际输出摘要 |
 | --- | ---: | --- |
@@ -169,7 +173,7 @@ evidence-question
 | `npm run validate:task-specs` | 0 | `Task Schema: valid`；`Task specifications: 23 valid`；`Negative validation: 2 invalid samples rejected`；`Result: PASS` |
 | `npm run validate:problem-solving-case` | 0 | `ProblemSolvingCase Schema: Draft 2020-12 compilation passed` |
 | `npm run typecheck` | 0 | 无错误输出 |
-| `npm test` | 0 | `# tests 265`；`# pass 265`；`# fail 0`；`# skipped 0`；`duration_ms 1042.903458` |
+| `npm test` | 0 | `# tests 268`；`# pass 268`；`# fail 0`；`# skipped 0`；`duration_ms 931.93125` |
 | `npm run build` | 0 | `copy-katex-assets: 已复制 3 个运行时文件与字体到 dist/vendor/katex` |
 | `git diff --check` | 0 | 无输出 |
 | `git diff --exit-code 13a95c3...HEAD -- tests/golden fixtures/friction` | 0 | 无输出 |
@@ -179,18 +183,18 @@ evidence-question
 
 `validate:problem-solving-case` 输出中的 `unknown format "date-time" ignored` 是 Ajv 8 未注册 `date-time` format 的既有提示，编译与验证仍通过；本任务未为此引入新依赖。
 
-完整测试数从同步 `main` 时的 257 增至 265，增量正好是 DEV-02 的 8 项专项测试。既有测试未被删除或弱化。
+完整测试数从同步 `main` 时的 257 增至 268，增量正好是 DEV-02 的 11 项专项测试。既有测试未被删除或弱化。
 
 ## 9. 已知限制
 
 - 当前只有 WQ-01 的 statement 与 understanding artifacts 注册了显式 evidence dependencies。后续 knowledge、solving、verification、presentation 阶段必须在各自产出时注册依赖，才能享受自动失效。
-- `invalidateDependents()` 不会把任意业务 artifact 的 stale 自动扩展成 stage artifact；这是为了保证“只失效有依赖的输出”。`restoreCurrent()` 通过 artifactKind 到 owner stage 的映射恢复对应阶段状态。
+- `invalidateDependents()` 不会把任意业务 artifact 的 stale 自动扩展成 stage artifact；这是为了保证“只失效有依赖的输出”。`restoreCurrent()` 通过 artifactKind 到 owner stage 的映射，同时恢复对应 stage 依赖标记与 stage record，避免 current record + stale marker 的不一致状态。
 - `restoreCurrent()` 是由合法重处理流程调用的显式 API，不执行求解、不做验证，也不猜测重处理结果。
 - correction lineage 以 evidence catalog 中 `subjectField` 与 `revision` 为依据；调用方若绕过 API 直接构造 case，domain validator 会检查结构，但不会自动修复历史记录。
 
 ## 10. Reviewer 交接
 
-Reviewer 应 checkout `5f059c1190745c30f41e0b3e97476c7b7aea5311`，重点复核：
+Reviewer 应 checkout `b4773a824a7fb3d0eb57f05a741c6106eade7e70`，重点复核：
 
 1. `specs/problem-solving-case.schema.json` 的 additive 字段是否保持向后兼容；
 2. `src/problem-solving/evidence/evidenceCatalog.ts` 是否真正 append-only、无输入 mutation；
@@ -213,4 +217,19 @@ git diff --exit-code 13a95c3...HEAD -- tests/golden fixtures/friction
 git diff --exit-code 13a95c3...HEAD -- src/model src/physics src/render src/friction
 ```
 
-独立 Reviewer 结论记录在 Reviewer 完成后追加。Reviewer 通过前不得合并。
+## 11. 独立 Reviewer 与修复记录
+
+首轮独立 Reviewer 对实现 HEAD `5f059c1` 的 verdict 为 `CHANGES REQUESTED`，`BLOCKING: none`，提出 3 个 major finding：
+
+1. terminal stage 依赖标记 stale 时，solved case 仍可能通过 domain validation；
+2. `restoreCurrent()` 可能把 stage record 置为 completed，却留下对应 stage 依赖标记 stale；
+3. `getEvidenceChain()` 只沿最后一个 parent 回溯，多 parent lineage 不完整。
+
+已在 HEAD `b4773a8` 全部修复：
+
+- validator 将 `stage-solving`、`stage-verification`、`stage-presentation` 纳入 `STALE_ARTIFACT_CANNOT_BE_CURRENT`；
+- `restoreCurrent()` 同步恢复 owner stage 的依赖标记，必要时补建 current stage marker，再恢复 stage record；
+- `getEvidenceChain()` 改为遍历全部 parent 分支并保留声明顺序；
+- 新增 `DEV02-EVID-03`、`DEV02-INVALIDATE-04`、`DEV02-INVALIDATE-05` 三项回归测试，专项测试由 8 增至 11。
+
+修复后全部门禁在 `b4773a8` 重跑通过。复审结论记录在复审完成后追加；复审通过前不得合并。
