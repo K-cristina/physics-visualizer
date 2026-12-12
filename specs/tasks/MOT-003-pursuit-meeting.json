@@ -1,0 +1,162 @@
+{
+  "task_id": "MOT-003",
+  "workflow_id": "physics-interactive-unit-mvp",
+  "objective": "实现一维双物体恒加速度追及与相遇独立教学案例，正确呈现相遇、相对速度零点和实际距离极值。",
+  "background": "Physics Visualizer 当前处于 Phase 1 学习价值验证。仓库已有 PHYS-001 通用链路及独立摩擦、滑块—滑板案例，但没有追及与相遇单元。定义依据 docs/physics-units/MOT-003-pursuit-meeting.md；机制分类沿用 docs/domain/physics-mechanism-map.md 的 MECH-01，不另建机制分类。工程目标是验证一个典型错题讲解单元，不是扩展通用多物体引擎。",
+  "scope": {
+    "in_scope": [
+      "新增一维两个独立质点、恒定加速度模型的独立案例模块",
+      "实现解析位置、速度、相对位置、相对速度和实际距离计算",
+      "实现相遇、相对速度零点、距离局部极值事件检测及端点/重根/持续状态处理",
+      "实现统一播放快照与唯一教学 ViewModel",
+      "实现一维场景、实时读数、事件列表、相对位置/实际距离图表和规范解题说明",
+      "实现播放、暂停、重置、时间轴定位和事件定位",
+      "实现 MOT-003-STD-001 的 10 个解析标准测试案例",
+      "新增/更新轻量交互单元实现注册表并关联 MECH-01"
+    ],
+    "out_of_scope": [
+      "修改 PHYS-001 通用物理引擎或重构通用多物体能力",
+      "修改 src/friction 或 src/slider-plank 的物理模型和展示语义",
+      "二维运动、三体及以上、多体接触/碰撞后动力学",
+      "阻力、变质量、分段或任意时间函数加速度",
+      "自然语言题目解析、OCR、上传、账号、云端保存",
+      "未经批准的参数编辑器、预测交互或个性化导师",
+      "修改 tests/golden/PHYS-001-baseline.json"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/mot-003-pursuit-meeting",
+    "source_of_truth": "specs",
+    "baseline_commit": "408d5138eda9ad299b769bcf7e3c03317bda1c44",
+    "related_documents": [
+      "AI_CONTEXT.md",
+      "docs/product/northstar.md",
+      "docs/product/current-mvp.md",
+      "docs/domain/physics-mechanism-map.md",
+      "docs/architecture/system-overview.md",
+      "docs/architecture/architecture-rules.md",
+      "docs/physics-units/MOT-003-pursuit-meeting.md",
+      "docs/product/interactive-unit-registry.md",
+      "specs/task.schema.json"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "建立独立 MOT-003 案例类型、配置校验和解析运动 solver。",
+      "files": [
+        "src/motion-pursuit/types.ts",
+        "src/motion-pursuit/config.ts",
+        "src/motion-pursuit/solver.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "实现相遇、相对速度零点、实际距离极值事件检测，覆盖根去重、端点、重根和持续状态。",
+      "files": [
+        "src/motion-pursuit/events.ts",
+        "src/motion-pursuit/numeric.ts"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "生成解析帧与结果，建立播放控制器及统一教学 ViewModel。",
+      "files": [
+        "src/motion-pursuit/frames.ts",
+        "src/motion-pursuit/playback.ts",
+        "src/motion-pursuit/teachingViewModel.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "实现独立场景 renderer、相对量图表、规范解题说明和页面装配。",
+      "files": [
+        "src/motion-pursuit/renderer.ts",
+        "src/motion-pursuit/chartRenderer.ts",
+        "src/motion-pursuit/solutionRenderer.ts",
+        "src/motion-pursuit/casePage.ts",
+        "motion-pursuit.html"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "为 MOT-003-STD-001 十个案例增加独立解析预期测试和状态/事件测试。",
+      "files": [
+        "tests/motionPursuit.test.ts",
+        "tests/motionPursuitEvents.test.ts"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "补充浏览器 E2E 并更新交互单元实现注册表。",
+      "files": [
+        "tests/e2e/motionPursuitWorkbench.spec.mjs",
+        "docs/product/interactive-unit-registry.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "严格遵循 docs/physics-units/MOT-003-pursuit-meeting.md 的物理定义和事件语义。",
+    "相对量统一采用 r=xB-xA、vr=vB-vA、ar=aB-aA；实际距离 d=|r|。",
+    "相遇、相对速度为零和距离极值必须是可区分的事件语义；相遇点即使 vr 不为零也必须识别距离局部最小值。",
+    "vr 恒等于零或 r 恒等于零时按持续状态处理，不生成无限或重复离散事件。",
+    "所有事件根按闭区间 [t0,t1] 过滤；端点根必须保留并明确标记。",
+    "事件时刻必须精确可定位，不得只落在最近采样帧。",
+    "所有展示通道必须从同一播放快照派生的唯一教学 ViewModel 读取。",
+    "采用独立案例模块；不得把 MOT-003 公式、事件或状态塞入摩擦、滑块—滑板或 PHYS-001 通用引擎。",
+    "不得新增运行时依赖；如浏览器 E2E 工具不可用，先报告阻塞，不得擅自安装依赖。",
+    "不得修改 PHYS-001 Golden 或造成既有案例回归。",
+    "首个真实错题、产品默认案例和默认展示时长尚待产品负责人确认，不得擅自将标准测试案例当作产品决策。",
+    "Coding Agent 仅在独立工作分支开发并提交独立 PR；不得写 main、合并 PR 或扩大任务范围。"
+  ],
+  "acceptance_criteria": [
+    "10 个 MOT-003-STD-001 标准案例的解析状态、相对量、距离和事件结果全部符合独立预期。",
+    "TEST-03 在相对速度非零时仍能识别相遇点的距离局部最小值。",
+    "TEST-04 能识别非相遇点的距离局部最大值。",
+    "TEST-05 能识别相切式相遇并将其与距离局部最小值关联。",
+    "TEST-06 能识别两次不同相遇事件且无重复。",
+    "TEST-07 和 TEST-10 正确处理闭区间端点相遇。",
+    "TEST-08 不生成持续重合区间中的无限离散事件。",
+    "TEST-09 不产生区间外相对速度零事件。",
+    "HUD、场景、图表、事件列表和解题说明的时间状态一致。",
+    "界面同时呈现有符号相对位置 r 与非负实际距离 d，并明确单位。",
+    "新增单元与 MECH-01 关联，注册表不复制或改写机制地图分类。",
+    "PHYS-001 Golden、PHYS-FRICTION-001 和 PHYS-SLIDER-PLANK-001 均无非预期回归。"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run typecheck",
+      "npm run build",
+      "npm test",
+      "npm run validate:task-specs",
+      "git diff --check",
+      "node tests/e2e/motionPursuitWorkbench.spec.mjs（按仓库现有 E2E 环境变量/本地服务约定执行）"
+    ],
+    "expected_results": [
+      "所有命令退出码为 0；如 E2E 环境缺失，记录具体阻塞并等待人工决策，不新增依赖。",
+      "MOT-003-STD-001 十个测试均通过，expected 值来自独立解析推导而非生产 solver。",
+      "相遇、同速、距离极值的事件语义与时刻正确，端点、重根、持续状态和数值容差边界正确。",
+      "所有展示通道使用同一时刻状态，关键交互可通过浏览器验收。",
+      "PHYS-001 Golden 内容不变；摩擦和滑块—滑板既有测试无非预期回归。",
+      "任务卡通过 specs/task.schema.json 校验。"
+    ],
+    "golden_policy": "unchanged",
+    "schema_validation": {
+      "schema": "specs/task.schema.json",
+      "validator": "npm run validate:task-specs",
+      "examples": [
+        "specs/tasks/MOT-003-pursuit-meeting.json"
+      ]
+    }
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "Product Owner",
+    "status": "draft",
+    "notes": "此任务卡已按定义整理，但尚未获得开发授权。用户已同意修订定义并生成任务卡，不等于批准 Coding Agent 开始实现。进入开发前须由产品负责人审阅首个真实错题/默认案例决策并明确批准。"
+  },
+  "status": "draft"
+}
