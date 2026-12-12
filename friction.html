@@ -10,40 +10,70 @@
       h1 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
       h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; color: #1f2329; border-left: 3px solid var(--blue); padding-left: 8px; }
       p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
-      .wrap { max-width: 1180px; margin: 0 auto; }
-      /* P2-003-001：桌面 A/E 并列主教学区域（DOM 顺序即阅读顺序，不使用 CSS order）。 */
-      .main-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+      .wrap { max-width: 1320px; margin: 0 auto; }
+
+      /* P2-004-001：顶部题目与已知条件区，横跨工作台宽度，不与 A/E 争主视觉。 */
+      .problem-brief { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+      .problem-brief__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .problem-brief__tag { font-size: 11px; color: var(--dim); background: #f2f3f5; border-radius: 10px; padding: 2px 8px; }
+      .problem-brief__body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 4px; }
+      .problem-brief__body p { margin: 0; font-size: 12px; line-height: 1.5; }
+      .params { font-size: 12px; line-height: 1.5; color: var(--muted); background: #f7f8fa; border-radius: 6px; padding: 8px 10px; }
+
+      /* P2-004-001：A/E 并列主区域，A 略宽；DOM 顺序即阅读顺序，不使用 CSS order。 */
+      .main-grid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 12px; }
       .main-grid > * { min-width: 0; }
-      .panel { margin-top: 12px; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+      .panel { padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
       canvas { background: #fff; border: 1px solid var(--line); border-radius: 8px; display: block; width: 100%; max-width: 100%; height: auto; }
-      .scene-wrap { max-width: 760px; margin: 0 auto; }
-      .params { font-size: 12px; color: var(--muted); background: #f7f8fa; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; }
+      .scene-shell { position: relative; width: 100%; }
+      .scene-hint { font-size: 12px; color: var(--dim); margin-top: 8px; }
+
+      /* B/C 已融入 A 仿真画面：四角固定 HTML/CSS HUD，中央观察安全区保持无遮挡。 */
+      .scene-hud { position: absolute; inset: 0; pointer-events: none; font-family: ui-monospace, monospace; }
+      .hud-corner {
+        position: absolute;
+        box-sizing: border-box;
+        max-width: 38%;
+        padding: 5px 8px;
+        border: 1px solid rgba(223, 226, 230, 0.9);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.82);
+        color: #1f2329;
+        font-size: 11px;
+        line-height: 1.45;
+        box-shadow: 0 1px 4px rgba(31, 35, 41, 0.06);
+      }
+      .hud-corner span { display: block; white-space: normal; }
+      .hud-corner--tl { top: 8px; left: 8px; }
+      .hud-corner--tr { top: 8px; right: 8px; text-align: right; }
+      .hud-corner--br { right: 8px; bottom: 8px; text-align: right; }
+      .hud-corner--bl { left: 8px; bottom: 8px; color: #874d00; }
+      .readout b { color: var(--blue); font-weight: 600; }
+      .readout__primary, .readout__secondary { min-width: 0; }
+      .readout__secondary { font-size: 10px; color: var(--muted); }
+      .readout__motion { font-size: 11px; }
+      .readout__boundary { font-size: 10px; }
+      .hud-idle { color: var(--dim); font-size: 10px; }
+      .readout__event { color: var(--red); font-size: 10px; }
+      .stage-static { color: var(--green); }
+      .stage-sliding { color: var(--orange); }
+
       .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
       button { padding: 6px 12px; border: 1px solid #c9cdd4; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
       button:hover { background: #f2f3f5; }
       button.event { border-color: var(--red); color: var(--red); }
       select { font-size: 13px; padding: 5px; }
       label { font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+      .controls-panel { margin-top: 10px; padding: 10px; background: #fafbfc; }
       .timeline-wrap { position: relative; padding: 16px 0 4px; }
       input[type="range"] { width: 100%; }
       .markers { position: absolute; top: 2px; left: 0; right: 0; height: 14px; }
       .marker { position: absolute; width: 2px; height: 12px; background: var(--red); cursor: pointer; }
       .marker::after { content: attr(data-label); position: absolute; top: -2px; left: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; }
-      /* P2-003-002：B/C 紧凑辅助读数（核心运动读数优先，受力明细次级，全部保留）。 */
-      #channelBC { padding: 8px 12px; margin-top: 8px; }
-      #channelBC h2 { font-size: 12px; margin-bottom: 6px; }
-      #channelBC .hint { margin-top: 6px; font-size: 11px; }
-      .readout { font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.5; background: #f7f8fa; border-radius: 6px; padding: 6px 10px; }
-      .readout b { color: var(--blue); font-weight: 600; }
-      .readout__primary, .readout__secondary { display: flex; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
-      .readout__secondary { font-size: 11px; color: var(--muted); opacity: 0.9; margin-top: 2px; }
-      .readout__boundary { margin-top: 4px; font-size: 11px; color: #a15c00; }
-      .readout__event { color: var(--red); font-size: 11px; }
-      .stage-static { color: var(--green); }
-      .stage-sliding { color: var(--orange); }
       .clock { font-family: ui-monospace, monospace; font-size: 13px; background: #eef3ff; border-radius: 6px; padding: 6px 10px; color: #1f2329; }
       .clock b { color: var(--blue); }
       .hint { font-size: 12px; color: var(--dim); margin-top: 8px; }
+
       /* E：五步规范解题过程（P2-002-002 输出语义类名） */
       .solution-panel { font-size: 13px; }
       .solution-panel__header h3 { font-size: 13px; margin: 0 0 6px; font-weight: 600; color: var(--blue); }
@@ -67,13 +97,14 @@
       .solution-boundary__label { display: block; font-size: 11px; color: var(--dim); }
       .solution-boundary__value { font-family: ui-monospace, monospace; font-size: 12px; }
       .solution-panel__summary { margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: #f6ffed; color: #237804; font-size: 12px; }
-      /* D：默认折叠的辅助曲线区域 */
+
+      /* D：A 区域内默认折叠的辅助曲线 */
+      .chart-disclosure { margin-top: 10px; padding: 10px; background: #fafbfc; }
       .chart-disclosure > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--blue); }
       .chart-disclosure > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
       .chart-disclosure[open] > summary { margin-bottom: 8px; }
       .chart-disclosure__hint { font-size: 12px; color: var(--dim); margin: 6px 0 0; }
       #frictionCharts svg { width: 100%; height: auto; display: block; background: #fff; }
-      /* P1-02 曲线模块输出的是无内联样式的 SVG，集成层提供配色（物理数值仍来自 ViewModel）。 */
       #frictionCharts .chart-bg { fill: #fff; }
       #frictionCharts .panel-title { fill: #1f2329; font-size: 13px; font-weight: 600; }
       #frictionCharts .panel-unit { fill: var(--dim); font-size: 11px; }
@@ -90,77 +121,85 @@
       #frictionCharts .cursor-line { stroke: #1f2329; stroke-width: 1; opacity: 0.55; }
       #frictionCharts .cursor-dot { fill: var(--blue); stroke: #fff; stroke-width: 1; }
       #frictionCharts .cursor-readout { fill: #1f2329; font-size: 11px; font-family: ui-monospace, monospace; }
+
       @media (max-width: 860px) {
         .main-grid { grid-template-columns: 1fr; }
+        .problem-brief__body { grid-template-columns: 1fr; }
       }
       @media (max-width: 640px) {
-        .solution-step__boundary { grid-template-columns: 1fr; }
+        body { padding: 12px; }
+        .hud-corner { max-width: 44%; padding: 3px 5px; font-size: 10px; line-height: 1.25; }
+        .hud-corner--tl { top: 5px; left: 5px; }
+        .hud-corner--tr { top: 5px; right: 5px; }
+        .hud-corner--br { right: 5px; bottom: 5px; }
+        .hud-corner--bl { left: 5px; bottom: 5px; }
+        .readout__secondary, .readout__boundary, .hud-idle, .readout__event { font-size: 9px; }
         .row { gap: 8px; }
+        .solution-step__boundary { grid-template-columns: 1fr; }
       }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <h1 id="caseTitle">PHYS-FRICTION-001 · 静摩擦 → 临界 → 滑动</h1>
-      <p>拉力 F(t)=kt 随时间线性增大；临界点 t=1.96 s 时摩擦力由 3.92 N 跳变为 2.94 N。摩擦力与加速度在临界点不平滑过渡。</p>
-
-      <div class="params" id="paramsSummary">
-        固定参数（不可编辑）：m=1 kg　g=9.8 m/s²　μs=0.4　μk=0.3　k=2 N/s　x₀=0 m　v₀=0 m/s　仿真窗口 0–4 s
-      </div>
-
-      <!-- 全局时间控制：唯一时间状态源，位于页面主内容最上方 -->
-      <div class="panel" id="globalControls">
-        <h2>全局时间控制（唯一时间状态源）</h2>
-        <div class="row">
-          <button id="toggle">播放</button>
-          <button id="reset">重置</button>
-          <button id="stepBack">上一帧</button>
-          <button id="stepForward">下一帧</button>
-          <button id="seekSlip" class="event">跳到临界事件</button>
-          <select id="speed" aria-label="播放速度">
-            <option value="0.5">0.5×</option>
-            <option value="1" selected>1×</option>
-            <option value="2">2×</option>
-          </select>
-          <span class="clock" id="globalClock" aria-live="polite">t = <b>0.000000</b> s</span>
+      <!-- 顶部题目与已知条件：跨全宽、紧凑、不可编辑。 -->
+      <section class="problem-brief" id="problemBrief" aria-label="题目与已知条件">
+        <div class="problem-brief__head">
+          <h1 id="caseTitle">PHYS-FRICTION-001 · 静摩擦 → 临界 → 滑动</h1>
+          <span class="problem-brief__tag">固定案例 · 参数不可编辑</span>
         </div>
-        <div class="timeline-wrap">
-          <div class="markers" id="frictionMarkers"></div>
-          <input type="range" id="frictionTimeline" min="0" max="4" step="any" value="0" aria-label="仿真时间轴" />
+        <div class="problem-brief__body">
+          <p id="problemStatement">水平面上质量 m=1 kg 的物体受随时间线性增大的拉力 F(t)=kt 作用。分析物体从静止、达到最大静摩擦力到滑动的全过程；临界点 t=1.96 s 后摩擦力由 3.92 N 跳变为 2.94 N，加速度不再为零。</p>
+          <div class="params" id="paramsSummary">已知：m=1 kg，g=9.8 m/s²，μs=0.4，μk=0.3，k=2 N/s，x₀=0 m，v₀=0 m/s；仿真窗口 0–4 s。</div>
         </div>
-        <div class="row">
-          <label><input type="checkbox" id="frictionForces" checked />受力箭头</label>
-          <label><input type="checkbox" id="frictionEvent" checked />临界标记</label>
-        </div>
-      </div>
+      </section>
 
-      <!-- A/E：主教学区域，桌面并列、窄屏单列 -->
+      <!-- A/E：题目区下方并列主区域；A 包含场景、控制、四角 HUD 与辅助曲线。 -->
       <div class="main-grid" id="mainGrid">
-        <div class="panel" id="channelA">
-          <h2>A · 物理场景</h2>
-          <div class="scene-wrap"><canvas id="frictionScene" width="960" height="560"></canvas></div>
-          <div class="hint">场景动画可含帧插值；精确读数以 B/C 与 E/D 的同源数值为准。</div>
-        </div>
+        <section class="panel" id="channelA">
+          <h2>A · 物理场景仿真（含实时读数与控制）</h2>
+          <div class="scene-shell" id="sceneShell">
+            <canvas id="frictionScene" width="960" height="560" aria-label="水平面摩擦力物理场景"></canvas>
+            <div class="scene-hud readout" id="frictionReadout" aria-label="仿真实时读数"></div>
+          </div>
+          <div class="scene-hint">场景动画可含帧插值；四角 HUD 与 E/D 的精确读数来自同一 ViewModel。</div>
 
-        <div class="panel" id="channelE">
+          <div class="panel controls-panel" id="globalControls">
+            <h2>仿真控制（唯一时间状态源）</h2>
+            <div class="row">
+              <button id="toggle">播放</button>
+              <button id="reset">重置</button>
+              <button id="stepBack">上一帧</button>
+              <button id="stepForward">下一帧</button>
+              <button id="seekSlip" class="event">跳到临界事件</button>
+              <select id="speed" aria-label="播放速度">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+              <span class="clock" id="globalClock" aria-live="polite">t = <b>0.000000</b> s</span>
+            </div>
+            <div class="timeline-wrap">
+              <div class="markers" id="frictionMarkers"></div>
+              <input type="range" id="frictionTimeline" min="0" max="4" step="any" value="0" aria-label="仿真时间轴" />
+            </div>
+            <div class="row">
+              <label><input type="checkbox" id="frictionForces" checked />受力箭头</label>
+              <label><input type="checkbox" id="frictionEvent" checked />临界标记</label>
+            </div>
+          </div>
+
+          <details class="chart-disclosure" id="chartDisclosure">
+            <summary>查看物理量变化曲线（辅助理解）</summary>
+            <p class="chart-disclosure__hint">曲线用于观察物理量随时间的变化，不是完成本题解题步骤的前提。</p>
+            <div id="frictionCharts"></div>
+          </details>
+        </section>
+
+        <section class="panel" id="channelE">
           <h2>E · 规范解题过程</h2>
           <div id="solutionPanel"></div>
-        </div>
+        </section>
       </div>
-
-      <!-- B/C：当前状态与受力读数（辅助） -->
-      <div class="panel" id="channelBC">
-        <h2>B/C · 当前状态与受力读数</h2>
-        <div class="readout" id="frictionReadout"></div>
-        <div class="hint">t=1.96 s 停在临界事件的静止侧（a=0）；滑动侧右极限 f=2.94 N、a=0.98 m/s² 独立列出，不覆盖当前读数。</div>
-      </div>
-
-      <!-- D：辅助曲线，默认折叠 -->
-      <details class="panel chart-disclosure" id="chartDisclosure">
-        <summary>查看物理量变化曲线（辅助理解）</summary>
-        <p class="chart-disclosure__hint">曲线用于观察物理量随时间的变化，不是完成本题解题步骤的前提。</p>
-        <div id="frictionCharts"></div>
-      </details>
     </div>
 
     <script type="module" src="./dist/friction/main.js"></script>

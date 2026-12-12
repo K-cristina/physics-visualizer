@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 /**
- * PHYS-FRICTION-P2-003-003：P2-003 视觉层级与统一时间状态的真实浏览器验收。
+ * PHYS-FRICTION-P2-004-001：顶部题目区、A/E 主区域与 A 内四角 HUD 的真实浏览器验收。
  *
  * 运行方式（不向仓库新增依赖）：
  *   NODE_PATH=<已缓存 playwright-core 的 node_modules> \
@@ -18,7 +18,7 @@ const BASE = process.env.FRICTION_E2E_BASE ?? "http://127.0.0.1:8765/friction.ht
 const SHOT = resolve(
   process.env.FRICTION_E2E_SHOT_DIR ?? "reports/friction/screenshots",
 );
-const SHOT_PREFIX = process.env.FRICTION_E2E_SHOT_PREFIX ?? "P2-003-003";
+const SHOT_PREFIX = process.env.FRICTION_E2E_SHOT_PREFIX ?? "P2-004-001";
 mkdirSync(SHOT, { recursive: true });
 
 const results = [];
@@ -46,21 +46,45 @@ const readoutText = () => page.locator("#frictionReadout").innerText();
 const readoutGroups = () =>
   page.evaluate(() => ({
     primary: document.querySelector("#frictionReadout .readout__primary")?.textContent ?? "",
+    motion: document.querySelector("#frictionReadout .readout__motion")?.textContent ?? "",
     secondary: document.querySelector("#frictionReadout .readout__secondary")?.textContent ?? "",
     boundary: document.querySelector("#frictionReadout .readout__boundary")?.textContent ?? "",
   }));
 const bcCompact = () =>
   page.evaluate(() => {
-    const bc = document.getElementById("channelBC").getBoundingClientRect();
-    const a = document.getElementById("channelA").getBoundingClientRect();
-    const e = document.getElementById("channelE").getBoundingClientRect();
+    const shell = document.getElementById("sceneShell").getBoundingClientRect();
+    const corners = Array.from(document.querySelectorAll("#frictionReadout .hud-corner"));
+    // 中央观察安全区：横纵各保留中间 30%，四角 HUD 不得进入。
+    const safe = {
+      left: shell.left + shell.width * 0.35,
+      right: shell.left + shell.width * 0.65,
+      top: shell.top + shell.height * 0.25,
+      bottom: shell.top + shell.height * 0.65,
+    };
+    const intersects = corners.some((el) => {
+      const r = el.getBoundingClientRect();
+      return !(r.right <= safe.left || r.left >= safe.right || r.bottom <= safe.top || r.top >= safe.bottom);
+    });
+    const widths = corners.map((el) => el.getBoundingClientRect().width / shell.width);
     return {
-      bcHeight: bc.height,
-      mainHeight: Math.min(a.height, e.height),
+      cornerCount: corners.length,
+      centralClear: !intersects,
+      maxCornerWidthRatio: widths.length ? Math.max(...widths) : 1,
       primary: document.querySelectorAll("#frictionReadout .readout__primary").length,
       secondary: document.querySelectorAll("#frictionReadout .readout__secondary").length,
     };
   });
+// HUD 角块只检查锚点位置是否稳定；内容长度变化允许改变尺寸，但不得移动角点。
+const hudPositions = () =>
+  page.evaluate(() =>
+    Array.from(document.querySelectorAll("#frictionReadout .hud-corner")).map((el) => {
+      const r = el.getBoundingClientRect();
+      if (el.classList.contains("hud-corner--tl")) return [Math.round(r.left), Math.round(r.top)];
+      if (el.classList.contains("hud-corner--tr")) return [Math.round(r.right), Math.round(r.top)];
+      if (el.classList.contains("hud-corner--br")) return [Math.round(r.right), Math.round(r.bottom)];
+      return [Math.round(r.left), Math.round(r.bottom)];
+    }),
+  );
 const solutionText = () => page.locator("#solutionPanel").innerText();
 const focusTitles = () =>
   page.locator("#solutionPanel .solution-step--focus .solution-step__title").allInnerTexts();
@@ -142,7 +166,7 @@ async function verifyBcSecondaryInteraction(label) {
 }
 const regionTops = () =>
   page.evaluate(() =>
-    ["globalControls", "channelA", "channelE", "channelBC", "chartDisclosure"].map(
+    ["problemBrief", "channelA", "channelE"].map(
       (id) => document.getElementById(id).getBoundingClientRect().top,
     ),
   );
@@ -150,7 +174,7 @@ const ordered = (list) => list.every((value, i) => i === 0 || value > list[i - 1
 // 桌面 A/E 并列时 top 相同，DOM 阅读顺序应直接按文档位置判断。
 const domSequenceOk = () =>
   page.evaluate(() => {
-    const ids = ["globalControls", "channelA", "channelE", "channelBC", "chartDisclosure"];
+    const ids = ["problemBrief", "channelA", "channelE"];
     const nodes = ids.map((id) => document.getElementById(id));
     return nodes.every(
       (node, i) =>
@@ -171,11 +195,47 @@ async function toggleDisclosure() {
 // ---------- Step 2：页面结构与新信息顺序 ----------
 
 const initialTops = await regionTops();
-check("DOM 顺序 时间控制→A→E→B/C→D", await domSequenceOk(), initialTops.join(" / "));
+check("DOM 顺序 题目条件→A→E", await domSequenceOk(), initialTops.join(" / "));
+
+const brief = await page.evaluate(() => {
+  const b = document.getElementById("problemBrief").getBoundingClientRect();
+  const wrap = document.querySelector(".wrap").getBoundingClientRect();
+  return {
+    top: b.top,
+    height: b.height,
+    width: b.width,
+    wrapWidth: wrap.width,
+    title: document.getElementById("caseTitle").textContent.trim(),
+    statement: document.getElementById("problemStatement").textContent.trim(),
+    params: document.getElementById("paramsSummary").textContent.trim(),
+  };
+});
 check(
-  "全局时间控制位于所有主区域顶部",
-  initialTops[0] < initialTops[1] && initialTops[0] < initialTops[2],
-  initialTops.join(" / "),
+  "顶部题目条件区跨全宽且紧凑",
+  brief.top < initialTops[1] && brief.height < 180 && Math.abs(brief.width - brief.wrapWidth) < 2,
+  `top=${brief.top.toFixed(0)} height=${brief.height.toFixed(0)} width=${brief.width.toFixed(0)} wrap=${brief.wrapWidth.toFixed(0)}`,
+);
+check(
+  "题目标题/题干/已知条件齐全",
+  brief.title.length > 0 && brief.statement.includes("F(t)=kt") && brief.params.includes("μs=0.4"),
+  `${brief.title} | ${brief.params.slice(0, 30)}`,
+);
+
+const nested = await page.evaluate(() => {
+  const a = document.getElementById("channelA");
+  const d = document.getElementById("chartDisclosure");
+  return {
+    controls: a.contains(document.getElementById("globalControls")),
+    readout: a.contains(document.getElementById("frictionReadout")),
+    d: a.contains(d),
+    charts: d.contains(document.getElementById("frictionCharts")),
+    bcPanel: Boolean(document.querySelector(".panel#channelBC")),
+  };
+});
+check(
+  "控制/HUD/D 归入 A，且无独立 B/C 面板",
+  nested.controls && nested.readout && nested.d && nested.charts && !nested.bcPanel,
+  JSON.stringify(nested),
 );
 await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-desktop-first-screen.png`, fullPage: false });
 
@@ -183,17 +243,23 @@ const layout = await page.evaluate(() => {
   const a = document.getElementById("channelA").getBoundingClientRect();
   const e = document.getElementById("channelE").getBoundingClientRect();
   const canvas = document.getElementById("frictionScene").getBoundingClientRect();
-  const ratio = canvas.width / canvas.height;
   return {
-    aLeft: a.left, aRight: a.right, aTop: a.top,
-    eLeft: e.left, eTop: e.top,
+    aLeft: a.left, aRight: a.right, aTop: a.top, aWidth: a.width,
+    eLeft: e.left, eTop: e.top, eWidth: e.width,
+    aShare: a.width / (a.width + e.width),
+    canvasWidth: canvas.width,
     sideBySide: e.left >= a.right - 2 && Math.abs(a.top - e.top) < 80,
-    canvasRatio: ratio,
+    canvasRatio: canvas.width / canvas.height,
     canvasInside: a.left <= canvas.left && canvas.right <= a.right + 1,
     overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
   };
 });
 check("桌面 A/E 并列且 A 在前", layout.sideBySide, `A.right=${layout.aRight.toFixed(1)} E.left=${layout.eLeft.toFixed(1)}`);
+check(
+  "A/E 宽度约 58:42，A 场景显著放大",
+  Math.abs(layout.aShare - 0.58) < 0.05 && layout.canvasWidth > 650,
+  `share=${layout.aShare.toFixed(3)} canvas=${layout.canvasWidth.toFixed(0)}`,
+);
 check("Canvas 保持 960:560 比例且不溢出容器", Math.abs(layout.canvasRatio - 960 / 560) < 0.02 && layout.canvasInside, `ratio=${layout.canvasRatio.toFixed(3)}`);
 check("桌面无横向溢出", !layout.overflow);
 
@@ -215,27 +281,39 @@ check(
 );
 check("E 不再使用旧六步因果插槽", (await page.locator("#causalPanel").count()) === 0);
 check("E 不含旧六步编号", !/E[1-6]/.test(await solutionText()));
-const compact = await bcCompact();
-check("B/C 采用两级读数分层", compact.primary === 1 && compact.secondary === 1, `primary=${compact.primary} secondary=${compact.secondary}`);
-check("B/C 高度明显低于 A/E 主区域", compact.bcHeight < compact.mainHeight * 0.8, `BC=${compact.bcHeight.toFixed(0)} main=${compact.mainHeight.toFixed(0)}`);
+
+const hud = await bcCompact();
+check(
+  "B/C 以四角 HUD 融入 A 仿真画面",
+  hud.cornerCount === 4 && hud.primary === 1 && hud.secondary === 1,
+  `corners=${hud.cornerCount} primary=${hud.primary} secondary=${hud.secondary}`,
+);
+check("HUD 不遮挡中央物理观察安全区", hud.centralClear, `clear=${hud.centralClear}`);
+check("HUD 角块不覆盖大半画布", hud.maxCornerWidthRatio <= 0.42, `maxRatio=${hud.maxCornerWidthRatio.toFixed(3)}`);
+const initialHudPositions = await hudPositions();
+
 const initialReadout = await readoutGroups();
-const primaryFields = ["时间", "阶段", "x", "v", "a"];
+const primaryFields = ["时间", "阶段"];
+const motionFields = ["x", "v", "a"];
 const secondaryFields = ["拉力 F", "摩擦力 f", "支持力 N", "重力 mg"];
 check(
   "B/C 核心运动读数全部保留",
-  primaryFields.every((field) => initialReadout.primary.includes(field)),
-  initialReadout.primary.replace(/\s+/g, " ").trim(),
+  primaryFields.every((field) => initialReadout.primary.includes(field)) &&
+    motionFields.every((field) => initialReadout.motion.includes(field)),
+  `${initialReadout.primary.replace(/\s+/g, " ").trim()} | ${initialReadout.motion.replace(/\s+/g, " ").trim()}`,
 );
 check(
   "B/C 受力明细全部保留",
   secondaryFields.every((field) => initialReadout.secondary.includes(field)),
   initialReadout.secondary.replace(/\s+/g, " ").trim(),
 );
+const primaryDecimals = initialReadout.primary.match(/\d+\.\d{6}/g)?.length ?? 0;
+const motionDecimals = initialReadout.motion.match(/\d+\.\d{6}/g)?.length ?? 0;
+const secondaryDecimals = initialReadout.secondary.match(/\d+\.\d{6}/g)?.length ?? 0;
 check(
   "B/C 数值仍保持 6 位小数",
-  (initialReadout.primary.match(/\d+\.\d{6}/g)?.length ?? 0) >= 4 &&
-    (initialReadout.secondary.match(/\d+\.\d{6}/g)?.length ?? 0) >= 4,
-  `primary=${initialReadout.primary.match(/\d+\.\d{6}/g)?.length ?? 0} secondary=${initialReadout.secondary.match(/\d+\.\d{6}/g)?.length ?? 0}`,
+  primaryDecimals >= 1 && motionDecimals >= 3 && secondaryDecimals >= 4,
+  `primary=${primaryDecimals} motion=${motionDecimals} secondary=${secondaryDecimals}`,
 );
 await verifyBcSecondaryInteraction("初始");
 check("D 默认折叠", (await page.locator("#chartDisclosure").evaluate((el) => el.open)) === false);
@@ -312,6 +390,12 @@ check("临界后阶段 sliding", (await readoutText()).includes("sliding"));
 check("临界后突出滑动阶段与运动分析", (await focusTitles()).join("、") === "滑动阶段、运动分析", (await focusTitles()).join("、"));
 check("临界后 E 含牛顿第二定律", (await solutionText()).includes("牛顿第二定律"));
 await assertChannelSync("临界后 t=2.5");
+const stableHudPositions = await hudPositions();
+check(
+  "HUD 四角位置不随数值更新抖动",
+  JSON.stringify(stableHudPositions) === JSON.stringify(initialHudPositions),
+  `${JSON.stringify(initialHudPositions)} -> ${JSON.stringify(stableHudPositions)}`,
+);
 const cursorAfter = await cursorX();
 check("D 游标随时间更新", cursorAfter !== cursorBefore, `${cursorBefore} -> ${cursorAfter}`);
 await page.screenshot({ path: `${SHOT}/${SHOT_PREFIX}-after-critical.png`, fullPage: true });
@@ -402,7 +486,16 @@ check("窗口 resize 不改倍速", (await page.locator("#speed").inputValue()) 
 await page.reload({ waitUntil: "networkidle" });
 await page.waitForTimeout(200);
 const narrowTops = await regionTops();
-check("窄屏 DOM 视觉顺序一致", ordered(narrowTops), narrowTops.join(" < "));
+check("窄屏视觉顺序为 题目条件→A→E", ordered(narrowTops), narrowTops.join(" < "));
+const narrowBrief = await page.evaluate(() => {
+  const b = document.getElementById("problemBrief").getBoundingClientRect();
+  return { height: b.height, width: b.width, innerWidth: window.innerWidth };
+});
+check(
+  "窄屏题目条件区仍在前且不横向溢出",
+  narrowBrief.height < 260 && narrowBrief.width <= narrowBrief.innerWidth + 1,
+  `height=${narrowBrief.height.toFixed(0)} width=${narrowBrief.width.toFixed(0)}`,
+);
 const narrowLayout = await page.evaluate(() => {
   const a = document.getElementById("channelA").getBoundingClientRect();
   const e = document.getElementById("channelE").getBoundingClientRect();
@@ -415,9 +508,13 @@ check("窄屏 A/E 单列不横挤", narrowLayout.stacked);
 check("窄屏无横向溢出", !narrowLayout.overflow);
 const narrowBc = await bcCompact();
 check(
-  "窄屏 B/C 仍紧凑且分层",
-  narrowBc.primary === 1 && narrowBc.secondary === 1 && narrowBc.bcHeight < narrowBc.mainHeight * 0.8,
-  `BC=${narrowBc.bcHeight.toFixed(0)} main=${narrowBc.mainHeight.toFixed(0)}`,
+  "窄屏 B/C 四角 HUD 仍完整且不遮挡中央",
+  narrowBc.cornerCount === 4 &&
+    narrowBc.primary === 1 &&
+    narrowBc.secondary === 1 &&
+    narrowBc.centralClear &&
+    narrowBc.maxCornerWidthRatio <= 0.5,
+  `corners=${narrowBc.cornerCount} clear=${narrowBc.centralClear} maxRatio=${narrowBc.maxCornerWidthRatio.toFixed(3)}`,
 );
 await verifyBcSecondaryInteraction("窄屏");
 check("窄屏 E 五步可见", (await stepCount()) === 5 && (await page.locator("#channelE").boundingBox()).height > 100);

@@ -151,18 +151,20 @@ function deriveSolutionAt(time: number) {
   };
 }
 
-test("W2-1 DOM 阅读顺序为 时间控制→A→E→B/C→D，不靠 CSS order 重排", () => {
+test("W2-1 DOM 阅读顺序为 题目条件→A→E，控制与 D 归入 A，不靠 CSS order 重排", () => {
   const order = [
-    'id="globalControls"',
+    'id="problemBrief"',
     'id="channelA"',
     'id="channelE"',
-    'id="channelBC"',
-    'id="chartDisclosure"',
   ].map((token) => pageHtml.indexOf(token));
-  assert.ok(order.every((index) => index >= 0), "五个区域均存在");
-  for (let i = 1; i < order.length; i += 1) {
-    assert.ok(order[i] > order[i - 1], `区域 ${i} 位于 ${i - 1} 之后`);
-  }
+  assert.ok(order.every((index) => index >= 0), "三个主区域均存在");
+  assert.ok(order[1] > order[0] && order[2] > order[1], "题目区→A→E 顺序正确");
+  const aStart = pageHtml.indexOf('id="channelA"');
+  const eStart = pageHtml.indexOf('id="channelE"');
+  const aBlock = pageHtml.slice(aStart, eStart);
+  assert.ok(aBlock.includes('id="globalControls"'), "仿真控制在 A 内");
+  assert.ok(aBlock.includes('id="chartDisclosure"'), "D 曲线在 A 内");
+  assert.ok(aBlock.includes('id="frictionReadout"'), "B/C HUD 在 A 内");
   assert.equal(/\border\s*:\s*-?\d/i.test(pageHtml), false, "不使用 CSS order 改变阅读顺序");
 });
 
@@ -179,10 +181,10 @@ test("W2-2 D 使用语义化 details/summary 且默认折叠", () => {
 });
 
 test("W2-3 E 默认可见、使用新插槽且旧六步不再是主内容", () => {
+  const aStart = pageHtml.indexOf('id="channelA"');
   const eStart = pageHtml.indexOf('id="channelE"');
-  const dStart = pageHtml.indexOf('id="chartDisclosure"');
-  assert.ok(eStart >= 0 && eStart < dStart, "E 位于 D 之前");
-  const eBlock = pageHtml.slice(eStart, dStart);
+  assert.ok(aStart >= 0 && eStart > aStart, "E 位于 A 之后");
+  const eBlock = pageHtml.slice(eStart);
   assert.match(eBlock, /规范解题过程/);
   assert.ok(eBlock.includes('id="solutionPanel"'), "使用五步解题插槽");
   assert.ok(!eBlock.includes('id="causalPanel"'), "不再挂载旧因果列表");
@@ -248,27 +250,33 @@ test("W2-7 D 展开后五图、临界跳变与共享游标保持 P1 数据", () 
 
 // ---------- P2-003-001：顶部时间控制 / A/E 主区域 / 响应式断点 ----------
 
-test("W3-1 全局时间控制先于所有内容区域，A/E 位于同一主区域", () => {
-  const controls = pageHtml.indexOf('id="globalControls"');
+test("W3-1 题目区先于主区域，控制/D/B-C-HUD 归入 A，E 独立并列", () => {
+  const brief = pageHtml.indexOf('id="problemBrief"');
   const mainGrid = pageHtml.indexOf('id="mainGrid"');
   const a = pageHtml.indexOf('id="channelA"');
   const e = pageHtml.indexOf('id="channelE"');
-  const bc = pageHtml.indexOf('id="channelBC"');
+  const readout = pageHtml.indexOf('id="frictionReadout"');
+  const controls = pageHtml.indexOf('id="globalControls"');
   const d = pageHtml.indexOf('id="chartDisclosure"');
-  assert.ok(controls >= 0 && controls < mainGrid, "控制在主内容最上方");
-  assert.ok(mainGrid < a && a < e && e < bc && bc < d, "主区域内 A 先于 E，B/C 与 D 在后");
+  const charts = pageHtml.indexOf('id="frictionCharts"');
+  assert.ok(brief >= 0 && brief < mainGrid && mainGrid < a && a < e, "题目区→A→E 顺序正确");
+  assert.ok(a < readout && readout < controls && controls < d && d < e, "A 内依次为 HUD→控制→D");
+  assert.ok(charts > d, "五图容器位于 D 内");
   assert.ok(pageHtml.includes('class="main-grid" id="mainGrid"'), "存在 A/E 网格容器");
+  assert.equal(pageHtml.includes('id="channelBC"'), false, "不再保留独立 B/C 大面板");
 });
 
-test("W3-2 桌面 A/E 并列、窄屏单列，Canvas 不裁切且无 CSS order", () => {
+test("W3-2 桌面 A/E 约 58:42、窄屏单列，Canvas 不裁切且无 CSS order", () => {
   assert.match(
     pageHtml,
-    /\.main-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.1fr\)\s+minmax\(0,\s*1fr\)/,
-    "桌面两列且 A 权重略高",
+    /\.main-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.38fr\)\s+minmax\(0,\s*1fr\)/,
+    "桌面两列约 58:42",
   );
   assert.match(pageHtml, /@media\s*\(max-width:\s*860px\)\s*\{\s*\.main-grid\s*\{\s*grid-template-columns:\s*1fr/);
+  assert.match(pageHtml, /\.wrap\s*\{[^}]*max-width:\s*1320px/, "主区域较 P2-003 更宽");
   assert.match(pageHtml, /canvas\s*\{[^}]*width:\s*100%[^}]*height:\s*auto/, "Canvas 保持比例");
   assert.match(pageHtml, /canvas\s*\{[^}]*max-width:\s*100%|canvas\s*\{[^}]*width:\s*100%/, "Canvas 不超出容器");
+  assert.ok(pageHtml.includes('id="frictionScene" width="960" height="560"'), "Canvas 绘制分辨率未改");
   assert.equal(/\border\s*:\s*-?\d/i.test(pageHtml), false, "不靠 CSS order 造成阅读顺序错位");
 });
 
@@ -283,9 +291,9 @@ const readoutBody = caseSource.slice(
   caseSource.indexOf("/** 唯一渲染入口"),
 );
 
-test("W4-1 B/C 采用核心读数 + 受力明细两级分层，全部字段保留", () => {
-  assert.match(readoutBody, /class="readout__primary"/, "核心运动读数层");
-  assert.match(readoutBody, /class="readout__secondary"/, "受力明细次级层");
+test("W4-1 B/C 全部字段保留并分层进入 A 内 HUD", () => {
+  assert.match(readoutBody, /class="[^"]*readout__primary"/, "核心运动读数层");
+  assert.match(readoutBody, /class="[^"]*readout__secondary"/, "受力明细层");
   for (const field of [
     "vm.time.toFixed(6)",
     "stageText",
@@ -324,11 +332,74 @@ test("W4-3 B/C 只展示读数，不重复 E 的推导文案", () => {
   assert.equal((readoutBody.match(/selectTeachingViewModel\(/g) ?? []).length, 0, "B/C 不派生第二 ViewModel");
 });
 
-test("W4-4 B/C 样式更低调、可换行且窄屏无横向溢出", () => {
-  assert.match(pageHtml, /#channelBC\s*\{[^}]*padding:\s*8px 12px/, "B/C 面板内边距收窄");
-  assert.match(pageHtml, /#channelBC h2\s*\{[^}]*font-size:\s*12px/, "B/C 标题降为 12px");
-  assert.match(pageHtml, /\.readout\s*\{[^}]*font-size:\s*12px/, "读数字号低于原 13px");
-  assert.match(pageHtml, /\.readout__primary,\s*\.readout__secondary\s*\{[^}]*flex-wrap:\s*wrap/, "读数可换行");
-  assert.match(pageHtml, /\.readout__secondary\s*\{[^}]*font-size:\s*11px/, "受力明细次级更小");
-  assert.match(pageHtml, /\.readout__primary,\s*\.readout__secondary\s*\{[^}]*min-width:\s*0/, "允许收缩防溢出");
+test("W4-4 B/C 以低干扰四角 HUD 呈现，中央安全区无遮挡", () => {
+  assert.match(pageHtml, /\.scene-hud\s*\{[^}]*position:\s*absolute/, "HUD 叠加在仿真容器");
+  assert.match(pageHtml, /\.scene-hud\s*\{[^}]*pointer-events:\s*none/, "HUD 不拦截场景交互");
+  assert.match(pageHtml, /\.hud-corner\s*\{[^}]*max-width:\s*38%/, "四角各自收缩，中央留空");
+  assert.match(pageHtml, /\.hud-corner\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.82\)/, "半透明低干扰背景");
+  for (const corner of [
+    /\.hud-corner--tl\s*\{[^}]*top:\s*8px[^}]*left:\s*8px/,
+    /\.hud-corner--tr\s*\{[^}]*top:\s*8px[^}]*right:\s*8px/,
+    /\.hud-corner--br\s*\{[^}]*right:\s*8px[^}]*bottom:\s*8px/,
+    /\.hud-corner--bl\s*\{[^}]*left:\s*8px[^}]*bottom:\s*8px/,
+  ]) {
+    assert.match(pageHtml, corner, `固定四角位置 ${corner}`);
+  }
+  assert.match(pageHtml, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.hud-corner\s*\{[^}]*font-size:\s*10px/, "窄屏 HUD 自适应");
+});
+
+// ---------- P2-004-001：顶部题目条件区 / 大型 A 场景 / 四角 HUD ----------
+
+test("W5-1 题目标题、题干与固定参数组成顶部横向紧凑区", () => {
+  const briefStart = pageHtml.indexOf('id="problemBrief"');
+  const briefEnd = pageHtml.indexOf('id="mainGrid"');
+  assert.ok(briefStart >= 0 && briefEnd > briefStart, "顶部题目区存在且先于 A/E");
+  const brief = pageHtml.slice(briefStart, briefEnd);
+  for (const id of ["caseTitle", "problemStatement", "paramsSummary"]) {
+    assert.ok(brief.includes(`id="${id}"`), `题目区含 ${id}`);
+  }
+  assert.match(brief, /固定案例 · 参数不可编辑/);
+  assert.match(pageHtml, /\.problem-brief__body\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.4fr\)\s+minmax\(0,\s*1fr\)/, "题干与参数横向排列");
+  assert.match(pageHtml, /@media\s*\(max-width:\s*860px\)[\s\S]*?\.problem-brief__body\s*\{\s*grid-template-columns:\s*1fr/, "窄屏题目区可换行");
+});
+
+test("W5-2 A 区域成为更大主场景，E 保持适中宽度", () => {
+  assert.match(pageHtml, /\.main-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.38fr\)\s+minmax\(0,\s*1fr\)/);
+  assert.match(pageHtml, /\.wrap\s*\{[^}]*max-width:\s*1320px/);
+  const aStart = pageHtml.indexOf('id="channelA"');
+  const eStart = pageHtml.indexOf('id="channelE"');
+  const aBlock = pageHtml.slice(aStart, eStart);
+  assert.ok(aBlock.includes('id="sceneShell"'));
+  assert.ok(aBlock.includes('id="frictionScene"'));
+  assert.ok(aBlock.includes('id="globalControls"'));
+  assert.ok(aBlock.includes('id="chartDisclosure"'));
+});
+
+test("W5-3 B/C 读数由同一 ViewModel 渲染到四个固定 HUD 角", () => {
+  for (const cls of ["hud-corner--tl", "hud-corner--tr", "hud-corner--br", "hud-corner--bl"]) {
+    assert.ok(readoutBody.includes(cls), `HUD 含 ${cls}`);
+  }
+  for (const field of [
+    "vm.time.toFixed(6)",
+    "stageText",
+    "r.position.toFixed(6)",
+    "r.velocity.toFixed(6)",
+    "r.acceleration.toFixed(6)",
+    "r.appliedForce.toFixed(6)",
+    "r.friction.toFixed(6)",
+    "r.normalForce.toFixed(6)",
+    "r.gravity.toFixed(6)",
+  ]) {
+    assert.ok(readoutBody.includes(field), `HUD 保留 ${field}`);
+  }
+  assert.equal((readoutBody.match(/controller\.snapshot\(\)/g) ?? []).length, 0, "HUD 不自取快照");
+  assert.equal((readoutBody.match(/selectTeachingViewModel\(/g) ?? []).length, 0, "HUD 不派生第二 ViewModel");
+});
+
+test("W5-4 临界双侧显示在左下辅助 HUD，不进入中央观察区", () => {
+  assert.match(readoutBody, /hud-corner--bl readout__boundary/);
+  assert.match(readoutBody, /hud-idle/, "非临界时左下仅显示不遮挡的辅助信息");
+  assert.match(readoutBody, /临界边界（static 侧）/);
+  assert.match(readoutBody, /滑动侧右极限/);
+  assert.equal((readoutBody.match(/hud-corner--/g) ?? []).length, 4, "恰好四个固定 HUD 角");
 });
