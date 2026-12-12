@@ -120,5 +120,5 @@
     "status": "approved",
     "notes": "用户已批准 P2-004 范围及 KaTeX 依赖。该集成验收任务等待 001/002/003 全部合并。"
   },
-  "status": "blocked"
+  "status": "ready"
 }

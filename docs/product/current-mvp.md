@@ -1,60 +1,110 @@
 # 当前 MVP（Current MVP）
 
-> 本文由 AI-001 从源码反推，描述**现在能跑起来的产品范围**。它不是路线图，也不代表产品负责人已确认的未来决策。
+> 本文描述仓库当前已有代码与可核验交付证据，不把目标产品形态写成已经实现的能力。战略方向以 `docs/product/northstar.md` 为准。
 
-## 1. 一句话定义
+## 1. 当前产品定位与边界
 
-当前 MVP 是一个**单题 PHYS-001「斜面 → 圆弧 → 抛体」二维物理动画页面**：物理过程由求解器预先算成帧数据，浏览器只负责回放、标注和数值核对。
+**目标使用场景：错题讲解。** 高中生课业时间紧张、校内管理严格，平时已有教材和辅导书。产品不要求学生额外完成一套日常课程；核心使用时刻是学生遇到一道自己已经尝试、但仍然想不通的物理题时，把问题交给产品，获得可信、清楚、符合高中考试表达习惯的讲解。
 
-## 2. Current MVP（已实现且有代码/测试证据）
+这是已确认的产品方向，不代表仓库已经实现通用题目提交、识别或自动解析。当前可运行产品仍是固定案例工作台。
 
-| 能力 | 具体表现 | 证据 |
+## 2. 当前可运行案例
+
+仓库目前有两条相互独立的运行链路：
+
+### 2.1 PHYS-001：斜面 → 圆弧 → 抛体
+
+- 入口：`index.html` / `src/main.ts`
+- 使用通用模型与仿真链路：`src/scene/`、`src/model/`、`src/physics/`、`src/render/`
+- 能力：固定场景动画、播放回放、事件导航、力/运动图层、数值读数和 Golden 回归。
+- Golden：`tests/golden/PHYS-001-baseline.json`，3336 帧、4 事件；基线受保护。
+- 该链路的已实现能力不能外推为任意题目解析或任意场景建模能力。
+
+### 2.2 PHYS-FRICTION-001：静摩擦 → 临界 → 滑动
+
+- 入口：`friction.html` / `src/friction/casePage.ts`
+- 独立案例模型，不经过通用 PHYS-001 引擎；固定参数由 `src/friction/config.ts` 提供，标准仿真窗口为 0–4 s。
+- 物理能力：水平面物体受线性增长水平拉力时，静摩擦自适应、达到最大静摩擦临界、切换为滑动摩擦并继续加速。
+- 事件：精确定位 `SLIP_START`，临界时区分静止侧当前值与滑动侧右极限。
+- 教学工作台：
+  - A：大型物理场景仿真；
+  - B/C：四角 HUD 显示阶段、时间、运动与受力读数；
+  - E：五步高中物理规范解题过程；
+  - D：五条物理量曲线，默认折叠，作为辅助观察；
+  - 全部通道共享同一教学 ViewModel 和时间状态。
+- 数学表达：本地 KaTeX 渲染公式；`ExactValue` / `numericFormatter` 区分可追溯精确值与 solver 近似读数，近似值显示 `≈`。
+- 当前边界：固定案例；无学生题目提交/导入、题目 OCR、通用题目理解、自动场景解析、账号/保存/分享、参数编辑或学生预测交互。
+
+## 3. 当前 MVP 已有能力与证据
+
+| 能力 | 当前表现 | 代码/验收证据 |
 |---|---|---|
-| 固定场景动画 | 斜面、圆弧、地面、坐标轴；Pi / P0 / C 标签；自动缩放视图 | `index.html`、`src/render/staticScene.ts`、`tests/milestoneA.test.ts` |
-| 播放回放 | 播放/暂停、重置、上一帧、下一帧、拖动时间轴、0.5×/1×/2× | `src/render/playback.ts`、`src/render/pageRenderer.ts`、`tests/milestoneC.test.ts` |
-| 事件导航 | 时间轴红色标记 + 入弧/脱离/撞回/滑回终点跳转按钮 | `src/render/pageRenderer.ts`、`src/physics/types.ts` |
-| 可视化图层 | 轨迹、`v`、`a`、`mg`、`N`、`f` 箭头开关 | `src/render/dynamicScene.ts`、`src/render/renderConfig.ts` |
-| 数值面板 | 阶段、时间、帧号、位置、速度矢量及模长、加速度、支持力、重力 | `src/render/pageRenderer.ts::updateReadout()` |
-| 物理阶段流转 | 斜面 → 圆弧 → 抛体 → 撞回圆弧 → 滑回终点/落地 | `src/model/events.ts`、`src/model/motions.ts` |
-| 事件定位 | 解析预估 + 二分精确定位；脱离用 `N<=0`，撞回用圆残差，落地用抛体方程求根 | `src/model/events.ts`、`src/model/eventSystem.ts`、`tests/milestoneB.test.ts` |
-| 数值积分 | RK4，默认 `dt=0.001s`，最长 20s | `src/model/motions.ts`、`src/model/simulator.ts` |
-| 力与约束 | 重力、斜面支持力、斜面摩擦、圆弧支持力；直线/圆弧/地面约束 | `src/model/forces.ts`、`src/model/constraints.ts` |
-| 场景参数化（代码层） | 重力、质量、斜面长度/角度/摩擦、半径/圆心/角度/方向、地面高度、初速度等可通过 `buildScene(overrides)` 覆盖 | `src/scene/sceneConfig.ts` |
-| 参数校验 | 非法几何/参数抛错；切线连续、法向单位、末端在圆上 | `src/scene/validate.ts`、`tests/milestoneA.test.ts` |
-| 回归保护 | golden 基线 3336 帧 / 4 事件 / SHA-256 冻结 | `tests/golden/PHYS-001-baseline.json`、`tests/milestoneE-step7.test.ts` |
+| PHYS-001 通用仿真 | 固定斜面、圆弧、抛体场景及回放 | `src/model/`、`src/physics/`、`src/render/` |
+| 摩擦力案例求解 | 静摩擦临界、滑动阶段解析求解与事件 | `src/friction/solver.ts`、`events.ts`、`frames.ts` |
+| 动态场景 | 摩擦力案例 A 场景 | `src/friction/renderer.ts`、`friction.html` |
+| 实时读数 | B/C HUD，统一时间和精确教学读数 | `src/friction/teachingViewModel.ts`、`casePage.ts` |
+| 规范解题 | 五步解题模型与 HTML 渲染 | `src/friction/solutionSteps.ts`、`solutionRenderer.ts` |
+| 曲线辅助 | F-t、f-t、a-t、v-t、x-t 五图，默认折叠 | `src/friction/chartSeries.ts`、`chartRenderer.ts` |
+| 公式显示 | 本地 KaTeX、安全校验与可读降级 | `src/friction/mathRenderer.ts`、`package.json` |
+| 数值表达 | 精确值来源追溯、近似读数标识 | `src/friction/exactValue.ts`、`numericFormatter.ts`、`exactFrictionCase.ts` |
+| 回归与浏览器验收 | 单元测试、Golden、真实 Chrome E2E | P2-004-004 报告与日志 |
 
-## 3. 当前明确不提供（Not in MVP）
+### 最近一次完整摩擦力工作台验收（2026-12-12）
 
-以下不是“还没做完的功能”，而是**当前代码里不存在或没有接线**：
+由 P2-004-004 任务分支实际执行并记录：
 
-| 项 | 状态 |
+- `npm ci`：通过，0 vulnerabilities。
+- `npm run validate:task-specs`：20 valid，2 个负向样例被拒。
+- `npm run typecheck`：通过。
+- `npm run build`：通过，包含本地 KaTeX 资源复制。
+- `npm test`：199 / 199 通过。
+- 真实 Chrome E2E：103 / 103 通过。
+- `tests/golden/PHYS-001-baseline.json`：无变化。
+
+证据：`reports/friction/PHYS-FRICTION-P2-004-004-report.md`、`reports/friction/P2-004-004-e2e-output.txt`、PR #29–#32。
+
+以上为最近一次任务验收记录；后续变更仍须重新运行质量门禁，不能把这组历史数字自动视为当前 HEAD 的新一轮实跑结果。
+
+## 4. 当前明确不提供
+
+| 能力 | 当前状态 |
 |---|---|
-| 页面参数编辑控件 | 不存在；页面调用 `buildScene()` 无覆盖 |
-| 场景切换 / 多题目 / 题目导入导出 | 不存在；`scene.id` 固定 `PHYS-001` |
-| 多物体、一般碰撞、任意约束求解 | 不存在；当前是单物体、预设约束 |
-| 弹簧、拉力、空气阻力 | 类型里有 `spring/tension/drag`，但未注册实现；`airResistance` 字段未进入抛体方程 |
-| 能量图、相图、公式推导面板 | 不存在 |
-| 后端、数据库、登录、保存/分享、协作 | 不存在；纯静态前端 |
-| CI、PR 模板、自动化审批 | 仓库内无 `.github/` 配置 |
-| 移动端专门适配 | 无；只有固定 960×560 Canvas 与控制面板 |
+| 学生提交自己的错题 | 尚未实现 |
+| 图片/PDF/手写题目上传与 OCR | 尚未实现 |
+| 自然语言题目理解与结构化 | 尚未实现 |
+| 通用物理场景解析和模型选择 | 尚未实现 |
+| 自动生成可信、可追溯的完整题目讲解 | 尚未实现；当前只有固定摩擦力案例的规范讲解 |
+| 多题目管理、历史错题本、保存/分享 | 尚未实现 |
+| 学生账号、后端、数据库 | 尚未实现 |
+| 参数编辑与预测交互 | 当前不提供；不属于 P2-004 范围 |
+| 任意接触、摩擦、多物体和综合约束求解 | 不可由当前独立摩擦案例推断为已支持 |
 
-## 4. Northstar（已批准）
+## 5. Northstar 与当前阶段
 
-Northstar 与产品战略的权威来源是 `docs/product/northstar.md`（STR-001 Product Strategy v1.0，Northstar 状态：已批准）。本文只描述**当前已实现事实**，不重复战略全文。
+Northstar 权威来源：`docs/product/northstar.md`（STR-001）。
 
-战略确立的长期方向：覆盖高中物理完整知识体系的动态学习系统，培养学生独立推演物理问题的能力。两个维度为「知识覆盖」与「学习能力」；最终价值是「知识覆盖是基础，独立推理能力是学习成果」。产品演进分 Phase 0～4，当前处于 **Phase 1 学习价值验证**，首个验证场景为「静摩擦向滑动摩擦转换」，与本仓库 `research/friction-model/PHYS-FRICTION-001` 及已实现的 `src/friction/` 独立案例一致。
+长期目标仍是覆盖高中物理完整知识体系，并培养学生独立推演物理问题的能力。产品入口优先聚焦学生真实困惑的错题：先提供可信、清楚、符合考试要求的题目讲解，建立使用信任；再逐步帮助学生理解机制、预测条件变化，并最终独立解决陌生问题。
 
-仍为 TBD 的问题（战略未回答，不得由 AI 发明）：
+当前阶段为 **Phase 1：学习价值验证**。验证顺序应符合学生真实使用动机和时间约束：
 
-1. 跨题目是否复用 golden 机制，还是每题独立基线？
-2. 部署形态（静态站点、嵌入课件、SaaS）与持久化/分享能力？
-3. 谁审批产品范围变化与 golden 基线更新？
+1. **讲解价值与信任验证（优先）**：学生提交/选择一道自己想不通的题，能否获得物理正确、步骤清楚、表达符合考试要求的讲解；学生是否认为解释解决了原有困惑，并愿意在下一道难题上继续使用。
+2. **理解验证（随后）**：学生能否不依赖界面复述关键物理关系、状态变化和临界条件。
+3. **迁移验证（后置）**：在讲解价值已建立后，再用条件变化或机制相似的新题评估独立推理和迁移能力。
 
-战略已将「UI 参数调整与结果预测」列入 Phase 4，但当前 Phase 1 不实现；用户画像与学习效果均标注为「尚未通过访谈/学习实验验证」。在这些答案确定前，任何“未来功能”都只能写成 TBD，不能写成承诺。
+不得要求学生为了产品实验额外完成与其当前困惑无关的练习；测试设计应尽量嵌入真实错题讲解流程，控制时间成本。讲解准确性必须由物理依据和标准答案审查，学生满意度不能替代正确性验证。
 
-## 5. 当前 MVP 的验收锚点
+### 当前阶段的产品边界
 
-- `npm ci`、`npm run typecheck`、`npm run build`、`npm test` 全部退出 0。
-- `npm test` 实测 48/48 通过。
-- golden 重新计算的 SHA-256 与文件记录一致：`ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3`。
-- 运行时代码未被 AI-001 修改；本任务只新增文档与 schema。
+- 当前固定 PHYS-FRICTION-001 只能作为讲解体验和教学表达的原型证据，不代表已经具备通用错题讲解能力。
+- 还没有真实题目提交、OCR、题目解析和多题目管理能力；其优先级需要在后续产品设计中单独定义。
+- P2-004 已完成的是界面、公式、数值表达和浏览器交互验收；不是错题讲解质量、用户信任或学习迁移的正式验证。
+- 不以播放时长、停留时长或单纯的页面满意度替代讲解正确性和问题解决价值。
+
+## 6. 验收与变更原则
+
+- 物理计算、状态转换、讲解结论和公式必须一致；讲解不得超出案例适用边界。
+- 所有精确数值必须有明确来源；无法证明精确形式的动态读数必须标为近似。
+- 新能力必须有明确的真实错题场景、输入/输出和验收标准。
+- 不得把固定案例实现描述成通用题目解析能力。
+- Golden 基线默认受保护，修改必须取得人工批准。
+- 学习效果未经正式测试不得标记为已验证。

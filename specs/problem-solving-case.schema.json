@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/K-cristina/physics-visualizer/specs/problem-solving-case.schema.json",
+  "title": "ProblemSolvingCase",
+  "description": "Single wrong-question solving attempt aggregate; not a persistence schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["caseId", "schemaVersion", "createdAt", "status", "input", "stages", "evidence", "errors"],
+  "properties": {
+    "caseId": {"type": "string", "minLength": 1},
+    "schemaVersion": {"const": "1.0.0"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["received", "processing", "solved_verified", "solved_with_caveats", "needs_clarification", "unable_to_solve"]},
+    "input": {"$ref": "#/$defs/problemInput"},
+    "recognition": {"$ref": "#/$defs/recognitionResult"},
+    "statement": {"$ref": "#/$defs/problemStatement"},
+    "knowledgeMapping": {"$ref": "#/$defs/knowledgeMapping"},
+    "solutionPlan": {"$ref": "#/$defs/solutionPlan"},
+    "derivation": {"$ref": "#/$defs/derivation"},
+    "computedResult": {"$ref": "#/$defs/computedResult"},
+    "verification": {"$ref": "#/$defs/verificationReport"},
+    "presentation": {"$ref": "#/$defs/solutionPresentation"},
+    "stages": {"type": "array", "items": {"$ref": "#/$defs/stageRecord"}},
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidenceRef"}},
+    "errors": {"type": "array", "items": {"$ref": "#/$defs/problemError"}},
+    "extensions": {"type": "object"}
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "solved_verified" } }, "required": ["status"] },
+      "then": {
+        "required": ["derivation", "computedResult", "verification", "presentation"],
+        "properties": {
+          "verification": { "properties": { "status": { "const": "passed" } }, "required": ["status"] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "solved_with_caveats" } }, "required": ["status"] },
+      "then": {
+        "required": ["verification", "presentation"],
+        "properties": {
+          "verification": { "properties": { "status": { "const": "inconclusive" } }, "required": ["status"] },
+          "presentation": { "properties": { "caveats": { "minItems": 1 } }, "required": ["caveats"] }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "evidenceRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidenceId", "sourceType", "description"],
+      "properties": {
+        "evidenceId": {"type": "string", "minLength": 1},
+        "sourceType": {"enum": ["user_input", "image_region", "ocr", "formula_recognition", "diagram_interpretation", "model_inference", "human_correction", "deterministic_solver", "verification_rule"]},
+        "description": {"type": "string"},
+        "assetRef": {"type": "string"},
+        "region": {"type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"], "properties": {
+          "x": {"type": "number", "minimum": 0}, "y": {"type": "number", "minimum": 0},
+          "width": {"type": "number", "exclusiveMinimum": 0}, "height": {"type": "number", "exclusiveMinimum": 0}
+        }},
+        "provider": {"type": "string"}, "modelVersion": {"type": "string"}
+      }
+    },
+    "fieldValue": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "status", "sourceEvidenceIds"],
+      "properties": {
+        "value": {}, "unit": {"type": "string"},
+        "status": {"enum": ["confirmed", "inferred", "ambiguous", "needs_confirmation", "unavailable"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "sourceEvidenceIds": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "notes": {"type": "string"}
+      }
+    },
+    "problemInput": {
+      "type": "object", "additionalProperties": false, "required": ["inputId", "media"],
+      "properties": {
+        "inputId": {"type": "string"},
+        "studentQuestion": {"type": "string", "pattern": "\\S"},
+        "media": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["mediaId", "mediaType", "assetRef"],
+          "properties": {
+            "mediaId": {"type": "string"}, "mediaType": {"enum": ["image", "pdf_page"]},
+            "assetRef": {"type": "string"}, "pageNumber": {"type": "integer", "minimum": 1},
+            "mimeType": {"type": "string"}, "width": {"type": "integer", "minimum": 1}, "height": {"type": "integer", "minimum": 1}
+          }
+        }},
+        "studentContext": {"$ref": "#/$defs/studentContext"}
+      },
+      "anyOf": [
+        {"properties": {"studentQuestion": {"type": "string", "pattern": "\\S"}}, "required": ["studentQuestion"]},
+        {"properties": {"media": {"type": "array", "minItems": 1}}, "required": ["media"]}
+      ]
+    },
+    "studentContext": {
+      "type": "object", "additionalProperties": false,
+      "required": ["confusionText"],
+      "properties": {
+        "confusionText": {"type": "string", "pattern": "\\S"},
+        "attemptedAnswer": {"type": "string"},
+        "expectedAnswer": {"type": "string"},
+        "sourceLabel": {"type": "string"}
+      }
+    },
+    "recognitionResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["recognitionId", "status", "textBlocks", "formulas", "diagramRegions"],
+      "properties": {
+        "recognitionId": {"type": "string"}, "status": {"enum": ["completed", "partial", "failed", "needs_confirmation"]},
+        "textBlocks": {"type": "array", "items": {"$ref": "#/$defs/recognizedBlock"}},
+        "formulas": {"type": "array", "items": {"$ref": "#/$defs/recognizedFormula"}},
+        "diagramRegions": {"type": "array", "items": {"$ref": "#/$defs/recognizedDiagram"}},
+        "provider": {"type": "string"}, "modelVersion": {"type": "string"}
+      }
+    },
+    "recognizedBlock": {
+      "type": "object", "additionalProperties": false, "required": ["blockId", "text", "status", "evidenceId"],
+      "properties": {"blockId": {"type": "string"}, "text": {"type": "string"},
+        "status": {"enum": ["confirmed", "inferred", "ambiguous", "needs_confirmation", "unavailable"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}, "evidenceId": {"type": "string"}}
+    },
+    "recognizedFormula": {
+      "type": "object", "additionalProperties": false, "required": ["formulaId", "latex", "status", "evidenceId"],
+      "properties": {"formulaId": {"type": "string"}, "latex": {"type": "string"}, "plainText": {"type": "string"},
+        "status": {"enum": ["confirmed", "inferred", "ambiguous", "needs_confirmation", "unavailable"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}, "evidenceId": {"type": "string"}}
+    },
+    "recognizedDiagram": {
+      "type": "object", "additionalProperties": false, "required": ["diagramId", "status", "evidenceId"],
+      "properties": {"diagramId": {"type": "string"}, "status": {"enum": ["confirmed", "inferred", "ambiguous", "needs_confirmation", "unavailable"]},
+        "description": {"type": "string"}, "entities": {"type": "array", "items": {"type": "object"}},
+        "relations": {"type": "array", "items": {"type": "object"}}, "evidenceId": {"type": "string"}}
+    },
+    "problemStatement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["normalizedText", "knownConditions", "unknownTargets", "constraints", "ambiguities"],
+      "properties": {
+        "normalizedText": {"type": "string"},
+        "knownConditions": {"type": "array", "items": {"$ref": "#/$defs/fieldValue"}},
+        "unknownTargets": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {
+          "name": {"type": "string"}, "unit": {"type": "string"}, "description": {"type": "string"}}}},
+        "constraints": {"type": "array", "items": {"$ref": "#/$defs/fieldValue"}},
+        "ambiguities": {"type": "array", "items": {"type": "object", "required": ["ambiguityId", "description", "blocking"], "properties": {
+          "ambiguityId": {"type": "string"}, "description": {"type": "string"}, "blocking": {"type": "boolean"},
+          "candidateInterpretations": {"type": "array", "items": {"type": "string"}}}}}
+      }
+    },
+    "knowledgeMapping": {
+      "type": "object", "additionalProperties": false, "required": ["courseNodeIds", "mechanismCandidates"],
+      "properties": {
+        "courseNodeIds": {"type": "array", "items": {"type": "string"}},
+        "mechanismCandidates": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+          "required": ["mechanismId", "mappingStatus", "implementationStatus", "applicability"],
+          "properties": {
+            "mechanismId": {"type": "string"}, "mappingStatus": {"enum": ["candidate", "reviewed", "validated", "rejected"]},
+            "implementationStatus": {"enum": ["concept_defined", "model_specified", "solver_implemented", "solver_verified", "composable", "production_ready"]},
+            "applicability": {"type": "string"}, "excludedConditions": {"type": "array", "items": {"type": "string"}},
+            "evidenceIds": {"type": "array", "items": {"type": "string"}}
+          }}
+        }
+      }
+    },
+    "solutionPlan": {
+      "type": "object", "additionalProperties": false, "required": ["planId", "researchObjects", "systemBoundary", "steps", "capabilityIds"],
+      "properties": {
+        "planId": {"type": "string"}, "researchObjects": {"type": "array", "items": {"type": "string"}},
+        "systemBoundary": {"type": "string"},
+        "steps": {"type": "array", "items": {"type": "object", "required": ["stepId", "objective", "method"], "properties": {
+          "stepId": {"type": "string"}, "objective": {"type": "string"}, "method": {"type": "string"},
+          "inputRefs": {"type": "array", "items": {"type": "string"}}, "outputRefs": {"type": "array", "items": {"type": "string"}}
+        }}},
+        "capabilityIds": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "derivation": {
+      "type": "object", "additionalProperties": false, "required": ["derivationId", "steps", "formulas"],
+      "properties": {
+        "derivationId": {"type": "string"},
+        "steps": {"type": "array", "items": {"type": "object", "required": ["stepId", "statement", "formulaRefs", "evidenceIds"], "properties": {
+          "stepId": {"type": "string"}, "statement": {"type": "string"}, "formulaRefs": {"type": "array", "items": {"type": "string"}},
+          "substitutions": {"type": "array", "items": {"type": "string"}}, "evidenceIds": {"type": "array", "items": {"type": "string"}}
+        }}},
+        "formulas": {"type": "array", "items": {"type": "object", "required": ["formulaId", "latex", "plainText"], "properties": {
+          "formulaId": {"type": "string"}, "latex": {"type": "string"}, "plainText": {"type": "string"},
+          "variableRefs": {"type": "array", "items": {"type": "string"}}
+        }}}
+      }
+    },
+    "computedResult": {
+      "type": "object", "additionalProperties": false, "required": ["values"],
+      "properties": {"values": {"type": "array", "items": {"type": "object", "required": ["target", "value", "unit", "evidenceIds"], "properties": {
+        "target": {"type": "string"}, "value": {"type": ["number", "string"]}, "unit": {"type": "string"},
+        "signConvention": {"type": "string"}, "evidenceIds": {"type": "array", "items": {"type": "string"}}
+      }}}}
+    },
+    "verificationReport": {
+      "type": "object", "additionalProperties": false, "required": ["status", "checks"],
+      "properties": {
+        "status": {"enum": ["passed", "failed", "inconclusive"]},
+        "checks": {"type": "array", "items": {"type": "object", "required": ["checkId", "status", "description"], "properties": {
+          "checkId": {"type": "string"}, "status": {"enum": ["passed", "failed", "not_applicable", "inconclusive"]},
+          "description": {"type": "string"}, "evidenceIds": {"type": "array", "items": {"type": "string"}}
+        }}},
+        "reviewer": {"type": "string"}, "verifiedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "solutionPresentation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["finalAnswer", "reasoningSteps", "assumptions", "caveats", "verificationSummary"],
+      "properties": {
+        "finalAnswer": {"type": "string"},
+        "reasoningSteps": {"type": "array", "items": {"type": "object", "required": ["stepId", "title", "content"], "properties": {
+          "stepId": {"type": "string"}, "title": {"type": "string"}, "content": {"type": "string"},
+          "formulaRefs": {"type": "array", "items": {"type": "string"}}
+        }}},
+        "assumptions": {"type": "array", "items": {"type": "string"}},
+        "caveats": {"type": "array", "items": {"type": "string"}},
+        "visualizations": {"type": "array", "items": {"type": "object", "required": ["type", "assetRef"], "properties": {
+          "type": {"enum": ["scene", "animation", "chart", "diagram"]}, "assetRef": {"type": "string"}, "description": {"type": "string"}
+        }}},
+        "verificationSummary": {"type": "string"}
+      }
+    },
+    "stageRecord": {
+      "type": "object", "additionalProperties": false, "required": ["stage", "status", "attempt"],
+      "properties": {
+        "stage": {"enum": ["intake", "recognition", "understanding", "knowledge", "solving", "verification", "presentation"]},
+        "status": {"enum": ["not_started", "running", "completed", "failed", "blocked", "stale"]},
+        "attempt": {"type": "integer", "minimum": 1}, "startedAt": {"type": "string", "format": "date-time"},
+        "completedAt": {"type": "string", "format": "date-time"}, "outputVersion": {"type": "string"}
+      }
+    },
+    "problemError": {
+      "type": "object", "additionalProperties": false, "required": ["code", "stage", "message", "retryable"],
+      "properties": {
+        "code": {"type": "string"},
+        "stage": {"enum": ["intake", "recognition", "understanding", "knowledge", "solving", "verification", "presentation", "orchestration"]},
+        "message": {"type": "string"}, "userMessage": {"type": "string"}, "retryable": {"type": "boolean"},
+        "evidenceIds": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
