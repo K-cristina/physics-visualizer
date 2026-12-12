@@ -153,9 +153,11 @@ test("MR-7 KaTeX 是生产依赖，页面只引用本地构建产物", () => {
   };
   assert.equal(pkg.dependencies?.katex, "0.19.1", "版本已被精确锁定");
   const html = readFileSync(new URL("../friction.html", import.meta.url), "utf8");
-  assert.match(html, /"katex":\s*"\.\/dist\/vendor\/katex\/katex\.mjs"/);
+  assert.match(html, /"katex":\s*"\.\/dist\/vendor\/katex\/katex\.js"/);
   assert.match(html, /href="\.\/dist\/vendor\/katex\/katex\.min\.css"/);
   assert.ok(!/https?:\/\/[^\s"]*katex/i.test(html), "无 KaTeX CDN 运行时依赖");
+  const copyScript = readFileSync(new URL("../scripts/copy-katex-assets.mjs", import.meta.url), "utf8");
+  assert.match(copyScript, /target:\s*"katex\.js"/, "构建脚本必须生成 .js 兼容别名");
 });
 
 test("MR-8 公式渲染是纯函数，不含 DOM 访问或计时器", () => {
