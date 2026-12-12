@@ -7,7 +7,8 @@
 - Base branch: `main`
 - Baseline: `49d0c6655a95a96b36a05bd7618f43f5cba7eb4b`（Merge PR #53，MVP-A-001 已合入）
 - Working branch: `feat/mvp-b-001-friction-verification`
-- Implementation / final code HEAD: `618025b97798103e846292365077d2788e034784`
+- Pre-existing remote task-card start commit: `541c297bff92e686812720ec1675a9cfe6b19915`
+- Implementation / final code HEAD: `7b36fb196034cb335828b247fd04fdf4867d4335`
 - Merge authorization: **无**。PR 必须保持打开，等待独立 Reviewer 与产品负责人验收。
 
 ## 1. 执行摘要
@@ -197,7 +198,7 @@ verification evidence 与 artifact dependencies 均指向输入条件 evidence �
 
 ## 9. 质量门禁记录
 
-所有命令均在 `/tmp/pv-p2-001`、实现 HEAD `618025b97798103e846292365077d2788e034784` 上实际执行。
+所有命令均在 `/tmp/pv-p2-001`、实现 HEAD `7b36fb196034cb335828b247fd04fdf4867d4335` 上实际执行。该实现 HEAD 已 rebase 到远端预置任务卡提交 `541c297` 之上。
 
 | 命令 | 退出码 | 实际输出摘要 |
 | --- | ---: | --- |
@@ -205,7 +206,7 @@ verification evidence 与 artifact dependencies 均指向输入条件 evidence �
 | `npm run validate:task-specs` | 0 | `Task specifications: 27 valid`；`Negative validation: 2 invalid samples rejected`；`Result: PASS` |
 | `npm run validate:problem-solving-case` | 0 | `ProblemSolvingCase Schema: Draft 2020-12 compilation passed` |
 | `npm run typecheck` | 0 | 无错误输出 |
-| `npm test` | 0 | `# tests 287`；`# pass 287`；`# fail 0`；`# skipped 0`；`duration_ms 1253.216208` |
+| `npm test` | 0 | `# tests 287`；`# pass 287`；`# fail 0`；`# skipped 0`；`duration_ms 1544.440375` |
 | `npm run build` | 0 | `copy-katex-assets: 已复制 3 个运行时文件与字体到 dist/vendor/katex` |
 | `git diff --check` | 0 | 无输出 |
 | Golden diff vs `49d0c66` | 0 | `tests/golden fixtures/friction` 无差异 |
@@ -225,7 +226,7 @@ verification evidence 与 artifact dependencies 均指向输入条件 evidence �
 
 ## 11. Reviewer 交接
 
-交付 PR 应保持 Draft / Open，不得合并。独立 Reviewer 应 checkout 实现 HEAD `618025b97798103e846292365077d2788e034784`，重点复核：
+交付 PR 应保持 Draft / Open，不得合并。独立 Reviewer 应 checkout 实现 HEAD `7b36fb196034cb335828b247fd04fdf4867d4335`，重点复核：
 
 1. `frictionVerificationMath.ts` 是否确实独立于生产 solver 执行路径；
 2. expected 值是否只来自 evidence-backed 输入模型，而非 solver 输出；
