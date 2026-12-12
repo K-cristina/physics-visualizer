@@ -54,8 +54,8 @@ The P0 capability batch consists of 20 edges:
 
 Key curriculum source references:
 - [cn2020, required B2, pp.14–16](`https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=24`)
-- [cn2020, required B3, static electricity and circuits, pp.18–19](`https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=28`)
-- [cn2020, required B3, electromagnetic field/waves and energy, pp.20–21](`https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=30`)
+- [cn2020, required B3, static electricity and circuits, pp.18–19](https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=27) and p.19](https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=28)
+- [cn2020, required B3, electromagnetic field/waves and energy, pp.20–21](https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=29) and p.21](https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/44a5142efe324ea08831f79048324599.pdf#page=30)
 
 ## 4. Acceptance checklist
 
