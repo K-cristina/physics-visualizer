@@ -1,0 +1,178 @@
+{
+  "task_id": "WQ-01-001",
+  "workflow_id": "LV-001-01",
+  "objective": "实现首个摩擦力错题试点的文字输入、确定性题目理解、范围判定与现有 FrictionThresholdConfig 适配预览，不执行物理求解。",
+  "background": "基于 main 及 DEV-01 实际代码审查修订 WQ-01。当前摩擦求解器只接受 FrictionThresholdConfig，ProblemInput schema 仅允许 media 非空，因此必须先做最小文本输入契约兼容修订。当前无 OCR/LLM provider，第一版采用受限确定性解析与人工确认，不得猜测。",
+  "scope": {
+    "in_scope": [
+      "为 ProblemInput 增加 text-only 兼容：media 允许空数组，studentQuestion 或非空 media 至少存在一个",
+      "在 ProblemInput 增加可选 studentContext，承载 confusionText、attemptedAnswer、expectedAnswer、sourceLabel",
+      "实现 WrongQuestionIntake DTO 与 ProblemSolvingCase 映射，保留原始题目和学生上下文",
+      "实现首个摩擦题型的确定性窄语法解析和证据引用",
+      "实现阻断歧义、学生确认、unsupported 及稳定错误码",
+      "生成与现有 FrictionThresholdConfig 完全一致的 adapter preview，并调用 validateFrictionConfig 做适用性校验",
+      "增加独立输入页/入口，覆盖真实交互状态",
+      "增加正向、反向、边界和 schema 回归测试",
+      "输出 reports/problem-solving/WQ-01-report.md"
+    ],
+    "out_of_scope": [
+      "调用 generateResult/stateAt 或任何摩擦 solver 函数",
+      "修改 src/friction/solver.ts、frames.ts、types.ts、config.ts",
+      "修改 src/model/**、src/physics/**、src/render/**",
+      "修改 PHYS-001 或 PHYS-FRICTION-001 Golden",
+      "OCR、LLM、外部 provider、图片/PDF 上传",
+      "账号、持久化、错题历史",
+      "第二种物理机制、通用自然语言解析器",
+      "WQ-02 求解、WQ-03 核验、WQ-04 题解展示"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/wq-01-intake-implementation",
+    "source_of_truth": "src",
+    "baseline_commit": "79d49b6491575d3bd0158fe67fc919d3cc0acf7a",
+    "related_documents": [
+      "specs/wrong-question/WQ-01-product-technical-spec.md",
+      "docs/architecture/problem-solving-architecture.md",
+      "specs/problem-solving-case.schema.json",
+      "src/problem-solving/contracts/types.ts",
+      "src/friction/types.ts",
+      "src/friction/config.ts",
+      "src/friction/solver.ts",
+      "src/friction/frames.ts",
+      "src/friction/events.ts",
+      "src/friction/solutionSteps.ts"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "检查任务基线、ProblemSolvingCase schema/types、静态页面入口和当前摩擦模块导出，形成文件级实施计划。",
+      "files": [
+        "specs/problem-solving/WQ-01-product-technical-spec.md",
+        "specs/problem-solving-case.schema.json",
+        "src/problem-solving/contracts/types.ts",
+        "index.html",
+        "friction.html",
+        "src/main.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "最小修改 ProblemInput schema/types，支持 text-only、media-only、两者同时及两者皆空拒绝，并增加 studentContext。",
+      "files": [
+        "specs/problem-solving-case.schema.json",
+        "src/problem-solving/contracts/types.ts",
+        "tests/problemSolvingCase.test.ts"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "实现 WrongQuestionIntake DTO、ProblemSolvingCase 映射、原始证据保留与字段级 evidence 引用。",
+      "files": [
+        "src/problem-solving/intake/wrongQuestionIntake.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "实现窄语法确定性摩擦题解析、歧义收集和不支持情形分类。",
+      "files": [
+        "src/problem-solving/understanding/frictionPilotParser.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "实现 FrictionThresholdConfig adapter preview，使用现有 validateFrictionConfig 做最后范围校验，不执行 solver。",
+      "files": [
+        "src/problem-solving/solving/frictionAdapterPreview.ts",
+        "src/friction/config.ts",
+        "src/friction/types.ts"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "实现独立输入与确认页面，接入静态应用入口，覆盖所有指定状态。",
+      "files": [
+        "index.html",
+        "src/main.ts",
+        "src/problem-solving/intake/"
+      ]
+    },
+    {
+      "step": 7,
+      "action": "补充正向/反向/边界/schema 测试，执行全套质量门禁并生成实施报告。",
+      "files": [
+        "tests/",
+        "reports/problem-solving/WQ-01-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "不引入新依赖；继续使用现有 Ajv 8.20.0",
+    "不调用 generateResult、stateAt、slipRightState、generateFrames",
+    "必须使用现有 FrictionThresholdConfig 和 validateFrictionConfig，不得定义第二套 solver config",
+    "只支持 F(t)=k·t、向右水平拉力、初始位置/速度/时间为 0、标准窗口 0–4s、采样间隔 1/60s",
+    "要求 μs>μk≥0；μs=μk 必须拒绝，遵循当前 config validator",
+    "criticalTime 必须严格小于 4s；criticalTime≥4s 拒绝，不修改 frame generator",
+    "解析不确定时必须请求确认或返回 unsupported，不得猜测",
+    "原始学生题目和上下文不可被解析结果覆盖",
+    "禁止修改通用物理引擎、现有摩擦求解器及 Golden 文件",
+    "任何实际代码差异超出规格必须停止并报告，不得自行扩大范围",
+    "本任务不授权合并 PR"
+  ],
+  "acceptance_criteria": [
+    "text-only ProblemInput 在 Draft 2020-12 schema 和 TS 类型中有效，无需伪造 media",
+    "media-only 旧输入继续有效；文本与媒体同时为空被拒绝",
+    "studentContext 在 schema 和 TS 类型中一致",
+    "原始 questionText/confusionText/attemptedAnswer/expectedAnswer 保留且不参与计算事实推断",
+    "标准题正确提取 m=1kg、g=9.8m/s²、μs=0.4、μk=0.3、k=2N/s、向右",
+    "所有数值条件包含单位和有效 evidence 引用",
+    "关键条件缺失/冲突/未确认时不能生成 config",
+    "超出机制适用域返回稳定错误码和用户可读说明",
+    "有效输入生成与现有 FrictionThresholdConfig 完全一致的配置，并通过 validateFrictionConfig",
+    "WQ-01 不执行求解器",
+    "页面各状态可验证，修改输入使旧解析结果失效",
+    "PHYS-001 与 PHYS-FRICTION-001 Golden 不变",
+    "typecheck、test、validate:task-specs、build 和 diff 检查实际通过",
+    "无新增依赖，禁止修改文件无 diff，实施报告完整"
+  ],
+  "verification": {
+    "commands": [
+      "npm ci",
+      "npm run typecheck",
+      "npm test",
+      "npm run validate:task-specs",
+      "npm run build",
+      "git diff --check",
+      "git diff --exit-code <base>...HEAD -- tests/golden fixtures/friction",
+      "git diff --exit-code <base>...HEAD -- src/model src/physics src/render src/friction/solver.ts src/friction/frames.ts src/friction/types.ts src/friction/config.ts"
+    ],
+    "expected_results": [
+      "所有命令实际退出码为 0",
+      "Schema 正反例覆盖 text-only/media-only/both/neither",
+      "全部新增解析、范围、状态和边界测试通过",
+      "PHYS-001 与 PHYS-FRICTION-001 Golden 无 diff",
+      "禁止修改目录/文件无 diff",
+      "报告绑定实际 HEAD SHA 并附真实命令输出"
+    ],
+    "golden_policy": "unchanged",
+    "schema_validation": {
+      "schema": "specs/problem-solving-case.schema.json",
+      "validator": "Ajv2020 8.20.0",
+      "examples": [
+        "text-only ProblemInput",
+        "media-only ProblemInput",
+        "text+media ProblemInput",
+        "empty ProblemInput negative fixture"
+      ]
+    }
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "独立 Reviewer + 用户（合并验收）",
+    "status": "approved",
+    "notes": "用户已明确同意对照当前 GitHub 代码修订 WQ-01 并单独启动开发。仅批准本任务范围；不授权合并。实际实施分支按用户指定改为 feat/wq-01-intake-implementation。原 base_branch 记录为 docs/lv-001-01-technical-spec，但该远端分支已不存在；实际基线与 PR base 均为 main 上的 DEV-01 合并提交 79d49b6491575d3bd0158fe67fc919d3cc0acf7a。合并前须经独立 Reviewer 与用户验收。"
+  },
+  "status": "in_review"
+}
