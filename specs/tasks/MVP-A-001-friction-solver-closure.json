@@ -160,5 +160,5 @@
     "status": "approved",
     "notes": "产品负责人已批准 MVP-001 采用摩擦力优先路线，并批准按 A→B→C→D 顺序推进。当前仅授权 MVP-A-001；B/C/D 必须等待前置任务验收后再放行。无 PR merge 授权。"
   },
-  "status": "approved"
+  "status": "in_review"
 }
