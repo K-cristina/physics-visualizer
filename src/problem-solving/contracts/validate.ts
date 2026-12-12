@@ -21,6 +21,8 @@ const STAGE_ORDER = [
   "presentation",
 ] as const;
 
+const SOLVED_PENDING_VERIFICATION = "solved_pending_verification";
+
 function issue(issues: ValidationIssue[], code: string, path: string, message: string): void {
   issues.push({ code, path, message });
 }
@@ -147,7 +149,7 @@ function validateArtifactDependencies(
   }
   if (
     terminalArtifactStale &&
-    ["solved_verified", "solved_with_caveats"].includes(value.status)
+    ["solved_verified", "solved_with_caveats", SOLVED_PENDING_VERIFICATION].includes(value.status)
   ) {
     issue(issues, "STALE_ARTIFACT_CANNOT_BE_CURRENT", "status", "A solved case cannot retain stale solving, verification, or presentation artifacts.");
   }
@@ -232,6 +234,31 @@ export function validateProblemSolvingCaseDomain(
       if (!stage || stage.status !== "completed") {
         issue(issues, "TERMINAL_STAGE_INCOMPLETE", "stages", `Terminal solved case requires completed stage: ${stageName}.`);
       }
+    }
+  }
+
+  if (value.status === SOLVED_PENDING_VERIFICATION) {
+    const solvingIndex = STAGE_ORDER.indexOf("solving");
+    for (const stageName of STAGE_ORDER.slice(0, solvingIndex + 1)) {
+      const stage = stageByName.get(stageName);
+      if (!stage || stage.status !== "completed") {
+        issue(issues, "PENDING_VERIFICATION_STAGE_INCOMPLETE", "stages", `Pending-verification case requires completed stage: ${stageName}.`);
+      }
+    }
+    for (const stageName of ["verification", "presentation"] as const) {
+      const stage = stageByName.get(stageName);
+      if (stage && stage.status !== "not_started") {
+        issue(issues, "PENDING_VERIFICATION_STAGE_NOT_PENDING", `stages.${stageName}`, `${stageName} must remain not_started until independent verification runs.`);
+      }
+    }
+    if (!value.solutionPlan || !value.derivation || !value.computedResult) {
+      issue(issues, "PENDING_VERIFICATION_ARTIFACTS_REQUIRED", "solutionPlan", "Pending-verification case requires solutionPlan, derivation and computedResult.");
+    }
+    if (value.verification) {
+      issue(issues, "PENDING_VERIFICATION_HAS_VERIFICATION", "verification", "Pending-verification case must not contain a verification report.");
+    }
+    if (value.presentation) {
+      issue(issues, "PENDING_VERIFICATION_HAS_PRESENTATION", "presentation", "Pending-verification case must not contain final presentation.");
     }
   }
 

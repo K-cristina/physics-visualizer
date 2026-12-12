@@ -1,0 +1,175 @@
+{
+  "fixtureId": "WQ-FRICTION-001",
+  "taskId": "MVP-A-001",
+  "note": "Canonical friction-first fixtures. Expected values are the analytic baseline recorded in MVP-001; tests must compare them with solver output derived from the existing friction solver.",
+  "standard": {
+    "caseId": "WQ-FRICTION-001",
+    "questionText": "一个质量为 1.0 kg 的物块放在粗糙水平地面上，物块与地面之间的最大静摩擦力对应的静摩擦因数为 0.40，动摩擦因数为 0.30。现对物块施加一个水平向右的拉力，拉力大小随时间均匀增加，其变化规律为 F(t)=2t N。物块初始时静止，取重力加速度 g=9.8 m/s²。求在 0~4 s 内的运动情况。",
+    "confusionText": "不理解为什么临界时刻仍然是静止侧，以及右极限的加速度为何跳变。",
+    "confirmation": {
+      "values": {
+        "mass": 1,
+        "gravity": 9.8,
+        "staticFrictionCoefficient": 0.4,
+        "kineticFrictionCoefficient": 0.3,
+        "forceGrowthRate": 2,
+        "forceDirection": "right",
+        "surface": "horizontal_rough"
+      },
+      "assumptions": {
+        "initialPosition": true,
+        "initialVelocity": true,
+        "startTime": true,
+        "endTime": true,
+        "sampleInterval": true
+      }
+    },
+    "expectedConfig": {
+      "mass": 1,
+      "gravity": 9.8,
+      "staticFrictionCoefficient": 0.4,
+      "kineticFrictionCoefficient": 0.3,
+      "forceGrowthRate": 2,
+      "initialPosition": 0,
+      "initialVelocity": 0,
+      "startTime": 0,
+      "endTime": 4,
+      "sampleInterval": 0.016666666666666666
+    },
+    "expected": {
+      "normalForce": 9.8,
+      "maxStaticFriction": 3.92,
+      "kineticFriction": 2.94,
+      "criticalTime": 1.96,
+      "criticalAppliedForce": 3.92,
+      "criticalStaticFriction": 3.92,
+      "criticalStaticAcceleration": 0,
+      "rightLimitFriction": 2.94,
+      "rightLimitAcceleration": 0.98,
+      "endpointAppliedForce": 8,
+      "endpointAcceleration": 5.06,
+      "endpointVelocity": 6.1608,
+      "endpointPosition": 4.869072,
+      "frameCount": 242,
+      "eventCount": 1
+    }
+  },
+  "variants": [
+    {
+      "caseId": "WQ-FRICTION-VARIANT-001",
+      "questionText": "质量为 2 kg 的物块置于粗糙水平面上，静摩擦因数 μs=0.50，动摩擦因数 μk=0.40，水平向右拉力 F(t)=3t N，g=10 m/s²，观察 0~4 s。",
+      "confusionText": "想核对非标准参数下的临界时刻与终点读数。",
+      "confirmation": {
+        "values": {
+          "mass": 2,
+          "gravity": 10,
+          "staticFrictionCoefficient": 0.5,
+          "kineticFrictionCoefficient": 0.4,
+          "forceGrowthRate": 3,
+          "forceDirection": "right",
+          "surface": "horizontal_rough"
+        },
+        "assumptions": {
+          "initialPosition": true,
+          "initialVelocity": true,
+          "startTime": true,
+          "endTime": true,
+          "sampleInterval": true
+        }
+      },
+      "expectedConfig": {
+        "mass": 2,
+        "gravity": 10,
+        "staticFrictionCoefficient": 0.5,
+        "kineticFrictionCoefficient": 0.4,
+        "forceGrowthRate": 3,
+        "initialPosition": 0,
+        "initialVelocity": 0,
+        "startTime": 0,
+        "endTime": 4,
+        "sampleInterval": 0.016666666666666666
+      },
+      "expected": {
+        "normalForce": 20,
+        "maxStaticFriction": 10,
+        "kineticFriction": 8,
+        "criticalTime": 3.3333333333333335,
+        "criticalAppliedForce": 10,
+        "criticalStaticFriction": 10,
+        "criticalStaticAcceleration": 0,
+        "rightLimitFriction": 8,
+        "rightLimitAcceleration": 1,
+        "endpointAppliedForce": 12,
+        "endpointAcceleration": 2,
+        "endpointVelocity": 1,
+        "endpointPosition": 0.2962962962962963,
+        "frameCount": 241,
+        "eventCount": 1,
+        "note": "tc=10/3 s 落在采样网格上，精确事件帧替换该采样帧而不额外增加帧。"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "caseId": "NEG-UNCONFIRMED",
+      "questionText": "一个质量为 1.0 kg 的物块放在粗糙水平地面上，静摩擦因数 0.40，动摩擦因数 0.30，水平向右拉力 F(t)=2t N，g=9.8 m/s²。",
+      "confirmation": null,
+      "expectedStatus": "needs_confirmation"
+    },
+    {
+      "caseId": "NEG-UNSUPPORTED-SURFACE",
+      "questionText": "物块沿斜面运动，质量为 1 kg。",
+      "confirmation": null,
+      "expectedStatus": "unsupported",
+      "expectedReasonCode": "SURFACE_UNSUPPORTED"
+    },
+    {
+      "caseId": "NEG-COEFFICIENT-EQUAL",
+      "questionText": "一个质量为 1 kg 的物块置于粗糙水平面上，静摩擦因数 0.30，动摩擦因数 0.30，水平向右拉力 F(t)=2t N，g=9.8 m/s²。",
+      "confirmation": {
+        "values": {
+          "mass": 1,
+          "gravity": 9.8,
+          "staticFrictionCoefficient": 0.3,
+          "kineticFrictionCoefficient": 0.3,
+          "forceGrowthRate": 2,
+          "forceDirection": "right",
+          "surface": "horizontal_rough"
+        },
+        "assumptions": {
+          "initialPosition": true,
+          "initialVelocity": true,
+          "startTime": true,
+          "endTime": true,
+          "sampleInterval": true
+        }
+      },
+      "expectedStatus": "unsupported",
+      "expectedReasonCode": "COEFFICIENT_ORDER_UNSUPPORTED"
+    },
+    {
+      "caseId": "NEG-CRITICAL-OUT-OF-WINDOW",
+      "questionText": "一个质量为 1 kg 的物块置于粗糙水平面上，静摩擦因数 0.80，动摩擦因数 0.30，水平向右拉力 F(t)=2t N，g=10 m/s²。",
+      "confirmation": {
+        "values": {
+          "mass": 1,
+          "gravity": 10,
+          "staticFrictionCoefficient": 0.8,
+          "kineticFrictionCoefficient": 0.3,
+          "forceGrowthRate": 2,
+          "forceDirection": "right",
+          "surface": "horizontal_rough"
+        },
+        "assumptions": {
+          "initialPosition": true,
+          "initialVelocity": true,
+          "startTime": true,
+          "endTime": true,
+          "sampleInterval": true
+        }
+      },
+      "expectedStatus": "unsupported",
+      "expectedReasonCode": "CRITICAL_TIME_OUT_OF_WINDOW"
+    }
+  ]
+}
