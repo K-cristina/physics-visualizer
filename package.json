@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "postbuild": "node scripts/copy-katex-assets.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --import tsx --test tests/*.test.ts",
     "validate:task-specs": "node scripts/validate-task-specs.mjs"
@@ -14,5 +15,8 @@
     "ajv": "8.20.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "katex": "0.19.1"
   }
 }

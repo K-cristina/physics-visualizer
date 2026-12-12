@@ -228,3 +228,92 @@ test("SR-11 渲染模块是纯函数：不改输入、无 DOM/计时器/求解�
     assert.equal(pattern.test(source), false, `渲染模块不含${label}`);
   }
 });
+
+// ---------- SR-12~16：P2-004-002 LaTeX 统一渲染 ----------
+
+test("SR-12 五步公式来自 LaTeX 源，HTML 显示 KaTeX 而非原始公式文本", () => {
+  const { model, panel, html } = solutionAt(2.5);
+  const latex = panel.steps.flatMap((step) => step.formulas);
+  assert.equal(latex.length, 9, "五步合计 9 条公式");
+  assert.ok(latex.every((item) => item.source.length > 0 && item.mode === "display"));
+  assert.ok(latex.some((item) => item.source.includes(String.raw`\frac`)), "含分式");
+  assert.ok(latex.some((item) => item.source.includes(String.raw`\mu_`)), "含希腊字母");
+  assert.ok(latex.some((item) => item.source.includes(String.raw`\mathrm{N}`)), "含规范单位");
+  assert.equal((html.match(/class="katex"/g) ?? []).length, 9, "9 条公式均经 KaTeX 排版");
+  assert.ok(!/math--fallback/.test(html), "标准公式不走降级");
+  for (const step of model.steps) {
+    for (const item of step.formulaLatex) {
+      assert.ok(
+        !/\{(normalForce|fMax|fk|tc)\}/.test(item.source),
+        `${item.id} 的数值占位符已填充`,
+      );
+      assert.equal(item.mode, "display");
+    }
+  }
+  assert.equal(model.steps.length, 5, "五步模型完整");
+  // 可读文本只存在于 aria-label / MathML annotation，不再作为可见列表正文节点。
+  assert.ok(!html.includes("<li>N - mg = 0</li>"));
+  assert.ok(!html.includes("<li>F − f_k = m·a</li>"));
+});
+
+test("SR-13 临界边界读数走统一公式入口，static 与 sliding 两侧独立", () => {
+  const { panel, html } = solutionAt(tc);
+  const boundary = panel.boundary!;
+  assert.equal(boundary.staticFormula.mode, "inline");
+  assert.match(boundary.staticFormula.source, /f_s = 3\.92 \\mathrm\{N\}/);
+  assert.match(boundary.staticFormula.source, /a = 0 \\mathrm\{m\/s\^2\}/);
+  assert.equal(boundary.slidingFormula?.mode, "inline");
+  assert.match(boundary.slidingFormula!.source, /f_k = 2\.94 \\mathrm\{N\}/);
+  assert.match(boundary.slidingFormula!.source, /a\(t_c\^\+\) = 0\.98/);
+  const boundaryTail = html.slice(html.indexOf("solution-step__boundary"));
+  const boundaryBlock = boundaryTail.slice(0, boundaryTail.indexOf("</li>"));
+  assert.equal((boundaryBlock.match(/class="katex"/g) ?? []).length, 2);
+  assert.match(html, /aria-label="临界边界两侧读数"/);
+  assert.equal((html.match(/class="katex"/g) ?? []).length, 11, "9 条步骤公式 + 2 条边界公式");
+});
+
+test("SR-14 LaTeX 数值随 ViewModel 更新，不硬编码基准值", () => {
+  const base = solutionAt(2).panel;
+  const mutatedVm = {
+    ...selectTeachingViewModel(result, new FrictionPlaybackController(result).snapshot()),
+    readings: { ...selectTeachingViewModel(result, new FrictionPlaybackController(result).snapshot()).readings, normalForce: 12.5 },
+    boundary: {
+      ...selectTeachingViewModel(result, new FrictionPlaybackController(result).snapshot()).boundary,
+      staticSide: { ...selectTeachingViewModel(result, new FrictionPlaybackController(result).snapshot()).boundary.staticSide, friction: 5.5 },
+    },
+  };
+  const changed = renderSolutionPanel(buildSolutionSteps(mutatedVm));
+  assert.notEqual(
+    changed.steps[0].formulas[1].source,
+    base.steps[0].formulas[1].source,
+    "S1 支持力公式随读数更新",
+  );
+  assert.match(changed.steps[0].formulas[1].source, /12\.5 \\mathrm\{N\}/);
+  assert.match(changed.steps[2].formulas[0].source, /5\.5 \\mathrm\{N\}/);
+  assert.ok(!changed.steps[0].formulas[1].source.includes("9.8"));
+});
+
+test("SR-15 单条非法公式只降级该公式，五步结构与其余排版保持完整", () => {
+  const { panel } = solutionAt(2.5);
+  const poisoned = structuredClone(panel) as typeof panel;
+  (poisoned.steps[0].formulas as unknown as Array<{ source: string }>)[0].source =
+    String.raw`\write18{bad}`;
+  const html = renderSolutionPanelHtml(poisoned);
+  assert.equal((html.match(/data-step="/g) ?? []).length, 5);
+  assert.equal((html.match(/math--fallback/g) ?? []).length, 1);
+  assert.equal((html.match(/class="katex"/g) ?? []).length, 8, "其余 8 条公式仍正常排版");
+  assert.ok(html.includes("不允许的 LaTeX 命令"));
+  assert.ok(!html.includes("<script"));
+});
+
+test("SR-16 公式 HTML 不引用 CDN，也不含播放控件或求解依赖", () => {
+  const { html } = solutionAt(2.5);
+  assert.ok(
+    !/<(script|link|img)[^>]+(src|href)="https?:/i.test(html),
+    "渲染内容无外部资源引用",
+  );
+  assert.ok(!/cdn\.jsdelivr|unpkg\.com|cdnjs/i.test(html));
+  assert.ok(!/<(script|input|button|form)\b/i.test(html));
+  assert.ok(!/renderToString/.test(html));
+});
+
