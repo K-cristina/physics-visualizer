@@ -42,7 +42,8 @@ PASS  临界前 t=1.5：A/E/B/C/D 同一时间状态  | t=1.500000 readout=1.500
 PASS  事件跳转精确到 1.960000  | 1.960000
 PASS  边界当前读数 static 侧 f=3.92/a=0
 PASS  边界右极限 f=2.94/a=0.98
-PASS  B/C 临界边界仍独立标注 static 与 sliding right-limit  | 临界边界（static 侧）：f=3.920000 N，a=0.000000 m/s²；滑动侧右极限 f=2.940000 N，a=0.980000 m/s²
+PASS  B/C 临界边界仍独立标注 static 与 sliding right-limit  | 临界边界（static 侧）：f=3.920000 N，a=0.000000 m/s²；滑动侧右极限 f=2.940000 N，a=0.980000 m/s² 临界事件帧
+PASS  临界事件标签位于左下 HUD，左上 HUD 下方无内容
 PASS  临界突出临界条件  | 临界条件
 PASS  E 临界静止侧带标签与数值
 PASS  E 滑动侧右极限独立带标签与数值
@@ -93,5 +94,5 @@ PASS  窄屏 E 五步可见
 PASS  窄屏 D 默认折叠
 PASS  窄屏键盘展开后五图可见  | panels=5
 
-=== E2E 汇总: 94 pass / 0 fail / 94 total ===
+=== E2E 汇总: 95 pass / 0 fail / 95 total ===
 截图目录: /tmp/pv-p2-001/reports/friction/screenshots

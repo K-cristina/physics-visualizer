@@ -68,7 +68,7 @@ export function mountFrictionPage(): FrictionPageHandle {
     readout.innerHTML = `
       <div class="hud-corner hud-corner--tl readout__primary">
         <span>时间：<b>${vm.time.toFixed(6)} s</b></span>
-        <span class="${stageClass}">阶段：<b>${stageText}</b></span>${frame.isEventBoundary ? '<span class="readout__event">临界事件帧</span>' : ""}
+        <span class="${stageClass}">阶段：<b>${stageText}</b></span>
       </div>
       <div class="hud-corner hud-corner--tr readout__motion">
         <span>x <b>${r.position.toFixed(6)}</b> m</span>
@@ -83,6 +83,7 @@ export function mountFrictionPage(): FrictionPageHandle {
       </div>
       <div class="hud-corner hud-corner--bl readout__boundary">
         ${boundaryLine || '<span class="hud-idle">辅助观察区 · 中央物理画面保持无遮挡</span>'}
+        ${frame.isEventBoundary ? '<span class="readout__event">临界事件帧</span>' : ""}
       </div>
     `;
     globalClock.innerHTML = `t = <b>${vm.time.toFixed(6)}</b> s`;

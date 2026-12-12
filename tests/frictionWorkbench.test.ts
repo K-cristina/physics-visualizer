@@ -401,5 +401,6 @@ test("W5-4 临界双侧显示在左下辅助 HUD，不进入中央观察区", ()
   assert.match(readoutBody, /hud-idle/, "非临界时左下仅显示不遮挡的辅助信息");
   assert.match(readoutBody, /临界边界（static 侧）/);
   assert.match(readoutBody, /滑动侧右极限/);
+  assert.match(readoutBody, /hud-corner--bl readout__boundary[\s\S]*readout__event/, "临界事件标签位于左下辅助区");
   assert.equal((readoutBody.match(/hud-corner--/g) ?? []).length, 4, "恰好四个固定 HUD 角");
 });

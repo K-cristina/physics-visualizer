@@ -377,6 +377,11 @@ check(
   atBoundary.boundary.includes("临界边界（static 侧）") && atBoundary.boundary.includes("滑动侧右极限"),
   atBoundary.boundary.replace(/\s+/g, " ").trim(),
 );
+check(
+  "临界事件标签位于左下 HUD，左上 HUD 下方无内容",
+  (await page.locator("#frictionReadout .hud-corner--tl .readout__event").count()) === 0 &&
+    (await page.locator("#frictionReadout .hud-corner--bl .readout__event").count()) === 1,
+);
 check("临界突出临界条件", (await focusTitles()).join("、") === "临界条件", (await focusTitles()).join("、"));
 const atSolution = await solutionText();
 check("E 临界静止侧带标签与数值", atSolution.includes("临界静止侧") && atSolution.includes("f = 3.92 N，a = 0 m/s²"));

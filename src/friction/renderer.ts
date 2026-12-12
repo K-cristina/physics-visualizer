@@ -54,13 +54,15 @@ export function createFrictionView(
   canvas: HTMLCanvasElement,
   config: FrictionThresholdConfig,
 ): FrictionView {
-  // 让整个仿真位移占画面约 70% 宽度。
+  // P2-004-001 反馈：把物体轨迹与地面线放进画布中央观察安全区。
+  // 起点位于 35% 宽度，整段位移约占 30% 宽度，终点落在 65% 宽度，
+  // 避免与四角 HUD 相撞；地面线置于 58% 高度，物体与箭头保持居中可读。
   const duration = config.endTime - config.startTime;
   const maxDisplacement =
     (config.forceGrowthRate / (6 * config.mass)) * duration ** 3;
-  const usableWidth = canvas.width - 180;
+  const usableWidth = canvas.width * 0.3;
   const scale = Math.max(1, usableWidth / Math.max(maxDisplacement, 1));
-  const originPx = { x: 80, y: canvas.height - 120 };
+  const originPx = { x: canvas.width * 0.35, y: canvas.height * 0.58 };
   return {
     scale,
     originPx,
@@ -204,21 +206,8 @@ export function drawFrictionScene(
   ctx.fillStyle = cfg.colors.text;
   ctx.fillText("x →", view.originPx.x + 4, view.groundY + 34);
 
-  // 临界事件：只作为「时间轴事件」的文字注记展示，不在场景里画竖线。
-  // 旧实现在 x=0 处画虚线竖线，容易被误读为独立的空间障碍或特殊位置；
-  // 实际上 tc 时刻物体的空间位置就是 x=0，与竖线重合会强化这种误解。
-  if (options.showEventMarker && options.event) {
-    const badgeX = 24;
-    const badgeY = 24;
-    ctx.font = "12px ui-monospace, monospace";
-    const annotation = frictionEventAnnotation(options.event);
-    // 色标与时间轴 marker 同色，表明二者指向同一事件。
-    ctx.fillStyle = cfg.colors.event;
-    ctx.fillRect(badgeX, badgeY - 9, 3, 12);
-    ctx.fillText(annotation.primary, badgeX + 9, badgeY);
-    ctx.fillStyle = cfg.colors.text;
-    ctx.fillText(annotation.secondary, badgeX + 9, badgeY + 16);
-  }
+  // P2-004-001：事件语义由 A 内四角 HUD 承载，Canvas 不再在左上角 HUD 下方绘制注记，
+  // 保留中央观察区干净；临界位置仍由跟随物体的高亮圈标识（见下）。
 
   // 物体（空间位置完全由帧数据决定）
   const object = view.toScreen(frame.position);
