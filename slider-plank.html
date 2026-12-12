@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PHYS-SLIDER-PLANK-001 · 滑块—滑板首次共速教学工作台</title>
+    <link rel="stylesheet" href="./dist/vendor/katex/katex.min.css" />
+    <script type="importmap">
+      { "imports": { "katex": "./dist/vendor/katex/katex.js" } }
+    </script>
+    <style>
+      :root { --line:#dfe2e6; --muted:#646a73; --dim:#86909c; --blue:#3370ff; --red:#f53f3f; --green:#00b42a; --orange:#ff8800; }
+      body { margin:0; padding:20px; font-family:system-ui,-apple-system,"PingFang SC",sans-serif; background:#f7f8fa; color:#1f2329; }
+      h1 { font-size:18px; margin:0 0 4px; font-weight:600; }
+      h2 { font-size:14px; margin:0 0 8px; font-weight:600; color:#1f2329; border-left:3px solid var(--blue); padding-left:8px; }
+      p { margin:0 0 12px; font-size:13px; color:var(--muted); }
+      .wrap { max-width:1320px; margin:0 auto; }
+      .problem-brief { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+      .problem-brief__head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+      .problem-brief__tag { font-size:11px; color:var(--dim); background:#f2f3f5; border-radius:10px; padding:2px 8px; }
+      .problem-brief__body { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(260px,.7fr); gap:12px; align-items:start; margin-top:4px; }
+      .problem-brief__body p { margin:0; font-size:12px; line-height:1.5; }
+      .params { font-size:12px; line-height:1.5; color:var(--muted); background:#f7f8fa; border-radius:6px; padding:8px 10px; }
+      .velocity-control { background:#f5f8ff; border:1px solid #c9d7ff; border-radius:6px; padding:8px 10px; }
+      .velocity-control label { display:flex; align-items:center; justify-content:space-between; font-size:12px; gap:8px; }
+      .velocity-control output { font-family:ui-monospace,monospace; color:var(--blue); font-weight:700; }
+      .velocity-control input { width:100%; margin-top:6px; }
+      .velocity-control small { display:block; color:var(--dim); margin-top:2px; }
+      .main-grid { display:grid; grid-template-columns:minmax(0,1.38fr) minmax(0,1fr); gap:14px; align-items:start; margin-top:12px; }
+      .main-grid > * { min-width:0; }
+      .panel { padding:12px; background:#fff; border:1px solid var(--line); border-radius:8px; }
+      canvas { background:#fff; border:1px solid var(--line); border-radius:8px; display:block; width:100%; max-width:100%; height:auto; }
+      .scene-shell { position:relative; width:100%; }
+      .scene-hint { font-size:12px; color:var(--dim); margin-top:8px; }
+      .scene-hud { position:absolute; inset:0; pointer-events:none; font-family:ui-monospace,monospace; }
+      .hud-corner { position:absolute; box-sizing:border-box; max-width:38%; padding:5px 8px; border:1px solid rgba(223,226,230,.9); border-radius:6px; background:rgba(255,255,255,.82); color:#1f2329; font-size:11px; line-height:1.45; box-shadow:0 1px 4px rgba(31,35,41,.06); }
+      .hud-corner span { display:block; white-space:normal; }
+      .hud-corner--tl { top:8px; left:8px; }
+      .hud-corner--tr { top:8px; right:8px; text-align:right; }
+      .hud-corner--br { right:8px; bottom:8px; text-align:right; }
+      .hud-corner--bl { left:8px; bottom:8px; color:#874d00; }
+      .readout b { color:var(--blue); font-weight:600; }
+      .stage-common { color:var(--green); }
+      .stage-sliding { color:var(--orange); }
+      .readout__event { color:var(--red); }
+      .row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+      button { padding:6px 12px; border:1px solid #c9cdd4; border-radius:6px; background:#fff; cursor:pointer; font-size:13px; }
+      button:hover:not(:disabled) { background:#f2f3f5; }
+      button:disabled { cursor:not-allowed; opacity:.5; }
+      button.event { border-color:var(--red); color:var(--red); }
+      select { font-size:13px; padding:5px; }
+      .controls-panel { margin-top:10px; padding:10px; background:#fafbfc; }
+      .timeline-wrap { position:relative; padding:16px 0 4px; }
+      input[type="range"] { width:100%; }
+      .markers { position:absolute; top:2px; left:0; right:0; height:14px; }
+      .marker { position:absolute; width:2px; height:12px; background:var(--red); cursor:pointer; }
+      .marker::after { content:attr(data-label); position:absolute; top:-2px; left:4px; font-size:11px; color:var(--muted); white-space:nowrap; }
+      .clock { font-family:ui-monospace,monospace; font-size:13px; background:#eef3ff; border-radius:6px; padding:6px 10px; color:#1f2329; }
+      .clock b { color:var(--blue); }
+      .solution-panel { font-size:13px; }
+      .solution-panel__header h3 { font-size:13px; margin:0 0 6px; font-weight:600; color:var(--blue); }
+      .solution-step-list { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; }
+      .solution-step { border:1px solid var(--line); border-left-width:3px; border-radius:6px; padding:8px 10px; background:#fff; }
+      .solution-step--prerequisite { border-left-color:var(--dim); }
+      .solution-step--focus { border-left-color:var(--blue); background:#f5f8ff; }
+      .solution-step--established { border-left-color:var(--green); }
+      .solution-step--upcoming { border-left-color:#c9cdd4; opacity:.72; }
+      .solution-step__head { display:flex; align-items:baseline; gap:8px; }
+      .solution-step__order { font-family:ui-monospace,monospace; color:var(--blue); font-weight:600; }
+      .solution-step__head h4 { margin:0; font-size:13px; flex:1; }
+      .solution-step__status { font-size:11px; color:var(--dim); }
+      .solution-step__conclusion { margin:6px 0 2px; font-weight:600; }
+      .solution-step__formulas { margin:4px 0; padding-left:20px; font-size:12px; }
+      .solution-step__explanation { margin:0; color:var(--muted); font-size:12px; }
+      .math--inline { display:inline-block; }
+      .math--display { display:block; overflow-x:auto; overflow-y:hidden; padding:2px 0; }
+      .math--fallback { color:#874d00; font-family:ui-monospace,monospace; }
+      .chart-disclosure { margin-top:10px; padding:10px; background:#fafbfc; }
+      .chart-disclosure > summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--blue); }
+      #sliderPlankCharts svg { width:100%; height:auto; display:block; background:#fff; }
+      #sliderPlankCharts .chart-bg { fill:#fff; }
+      #sliderPlankCharts .panel-title { fill:#1f2329; font-size:13px; font-weight:600; }
+      #sliderPlankCharts .axis { stroke:#c9cdd4; stroke-width:1; }
+      #sliderPlankCharts .tick-x,#sliderPlankCharts .tick-y { fill:var(--muted); font-size:10px; font-family:ui-monospace,monospace; }
+      #sliderPlankCharts .series-line { fill:none; stroke-width:1.8; }
+      #sliderPlankCharts .event-line { stroke:var(--red); stroke-width:1; stroke-dasharray:4 3; }
+      #sliderPlankCharts .event-label { fill:var(--red); font-size:11px; }
+      .common-summary { margin-top:8px; padding:8px 10px; border-radius:6px; background:#f6ffed; color:#237804; font-size:12px; }
+      @media (max-width:860px) { .main-grid,.problem-brief__body { grid-template-columns:1fr; } }
+      @media (max-width:640px) { body{padding:12px;} .hud-corner{max-width:44%;padding:3px 5px;font-size:10px;} }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="problem-brief" id="problemBrief" aria-label="题目与已知条件">
+        <div class="problem-brief__head">
+          <h1>PHYS-SLIDER-PLANK-001 · 滑块—滑板首次共速</h1>
+          <span class="problem-brief__tag">固定参数 · 仅初速度可调</span>
+        </div>
+        <div class="problem-brief__body">
+          <div>
+            <p id="problemStatement">光滑水平地面上，质量 m=1 kg 的滑块以初速度 v₀ 向右滑上初始静止、质量 M=2 kg 的长木板。滑块与木板间动摩擦因数 μk=0.3，取 g=9.8 m/s²。研究从开始相对滑动到首次共速的过程；模拟在首次共速事件处终止。</p>
+          </div>
+          <div class="velocity-control" id="velocityControl">
+            <label for="initialVelocitySlider">滑块初速度 v₀ <output id="initialVelocityValue" for="initialVelocitySlider">5.0</output> m/s</label>
+            <input id="initialVelocitySlider" type="range" min="0" max="10" step="0.1" value="5" aria-label="滑块初速度" />
+            <small>唯一可调参数：0–10 m/s，步长 0.1 m/s</small>
+          </div>
+        </div>
+        <div class="params" id="paramsSummary"></div>
+        <div class="common-summary" id="eventSummary"></div>
+      </section>
+
+      <div class="main-grid" id="mainGrid">
+        <section class="panel" id="channelA">
+          <h2>A · 双物体相对运动仿真</h2>
+          <div class="scene-shell" id="sceneShell">
+            <canvas id="sliderPlankScene" width="960" height="560" aria-label="滑块与木板物理场景"></canvas>
+            <div class="scene-hud readout" id="sliderPlankReadout" aria-label="仿真实时读数"></div>
+          </div>
+          <div class="scene-hint">滑块对地位移、木板对地位移与滑块相对木板位移分列显示，不混用。</div>
+          <div class="panel controls-panel" id="globalControls">
+            <h2>仿真控制（唯一时间状态源）</h2>
+            <div class="row">
+              <button id="toggle">播放</button>
+              <button id="reset">重置</button>
+              <button id="stepBack">上一帧</button>
+              <button id="stepForward">下一帧</button>
+              <button id="seekCommon" class="event">跳到首次共速</button>
+              <select id="speed" aria-label="播放速度">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+              <span class="clock" id="globalClock" aria-live="polite">t = <b>0</b> s</span>
+            </div>
+            <div class="timeline-wrap">
+              <div class="markers" id="sliderPlankMarkers"></div>
+              <input type="range" id="sliderPlankTimeline" min="0" max="1" step="any" value="0" aria-label="仿真时间轴" />
+            </div>
+          </div>
+          <details class="chart-disclosure" id="chartDisclosure">
+            <summary>查看物理量变化曲线（辅助理解）</summary>
+            <div id="sliderPlankCharts"></div>
+          </details>
+        </section>
+
+        <section class="panel" id="channelE">
+          <h2>E · 规范解题过程</h2>
+          <div id="sliderPlankSolutionPanelHost"></div>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="./dist/slider-plank/main.js"></script>
+  </body>
+</html>
