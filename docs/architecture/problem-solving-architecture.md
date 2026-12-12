@@ -122,9 +122,19 @@ VerificationReport 总状态为 passed、failed、inconclusive。只有 passed �
 
 ## 8. 任务状态机
 
-内部阶段：received -> input_validated -> recognized -> understood -> mapped -> planned -> solved -> verified -> presented。
+聚合对象的顶层 status 与 stages[].status 是两个不同维度，不得互相替代：
 
-终态：solved_verified、solved_with_caveats、needs_clarification、unable_to_solve。
+- 顶层 status：received、processing，或以下终态之一。
+- stages[].status：not_started、running、completed、failed、blocked、stale；每个 stage 对应 intake、recognition、understanding、knowledge、solving、verification、presentation。
+- 内部推进顺序：received -> input_validated -> recognized -> understood -> mapped -> planned -> solved -> verified -> presented。input_validated、planned、solved、verified 是编排事件/里程碑，不是独立的 stage 枚举值。
+- 终态：solved_verified、solved_with_caveats、needs_clarification、unable_to_solve。
+
+终态约束：
+- solved_verified 必须同时具有 derivation、computedResult、verification、presentation，且 verification.status=passed。
+- solved_with_caveats 必须具有 verification.status=inconclusive，且 presentation.caveats 非空；不得伪装为已核验答案。
+- needs_clarification 必须保留待确认问题/阻断歧义；不得进入 solving。
+- unable_to_solve 必须给出稳定错误码和可读原因。
+- Schema 负责可表达的结构约束；跨对象 evidence ID 存在性、阶段顺序、阻断歧义与状态转换合法性由 domain validator 强制验证。
 
 只能按依赖顺序推进；重试记录 attemptId；上游字段修订后，下游产物标记 stale；硬门槛失败不得进入 verified presentation；用户确认后从最近有效阶段恢复。
 
