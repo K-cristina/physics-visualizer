@@ -73,7 +73,7 @@ friction.html
 
 ## 4. 实跑基线（不要引用历史报告替代）
 
-| 命令 | 退出码 | 实际结果 |
+| 验证项 | 证据来源 | 记录结果 |
 |---|---:|---|
 | `npm ci` | 已由 P2-004-004 分支实跑 | `added 14 packages`；`0 vulnerabilities` |
 | `npm run validate:task-specs` | 已由 P2-004-004 分支实跑 | `20 valid`，2 个负向样例被拒 |
@@ -86,7 +86,7 @@ friction.html
 
 环境：Node `v22.23.4`，npm `10.9.9`。
 
-Golden：`tests/golden/PHYS-001-baseline.json`，`schemaVersion=1`，3336 帧、4 事件、模拟时长 `3.3329735580801856 s`，`sha256=ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3`（哈希输入 `JSON.stringify({ frames, events })`，本次重新计算一致）。
+Golden：`tests/golden/PHYS-001-baseline.json`，`schemaVersion=1`，3336 帧、4 事件、模拟时长 `3.3329735580801856 s`，`sha256=ceeea14e92ef353c0439421d97a8b04554c2979e2b1ecccf172ef7f10f4bb1e3`（哈希输入 `JSON.stringify({ frames, events })`；P2-004-004 报告记录本次变更未修改该 Golden）。
 
 ## 5. 模块地图
 
@@ -127,6 +127,12 @@ Golden：`tests/golden/PHYS-001-baseline.json`，`schemaVersion=1`，3336 帧、
 | `mountPage(config?)` | `src/render/pageRenderer.ts` | 页面装配与动画循环 |
 | `PlaybackController` | `src/render/playback.ts` | 播放、暂停、倍速、逐帧、事件跳转 |
 | `DEFAULT_RENDER_CONFIG` | `src/render/renderConfig.ts` | 颜色、箭头、标签、倍速白名单 |
+| `mountFrictionPage()` | `src/friction/casePage.ts` | 装配 PHYS-FRICTION-001 独立教学工作台 |
+| `FrictionPlaybackController` | `src/friction/playback.ts` | 摩擦力案例播放、暂停、逐帧、倍速与事件跳转 |
+| `selectTeachingViewModel()` | `src/friction/teachingViewModel.ts` | 从唯一播放快照派生 A/B/C/D/E 共用教学状态 |
+| `buildSolutionSteps()` / `renderSolutionHtmlFromModel()` | `src/friction/solutionSteps.ts` / `solutionRenderer.ts` | 五步规范解题模型与展示 |
+| `renderFormula()` | `src/friction/mathRenderer.ts` | KaTeX 公式渲染、安全校验与可读降级 |
+| `formatExactText()` / `formatExactLatex()` | `src/friction/numericFormatter.ts` | 精确值、近似值及公式格式化 |
 
 ## 8. AI Change Policy
 
