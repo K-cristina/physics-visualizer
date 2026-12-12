@@ -38,7 +38,8 @@ function collectEvidenceReferences(value: unknown, path: string, refs: Array<{ i
         if (typeof id === "string") refs.push({ id, path: `${childPath}[${index}]` });
       });
     } else if (key === "evidenceId" && typeof child === "string") {
-      // Definition fields are not references. References use plural sourceEvidenceIds or evidenceIds.
+      // The evidence catalog defines IDs; every other singular evidenceId is a reference.
+      if (!/^evidence\\[\\d+\\]$/.test(path)) refs.push({ id: child, path: childPath });
     } else if (key === "evidenceIds" && Array.isArray(child)) {
       child.forEach((id, index) => {
         if (typeof id === "string") refs.push({ id, path: `${childPath}[${index}]` });
@@ -97,7 +98,7 @@ export function validateProblemSolvingCaseDomain(
     const previousStages = STAGE_ORDER.slice(0, index);
     for (const previousName of previousStages) {
       const previous = stageByName.get(previousName);
-      if (["running", "completed"].includes(current.status) && previous && previous.status !== "completed") {
+      if (["running", "completed"].includes(current.status) && (!previous || previous.status !== "completed")) {
         issue(issues, "STAGE_ORDER_VIOLATION", `stages.${current.stage}`, `${current.stage} cannot run or complete before ${previousName} is completed.`);
       }
     }
