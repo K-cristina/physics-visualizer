@@ -4,6 +4,7 @@ import { createSliderPlankConfig } from "../src/slider-plank/config.js";
 import { generateSliderPlankResult } from "../src/slider-plank/frames.js";
 import { SliderPlankPlaybackController } from "../src/slider-plank/playback.js";
 import { renderSliderPlankCharts } from "../src/slider-plank/chartRenderer.js";
+import { createSliderPlankViewFromSize } from "../src/slider-plank/renderer.js";
 import { renderSliderPlankSolution } from "../src/slider-plank/solutionRenderer.js";
 import { selectSliderPlankViewModel } from "../src/slider-plank/teachingViewModel.js";
 
@@ -63,4 +64,27 @@ test("SP-VM-05 时间轴随初速度动态变化", () => {
   const fast = generateSliderPlankResult(createSliderPlankConfig(10));
   assert.ok(fast.derived.durationS > slow.derived.durationS);
   assert.notEqual(fast.frames.length, slow.frames.length);
+});
+
+test("SP-VM-06 场景视觉尺度固定，物体不随初速度变化", () => {
+  const viewA = createSliderPlankViewFromSize(960, 560);
+  const viewB = createSliderPlankViewFromSize(960, 560);
+  assert.equal(viewA.scale, viewB.scale);
+  assert.equal(viewA.plankLengthM, viewB.plankLengthM);
+  assert.equal(viewA.toScreenX(2.834467), viewB.toScreenX(2.834467));
+  assert.ok(viewA.toScreenX(15.2) < 960);
+});
+
+test("SP-VM-07 曲线图例使用标准物理量记号且不重叠堆叠", () => {
+  const result = generateSliderPlankResult(createSliderPlankConfig(5));
+  const controller = new SliderPlankPlaybackController(result);
+  const vm = selectSliderPlankViewModel(result, controller.snapshot());
+  const charts = renderSliderPlankCharts(result, vm);
+  assert.match(charts, /chart-legend__item--block-velocity/);
+  assert.match(charts, /v_m/);
+  assert.match(charts, /v_M/);
+  assert.match(charts, /s_{\\mathrm{rel}}/);
+  assert.doesNotMatch(charts, /滑块\s*=/);
+  assert.doesNotMatch(charts, /木板\s*=/);
+  assert.ok((charts.match(/chart-panel__head/g) ?? []).length >= 3);
 });

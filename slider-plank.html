@@ -33,8 +33,10 @@
       .scene-shell { position:relative; width:100%; }
       .scene-hint { font-size:12px; color:var(--dim); margin-top:8px; }
       .scene-hud { position:absolute; inset:0; pointer-events:none; font-family:ui-monospace,monospace; }
-      .hud-corner { position:absolute; box-sizing:border-box; max-width:38%; padding:5px 8px; border:1px solid rgba(223,226,230,.9); border-radius:6px; background:rgba(255,255,255,.82); color:#1f2329; font-size:11px; line-height:1.45; box-shadow:0 1px 4px rgba(31,35,41,.06); }
-      .hud-corner span { display:block; white-space:normal; }
+      .hud-corner { position:absolute; box-sizing:border-box; max-width:47%; padding:5px 8px; border:1px solid rgba(223,226,230,.9); border-radius:6px; background:rgba(255,255,255,.86); color:#1f2329; font-size:10px; line-height:1.35; box-shadow:0 1px 4px rgba(31,35,41,.06); }
+      .hud-corner > span { display:block; white-space:nowrap; }
+      .hud-corner .katex { font-size:1em; }
+      .hud-corner .math--inline { white-space:nowrap; }
       .hud-corner--tl { top:8px; left:8px; }
       .hud-corner--tr { top:8px; right:8px; text-align:right; }
       .hud-corner--br { right:8px; bottom:8px; text-align:right; }
@@ -78,16 +80,21 @@
       .chart-disclosure { margin-top:10px; padding:10px; background:#fafbfc; }
       .chart-disclosure > summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--blue); }
       #sliderPlankCharts svg { width:100%; height:auto; display:block; background:#fff; }
-      #sliderPlankCharts .chart-bg { fill:#fff; }
-      #sliderPlankCharts .panel-title { fill:#1f2329; font-size:13px; font-weight:600; }
+      #sliderPlankCharts .chart-global-head { display:grid; gap:8px; margin-bottom:10px; padding:10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+      #sliderPlankCharts .chart-global-head h4 { margin:0; font-size:14px; color:#1f2329; }
+      #sliderPlankCharts .chart-legend { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:11px; }
+      #sliderPlankCharts .chart-event-tag { font-size:11px; color:var(--red); }
+      #sliderPlankCharts .chart-panel { margin-top:10px; padding:8px 10px 4px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+      #sliderPlankCharts .chart-panel__head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; min-height:28px; }
+      #sliderPlankCharts .chart-panel__title { margin:0; font-size:13px; color:#1f2329; }
+      #sliderPlankCharts .chart-panel__hint { font-size:11px; color:var(--dim); white-space:nowrap; }
       #sliderPlankCharts .axis { stroke:#c9cdd4; stroke-width:1; }
       #sliderPlankCharts .tick-x,#sliderPlankCharts .tick-y { fill:var(--muted); font-size:10px; font-family:ui-monospace,monospace; }
       #sliderPlankCharts .series-line { fill:none; stroke-width:1.8; }
       #sliderPlankCharts .event-line { stroke:var(--red); stroke-width:1; stroke-dasharray:4 3; }
-      #sliderPlankCharts .event-label { fill:var(--red); font-size:11px; }
       .common-summary { margin-top:8px; padding:8px 10px; border-radius:6px; background:#f6ffed; color:#237804; font-size:12px; }
       @media (max-width:860px) { .main-grid,.problem-brief__body { grid-template-columns:1fr; } }
-      @media (max-width:640px) { body{padding:12px;} .hud-corner{max-width:44%;padding:3px 5px;font-size:10px;} }
+      @media (max-width:640px) { body{padding:12px;} .hud-corner{max-width:48%;padding:3px 5px;font-size:9px;} }
     </style>
   </head>
   <body>

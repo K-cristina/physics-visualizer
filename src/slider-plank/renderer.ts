@@ -1,5 +1,4 @@
 import type {
-  SliderPlankConfig,
   SliderPlankDerived,
   SliderPlankFrame,
 } from "./types.js";
@@ -34,25 +33,41 @@ export const DEFAULT_SLIDER_PLANK_VISUAL_CONFIG: SliderPlankVisualConfig = {
   },
 };
 
-function plankLengthM(derived: SliderPlankDerived): number {
-  return Math.max(2.5, derived.relativeDisplacementM + 0.8);
-}
+/**
+ * 固定视觉契约：物体尺寸、木板长度与 m→px 比例对所有 v0 都相同。
+ * v0=10 的滑块对地位移约 15.1 m，木板对地位移约 3.78 m，
+ * 取 18 m 世界跨度足以覆盖全域，避免调节初速度时物体“变长”。
+ */
+export const SLIDER_PLANK_VIEW_SPAN_M = 18;
+export const SLIDER_PLANK_PLANK_LENGTH_M = 13;
+export const SLIDER_PLANK_BLOCK_SIZE_PX = 38;
 
-/** 视野随初速度对应的位移动态适配，避免高初速度出画。 */
-export function createSliderPlankView(
-  canvas: HTMLCanvasElement,
-  config: SliderPlankConfig,
-  derived: SliderPlankDerived,
-): SliderPlankView {
-  const length = plankLengthM(derived);
-  const span = Math.max(1, derived.blockDisplacementM + length + 0.5);
-  const scale = (canvas.width * 0.76) / span;
-  const originPx = { x: canvas.width * 0.12, y: canvas.height * 0.6 };
+export function createSliderPlankView(canvas: HTMLCanvasElement): SliderPlankView {
+  const scale = (canvas.width * 0.78) / SLIDER_PLANK_VIEW_SPAN_M;
+  const originPx = { x: canvas.width * 0.1, y: canvas.height * 0.6 };
   return {
     scale,
     originPx,
     groundY: originPx.y,
-    plankLengthM: length,
+    plankLengthM: SLIDER_PLANK_PLANK_LENGTH_M,
+    toScreenX(positionM: number): number {
+      return originPx.x + positionM * scale;
+    },
+  };
+}
+
+/** 供纯计算测试使用：固定比例不依赖 DOM。 */
+export function createSliderPlankViewFromSize(
+  width: number,
+  height: number,
+): SliderPlankView {
+  const scale = (width * 0.78) / SLIDER_PLANK_VIEW_SPAN_M;
+  const originPx = { x: width * 0.1, y: height * 0.6 };
+  return {
+    scale,
+    originPx,
+    groundY: originPx.y,
+    plankLengthM: SLIDER_PLANK_PLANK_LENGTH_M,
     toScreenX(positionM: number): number {
       return originPx.x + positionM * scale;
     },
@@ -91,16 +106,17 @@ export function drawSliderPlankScene(
   ctx.strokeRect(plankLeft, plankTop, plankWidth, 14);
 
   const blockX = view.toScreenX(frame.blockPositionM);
-  const blockY = plankTop - 38;
+  const blockY = plankTop - SLIDER_PLANK_BLOCK_SIZE_PX;
+  const half = SLIDER_PLANK_BLOCK_SIZE_PX / 2;
   ctx.fillStyle = cfg.colors.block;
-  ctx.fillRect(blockX - 19, blockY, 38, 38);
+  ctx.fillRect(blockX - half, blockY, SLIDER_PLANK_BLOCK_SIZE_PX, SLIDER_PLANK_BLOCK_SIZE_PX);
   ctx.strokeStyle = "#1d4ed8";
-  ctx.strokeRect(blockX - 19, blockY, 38, 38);
+  ctx.strokeRect(blockX - half, blockY, SLIDER_PLANK_BLOCK_SIZE_PX, SLIDER_PLANK_BLOCK_SIZE_PX);
 
-  ctx.font = "12px ui-monospace, monospace";
+  ctx.font = "13px ui-monospace, monospace";
   ctx.fillStyle = cfg.colors.text;
-  ctx.fillText("滑块 m", blockX - 22, blockY - 8);
-  ctx.fillText("木板 M", plankLeft + plankWidth / 2 - 24, view.groundY + 34);
+  ctx.fillText("m", blockX - 4, blockY - 8);
+  ctx.fillText("M", plankLeft + plankWidth / 2 - 5, view.groundY + 34);
 
   if (options.showFriction && frame.frictionMagnitudeN > 1e-9) {
     const arrowY = blockY + 19;
@@ -109,25 +125,27 @@ export function drawSliderPlankScene(
     ctx.fillStyle = cfg.colors.friction;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(blockX - 19, arrowY);
-    ctx.lineTo(blockX - 19 - length, arrowY);
+    ctx.moveTo(blockX - half, arrowY);
+    ctx.lineTo(blockX - half - length, arrowY);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(blockX - 19 - length, arrowY);
-    ctx.lineTo(blockX - 19 - length + 9, arrowY - 5);
-    ctx.lineTo(blockX - 19 - length + 9, arrowY + 5);
+    ctx.moveTo(blockX - half - length, arrowY);
+    ctx.lineTo(blockX - half - length + 9, arrowY - 5);
+    ctx.lineTo(blockX - half - length + 9, arrowY + 5);
     ctx.closePath();
     ctx.fill();
-    ctx.fillText("fk", blockX - 19 - length - 18, arrowY - 8);
+    ctx.font = "12px ui-monospace, monospace";
+    ctx.fillText("f_k", blockX - half - length - 22, arrowY - 8);
   }
 
   if (options.showEventMarker && frame.isEventBoundary) {
     ctx.beginPath();
-    ctx.arc(blockX, blockY + 19, 28, 0, Math.PI * 2);
+    ctx.arc(blockX, blockY + half, 28, 0, Math.PI * 2);
     ctx.strokeStyle = cfg.colors.event;
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = cfg.colors.event;
-    ctx.fillText("首次共速", blockX + 30, blockY + 22);
+    ctx.font = "12px ui-monospace, monospace";
+    ctx.fillText("FIRST_COMMON_VELOCITY", blockX + 30, blockY + half + 4);
   }
 }
