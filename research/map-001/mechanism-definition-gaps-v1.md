@@ -69,3 +69,25 @@ Before adding more families or changing architecture, fully specify the P0 mecha
 - MOD-01
 
 This is a research/definition recommendation only. It does not authorize implementation, runtime changes or a general engine redesign.
+
+
+## 6. Additional P1 boundary gaps surfaced by the relationship review
+
+| Area | Evidence from course requirements | Current taxonomy gap | Decision needed |
+|---|---|---|---|
+| Sensor/transduction | SB2 2.4.1–2.4.3 cover non-electrical-to-electrical conversion, sensor principles and simple automatic control. | EM-02 is defined around circuit state and electrical energy conversion; sensor transfer functions and transduction are not specified. | Define a sensor mechanism family or extend EM-02 with an explicit subdomain and exclusions. |
+| Condensed matter | SB3 3.1.3 covers solid microstructure, crystals/amorphous solids and liquid crystals. | TH-01 does not explicitly define solid-state structure or liquid-crystal behavior. | Decide whether TH-01 is intentionally broad or a separate condensed-matter family is needed. |
+| Liquid interfaces | SB3 3.1.5 covers surface tension and capillary phenomena. | TH-01 does not specify interface state variables, surface energy or capillary boundary conditions. | Define applicability and a minimal model before retaining the TH-01 edge as reviewed. |
+| General energy conservation | SB3 3.2.2 covers energy conservation as a general natural law. | MECH-04 focuses on work, kinetic/potential energy and mechanical-energy conservation; TH-01 also covers thermodynamic energy. | Define a cross-domain energy conservation layer or narrow the current MECH-04 edge. |
+| Scientific history | SB3 3.3.5 is about the history of exploring material structure. | MOD-01 explicitly excludes science-history content as a simulation mechanism. | Keep this course node unmapped by design; do not create a MOD-01 mechanism edge. |
+
+### 6.1 Candidate capability additions
+
+The course requirements also imply candidate CAP links that are not currently present in the Crosswalk:
+- SB1 1.2.1 → CAP-DATA-INTERPRETATION (formula/graph description of simple harmonic motion).
+- SB1 1.2.4 → CAP-DATA-INTERPRETATION (transverse-wave graph description).
+- SB1 1.3.3 → CAP-MEASUREMENT (double-slit measurement of wavelength).
+- SB2 2.2.4 → CAP-DATA-INTERPRETATION (formula/graph description of sinusoidal alternating current).
+- SB2 2.2.5 → CAP-MEASUREMENT (experimental voltage/turns-ratio relationship).
+
+These remain candidate recommendations and must not be counted as accepted capability edges until the product owner approves them.
