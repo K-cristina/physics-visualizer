@@ -308,6 +308,6 @@ Definition 文档仍保留“待独立 Reviewer 签核”和“尚未授权开�
 ## 11. PR 与 Commit
 
 - PR：待创建
-- Commit SHA：远端实现提交创建后回填
+- Commit SHA：a6f0b8d3780a8814dbd4e35757bb36447b1391b2
 - 分支：`feat/mot-005-free-fall-vertical-throw`
 - 合并状态：不合并，保持 Draft，等待独立审查
