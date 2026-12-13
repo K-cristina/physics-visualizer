@@ -92,6 +92,7 @@ reports/motion-vertical/screenshots/MOT-005-workbench.png
 reports/motion-vertical/screenshots/MOT-005-boundary.png
 reports/motion-vertical/screenshots/MOT-005-default-upward.png
 reports/motion-vertical/screenshots/MOT-005-at-top.png
+reports/motion-vertical/screenshots/MOT-005-at-ground.png
 ```
 
 ---
@@ -232,7 +233,7 @@ git diff --check              # PASS（无输出）
 
 ```text
 node tests/e2e/motionVerticalWorkbench.spec.mjs
-28/28 checks passed
+29/29 checks passed
 
 node tests/e2e/motionVerticalBoundary.spec.mjs
 11/11 checks passed
@@ -312,3 +313,25 @@ Definition 文档仍保留“待独立 Reviewer 签核”和“尚未授权开�
 - 报告提交：`ebda94cfdc050f0f790cbef897eea91be22ee0a6`
 - 分支：`feat/mot-005-free-fall-vertical-throw`
 - 合并状态：不合并，保持 Draft，等待独立审查
+
+
+---
+
+## 12. 视觉反馈修订（2026-12-13）
+
+根据用户反馈完成第二轮视觉修订：
+
+- A 区动画重新规划为固定安全区布局：
+  - 物体高度标签固定在物体左侧。
+  - 速度/加速度箭头只保留 `v`、`a` 方向标识。
+  - 数值读数集中到 Canvas 右侧中部独立面板，避开四角 HUD。
+  - 移除 Canvas 内重复的“当前事件”长文本，当前事件保留在 E 区与红色事件环。
+- 参数编辑器变量与单位全部改为 KaTeX：
+  - `y_0`、`y_{ground}`、`g`、`v_0`。
+  - `m`、`m/s`、`m/s^2`。
+  - 派生量 `T`、`v(T)`、`t_{top}`、`y_{top}`、`t_{return}` 同样使用 KaTeX。
+- 派生量网格改为两列布局，避免数值挤压换行。
+- 复验结果：
+  - 主工作台 E2E **29/29 PASS**。
+  - 边界 E2E **11/11 PASS**。
+  - 全量测试 **362/362 PASS**。

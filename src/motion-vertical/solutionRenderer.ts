@@ -80,7 +80,7 @@ export function renderMotionVerticalSolution(
         mathHtml(
           math(
             "vertical-sol-top-time",
-            `t_{top}=\\frac{v_0}{g}`,
+            `t_{\\mathrm{top}}=\\frac{v_0}{g}`,
             "最高点时间等于初速度除以重力加速度大小",
             "display",
           ),
@@ -88,7 +88,7 @@ export function renderMotionVerticalSolution(
         mathHtml(
           math(
             "vertical-sol-top-height",
-            `y_{top}=y_0+\\frac{v_0^2}{2g}`,
+            `y_{\\mathrm{top}}=y_0+\\frac{v_0^2}{2g}`,
             "最高点高度等于初始高度加初速度平方除以二倍重力加速度",
             "display",
           ),
@@ -99,8 +99,8 @@ export function renderMotionVerticalSolution(
     math(
       "vertical-sol-duration",
       isFreeFall
-        ? `T=\\sqrt{\\frac{2(y_0-y_{ground})}{g}}`
-        : `T=\\frac{v_0+\\sqrt{v_0^2+2g(y_0-y_{ground})}}{g}`,
+        ? `T=\\sqrt{\\frac{2(y_0-y_{\\mathrm{ground}})}{g}}`
+        : `T=\\frac{v_0+\\sqrt{v_0^2+2g(y_0-y_{\\mathrm{ground}})}}{g}`,
       "地面到达时间由解析模型正根确定",
       "display",
     ),
@@ -110,7 +110,7 @@ export function renderMotionVerticalSolution(
     : mathHtml(
         math(
           "vertical-sol-return",
-          `t_{return}=\\frac{2v_0}{g}`,
+          `t_{\\mathrm{return}}=\\frac{2v_0}{g}`,
           "返回初始高度的时间等于二倍初速度除以重力加速度大小",
           "display",
         ),

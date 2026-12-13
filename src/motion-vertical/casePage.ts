@@ -110,19 +110,19 @@ function renderHud(vm: ReturnType<typeof selectMotionVerticalViewModel>): string
 
 function renderDerived(vm: ReturnType<typeof selectMotionVerticalViewModel>): string {
   const derived = vm.result.derived;
-  const topText =
+  const topContent =
     derived.topTimeS === null || derived.topHeightM === null
-      ? "无最高点事件（自由落体）"
-      : `t_top≈${sig(derived.topTimeS)} s，y_top≈${sig(derived.topHeightM)} m`;
-  const returnText =
+      ? '<span class="derived-text">无最高点事件（自由落体）</span>'
+      : `<span>${q("vertical-derived-top-time", SYMBOLS.topTime, READABLE_SYMBOLS.topTime, derived.topTimeS, UNITS.second, "s")}，${q("vertical-derived-top-height", SYMBOLS.topHeight, READABLE_SYMBOLS.topHeight, derived.topHeightM, UNITS.meter, "m")}</span>`;
+  const returnContent =
     derived.returnTimeS === null
-      ? "无返回事件"
-      : `t_return≈${sig(derived.returnTimeS)} s`;
+      ? '<span class="derived-text">无返回事件</span>'
+      : `<span>${q("vertical-derived-return", SYMBOLS.returnTime, READABLE_SYMBOLS.returnTime, derived.returnTimeS, UNITS.second, "s")}</span>`;
   return `<div class="derived-grid">
     <span>${q("vertical-derived-duration", SYMBOLS.duration, READABLE_SYMBOLS.duration, derived.durationS, UNITS.second, "s", "=")}</span>
     <span>${q("vertical-derived-impact", SYMBOLS.velocity, "到达地面速度", derived.impactVelocityMS, UNITS.meterPerSecond, "m/s", "=")}</span>
-    <span class="derived-text">${escapeHtml(topText)}</span>
-    <span class="derived-text">${escapeHtml(returnText)}</span>
+    ${topContent}
+    ${returnContent}
   </div>`;
 }
 
@@ -133,14 +133,14 @@ function renderFeedback(
   note: string,
 ): string {
   if (!before || !key) {
-    return '<p class="empty-note">修改 y₀、y_ground、g、v₀ 或切换场景后显示变化前后对照。</p>';
+    return '<p class="empty-note">修改初始高度、地面高度、重力加速度或初速度，或切换场景后显示变化前后对照。</p>';
   }
   const labels: Record<MotionVerticalParameterKey, string> = {
     scene: "场景",
-    initialHeightM: "初始高度 y₀",
-    groundHeightM: "地面高度 y_ground",
-    gravityMS2: "重力加速度大小 g",
-    initialVelocityMS: "初速度 v₀",
+    initialHeightM: "初始高度",
+    groundHeightM: "地面高度",
+    gravityMS2: "重力加速度",
+    initialVelocityMS: "初速度",
   };
   const eventText = (result: MotionVerticalResult) =>
     result.events.length ? eventSummaryText(result.events) : "无事件";

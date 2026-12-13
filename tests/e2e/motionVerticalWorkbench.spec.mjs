@@ -42,6 +42,7 @@ const snapshot = () =>
     hudKatex: document.querySelectorAll("#verticalHud .katex").length,
     problemKatex: document.querySelectorAll("#verticalProblem .katex").length,
     derivedKatex: document.querySelectorAll("#verticalDerived .katex").length,
+    parameterKatex: document.querySelectorAll("#verticalParameterFields .parameter-field__label .katex").length,
     chartTime: document.querySelector("#verticalCharts .chart-wrap")?.getAttribute("data-chart-time") ?? "",
     chartPanels: document.querySelectorAll("#verticalCharts .chart-panel").length,
     chartEvent: document.querySelector("#verticalCharts .chart-event-tag")?.innerText ?? "",
@@ -62,6 +63,7 @@ const initial = await snapshot();
 check("页面标题与预览标签使用工程验收说明", initial.previewLabel.includes("非产品默认案例"), initial.previewLabel);
 check("题干解析公式使用 KaTeX 排版", initial.problemKatex >= 3, String(initial.problemKatex));
 check("竖直上抛模式提供 4 个数值输入", initial.params === 4, String(initial.params));
+check("参数变量与单位使用 KaTeX 排版", initial.parameterKatex >= 8, String(initial.parameterKatex));
 check("场景选择使用中文标签", initial.scene === "VERTICAL_UPWARD_THROW" && initial.sceneText.includes("竖直上抛"), initial.sceneText);
 check("HUD、时钟与派生量使用标准记号", initial.hudKatex >= 6 && initial.derivedKatex >= 2, JSON.stringify({ hud: initial.hudKatex, derived: initial.derivedKatex }));
 check("左上 HUD 仅显示时间", initial.topLeftHud.length > 0 && !/最高点|速度|加速度|阶段|返回/.test(initial.topLeftHud), initial.topLeftHud);
@@ -98,7 +100,7 @@ await page.locator('#verticalParameterFields input[data-param="initialVelocityMS
 await page.waitForTimeout(220);
 const changed = await snapshot();
 check("有效参数更新后 T 与说明同步重算", Math.abs(numeric(changed.timelineMax) - 3) < 1e-6 && changed.solution.includes("v₀≈15.0"), `${changed.timelineMax} / ${changed.solution.slice(0, 80)}`);
-check("有效参数更新后游标归零并显示前后对照", Math.abs(numeric(changed.clock)) < 1e-2 && changed.feedback.includes("初速度 v₀"), `${changed.clock} / ${changed.feedback}`);
+check("有效参数更新后游标归零并显示前后对照", Math.abs(numeric(changed.clock)) < 1e-2 && changed.feedback.includes("初速度"), `${changed.clock} / ${changed.feedback}`);
 
 await page.selectOption("#verticalSceneControl select", "FREE_FALL");
 await page.waitForTimeout(220);

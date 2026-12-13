@@ -1,7 +1,7 @@
 import { MOTION_VERTICAL_UI_LIMITS } from "./config.js";
 import { math, mathHtml, quantity, READABLE_SYMBOLS, sig, SYMBOLS, UNITS } from "./notation.js";
 import { buildMotionVerticalParameterDescriptors } from "./parameterEditor.js";
-import type { MotionVerticalConfig } from "./types.js";
+import type { MotionVerticalConfig, MotionVerticalNumericParameterKey } from "./types.js";
 
 function escapeHtml(value: string): string {
   return value
@@ -9,6 +9,26 @@ function escapeHtml(value: string): string {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+const PARAMETER_SYMBOLS: Record<
+  MotionVerticalNumericParameterKey,
+  { source: string; text: string }
+> = {
+  initialHeightM: { source: "y_0", text: "y₀" },
+  groundHeightM: { source: "y_{\\mathrm{ground}}", text: "y_ground" },
+  gravityMS2: { source: "g", text: "g" },
+  initialVelocityMS: { source: "v_0", text: "v₀" },
+};
+
+const UNIT_SOURCES: Record<string, { source: string; text: string }> = {
+  m: { source: "\\mathrm{m}", text: "m" },
+  "m/s": { source: "\\mathrm{m/s}", text: "m/s" },
+  "m/s²": { source: "\\mathrm{m/s^2}", text: "m/s²" },
+};
+
+function inlineMath(id: string, source: string, text: string): string {
+  return mathHtml(math(id, source, text));
 }
 
 export function renderMotionVerticalSceneControl(config: MotionVerticalConfig): string {
@@ -28,8 +48,13 @@ export function renderMotionVerticalParameterControls(config: MotionVerticalConf
   const fields = descriptors
     .map((descriptor) => {
       const limit = descriptor.limit;
+      const symbol = PARAMETER_SYMBOLS[descriptor.key];
+      const unit = UNIT_SOURCES[descriptor.unit] ?? {
+        source: `\\mathrm{${descriptor.unit}}`,
+        text: descriptor.unit,
+      };
       return `<label class="parameter-field">
-        <span class="parameter-field__label">${escapeHtml(descriptor.label)} <span class="parameter-symbol">${escapeHtml(descriptor.symbol)}</span> / ${escapeHtml(descriptor.unit)}</span>
+        <span class="parameter-field__label">${escapeHtml(descriptor.label)} <span class="parameter-symbol">${inlineMath(`vertical-param-symbol-${descriptor.key}`, symbol.source, symbol.text)}</span> / ${inlineMath(`vertical-param-unit-${descriptor.key}`, unit.source, unit.text)}</span>
         <input type="number" data-param="${descriptor.key}" value="${sig(descriptor.value)}" step="${limit.step}" min="${limit.min}" max="${limit.max}" />
         <small>允许范围 ${sig(limit.min)} ～ ${sig(limit.max)}，步长 ${sig(limit.step)}</small>
       </label>`;
@@ -39,7 +64,7 @@ export function renderMotionVerticalParameterControls(config: MotionVerticalConf
   const fixedVelocity =
     config.scene === "FREE_FALL"
       ? `<label class="parameter-field parameter-field--fixed">
-          <span class="parameter-field__label">初速度 <span class="parameter-symbol">v₀</span> / m/s</span>
+          <span class="parameter-field__label">初速度 <span class="parameter-symbol">${inlineMath("vertical-param-symbol-fixed-v0", "v_0", "v₀")}</span> / ${inlineMath("vertical-param-unit-fixed-v0", "\\mathrm{m/s}", "m/s")}</span>
           <div class="fixed-value">${quantity(
             "vertical-fixed-v0",
             SYMBOLS.initialVelocity,

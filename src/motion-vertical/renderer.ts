@@ -1,4 +1,4 @@
-import { EVENT_LABELS, sig } from "./notation.js";
+import { sig } from "./notation.js";
 import type {
   MotionVerticalEvent,
   MotionVerticalResult,
@@ -137,15 +137,31 @@ function drawTopMarker(
   ctx.fillText("最高点", canvas.width * 0.62, Math.max(44, y - 10));
 }
 
-function currentEventLabel(events: readonly MotionVerticalEvent[]): string | null {
-  if (!events.length) return null;
-  const hasReturn = events.some((event) => event.type === "RETURN_TO_INITIAL_HEIGHT");
-  const hasGround = events.some((event) => event.type === "GROUND_IMPACT");
-  if (hasReturn && hasGround) return "返回初始高度并到达地面";
-  const labels = events
-    .map((event) => EVENT_LABELS[event.type])
-    .filter((label, index, all) => all.indexOf(label) === index);
-  return labels.join("、") || null;
+function drawReadoutPanel(
+  ctx: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
+  state: MotionVerticalState,
+): void {
+  const panelX = canvas.width * 0.7;
+  const panelY = canvas.height * 0.36;
+  const panelW = 220;
+  const panelH = 108;
+  ctx.fillStyle = "rgba(255,255,255,.94)";
+  ctx.strokeStyle = "#dfe2e6";
+  ctx.lineWidth = 1;
+  ctx.fillRect(panelX, panelY, panelW, panelH);
+  ctx.strokeRect(panelX, panelY, panelW, panelH);
+
+  ctx.textAlign = "left";
+  ctx.font = `${TICK_FONT_PX}px system-ui, sans-serif`;
+  ctx.fillStyle = "#646a73";
+  ctx.fillText("速度", panelX + 12, panelY + 24);
+  ctx.fillStyle = "#00b42a";
+  ctx.fillText(`v≈${sig(state.velocityMS)} m/s`, panelX + 12, panelY + 52);
+  ctx.fillStyle = "#646a73";
+  ctx.fillText("加速度", panelX + 12, panelY + 74);
+  ctx.fillStyle = "#ff8800";
+  ctx.fillText(`a=-g≈${sig(state.accelerationMS2)} m/s²`, panelX + 12, panelY + 98);
 }
 
 export function drawMotionVerticalScene(
@@ -169,6 +185,17 @@ export function drawMotionVerticalScene(
     Math.max(topPx + half + 8, view.toScreenY(state.heightM)),
   );
 
+  if (events.length > 0) {
+    ctx.strokeStyle = "#f53f3f";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(
+      objectX - half - 5,
+      objectY - half - 5,
+      BLOCK_SIZE_PX + 10,
+      BLOCK_SIZE_PX + 10,
+    );
+  }
+
   ctx.fillStyle = "#3370ff";
   ctx.fillRect(objectX - half, objectY - half, BLOCK_SIZE_PX, BLOCK_SIZE_PX);
   ctx.strokeStyle = "#1d4ed8";
@@ -177,12 +204,9 @@ export function drawMotionVerticalScene(
 
   ctx.fillStyle = "#1f2329";
   ctx.font = `${LABEL_FONT_PX}px system-ui, sans-serif`;
-  const heightLabel = `y≈${sig(state.heightM)} m`;
-  ctx.fillText(
-    heightLabel,
-    objectX - ctx.measureText(heightLabel).width / 2,
-    Math.min(canvas.height - 16, objectY + half + 34),
-  );
+  ctx.textAlign = "right";
+  ctx.fillText(`y≈${sig(state.heightM)} m`, objectX - 26, objectY + 7);
+  ctx.textAlign = "left";
 
   if (state.direction !== 0) {
     const startY = objectY - state.direction * 22;
@@ -192,19 +216,13 @@ export function drawMotionVerticalScene(
     );
     drawVerticalArrow(ctx, objectX, startY, endY, "#00b42a");
     ctx.fillStyle = "#00b42a";
-    const velocityLabel = `v≈${sig(state.velocityMS)} m/s`;
-    const labelY =
-      state.direction > 0
-        ? Math.max(topPx + 6, endY - 14)
-        : Math.min(canvas.height - 18, endY + 30);
-    ctx.fillText(velocityLabel, objectX - ctx.measureText(velocityLabel).width / 2, labelY);
+    ctx.fillText("v", objectX + 14, (startY + endY) / 2 + 7);
   } else {
     ctx.fillStyle = "#874d00";
-    const restLabel = "v=0（瞬时静止）";
     ctx.fillText(
-      restLabel,
-      objectX - ctx.measureText(restLabel).width / 2,
-      Math.max(topPx + 6, objectY - half - 18),
+      "v=0",
+      objectX - 18,
+      Math.max(topPx + 6, objectY - half - 14),
     );
   }
 
@@ -213,17 +231,7 @@ export function drawMotionVerticalScene(
   const accelerationEndY = Math.min(view.groundY - 12, accelerationStartY + 74);
   drawVerticalArrow(ctx, accelerationX, accelerationStartY, accelerationEndY, "#ff8800");
   ctx.fillStyle = "#ff8800";
-  const accelerationLabel = `a=-g≈${sig(state.accelerationMS2)} m/s²`;
-  ctx.fillText(
-    accelerationLabel,
-    accelerationX - ctx.measureText(accelerationLabel).width / 2,
-    Math.min(canvas.height - 16, accelerationEndY + 28),
-  );
+  ctx.fillText("a", accelerationX + 12, (accelerationStartY + accelerationEndY) / 2 + 7);
 
-  const eventLabel = currentEventLabel(events);
-  if (eventLabel) {
-    ctx.fillStyle = "#f53f3f";
-    ctx.font = `${LABEL_FONT_PX}px system-ui, sans-serif`;
-    ctx.fillText(`当前：${eventLabel}`, objectX - 168, Math.max(topPx + 58, objectY - 118));
-  }
+  drawReadoutPanel(ctx, canvas, state);
 }
