@@ -1,0 +1,4 @@
+sampleId,sourceRepository,sourceCommit,sourcePath,sourceAttribution,license,officialSourceUrl,sourceVerified,examYear,examSession,questionNumber,module,knowledgePoints,questionType,subQuestionCount,imageAvailable,imagePath,imageQuality,diagramPresent,inputKind,groundTruthStatus,reviewer,reviewedAt,notes
+ZJPHY-001,baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph,TBD,physics_practice.md,白毛驴爱科,MIT,,false,2024,6月浙江选考,选择题,力学,运动的描述,选择题,1,false,,missing,false,text_transcription,not_started,,,候选题；OCR评测前须补原卷图像及官方来源核验
+ZJPHY-002,baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph,TBD,physics_practice.md,白毛驴爱科,MIT,,false,2018,11月浙江选考,题号待核,力学,匀变速直线运动/v-t图像,图像选择题,1,false,,missing,true,text_transcription,not_started,,,题干描述引用图像；须取得原图页
+ZJPHY-003,baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph,TBD,physics_practice.md,白毛驴爱科,MIT,,false,2023,6月浙江选考,题号待核,力学,相互作用与力/共点力平衡,选择题,1,false,,missing,true,text_transcription,not_started,,,含几何示意图信息；须取得原图页
