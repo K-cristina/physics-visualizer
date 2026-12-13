@@ -1,0 +1,9 @@
+sampleId,priority,reason,diagramReferenced,inlineDiagramAvailable,originalExamImageAvailable,ocrEligible,requiredNextAction
+ZJPHY-002,P0,v-t图像被题干引用且图像信息可能决定位移计算,true,false,false,false,查找对应年份浙江选考原卷公开扫描页并核对题号
+ZJPHY-009,P0,电磁学题引用图示,true,false,false,false,查找对应年份浙江选考原卷公开扫描页并核对题号
+ZJPHY-010,P0,含电路/图示线索且多问结构复杂,true,false,false,false,查找对应年份浙江选考原卷公开扫描页并核对题号
+ZJPHY-020,P1,原子物理题引用图示且含公式,true,false,false,false,查找对应年份浙江选考原卷公开扫描页并核对题号
+ZJPHY-C01,P0,力电磁综合题含作者绘制SVG且多问,true,true,false,false,优先查找原始试卷页面；当前SVG仅作转录辅助材料
+ZJPHY-C02,P0,力学多过程综合题含作者绘制SVG且多问,true,true,false,false,优先查找原始试卷页面；当前SVG仅作转录辅助材料
+ZJPHY-C03,P1,力热综合题含作者绘制SVG且多问,true,true,false,false,优先查找原始试卷页面；当前SVG仅作转录辅助材料
+ZJPHY-C04,P1,实验设计综合题含作者绘制SVG且多问,true,true,false,false,优先查找原始试卷页面；当前SVG仅作转录辅助材料
