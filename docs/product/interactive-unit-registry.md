@@ -10,6 +10,7 @@
 | PHYS-SLIDER-PLANK-001 | 滑块—滑板首次共速 | MECH-02、MECH-03、MECH-05 | implemented（独立案例） | `src/slider-plank/`、`slider-plank.html` |
 | MOT-003 | 追及与相遇 | MECH-01 | in_progress | `docs/physics-units/MOT-003-pursuit-meeting.md`、`src/motion-pursuit/`、`motion-pursuit.html` |
 | MOT-004 | 一维单物体完整运动过程 | MECH-01 | in_progress | `docs/physics-units/MOT-004-one-dimensional-motion.md`、`docs/physics-units/MOT-004-test-set.md`、`src/motion-1d/`、`one-dimensional-motion.html` |
+| MOT-005 | 自由落体与竖直上抛 | MECH-01 | in_progress | `docs/physics-units/MOT-005-free-fall-vertical-throw.md`、`docs/physics-units/MOT-005-test-set.md`、`src/motion-vertical/`、`free-fall-vertical-throw.html` |
 
 ## 状态定义
 
