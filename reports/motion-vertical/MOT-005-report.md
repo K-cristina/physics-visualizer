@@ -307,7 +307,8 @@ Definition 文档仍保留“待独立 Reviewer 签核”和“尚未授权开�
 
 ## 11. PR 与 Commit
 
-- PR：待创建
-- Commit SHA：a6f0b8d3780a8814dbd4e35757bb36447b1391b2
+- PR：https://github.com/K-cristina/physics-visualizer/pull/63
+- Commit SHA：`a6f0b8d3780a8814dbd4e35757bb36447b1391b2`
+- 报告提交：`ebda94cfdc050f0f790cbef897eea91be22ee0a6`
 - 分支：`feat/mot-005-free-fall-vertical-throw`
 - 合并状态：不合并，保持 Draft，等待独立审查
