@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MOT-005 · 自由落体与竖直上抛</title>
+    <link rel="stylesheet" href="./dist/vendor/katex/katex.min.css" />
+    <script type="importmap">
+      { "imports": { "katex": "./dist/vendor/katex/katex.js" } }
+    </script>
+    <style>
+      :root { --line:#dfe2e6; --muted:#646a73; --dim:#86909c; --blue:#3370ff; --red:#f53f3f; --green:#00b42a; --orange:#ff8800; }
+      body { margin:0; padding:20px; font-family:system-ui,-apple-system,"PingFang SC",sans-serif; background:#f7f8fa; color:#1f2329; }
+      h1 { font-size:18px; margin:0 0 4px; font-weight:600; }
+      h2 { font-size:14px; margin:0 0 8px; font-weight:600; border-left:3px solid var(--blue); padding-left:8px; }
+      h3,h4 { margin:0; }
+      p { margin:0 0 8px; font-size:12px; color:var(--muted); line-height:1.5; }
+      .wrap { max-width:1360px; margin:0 auto; }
+      .panel { padding:12px; background:#fff; border:1px solid var(--line); border-radius:8px; }
+      .problem-brief { margin-bottom:12px; }
+      .problem-brief__head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+      .problem-statement { font-size:13px; color:#1f2329; line-height:1.7; }
+      .problem-statement .math { font-size:14px; }
+      .tag { font-size:11px; color:var(--dim); background:#f2f3f5; border-radius:10px; padding:2px 8px; }
+      .tag--warn { color:#874d00; background:#fff7e8; }
+      .editor-panel { margin-bottom:12px; }
+      .editor-top { display:grid; grid-template-columns:minmax(180px,.6fr) minmax(0,2.4fr); gap:12px; align-items:start; }
+      .scene-field { display:block; font-size:12px; color:var(--muted); }
+      .scene-field select { width:100%; margin-top:4px; padding:6px 8px; border:1px solid #c9cdd4; border-radius:6px; background:#fff; font-size:13px; }
+      .parameter-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 14px; }
+      .parameter-field { display:block; font-size:12px; color:var(--muted); }
+      .parameter-field__label { display:block; margin-bottom:4px; color:#1f2329; font-weight:600; }
+      .parameter-symbol { color:var(--blue); margin:0 2px; }
+      .parameter-field__label .math, .derived-grid .math { font-size:13px; }
+      .parameter-field input { width:100%; box-sizing:border-box; padding:5px 7px; border:1px solid #c9cdd4; border-radius:6px; }
+      .parameter-field small { display:block; margin-top:3px; color:var(--dim); }
+      .fixed-value { min-height:28px; padding:5px 7px; box-sizing:border-box; border:1px dashed #c9cdd4; border-radius:6px; background:#f7f8fa; }
+      .parameter-error { color:var(--red); font-size:12px; margin:0 0 8px; display:none; }
+      .parameter-error--visible { display:block; }
+      .derived-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; padding:8px 10px; background:#f7f8fa; border-radius:6px; font-size:12px; }
+      .derived-text { color:var(--muted); }
+      .feedback { margin-top:10px; padding:8px 10px; background:#f5f8ff; border:1px solid #c9d7ff; border-radius:6px; }
+      .feedback-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:12px; }
+      .feedback-grid div { display:flex; gap:10px; flex-wrap:wrap; }
+      .feedback-grid strong { color:var(--blue); }
+      .feedback-text { margin:6px 0 0; color:#1f2329; }
+      .feedback-note { margin:4px 0 0; color:#874d00; }
+      .empty-note { color:var(--dim); font-size:12px; }
+      .main-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr); gap:12px; align-items:start; }
+      .main-grid > * { min-width:0; }
+      canvas { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:8px; background:#fff; }
+      .scene-shell { position:relative; }
+      .scene-hud { position:absolute; inset:0; pointer-events:none; font-size:12px; }
+      .hud-corner { position:absolute; box-sizing:border-box; max-width:46%; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:rgba(255,255,255,.93); box-shadow:0 1px 4px rgba(31,35,41,.06); }
+      .hud-corner > span { display:block; white-space:nowrap; }
+      .hud-corner .hud-text { color:var(--muted); }
+      .hud-corner--tl { top:8px; left:8px; }
+      .hud-corner--tr { top:8px; right:8px; text-align:right; }
+      .hud-corner--br { right:8px; bottom:8px; text-align:right; }
+      .hud-corner--bl { left:8px; bottom:8px; }
+      .controls-panel { margin-top:10px; }
+      .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      button { padding:5px 10px; border:1px solid #c9cdd4; border-radius:6px; background:#fff; cursor:pointer; font-size:12px; }
+      button:hover:not(:disabled) { background:#f2f3f5; }
+      button:disabled { cursor:not-allowed; opacity:.5; }
+      select { font-size:12px; padding:4px; }
+      .clock { font-family:ui-monospace,monospace; font-size:12px; background:#eef3ff; border-radius:6px; padding:5px 9px; }
+      .timeline-wrap { position:relative; padding:16px 0 4px; }
+      input[type="range"] { width:100%; }
+      .markers { position:absolute; top:2px; left:0; right:0; height:14px; }
+      .marker { position:absolute; width:2px; height:12px; padding:0; border:0; background:var(--red); }
+      .chart-disclosure { margin-top:10px; }
+      .chart-disclosure > summary { cursor:pointer; color:var(--blue); font-size:13px; font-weight:600; }
+      .chart-global-head { display:grid; gap:6px; padding:8px 10px; margin-bottom:8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+      .chart-global-head h4 { font-size:13px; }
+      .chart-legend { font-size:12px; }
+      .chart-event-tag { font-size:11px; color:var(--red); }
+      .legend-swatch { display:inline-block; width:12px; height:3px; margin:0 2px; vertical-align:middle; }
+      .legend-height { background:var(--blue); }
+      .legend-velocity { background:var(--green); }
+      .legend-acceleration { background:var(--orange); }
+      .chart-panel { margin-top:8px; padding:8px 10px 4px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+      .chart-panel__head { display:flex; justify-content:space-between; gap:10px; min-height:24px; }
+      .chart-panel__title { font-size:12px; }
+      .chart-panel__hint { font-size:10px; color:var(--dim); white-space:nowrap; }
+      #verticalCharts svg { width:100%; height:auto; display:block; }
+      #verticalCharts .axis { stroke:#d0d3d8; stroke-width:1; }
+      #verticalCharts .axis-label { fill:#86909c; font-size:11px; }
+      #verticalCharts .event-line { stroke:#f53f3f; stroke-width:1.5; stroke-dasharray:4 3; opacity:.8; }
+      #verticalCharts .cursor-line { stroke:#1f2329; stroke-width:1; stroke-dasharray:3 3; opacity:.6; }
+      .solution-panel__event { margin:4px 0 8px; font-size:12px; color:var(--red); }
+      .solution-step-list { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px; }
+      .solution-step { border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:6px; padding:7px 9px; background:#fff; }
+      .solution-step__head { display:flex; align-items:baseline; gap:7px; }
+      .solution-step__order { color:var(--blue); font-family:ui-monospace,monospace; font-weight:700; }
+      .solution-step__head h4 { font-size:12px; }
+      .solution-step__conclusion { margin:5px 0; font-size:12px; font-weight:600; color:#1f2329; }
+      .solution-step__formulas { font-size:12px; }
+      .solution-step__explanation { margin:4px 0 0; font-size:11px; }
+      .event-summary { margin-top:10px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff7f7; }
+      .event-summary--merge { background:#f5f8ff; }
+      .event-summary h4 { font-size:12px; }
+      .event-summary p { margin:4px 0 0; color:var(--red); }
+      .event-summary--merge p { color:#1f2329; }
+      .math--display { display:block; overflow-x:auto; overflow-y:hidden; padding:2px 0; }
+      .math--fallback { color:#874d00; font-family:ui-monospace,monospace; }
+      @media (max-width:900px) { .editor-top { grid-template-columns:1fr; } .parameter-grid,.derived-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .main-grid { grid-template-columns:1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="panel problem-brief">
+        <div class="problem-brief__head">
+          <h1>MOT-005 · 自由落体与竖直上抛</h1>
+          <div><span class="tag">MECH-01 运动描述与运动学演化</span> <span class="tag tag--warn" id="verticalPreviewLabel">工程验收预览</span></div>
+        </div>
+        <p class="problem-statement" id="verticalProblem">自由落体与竖直上抛。</p>
+      </header>
+
+      <section class="panel editor-panel" id="verticalEditor">
+        <h2>参数编辑器（场景与初始条件）</h2>
+        <p class="parameter-error" id="verticalValidationMessage" role="alert"></p>
+        <div class="editor-top">
+          <div id="verticalSceneControl"></div>
+          <div class="parameter-grid" id="verticalParameterFields"></div>
+        </div>
+        <div class="derived-grid" id="verticalDerived" aria-label="只读派生量"></div>
+        <div class="feedback" id="verticalFeedback"></div>
+      </section>
+
+      <div class="main-grid">
+        <section class="panel" id="verticalChannelA">
+          <h2>A · 竖直运动仿真</h2>
+          <div class="scene-shell">
+            <canvas id="verticalSceneCanvas" width="960" height="480" aria-label="自由落体与竖直上抛场景"></canvas>
+            <div class="scene-hud" id="verticalHud" aria-label="仿真实时读数"></div>
+          </div>
+          <div class="panel controls-panel">
+            <div class="row">
+              <button id="verticalToggle">播放</button>
+              <button id="verticalReset">重置</button>
+              <button id="verticalStepBack">上一帧</button>
+              <button id="verticalStepForward">下一帧</button>
+              <button id="verticalSeekTop">跳到最高点</button>
+              <button id="verticalSeekReturn">跳到返回初始高度</button>
+              <button id="verticalSeekGround">跳到地面</button>
+              <select id="verticalSpeed" aria-label="播放速度">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+              <span class="clock" id="verticalClock">t≈0 s</span>
+            </div>
+            <div class="timeline-wrap">
+              <div class="markers" id="verticalMarkers"></div>
+              <input type="range" id="verticalTimeline" min="0" max="4" step="any" value="0" aria-label="仿真时间轴" />
+            </div>
+          </div>
+          <details class="chart-disclosure" id="verticalChartDisclosure" open>
+            <summary>查看 y-t / v-t / a-t 图像</summary>
+            <div id="verticalCharts"></div>
+          </details>
+        </section>
+
+        <section class="panel" id="verticalChannelE">
+          <h2>E · 运动过程说明</h2>
+          <div id="verticalSolutionPanel"></div>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="./dist/motion-vertical/main.js"></script>
+  </body>
+</html>
