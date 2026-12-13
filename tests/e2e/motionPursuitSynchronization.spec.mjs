@@ -45,8 +45,8 @@ const readState = () =>
     );
     const solutionText = document.querySelector("#motionSolutionPanel")?.innerText ?? "";
     const hudText = document.querySelector("#motionHud")?.innerText ?? "";
-    const eventCurrent = document.querySelectorAll("#motionEvents .event-row--current").length;
-    return { clock, chartTime, solutionText, hudText, eventCurrent };
+    const currentEventText = document.querySelector("#motionCurrentEvent")?.innerText ?? "";
+    return { clock, chartTime, solutionText, hudText, currentEventText };
   });
 
 await page.locator("#reset").click();
@@ -93,8 +93,8 @@ check(
   Math.abs(atEvent.clock - 2) < 1e-2 &&
     Math.abs(atEvent.chartTime - 2) < 1e-2 &&
     atEvent.solutionText.includes("2.00") &&
-    atEvent.eventCurrent > 0,
-  JSON.stringify({ clock: atEvent.clock, chartTime: atEvent.chartTime, current: atEvent.eventCurrent }),
+    atEvent.currentEventText.includes("相遇"),
+  JSON.stringify({ clock: atEvent.clock, chartTime: atEvent.chartTime, currentEvent: atEvent.currentEventText }),
 );
 
 await page.screenshot({ path: resolve(SHOT, "MOT-003-synchronization.png"), fullPage: true });

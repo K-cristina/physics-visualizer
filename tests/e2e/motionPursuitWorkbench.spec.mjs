@@ -34,8 +34,11 @@ const state = () =>
     clock: (document.querySelector("#globalClock")?.textContent ?? "").match(/[\d.+-]+/)?.[0] ?? "",
     hudText: document.querySelector("#motionHud")?.innerText ?? "",
     topLeftHudText: document.querySelector("#motionHud .hud-corner--tl")?.innerText ?? "",
-    eventsText: document.querySelector("#motionEvents")?.innerText ?? "",
+    currentEventText: document.querySelector("#motionCurrentEvent")?.innerText ?? "",
     solutionText: document.querySelector("#motionSolutionPanel")?.innerText ?? "",
+    problemKatex: document.querySelectorAll("#motionProblemStatement .katex").length,
+    channelCPresent: document.querySelector("#channelC") !== null,
+    canvasFontPx: Number(document.querySelector("#motionScene")?.dataset.sceneFontPx ?? 0),
     derivedText: document.querySelector("#motionDerived")?.innerText ?? "",
     previewLabel: document.querySelector("#motionPreviewLabel")?.textContent ?? "",
     chartTime: document.querySelector("#motionCharts .chart-wrap")?.getAttribute("data-chart-time") ?? "",
@@ -72,7 +75,9 @@ check(
   JSON.stringify(notation),
 );
 
-check("事件列表显示中文相遇与距离极小", initial.eventsText.includes("相遇") && initial.eventsText.includes("距离极小"), initial.eventsText);
+check("题干相对位置与实际距离使用 KaTeX 排版", initial.problemKatex >= 2, String(initial.problemKatex));
+check("C 事件区已移除，不再与 HUD 重叠", !initial.channelCPresent, String(initial.channelCPresent));
+check("中央动画字号放大到易读尺寸", initial.canvasFontPx >= 20, String(initial.canvasFontPx));
 check(
   "左上 HUD 仅显示时间，不重复题目、事件或相对量文本",
   initial.topLeftHudText.length > 0 &&
@@ -85,7 +90,7 @@ await page.waitForTimeout(120);
 const atMeeting = await state();
 const meetingClock = Number(atMeeting.clock);
 check("跳到首次相遇后时钟为 2.50 s", Math.abs(meetingClock - 2.5) < 1e-2, atMeeting.clock);
-check("相遇帧事件列表与解题说明均显示当前事件", atMeeting.eventsText.includes("相遇") && atMeeting.solutionText.includes("2.50"));
+check("相遇帧当前事件与解题说明均显示中文事件", atMeeting.currentEventText.includes("相遇") && atMeeting.currentEventText.includes("距离极小") && atMeeting.solutionText.includes("2.50"), atMeeting.currentEventText);
 
 await page.locator("#motionChartDisclosure").evaluate((el) => {
   if (!el.open) el.open = true;

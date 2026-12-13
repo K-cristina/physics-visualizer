@@ -2,7 +2,6 @@ import { renderMotionPursuitCharts } from "./chartRenderer.js";
 import { createMotionPursuitConfig, MOTION_PURSUIT_PREVIEW_LABEL } from "./config.js";
 import { generateMotionPursuitResult } from "./frames.js";
 import {
-  CONTINUOUS_STATE_LABELS,
   EVENT_LABELS,
   math,
   mathHtml,
@@ -63,6 +62,16 @@ function eventText(event: MotionPursuitEvent): string {
   return `${EVENT_LABELS[event.type]}${boundary}：${sig(event.timeS)} s`;
 }
 
+function renderProblemStatement(): string {
+  const relative = mathHtml(
+    math("mp-problem-relative", "r=x_B-x_A", "有符号相对位置 r 等于 x_B 减 x_A"),
+  );
+  const distance = mathHtml(
+    math("mp-problem-distance", "d=|r|", "实际距离 d 等于 r 的绝对值"),
+  );
+  return `两个相互独立的质点 A、B 做一维匀加速运动。先算有符号相对位置 ${relative}，再取实际距离 ${distance}；相遇、同速与距离极值分别判定。`;
+}
+
 function renderHud(vm: MotionPursuitTeachingViewModel): string {
   const state = vm.state;
   return `
@@ -82,27 +91,6 @@ function renderHud(vm: MotionPursuitTeachingViewModel): string {
       <span>${q("mp-hud-vr", SYMBOLS.relativeVelocity, READABLE_SYMBOLS.relativeVelocity, state.relativeVelocityMS, UNITS.meterPerSecond, "m/s")}</span>
       <span>${q("mp-hud-d", SYMBOLS.distance, READABLE_SYMBOLS.distance, state.distanceM, UNITS.meter, "m")}</span>
     </div>`;
-}
-
-function renderEvents(vm: MotionPursuitTeachingViewModel): string {
-  if (!vm.result.events.length && !vm.result.continuousStates.length) {
-    return '<p class="empty-note">当前区间无离散事件。</p>';
-  }
-  const events = vm.result.events
-    .map(
-      (event) => `<li class="event-row ${vm.currentEvents.some((item) => item.id === event.id) ? "event-row--current" : ""}">
-        <button type="button" class="event-jump" data-event-id="${event.id}">${escapeHtml(eventText(event))}</button>
-        <span class="event-row__detail">r≈${sig(event.relativePositionM)} m，v_r≈${sig(event.relativeVelocityMS)} m/s，d≈${sig(event.distanceM)} m</span>
-      </li>`,
-    )
-    .join("");
-  const continuous = vm.result.continuousStates
-    .map(
-      (state) =>
-        `<li class="event-row event-row--continuous">${CONTINUOUS_STATE_LABELS[state.type]}：${escapeHtml(state.summary)}</li>`,
-    )
-    .join("");
-  return `<ul class="event-list">${events}${continuous}</ul>`;
 }
 
 function renderDerived(vm: MotionPursuitTeachingViewModel): string {
@@ -137,7 +125,7 @@ export function mountMotionPursuitPage(root: ParentNode = document): MotionPursu
   if (!ctx) throw new Error("无法获取 2D 绘图上下文");
 
   const sceneHud = must<HTMLDivElement>(root, "#motionHud");
-  const eventsHost = must<HTMLDivElement>(root, "#motionEvents");
+  const problemHost = must<HTMLParagraphElement>(root, "#motionProblemStatement");
   const derivedHost = must<HTMLDivElement>(root, "#motionDerived");
   const feedbackHost = must<HTMLDivElement>(root, "#motionFeedback");
   const parametersHost = must<HTMLDivElement>(root, "#motionParameterFields");
@@ -200,7 +188,6 @@ export function mountMotionPursuitPage(root: ParentNode = document): MotionPursu
     const vm = selectMotionPursuitViewModel(result, snapshot, feedback);
     drawMotionPursuitScene(ctx!, canvas, view, vm.frame);
     sceneHud.innerHTML = renderHud(vm);
-    eventsHost.innerHTML = renderEvents(vm);
     derivedHost.innerHTML = renderDerived(vm);
     feedbackHost.innerHTML = renderFeedback(vm);
     clock.innerHTML = q(
@@ -298,14 +285,9 @@ export function mountMotionPursuitPage(root: ParentNode = document): MotionPursu
     controller.seek(Number(timeline.value));
     renderDynamic();
   });
-  eventsHost.addEventListener("click", (event) => {
-    const button = (event.target as Element).closest<HTMLButtonElement>("[data-event-id]");
-    if (!button?.dataset.eventId) return;
-    controller.seekToEvent(button.dataset.eventId);
-    renderDynamic();
-  });
   chartDisclosure.addEventListener("toggle", renderDynamic);
 
+  problemHost.innerHTML = renderProblemStatement();
   renderParameters();
   renderMarkers();
   renderDynamic();

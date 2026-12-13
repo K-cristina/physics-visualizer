@@ -1,6 +1,11 @@
 import { sig } from "./notation.js";
 import type { MotionPursuitFrame, MotionPursuitResult } from "./types.js";
 
+/** Canvas 内部坐标字号；页面缩放后约 14 px，与 E 区正文一致且更易读。 */
+const SCENE_TICK_FONT_PX = 20;
+const SCENE_LABEL_FONT_PX = 22;
+const SCENE_BLOCK_SIZE_PX = 30;
+
 export interface MotionPursuitView {
   minX: number;
   maxX: number;
@@ -46,7 +51,7 @@ function drawAxis(
   ctx.stroke();
 
   ctx.fillStyle = "#86909c";
-  ctx.font = "16px system-ui, sans-serif";
+  ctx.font = `${SCENE_TICK_FONT_PX}px system-ui, sans-serif`;
   const ticks = 5;
   for (let i = 0; i <= ticks; i += 1) {
     const value = view.minX + ((view.maxX - view.minX) * i) / ticks;
@@ -56,7 +61,7 @@ function drawAxis(
     ctx.lineTo(x, view.axisY + 5);
     ctx.stroke();
     const label = `${sig(value, 3)} m`;
-    ctx.fillText(label, x - ctx.measureText(label).width / 2, view.axisY + 26);
+    ctx.fillText(label, x - ctx.measureText(label).width / 2, view.axisY + 32);
   }
 }
 
@@ -68,16 +73,17 @@ function drawBody(
 ): void {
   const body = id === "A" ? frame.bodyA : frame.bodyB;
   const x = view.toScreenX(body.positionM);
-  const y = view.axisY - (id === "A" ? 62 : 28);
+  const y = view.axisY - (id === "A" ? 78 : 34);
+  const half = SCENE_BLOCK_SIZE_PX / 2;
   ctx.fillStyle = id === "A" ? "#3370ff" : "#ff8800";
-  ctx.fillRect(x - 11, y - 11, 22, 22);
+  ctx.fillRect(x - half, y - half, SCENE_BLOCK_SIZE_PX, SCENE_BLOCK_SIZE_PX);
   ctx.strokeStyle = id === "A" ? "#1d4ed8" : "#c96a00";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(x - 11, y - 11, 22, 22);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x - half, y - half, SCENE_BLOCK_SIZE_PX, SCENE_BLOCK_SIZE_PX);
   ctx.fillStyle = "#1f2329";
-  ctx.font = "16px system-ui, sans-serif";
+  ctx.font = `${SCENE_LABEL_FONT_PX}px system-ui, sans-serif`;
   const label = `物体${id}`;
-  ctx.fillText(label, x - ctx.measureText(label).width / 2, y - 18);
+  ctx.fillText(label, x - ctx.measureText(label).width / 2, y - half - 10);
 }
 
 function drawDistance(
@@ -87,7 +93,7 @@ function drawDistance(
 ): void {
   const xA = view.toScreenX(frame.bodyA.positionM);
   const xB = view.toScreenX(frame.bodyB.positionM);
-  const y = view.axisY + 54;
+  const y = view.axisY + 68;
   ctx.strokeStyle = frame.distanceM < 1e-9 ? "#00b42a" : "#f53f3f";
   ctx.fillStyle = ctx.strokeStyle;
   ctx.lineWidth = 2;
@@ -101,9 +107,9 @@ function drawDistance(
     ctx.lineTo(x, y + 6);
     ctx.stroke();
   }
-  ctx.font = "16px system-ui, sans-serif";
+  ctx.font = `${SCENE_LABEL_FONT_PX}px system-ui, sans-serif`;
   const label = `实际距离 d≈${sig(frame.distanceM)} m`;
-  ctx.fillText(label, (xA + xB) / 2 - ctx.measureText(label).width / 2, y + 26);
+  ctx.fillText(label, (xA + xB) / 2 - ctx.measureText(label).width / 2, y + 32);
 }
 
 export function drawMotionPursuitScene(
@@ -113,6 +119,7 @@ export function drawMotionPursuitScene(
   frame: MotionPursuitFrame,
 ): void {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  canvas.dataset.sceneFontPx = String(SCENE_LABEL_FONT_PX);
   drawAxis(ctx, canvas, view);
   drawBody(ctx, view, frame, "A");
   drawBody(ctx, view, frame, "B");

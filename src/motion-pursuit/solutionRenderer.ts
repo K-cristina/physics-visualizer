@@ -24,6 +24,14 @@ function escapeText(value: string): string {
     .replaceAll(">", "&gt;");
 }
 
+function currentEventText(vm: MotionPursuitTeachingViewModel): string {
+  if (!vm.currentEvents.length) return "当前事件：无（当前时刻未命中事件）";
+  const labels = vm.currentEvents
+    .map((event) => EVENT_LABELS[event.type])
+    .filter((label, index, all) => all.indexOf(label) === index);
+  return `当前事件：${labels.join("、")}（t≈${sig(vm.state.timeS)} s）`;
+}
+
 export function renderMotionPursuitSolution(vm: MotionPursuitTeachingViewModel): string {
   const { config, result, state } = vm;
   const derived = result.derived;
@@ -88,7 +96,7 @@ export function renderMotionPursuitSolution(vm: MotionPursuitTeachingViewModel):
     : "区间内无内部距离极值";
 
   return `<div class="solution-panel">
-    <div class="solution-panel__header"><h3>规范解题过程</h3><p>当前时刻 t≈${sig(state.timeS)} s，先定相对量，再筛选事件。</p></div>
+    <div class="solution-panel__header"><h3>规范解题过程</h3><p>当前时刻 t≈${sig(state.timeS)} s，先定相对量，再筛选事件。</p><p class="solution-panel__event" id="motionCurrentEvent">${escapeText(currentEventText(vm))}</p></div>
     <ol class="solution-step-list">
       ${step(
         "1",

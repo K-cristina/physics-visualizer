@@ -72,7 +72,7 @@ d  = |r|
 - `solutionRenderer.ts`：规范解题说明，公式经现有白名单 KaTeX 安全渲染入口输出。
 - `casePage.ts` / `main.ts`：页面装配、唯一 render 管线、参数交互和动画循环。
 
-新增页面 `motion-pursuit.html`，包含 A 场景、B 实时读数、C 事件列表、D 相对量图表、E 规范解题过程，以及参数编辑器面板。
+新增页面 `motion-pursuit.html`，包含 A 场景、B 实时读数、D 相对量图表、E 规范解题过程，以及参数编辑器面板。C 事件列表区已在后续视觉修订中移除，当前事件改在 E 区单行呈现。
 
 ## 5. MOT-003-STD-001 标准案例覆盖
 
@@ -113,7 +113,7 @@ d  = |r|
 
 新增 3 组真实浏览器 E2E：
 
-- `tests/e2e/motionPursuitWorkbench.spec.mjs`：12/12 通过。覆盖预览标签、中文事件名、8 个精确输入、HUD 标准记号与 `r/d`、左上 HUD 仅显示时间且无重复文本、事件列表、首次相遇跳转、图表分层不重叠、播放推进与图表同步、无未忽略脚本错误。
+- `tests/e2e/motionPursuitWorkbench.spec.mjs`：14/14 通过。覆盖预览标签、中文事件名、8 个精确输入、HUD 标准记号与 `r/d`、题干 KaTeX、C 区移除、Canvas 字号、左上 HUD 仅显示时间且无重复文本、当前事件中文显示、首次相遇跳转、图表分层不重叠、播放推进与图表同步、无未忽略脚本错误。
 - `tests/e2e/motionPursuitParameters.spec.mjs`：10/10 通过。覆盖滑块范围、参数重算、变化反馈、精确输入与滑块一致性、越界提示、非法输入不污染有效配置、派生量只读、非法时间区间回滚。
 - `tests/e2e/motionPursuitSynchronization.spec.mjs`：6/6 通过。覆盖参数变化后初始时刻同步、播放同步、时间轴定位同步、事件定位同步。
 
@@ -135,7 +135,7 @@ d  = |r|
 | `git diff --exit-code bd7eac2..HEAD -- src/friction/` | 0 | friction 源码无变化 |
 | `git diff --exit-code bd7eac2..HEAD -- src/slider-plank/` | 0 | slider-plank 源码无变化 |
 | `git diff --exit-code bd7eac2..HEAD -- package.json package-lock.json` | 0 | 依赖清单无变化 |
-| `MOTION_PURSUIT_E2E_SHOT_DIR=... node tests/e2e/motionPursuitWorkbench.spec.mjs` | 0 | 12/12 browser checks passed |
+| `MOTION_PURSUIT_E2E_SHOT_DIR=... node tests/e2e/motionPursuitWorkbench.spec.mjs` | 0 | 14/14 browser checks passed |
 | `MOTION_PURSUIT_E2E_SHOT_DIR=... node tests/e2e/motionPursuitParameters.spec.mjs` | 0 | 10/10 browser checks passed |
 | `MOTION_PURSUIT_E2E_SHOT_DIR=... node tests/e2e/motionPursuitSynchronization.spec.mjs` | 0 | 6/6 browser checks passed |
 
@@ -161,7 +161,7 @@ d  = |r|
 2. 端点根、重根、持续重合/恒定间距是否无重复或无限离散事件。
 3. 参数编辑器两种模式是否真正共享同一配置、校验、solver 和 ViewModel，派生量是否只读。
 4. 非法输入是否被拒绝且不污染最近一次有效配置；`t1 > t0` 与有限数值校验是否完整。
-5. 参数变化或时间推进后，场景、HUD、图表、事件列表和解题说明是否始终来自同一 snapshot/ViewModel。
+5. 参数变化或时间推进后，场景、HUD、图表、当前事件行和解题说明是否始终来自同一 snapshot/ViewModel。
 6. Golden、摩擦案例、滑块—滑板案例和依赖清单是否保持无回归。
 
 本报告绑定实现提交 `408ed642c489cc76aecec7554c7a9ff4068b41e7`；PR head 后续包含报告提交，以 GitHub PR 页面显示为准。
@@ -181,3 +181,20 @@ d  = |r|
 - 浏览器 E2E 增加“左上 HUD 仅显示时间，不重复题目、事件或相对量文本”检查，并将“相遇帧 HUD 与解题说明”调整为“事件列表与解题说明”。
 
 修订后复跑结果：`npm run typecheck` PASS、`npm test` **304/304**、`npm run build` PASS、主工作台 E2E **12/12**、参数编辑器 E2E **10/10**、同步 E2E **6/6**。截图 `MOT-003-workbench.png`、`MOT-003-parameters.png`、`MOT-003-synchronization.png` 已用最新结果覆盖。
+
+## 13. 第二轮视觉与表达修订（2026-12-13）
+
+用户反馈：
+
+> 左上角 hud 底下还是有文字，预期没有；中央动画区的字号跟 e 区一致，现在太小了，看不清；题目未按 latex 格式显示；c 区域内容和 hud 重合，c 区可以不要。
+
+本轮处理：
+
+- **左上 HUD 清洁**：确认当前源码中左上 HUD 已只输出 `t`；浏览器标签页仍显示旧的“当前事件：无离散事件”是缓存的旧脚本。保持 `hud-corner--tl` 单时间段，并增加 E2E 断言禁止出现“当前事件 / 相对位置 / 相对速度 / 实际距离”等重复文本。
+- **Canvas 字号放大**：`renderer.ts` 内部字号由上一轮 `16px / 16px` 提升到刻度 `20px`、物体标签与实际距离 `22px`；物体方块由 `22px` 提升到 `30px`，刻度标签下移以避免与方块重叠。页面缩放后可读尺寸约 `14px`，与 E 区正文一致且明显更清晰。Canvas 通过 `data-scene-font-px` 暴露字号供 E2E 校验。
+- **题干 KaTeX**：顶部题干改为 `#motionProblemStatement`，由 `casePage.ts` 调用统一 KaTeX 安全入口渲染 `r=x_B-x_A` 与 `d=|r|`；E2E 断言至少两处 `.katex`。
+- **移除 C 区**：删除 `#channelC` 与 `#motionEvents` 的 DOM、渲染和事件监听；事件时刻仍由 E 区步骤 2/3/4 与图表事件标记呈现，当前事件在 E 区新增 `#motionCurrentEvent` 单行显示。时间轴 marker 和“跳到首次相遇”按钮仍可精确定位。
+- **测试适配**：三组 E2E 分别从事件列表读取改为从 E 区解题文本 / 当前事件行读取；同步测试的事件定位断言改为检查 `#motionCurrentEvent` 中的中文事件名。
+- **保留旧行为**：事件语义、参数双模式和单一 ViewModel 均不变；未修改 `src/friction/**`、`src/slider-plank/**`、Golden 或依赖清单。
+
+本轮复跑结果：`npm run typecheck` PASS、`npm run build` PASS、`npm run validate:task-specs` PASS、`npm test` **304/304**、`git diff --check` PASS；真实浏览器 E2E 主工作台 **14/14**、参数编辑器 **10/10**、同步 **6/6** 全部通过。三张截图已覆盖为最新版本。请刷新预览标签页以加载新脚本。

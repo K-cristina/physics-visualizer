@@ -32,7 +32,7 @@ await page.waitForTimeout(200);
 const snapshot = () =>
   page.evaluate(() => ({
     derived: document.querySelector("#motionDerived")?.innerText ?? "",
-    events: document.querySelector("#motionEvents")?.innerText ?? "",
+    solution: document.querySelector("#motionSolutionPanel")?.innerText ?? "",
     feedback: document.querySelector("#motionFeedback")?.innerText ?? "",
     error: document.querySelector("#motionValidationMessage")?.textContent ?? "",
     timelineMax: document.querySelector("#motionTimeline")?.getAttribute("max") ?? "",
@@ -63,7 +63,7 @@ await page.locator('input[data-param="xB0"]').evaluate((el) => {
 await page.waitForTimeout(150);
 const sliderUpdated = await snapshot();
 check("滑块修改 B 初始位置后派生量同步为 8 m", sliderUpdated.derived.includes("8"), sliderUpdated.derived);
-check("滑块修改后事件时间重算为 2.00 s", sliderUpdated.events.includes("2.00"), sliderUpdated.events);
+check("滑块修改后事件时间重算为 2.00 s", sliderUpdated.solution.includes("2.00"), sliderUpdated.solution.match(/\d+\.\d+ s/g)?.join(" ") ?? "");
 check("参数变化反馈说明相遇时刻变化", sliderUpdated.feedback.includes("相遇时刻"), sliderUpdated.feedback);
 
 await page.locator("#motionModeExact").check();
@@ -73,8 +73,8 @@ await page.waitForTimeout(150);
 const exactUpdated = await snapshot();
 check(
   "精确输入与滑块对同一参数产生同一事件结果",
-  exactUpdated.events.includes("2.00") && exactUpdated.derived.includes("8"),
-  exactUpdated.events,
+  exactUpdated.solution.includes("2.00") && exactUpdated.derived.includes("8"),
+  exactUpdated.solution.match(/\d+\.\d+ s/g)?.join(" ") ?? "",
 );
 
 await page.locator('#motionParameterFields input[data-param="xB0"]').fill("21");
@@ -82,7 +82,7 @@ await page.locator('#motionParameterFields input[data-param="xB0"]').dispatchEve
 await page.waitForTimeout(120);
 const invalid = await snapshot();
 check("越界输入显示校验错误", invalid.error.includes("必须在"), invalid.error);
-check("非法输入不污染最近有效配置", invalid.derived.includes("8") && invalid.events.includes("2.00"), invalid.derived);
+check("非法输入不污染最近有效配置", invalid.derived.includes("8") && invalid.solution.includes("2.00"), invalid.derived);
 check("派生量没有可编辑输入框", await page.locator("#motionDerived input").count() === 0);
 
 await page.locator('#motionParameterFields input[data-param="t0"]').fill("2");
