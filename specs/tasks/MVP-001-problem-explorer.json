@@ -1,0 +1,156 @@
+{
+  "task_id": "MVP-001",
+  "workflow_id": "ai-native-engineering",
+  "objective": "在 PRODUCT-RESET-001 确定的 ProblemSpec / Capability Registry / Template Contract / Teaching ViewModel 四大约定之上，交付 Physics Problem Explorer 的第一版可用闭环：照片或文字提交 → 条件确认 → 能力路由 → 确定性求解 → 核验 → 教学讲解与参数化动画 → 单文件 HTML 交付。",
+  "background": "PRODUCT-RESET-001 已完成产品与架构重置：诊断出 5 个独立案例占 src 59% 代码且管线复制、题目到求解缺一跳、能力边界不可查询三个结构性问题，并完成架构验证竖切（src/explorer/）：能力适配器直接调用现有 slider-plank 解析 Solver，5 项派生量与直接调用逐项一致，全量 377/377 通过，Golden 与既有 Solver 零改动。MVP-001 把该竖切扩展为可交付产品，同时保持既有五个工作台可用。",
+  "scope": {
+    "in_scope": [
+      "新增 src/explorer/recognition/ 识别 provider 接口与至少一个可替换实现适配",
+      "新增 src/explorer/verification/ 七项核验与 VerificationReport",
+      "新增 src/explorer/catalog/ 能力清单（支持/不支持/状态/证据）",
+      "新增 src/explorer/delivery/ 单文件 HTML 打包器",
+      "把 mathRenderer 从 src/friction/ 提升为 src/shared/，原路径改为再导出",
+      "迁入至少 2 个解析能力（slider-plank 必选，friction 或 motion-vertical 之一）",
+      "新增条件确认页与讲解页两个产品页面",
+      "新增单元、契约、集成与真实浏览器 E2E 测试",
+      "新增 reports/mvp-001/MVP-001-report.md"
+    ],
+    "out_of_scope": [
+      "重写或修改 src/model/、src/physics/、src/render/",
+      "修改任何现有解析 Solver 的物理逻辑或参数校验",
+      "修改 tests/golden/PHYS-001-baseline.json",
+      "新增独立物理案例模块",
+      "引入 Python、sympy、Planck.js 或其他物理引擎依赖",
+      "引入前端框架或状态管理库",
+      "账号、后端、数据库、错题本、分享链接",
+      "学生预测交互与迁移训练",
+      "语音讲解与视频导出"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "feat/mvp-001-problem-explorer",
+    "source_of_truth": "src",
+    "baseline_commit": "6d6a7bd56257be00a5ae3f328ea5abd3ab9db411",
+    "related_documents": [
+      "docs/product/PRD-v1.0.md",
+      "docs/architecture/explorer-architecture.md",
+      "docs/architecture/data-contracts.md",
+      "docs/architecture/legacy-reuse-matrix.md",
+      "docs/architecture/tech-selection-risk.md",
+      "docs/architecture/problem-solving-architecture.md",
+      "docs/product/northstar.md",
+      "src/explorer/contracts.ts"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "MVP-001-01 识别与确认：定义 RecognitionProvider 接口，实现可替换 adapter，落地条件确认页（逐项回显数值、来源、置信度，可修改，阻断歧义必须先问）",
+      "files": [
+        "src/explorer/recognition/types.ts",
+        "src/explorer/recognition/provider.ts",
+        "src/explorer/recognition/mockProvider.ts",
+        "src/explorer/confirm/confirmPage.ts",
+        "confirm-conditions.html",
+        "tests/explorerRecognition.test.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "MVP-001-02 核验层：实现输入完整性、量纲、代数一致性、物理约束、边界条件、数值稳定性、独立对照七项检查，产出 VerificationReport，并把 passed 作为标记已核验的唯一条件",
+      "files": [
+        "src/explorer/verification/types.ts",
+        "src/explorer/verification/verify.ts",
+        "src/explorer/verification/rules.ts",
+        "tests/explorerVerification.test.ts"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "MVP-001-03 能力迁入：以适配器包裹既有 Solver 迁入 slider-plank 与第二个能力，逐项对照原工作台数值，补齐各自 SceneRenderer，并在原工作台仍可用的前提下并存",
+      "files": [
+        "src/explorer/capabilities/sliderPlankFirstCommon.ts",
+        "src/explorer/capabilities/frictionThreshold.ts",
+        "src/explorer/scene/twoBodyHorizontal.ts",
+        "src/explorer/scene/singleBodyVertical.ts",
+        "tests/explorerCapabilityParity.test.ts"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "MVP-001-04 单文件 HTML 交付：构建期内联 JS/CSS/数据与裁剪后的 KaTeX 子集，产出可双击打开的单个 HTML，并设体积上限与超限失败",
+      "files": [
+        "src/explorer/delivery/bundle.ts",
+        "src/explorer/delivery/katexSubset.ts",
+        "scripts/build-explorer-html.mjs",
+        "tests/explorerDelivery.test.ts"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "MVP-001-05 能力清单与端到端验收：产出能力目录页（支持什么、不支持什么、状态与证据），并完成真实错题样本的端到端验收报告",
+      "files": [
+        "src/explorer/catalog/catalog.ts",
+        "src/explorer/catalog/catalogPage.ts",
+        "capability-catalog.html",
+        "tests/e2e/explorerProduct.spec.mjs",
+        "reports/mvp-001/MVP-001-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "不重写现有物理引擎；src/model/、src/physics/、src/render/ 零改动",
+    "不修改任何现有 Solver 的物理逻辑、事件语义或参数校验",
+    "不修改 tests/golden/PHYS-001-baseline.json",
+    "不新增独立物理案例模块；新能力一律以适配器形式接入",
+    "不直接复制外部仓库（MrAwU、edulab）代码",
+    "未达 solver_verified 的能力不得参与自动求解；未达 production_ready 不得作为默认能力",
+    "模板代码中不得出现 capabilityId 分支判断",
+    "结果层保持全精度，取整只允许发生在展示层",
+    "所有面向学生的可见文案必须为中文，不得暴露内部英文 ID",
+    "识别结果一律视为不可信输入，必须经确认页才能进入求解"
+  ],
+  "acceptance_criteria": [
+    "AC-01 新架构可直接调用现有滑块—滑板首次共速 Solver，且 5 项派生量与直接调用 deriveSliderPlank 逐项一致",
+    "AC-02 src/slider-plank/ 与 tests/golden/ 零改动，git status 为空",
+    "AC-03 现有全部测试继续通过，总用例数不少于 377",
+    "AC-04 至少 2 个能力可通过统一模板渲染，模板内无 capabilityId 分支",
+    "AC-05 条件确认页对每个数值显示来源与状态，低置信度标记为待确认",
+    "AC-06 阻断型歧义未消除时不得进入求解，且给出可读原因",
+    "AC-07 题目超出适用域时拒绝求解并列出具体越界条件",
+    "AC-08 未达 production_ready 的能力在界面上显著标注未核验状态",
+    "AC-09 核验未通过时不得输出最终答案",
+    "AC-10 单文件 HTML 可离线双击打开，体积不超过约定上限，页面无 NaN 或 Infinity",
+    "AC-11 能力清单页列出支持与不支持范围，附实现状态与测试证据引用",
+    "AC-12 真实浏览器 E2E 覆盖提交、确认、求解、播放、交付五个环节",
+    "AC-13 既有五个工作台入口仍可正常打开并播放"
+  ],
+  "verification": {
+    "commands": [
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm test",
+      "npm run build",
+      "git diff --check",
+      "node tests/e2e/explorerProduct.spec.mjs"
+    ],
+    "expected_results": [
+      "validate:task-specs：全部正式任务规格通过，负向样例被拒绝",
+      "typecheck：无错误",
+      "npm test：全绿，用例数不少于 377",
+      "build：通过",
+      "git diff --check：无空白错误",
+      "explorerProduct E2E：全部检查通过，无未捕获脚本错误"
+    ],
+    "golden_policy": "unchanged"
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "项目负责人 + 独立物理审查",
+    "status": "draft",
+    "notes": "本任务卡由 PRODUCT-RESET-001 产出，尚未取得批准。任务包 1 中的识别 provider 选型依赖真实题目样本基线，未取得基线前不得宣称支持拍照识题。"
+  },
+  "status": "draft"
+}

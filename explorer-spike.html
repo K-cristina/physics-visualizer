@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PRODUCT-RESET-001 · 架构验证：ProblemSpec → 能力路由 → 求解 → HTML</title>
+    <link rel="stylesheet" href="./dist/vendor/katex/katex.min.css" />
+    <script type="importmap">
+      { "imports": { "katex": "./dist/vendor/katex/katex.js" } }
+    </script>
+    <style>
+      :root {
+        --line: #dfe2e6;
+        --muted: #646a73;
+        --dim: #86909c;
+        --blue: #3370ff;
+        --red: #f53f3f;
+        --green: #00b42a;
+        --orange: #ff8800;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+        background: #f7f8fa;
+        color: #1f2329;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; }
+      h1 { font-size: 18px; margin: 0 0 6px; font-weight: 600; }
+      .lead { font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.6; }
+      .notice {
+        background: #fff7e8;
+        border: 1px solid #ffd591;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        color: #874d00;
+        line-height: 1.6;
+        margin-bottom: 14px;
+      }
+      .control {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .control input { flex: 1; }
+      .control output { font-family: ui-monospace, monospace; color: var(--blue); font-weight: 700; }
+      .explorer {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+      }
+      .explorer header h2 { font-size: 14px; margin: 0 0 4px; font-family: ui-monospace, monospace; color: var(--blue); }
+      .explorer .sub { font-size: 11px; color: var(--dim); margin: 0 0 14px; font-family: ui-monospace, monospace; }
+      .scene svg { width: 100%; max-width: 520px; display: block; }
+      .scene .label { font-size: 13px; fill: #1f2329; font-weight: 600; }
+      .scene .meta { font-size: 12px; fill: #646a73; }
+      .event { font-size: 12px; color: var(--red); margin: 8px 0 0; }
+      .readouts { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+      .readout {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 12px;
+        min-width: 108px;
+        background: #fcfcfd;
+      }
+      .readout .sym { display: block; font-size: 11px; color: var(--dim); font-family: ui-monospace, monospace; }
+      .readout strong { font-size: 17px; font-family: ui-monospace, monospace; }
+      .readout em { font-size: 11px; color: var(--muted); font-style: normal; margin-left: 3px; }
+      .readout--velocity strong { color: var(--green); }
+      .readout--acceleration strong { color: var(--orange); }
+      .derived h3, .solution h3 { font-size: 13px; margin: 16px 0 8px; border-left: 3px solid var(--blue); padding-left: 8px; }
+      .derived ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 12px; color: var(--muted); }
+      .derived .sym { font-family: ui-monospace, monospace; color: var(--blue); margin-right: 4px; }
+      .derived strong { color: #1f2329; font-family: ui-monospace, monospace; }
+      .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 16px; }
+      .chart { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fcfcfd; }
+      .chart figcaption { font-size: 12px; color: #1f2329; margin-bottom: 6px; display: flex; justify-content: space-between; }
+      .chart .axis { color: var(--dim); font-family: ui-monospace, monospace; font-size: 11px; }
+      .chart svg { width: 100%; display: block; }
+      .chart .legend { list-style: none; padding: 0; margin: 6px 0 0; display: flex; gap: 14px; font-size: 11px; color: var(--muted); }
+      .chart .legend i { display: inline-block; width: 10px; height: 3px; margin-right: 5px; vertical-align: middle; }
+      .solution { margin-top: 8px; }
+      .step { border-top: 1px dashed var(--line); padding: 10px 0; }
+      .step h3 { border: 0; padding: 0; margin: 0 0 4px; font-size: 12px; color: var(--blue); }
+      .step p { margin: 0 0 6px; font-size: 12px; line-height: 1.7; color: var(--muted); }
+      .formula.formula--math {
+        display: block;
+        background: #f2f3f5;
+        border-radius: 5px;
+        padding: 6px 10px;
+        margin-bottom: 4px;
+        overflow-x: auto;
+        color: #1f2329;
+      }
+      .formula {
+        display: block;
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        background: #f2f3f5;
+        border-radius: 5px;
+        padding: 5px 8px;
+        margin-bottom: 4px;
+        color: #1f2329;
+        overflow-x: auto;
+      }
+      .explorer footer { margin-top: 14px; font-size: 11px; color: var(--dim); font-family: ui-monospace, monospace; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>PRODUCT-RESET-001 · 架构验证页</h1>
+      <p class="lead">
+        这一页只用于证明数据契约可跑通：照片识别结果 → ProblemSpec → Capability Registry 路由 →
+        调用现有滑块—滑板解析 Solver → Teaching ViewModel → HTML 交付。
+      </p>
+      <div class="notice">
+        本页是架构验证证据，不是产品功能页。能力
+        <code>CAP-MECH03-TWO-BODY-COMMON-VELOCITY-001</code> 的状态为
+        <code>solver_verified</code>，未达 <code>production_ready</code>，且独立物理审查记录为空，
+        因此不得作为面向学生的默认能力上线。
+      </div>
+      <div class="control">
+        <label for="explorerTime">时间游标 t</label>
+        <input id="explorerTime" type="range" min="0" max="1" step="0.001" value="0" />
+        <output id="explorerTimeOut">0.000 s</output>
+      </div>
+      <p id="explorerGate" class="lead"></p>
+      <div id="explorerRoot"></div>
+    </div>
+    <script type="module" src="./dist/explorer/main.js"></script>
+  </body>
+</html>
