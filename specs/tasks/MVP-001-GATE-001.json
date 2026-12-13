@@ -1,0 +1,148 @@
+{
+  "task_id": "MVP-001-GATE-001",
+  "workflow_id": "physics-problem-explorer-mvp",
+  "objective": "关闭 Physics Problem Explorer MVP-001 开发准入条件，建立文档独立审查、可追溯真实题目评测数据集、识别评测协议、首发能力决策、独立物理审查责任与 HTML 交付标准。",
+  "background": "PRODUCT-RESET-001 已完成并合入，main 当前基线为 5f60c8eca7a7d6763dd5a22d96110dc3358d9c55。MVP-001 原任务卡仍为 draft，识别 Provider 尚未选型。用户提供浙江高考物理知识图谱仓库作为候选真实题目源；其 README 自述包含 27 道浙江选考真题与 4 道综合题，但原卷图像和来源需要逐题核实。",
+  "scope": {
+    "in_scope": [
+      "审查 PRODUCT-RESET-001 六份核心交付物并记录阻断问题",
+      "盘点浙江高考物理知识图谱仓库的题干、题型、图像、年份卷别题号与来源",
+      "建立至少 30 道独立有效图像题的候选清单与字段级人工标注 Schema",
+      "制定 OCR 与文本解析分离的评测协议、冻结集与错误分级",
+      "形成首发能力决策、独立物理审查责任与 HTML 体积标准",
+      "修订 MVP-001 任务卡与结构化规格之间的冲突",
+      "输出 Gate 关闭报告与所需证据"
+    ],
+    "out_of_scope": [
+      "修改现有 Solver、物理引擎、工作台或 Golden",
+      "接入真实 OCR Provider 或宣称已达到识别准确率门槛",
+      "把没有原始图像的题目计入 OCR benchmark",
+      "修改外部浙江高考题库仓库",
+      "启动学生端完整产品实现"
+    ]
+  },
+  "context": {
+    "repository": "K-cristina/physics-visualizer",
+    "base_branch": "main",
+    "working_branch": "docs/mvp-001-gate-001",
+    "source_of_truth": "product_decision",
+    "baseline_commit": "5f60c8eca7a7d6763dd5a22d96110dc3358d9c55",
+    "related_documents": [
+      "docs/tasks/MVP-001-GATE-001.md",
+      "docs/tasks/MVP-001-implementation-task-card.md",
+      "specs/tasks/MVP-001-problem-explorer.json",
+      "docs/product/PRD-v1.0.md",
+      "docs/architecture/explorer-architecture.md",
+      "docs/architecture/data-contracts.md",
+      "docs/architecture/legacy-reuse-matrix.md",
+      "docs/architecture/tech-selection-risk.md",
+      "docs/architecture/problem-solving-architecture.md",
+      "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 1,
+      "action": "完成 PRODUCT-RESET-001 文档独立审查并形成 findings、严重性和建议修改",
+      "files": [
+        "reports/mvp-001-gate-001/document-review.md"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "固定外部题库版本，清点候选真题与综合题，逐题核对官方来源和图像可用性",
+      "files": [
+        "datasets/mvp-001-gate-001/manifest.csv",
+        "reports/mvp-001-gate-001/dataset-audit.md"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "为至少 30 道有效独立图像题完成 ground truth 标注及关键字段复核，冻结 OCR benchmark",
+      "files": [
+        "datasets/mvp-001-gate-001/annotation-schema.json",
+        "datasets/mvp-001-gate-001/annotations/"
+      ]
+    },
+    {
+      "step": 4,
+      "action": "按冻结集执行 Provider 评测并输出字段准确率、题目全字段通过率、P0 错误、延迟和失败率",
+      "files": [
+        "datasets/mvp-001-gate-001/evaluation-protocol.md",
+        "reports/mvp-001-gate-001/recognition-baseline.md"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "完成首发能力产品决策、独立物理审查责任与 HTML 交付标准确认",
+      "files": [
+        "reports/mvp-001-gate-001/product-decisions.md",
+        "reports/mvp-001-gate-001/independent-physics-review.md"
+      ]
+    },
+    {
+      "step": 6,
+      "action": "修订 MVP-001 Markdown 与 JSON 规格的一致性，提交 Gate 关闭报告",
+      "files": [
+        "docs/tasks/MVP-001-implementation-task-card.md",
+        "specs/tasks/MVP-001-problem-explorer.json",
+        "reports/mvp-001-gate-001/gate-closure-report.md"
+      ]
+    }
+  ],
+  "constraints": [
+    "不修改 src/ 中既有物理引擎、Solver 与案例实现",
+    "不修改 tests/golden/ 中任何基线文件",
+    "外部题库作为只读候选来源；保留 MIT 声明与白毛驴爱科出处",
+    "对第三方原卷题目逐项记录官方出处与再分发授权核验状态",
+    "OCR 有效样本必须有独立题目图像、来源、人工 ground truth 和复核记录",
+    "纯文本样本只能进入 parsing benchmark，不计入 OCR benchmark",
+    "同题裁切/多页/不同分辨率不得重复计数",
+    "冻结验收集不得用于 Provider prompt 或规则调优",
+    "关键字段准确率达到 95% 且 P0 静默错误为 0 前，不得批准真实 OCR Provider 接入",
+    "未取得独立物理审查签核不得把能力设置为 production_ready",
+    "Gate 关闭不自动批准全部 MVP 功能，仍需项目负责人明确批准 MVP-001-01 与 MVP-001-02"
+  ],
+  "acceptance_criteria": [
+    "G1 六份 PRODUCT-RESET-001 核心文档均有独立审查记录，阻断问题为 0",
+    "G2 至少 30 道有效 OCR 图像题，题目去重、来源、版本、图像和许可信息完整",
+    "G3 每道有效题关键字段具备 ground truth，P0 字段完成独立复核或抽检",
+    "G4 OCR Provider 评测协议可复现，冻结集核心字段准确率达到 95%，P0 静默错误为 0",
+    "G5 首发能力及其固定参数适用域有产品负责人书面决策",
+    "G6 指定独立物理审查人并有审查清单和签核机制",
+    "G7 确认单文件 HTML 不超过 800 KB，并定义实际设备测试矩阵",
+    "MVP-001 Markdown 任务卡与 JSON 规格的第二能力选择和依赖关系一致",
+    "Gate 关闭报告引用全部证据，未解决事项均有负责人和状态",
+    "整个 Gate 不修改 Solver、引擎、工作台或 Golden"
+  ],
+  "verification": {
+    "commands": [
+      "npm run validate:task-specs",
+      "npm run typecheck",
+      "npm test",
+      "npm run build",
+      "git diff --check"
+    ],
+    "expected_results": [
+      "所有正式任务规格通过 schema validator",
+      "typecheck、test、build 均退出码为 0",
+      "Golden、Solver、工作台无本 Gate 产生的变更",
+      "Gate 报告中的数量、准确率与审查状态均可追溯，不以未执行的历史结果代替"
+    ],
+    "golden_policy": "unchanged",
+    "schema_validation": {
+      "schema": "specs/task.schema.json",
+      "validator": "scripts/validate-task-specs.mjs",
+      "examples": [
+        "specs/tasks/MVP-001-GATE-001.json"
+      ]
+    }
+  },
+  "approval": {
+    "required": true,
+    "reviewer": "项目负责人 + 独立产品/技术审查 + 独立物理审查责任人",
+    "status": "in_progress",
+    "notes": "本规格定义 Gate 工作范围；目前仅完成任务卡、标注 schema、manifest 示例、评测协议和数据源初审。G1–G7 未全部关闭，MVP-001-01/02 尚未获准启动。"
+  },
+  "status": "in_progress"
+}
