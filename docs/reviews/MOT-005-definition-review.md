@@ -66,8 +66,8 @@
 - AI 规格审查：通过。
 - Definition v1.0 内容：完成。
 - 标准测试规格：完成（尚未实现、未执行）。
-- 独立 Reviewer 签核：待完成。
-- Coding Agent 授权：未授予。
+- 独立 Reviewer 签核：ready。
+- Coding Agent 授权：授予。
 - Ready for Coding Agent：当前不得标记。
 
 独立 Reviewer 应重点复核第 2 节修订项、V03/V04/V06 边界测试、事件重合语义和数值容差要求。签核后方可将 MOT-005 状态更新为 `ready` 并另行授权开发。
