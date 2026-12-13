@@ -1,4 +1,4 @@
-import { EVENT_LABELS, sig } from "./notation.js";
+import { sig } from "./notation.js";
 import type { MotionPursuitFrame, MotionPursuitResult } from "./types.js";
 
 export interface MotionPursuitView {
@@ -46,7 +46,7 @@ function drawAxis(
   ctx.stroke();
 
   ctx.fillStyle = "#86909c";
-  ctx.font = "11px system-ui, sans-serif";
+  ctx.font = "16px system-ui, sans-serif";
   const ticks = 5;
   for (let i = 0; i <= ticks; i += 1) {
     const value = view.minX + ((view.maxX - view.minX) * i) / ticks;
@@ -55,7 +55,8 @@ function drawAxis(
     ctx.moveTo(x, view.axisY - 5);
     ctx.lineTo(x, view.axisY + 5);
     ctx.stroke();
-    ctx.fillText(`${sig(value, 3)} m`, x - 18, view.axisY + 22);
+    const label = `${sig(value, 3)} m`;
+    ctx.fillText(label, x - ctx.measureText(label).width / 2, view.axisY + 26);
   }
 }
 
@@ -67,15 +68,16 @@ function drawBody(
 ): void {
   const body = id === "A" ? frame.bodyA : frame.bodyB;
   const x = view.toScreenX(body.positionM);
-  const y = view.axisY - (id === "A" ? 54 : 22);
+  const y = view.axisY - (id === "A" ? 62 : 28);
   ctx.fillStyle = id === "A" ? "#3370ff" : "#ff8800";
-  ctx.fillRect(x - 9, y - 9, 18, 18);
+  ctx.fillRect(x - 11, y - 11, 22, 22);
   ctx.strokeStyle = id === "A" ? "#1d4ed8" : "#c96a00";
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(x - 9, y - 9, 18, 18);
+  ctx.strokeRect(x - 11, y - 11, 22, 22);
   ctx.fillStyle = "#1f2329";
-  ctx.font = "12px system-ui, sans-serif";
-  ctx.fillText(`物体${id}`, x - 18, y - 15);
+  ctx.font = "16px system-ui, sans-serif";
+  const label = `物体${id}`;
+  ctx.fillText(label, x - ctx.measureText(label).width / 2, y - 18);
 }
 
 function drawDistance(
@@ -85,7 +87,7 @@ function drawDistance(
 ): void {
   const xA = view.toScreenX(frame.bodyA.positionM);
   const xB = view.toScreenX(frame.bodyB.positionM);
-  const y = view.axisY + 48;
+  const y = view.axisY + 54;
   ctx.strokeStyle = frame.distanceM < 1e-9 ? "#00b42a" : "#f53f3f";
   ctx.fillStyle = ctx.strokeStyle;
   ctx.lineWidth = 2;
@@ -99,9 +101,9 @@ function drawDistance(
     ctx.lineTo(x, y + 6);
     ctx.stroke();
   }
-  ctx.font = "12px system-ui, sans-serif";
+  ctx.font = "16px system-ui, sans-serif";
   const label = `实际距离 d≈${sig(frame.distanceM)} m`;
-  ctx.fillText(label, (xA + xB) / 2 - ctx.measureText(label).width / 2, y + 20);
+  ctx.fillText(label, (xA + xB) / 2 - ctx.measureText(label).width / 2, y + 26);
 }
 
 export function drawMotionPursuitScene(
@@ -109,26 +111,10 @@ export function drawMotionPursuitScene(
   canvas: HTMLCanvasElement,
   view: MotionPursuitView,
   frame: MotionPursuitFrame,
-  currentEventTypes: string[] = [],
 ): void {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawAxis(ctx, canvas, view);
   drawBody(ctx, view, frame, "A");
   drawBody(ctx, view, frame, "B");
   drawDistance(ctx, view, frame);
-
-  ctx.font = "12px system-ui, sans-serif";
-  ctx.fillStyle = "#4e5969";
-  const relation = `有符号相对位置 r≈${sig(frame.relativePositionM)} m`;
-  ctx.fillText(relation, 20, 26);
-  const velocity = `相对速度 v_r≈${sig(frame.relativeVelocityMS)} m/s`;
-  ctx.fillText(velocity, 20, 46);
-
-  if (currentEventTypes.length > 0) {
-    const labels = currentEventTypes.map((type) =>
-      type in EVENT_LABELS ? EVENT_LABELS[type as keyof typeof EVENT_LABELS] : "事件",
-    );
-    ctx.fillStyle = "#f53f3f";
-    ctx.fillText(`当前事件：${labels.join("、")}`, 20, 66);
-  }
 }

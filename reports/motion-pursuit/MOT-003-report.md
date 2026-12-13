@@ -113,7 +113,7 @@ d  = |r|
 
 新增 3 组真实浏览器 E2E：
 
-- `tests/e2e/motionPursuitWorkbench.spec.mjs`：11/11 通过。覆盖预览标签、中文事件名、8 个精确输入、HUD 标准记号与 `r/d`、事件列表、首次相遇跳转、图表分层不重叠、播放推进与图表同步、无未忽略脚本错误。
+- `tests/e2e/motionPursuitWorkbench.spec.mjs`：12/12 通过。覆盖预览标签、中文事件名、8 个精确输入、HUD 标准记号与 `r/d`、左上 HUD 仅显示时间且无重复文本、事件列表、首次相遇跳转、图表分层不重叠、播放推进与图表同步、无未忽略脚本错误。
 - `tests/e2e/motionPursuitParameters.spec.mjs`：10/10 通过。覆盖滑块范围、参数重算、变化反馈、精确输入与滑块一致性、越界提示、非法输入不污染有效配置、派生量只读、非法时间区间回滚。
 - `tests/e2e/motionPursuitSynchronization.spec.mjs`：6/6 通过。覆盖参数变化后初始时刻同步、播放同步、时间轴定位同步、事件定位同步。
 
@@ -135,7 +135,7 @@ d  = |r|
 | `git diff --exit-code bd7eac2..HEAD -- src/friction/` | 0 | friction 源码无变化 |
 | `git diff --exit-code bd7eac2..HEAD -- src/slider-plank/` | 0 | slider-plank 源码无变化 |
 | `git diff --exit-code bd7eac2..HEAD -- package.json package-lock.json` | 0 | 依赖清单无变化 |
-| `MOTION_PURSUIT_E2E_SHOT_DIR=... node tests/e2e/motionPursuitWorkbench.spec.mjs` | 0 | 11/11 browser checks passed |
+| `MOTION_PURSUIT_E2E_SHOT_DIR=... node tests/e2e/motionPursuitWorkbench.spec.mjs` | 0 | 12/12 browser checks passed |
 | `MOTION_PURSUIT_E2E_SHOT_DIR=... node tests/e2e/motionPursuitParameters.spec.mjs` | 0 | 10/10 browser checks passed |
 | `MOTION_PURSUIT_E2E_SHOT_DIR=... node tests/e2e/motionPursuitSynchronization.spec.mjs` | 0 | 6/6 browser checks passed |
 
@@ -165,3 +165,19 @@ d  = |r|
 6. Golden、摩擦案例、滑块—滑板案例和依赖清单是否保持无回归。
 
 本报告绑定实现提交 `408ed642c489cc76aecec7554c7a9ff4068b41e7`；PR head 后续包含报告提交，以 GitHub PR 页面显示为准。
+
+## 12. 用户视觉反馈修订（2026-12-13）
+
+用户反馈：
+
+> 左上角 HUD 底下还是有文字，预期没有；中央动画区的字号跟 E 区一致，现在太小了，看不清；题目和 C 区域内容和 HUD 重合，可以不要。
+
+定位与修复：
+
+- 根因是 `renderer.ts` 在 Canvas 左上角 `(20,26/46/66)` 额外绘制了 `有符号相对位置 r`、`相对速度 v_r` 和 `当前事件`，正好位于左上 HUD 之下；同时 `casePage.ts` 的左上 HUD 又输出一行“当前事件”，与 C 区事件列表重复。
+- 删除 Canvas 中这组重复文本，并移除 `drawMotionPursuitScene()` 的 `currentEventTypes` 参数；左上 HUD 现在只显示 `t`，事件只在 C 区与解题说明中出现。
+- 中央动画区字号由 Canvas 内部 `11px / 12px` 提升到 `16px`，按当前显示缩放后与 E 区 `12px` 可读尺寸一致；物体方块由 `18px` 提升到 `22px`，标签和刻度均按文本宽度居中，避免错位。
+- HUD 字号由 `10px` 提升到 `12px`，背景透明度提高，保持四角低干扰且不遮挡中央区域。
+- 浏览器 E2E 增加“左上 HUD 仅显示时间，不重复题目、事件或相对量文本”检查，并将“相遇帧 HUD 与解题说明”调整为“事件列表与解题说明”。
+
+修订后复跑结果：`npm run typecheck` PASS、`npm test` **304/304**、`npm run build` PASS、主工作台 E2E **12/12**、参数编辑器 E2E **10/10**、同步 E2E **6/6**。截图 `MOT-003-workbench.png`、`MOT-003-parameters.png`、`MOT-003-synchronization.png` 已用最新结果覆盖。

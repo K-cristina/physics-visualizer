@@ -33,6 +33,7 @@ const state = () =>
   page.evaluate(() => ({
     clock: (document.querySelector("#globalClock")?.textContent ?? "").match(/[\d.+-]+/)?.[0] ?? "",
     hudText: document.querySelector("#motionHud")?.innerText ?? "",
+    topLeftHudText: document.querySelector("#motionHud .hud-corner--tl")?.innerText ?? "",
     eventsText: document.querySelector("#motionEvents")?.innerText ?? "",
     solutionText: document.querySelector("#motionSolutionPanel")?.innerText ?? "",
     derivedText: document.querySelector("#motionDerived")?.innerText ?? "",
@@ -72,13 +73,19 @@ check(
 );
 
 check("事件列表显示中文相遇与距离极小", initial.eventsText.includes("相遇") && initial.eventsText.includes("距离极小"), initial.eventsText);
+check(
+  "左上 HUD 仅显示时间，不重复题目、事件或相对量文本",
+  initial.topLeftHudText.length > 0 &&
+    !/当前事件|相对位置|相对速度|实际距离/.test(initial.topLeftHudText),
+  initial.topLeftHudText,
+);
 
 await page.locator("#seekMeeting").click();
 await page.waitForTimeout(120);
 const atMeeting = await state();
 const meetingClock = Number(atMeeting.clock);
 check("跳到首次相遇后时钟为 2.50 s", Math.abs(meetingClock - 2.5) < 1e-2, atMeeting.clock);
-check("相遇帧 HUD 与解题说明均显示当前事件", atMeeting.hudText.includes("相遇") && atMeeting.solutionText.includes("2.50"));
+check("相遇帧事件列表与解题说明均显示当前事件", atMeeting.eventsText.includes("相遇") && atMeeting.solutionText.includes("2.50"));
 
 await page.locator("#motionChartDisclosure").evaluate((el) => {
   if (!el.open) el.open = true;

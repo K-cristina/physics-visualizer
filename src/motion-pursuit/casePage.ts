@@ -65,13 +65,9 @@ function eventText(event: MotionPursuitEvent): string {
 
 function renderHud(vm: MotionPursuitTeachingViewModel): string {
   const state = vm.state;
-  const events = vm.currentEvents.length
-    ? vm.currentEvents.map((event) => EVENT_LABELS[event.type]).join("、")
-    : "无离散事件";
   return `
     <div class="hud-corner hud-corner--tl">
       <span>${q("mp-hud-time", SYMBOLS.time, READABLE_SYMBOLS.time, state.timeS, UNITS.second, "s")}</span>
-      <span>当前事件：${escapeHtml(events)}</span>
     </div>
     <div class="hud-corner hud-corner--tr">
       <span>${q("mp-hud-xa", SYMBOLS.positionA, READABLE_SYMBOLS.positionA, state.bodyA.positionM, UNITS.meter, "m")}</span>
@@ -202,13 +198,7 @@ export function mountMotionPursuitPage(root: ParentNode = document): MotionPursu
   function renderDynamic(): void {
     const snapshot = controller.snapshot();
     const vm = selectMotionPursuitViewModel(result, snapshot, feedback);
-    drawMotionPursuitScene(
-      ctx!,
-      canvas,
-      view,
-      vm.frame,
-      vm.currentEvents.map((event) => event.type),
-    );
+    drawMotionPursuitScene(ctx!, canvas, view, vm.frame);
     sceneHud.innerHTML = renderHud(vm);
     eventsHost.innerHTML = renderEvents(vm);
     derivedHost.innerHTML = renderDerived(vm);
