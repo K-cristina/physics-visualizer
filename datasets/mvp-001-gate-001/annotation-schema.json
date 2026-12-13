@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MVP-001-GATE-001 Physics Question Annotation",
+  "type": "object",
+  "required": [
+    "sampleId",
+    "source",
+    "exam",
+    "asset",
+    "groundTruthStatus",
+    "fields"
+  ],
+  "properties": {
+    "sampleId": {
+      "type": "string",
+      "pattern": "^ZJPHY-[0-9]{3}$"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "commit",
+        "path",
+        "license",
+        "attribution",
+        "officialSourceUrl",
+        "sourceVerified"
+      ],
+      "properties": {
+        "repository": {
+          "const": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "officialSourceUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "sourceVerified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "exam": {
+      "type": "object",
+      "required": [
+        "year",
+        "session",
+        "questionNumber",
+        "module",
+        "knowledgePoints"
+      ],
+      "properties": {
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "questionNumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "module": {
+          "type": "string"
+        },
+        "knowledgePoints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": [
+        "imageAvailable",
+        "imagePath",
+        "imageQuality",
+        "diagramPresent",
+        "inputKind"
+      ],
+      "properties": {
+        "imageAvailable": {
+          "type": "boolean"
+        },
+        "imagePath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imageQuality": {
+          "enum": [
+            "good",
+            "usable",
+            "poor",
+            "missing",
+            "unknown"
+          ]
+        },
+        "diagramPresent": {
+          "type": "boolean"
+        },
+        "inputKind": {
+          "enum": [
+            "source_image",
+            "scan_page",
+            "text_transcription",
+            "mixed",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "groundTruthStatus": {
+      "enum": [
+        "not_started",
+        "draft",
+        "reviewed",
+        "quarantined"
+      ]
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "secondReviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "fieldPath",
+          "fieldType",
+          "groundTruth",
+          "criticality",
+          "reviewStatus"
+        ],
+        "properties": {
+          "fieldPath": {
+            "type": "string"
+          },
+          "fieldType": {
+            "enum": [
+              "text",
+              "number",
+              "sign",
+              "unit",
+              "symbol",
+              "formula",
+              "option",
+              "axis",
+              "tick",
+              "legend",
+              "diagram_label",
+              "direction",
+              "target",
+              "subquestion_boundary"
+            ]
+          },
+          "groundTruth": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "object",
+              "array",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "region": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              }
+            }
+          },
+          "criticality": {
+            "enum": [
+              "P0",
+              "P1",
+              "P2"
+            ]
+          },
+          "reviewStatus": {
+            "enum": [
+              "pending",
+              "verified",
+              "disputed"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
