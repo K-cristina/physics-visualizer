@@ -9,7 +9,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --import tsx --test tests/*.test.ts",
     "validate:task-specs": "node scripts/validate-task-specs.mjs",
-    "validate:problem-solving-case": "node scripts/validate-problem-solving-case.mjs"
+    "validate:problem-solving-case": "node scripts/validate-problem-solving-case.mjs",
+    "baseline:parsing": "node --import tsx scripts/run-parsing-baseline.mjs",
+    "baseline:parsing:report": "node scripts/report-parsing-baseline.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
