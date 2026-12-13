@@ -96,6 +96,7 @@ Golden：`tests/golden/PHYS-001-baseline.json`，`schemaVersion=1`，3336 帧、
 | `src/model/` | 领域模型、注册表中的运动/力/约束/事件、模型主循环、兼容适配 | `types.ts`、`simulator.ts`、`adapters.ts`、`motions.ts`、`forces.ts`、`constraints.ts`、`events.ts`、`eventSystem.ts`、`index.ts` |
 | `src/physics/` | 公共仿真 API、共享类型、向量/RK4 数学工具 | `simulator.ts`、`types.ts`、`integrator.ts` |
 | `src/render/` | 静态绘制计划、帧插值、回放控制、动态图层、展示配置、页面装配 | `pageRenderer.ts`、`staticScene.ts`、`dynamicScene.ts`、`frameInterpolation.ts`、`playback.ts`、`renderConfig.ts` |
+| `src/explorer/` | PRODUCT-RESET-001 新增编排层：ProblemSpec / 能力注册表 / 教学模板 / ViewModel 契约，不含物理公式 | `contracts.ts`、`registry.ts`、`capabilities/`、`templates/` |
 | `src/main.ts` | 仅调用 `mountPage()` | `main.ts` |
 | `src/friction/` | PHYS-FRICTION-001 独立案例链路（解析求解/事件/帧/播放/教学 ViewModel/规范解题/曲线/公式与数值表达） | `casePage.ts`、`config.ts`、`solver.ts`、`events.ts`、`frames.ts`、`playback.ts`、`teachingViewModel.ts`、`solutionSteps.ts`、`solutionRenderer.ts`、`chartSeries.ts`、`chartRenderer.ts`、`mathRenderer.ts`、`exactValue.ts`、`numericFormatter.ts` |
 | `tests/` | A/B/C 验收测试与 E3–E8 重构等价性测试、golden 基线 | `milestone*.test.ts`、`frictionThreshold.test.ts`、`golden/` |
