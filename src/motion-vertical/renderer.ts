@@ -1,11 +1,9 @@
-import { sig } from "./notation.js";
 import type {
   MotionVerticalEvent,
   MotionVerticalResult,
   MotionVerticalState,
 } from "./types.js";
 
-const TICK_FONT_PX = 20;
 const LABEL_FONT_PX = 22;
 const BLOCK_SIZE_PX = 30;
 
@@ -81,18 +79,6 @@ function drawAxis(
   ctx.stroke();
   drawVerticalArrow(ctx, axisX, topPx + 42, topPx, "#86909c");
 
-  ctx.fillStyle = "#86909c";
-  ctx.font = `${TICK_FONT_PX}px system-ui, sans-serif`;
-  for (let index = 0; index <= 4; index += 1) {
-    const value = view.minHeightM + ((view.maxHeightM - view.minHeightM) * index) / 4;
-    const y = view.toScreenY(value);
-    ctx.beginPath();
-    ctx.moveTo(axisX - 6, y);
-    ctx.lineTo(axisX + 6, y);
-    ctx.stroke();
-    ctx.fillText(`${sig(value)} m`, 10, y + 7);
-  }
-
   ctx.strokeStyle = "#86909c";
   ctx.beginPath();
   ctx.moveTo(48, view.groundY);
@@ -100,7 +86,7 @@ function drawAxis(
   ctx.stroke();
   ctx.fillStyle = "#646a73";
   ctx.font = `${LABEL_FONT_PX}px system-ui, sans-serif`;
-  ctx.fillText("地面", 84, Math.min(canvas.height - 18, view.groundY + 30));
+  ctx.fillText("地面", 92, view.groundY - 12);
 
   ctx.fillStyle = "#1f2329";
   ctx.fillText("y 正方向 ↑", 92, topPx + 24);
@@ -177,8 +163,6 @@ export function drawMotionVerticalScene(
 
   ctx.fillStyle = "#1f2329";
   ctx.font = `${LABEL_FONT_PX}px system-ui, sans-serif`;
-  ctx.textAlign = "right";
-  ctx.fillText(`y≈${sig(state.heightM)} m`, objectX - 26, objectY + 7);
   ctx.textAlign = "left";
 
   if (state.direction !== 0) {
@@ -190,13 +174,6 @@ export function drawMotionVerticalScene(
     drawVerticalArrow(ctx, objectX, startY, endY, "#00b42a");
     ctx.fillStyle = "#00b42a";
     ctx.fillText("v", objectX + 14, (startY + endY) / 2 + 7);
-  } else {
-    ctx.fillStyle = "#874d00";
-    ctx.fillText(
-      "v=0",
-      objectX - 18,
-      Math.max(topPx + 6, objectY - half - 14),
-    );
   }
 
   const accelerationX = objectX + 86;
