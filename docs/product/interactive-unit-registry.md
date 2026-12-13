@@ -8,7 +8,7 @@
 | PHYS-001 | 斜面 → 圆弧 → 抛体 | MECH-01、MECH-02、MECH-06 | implemented（既有案例） | `src/`、`index.html` |
 | PHYS-FRICTION-001 | 静摩擦 → 临界 → 滑动 | MECH-02、MECH-03 | implemented（独立案例） | `src/friction/`、`friction.html` |
 | PHYS-SLIDER-PLANK-001 | 滑块—滑板首次共速 | MECH-02、MECH-03、MECH-05 | implemented（独立案例） | `src/slider-plank/`、`slider-plank.html` |
-| MOT-003 | 追及与相遇 | MECH-01 | ready | `docs/physics-units/MOT-003-pursuit-meeting.md` |
+| MOT-003 | 追及与相遇 | MECH-01 | in_progress | `docs/physics-units/MOT-003-pursuit-meeting.md`、`src/motion-pursuit/`、`motion-pursuit.html` |
 
 ## 状态定义
 
