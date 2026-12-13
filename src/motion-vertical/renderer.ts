@@ -137,33 +137,6 @@ function drawTopMarker(
   ctx.fillText("最高点", canvas.width * 0.62, Math.max(44, y - 10));
 }
 
-function drawReadoutPanel(
-  ctx: CanvasRenderingContext2D,
-  canvas: HTMLCanvasElement,
-  state: MotionVerticalState,
-): void {
-  const panelX = canvas.width * 0.7;
-  const panelY = canvas.height * 0.36;
-  const panelW = 220;
-  const panelH = 108;
-  ctx.fillStyle = "rgba(255,255,255,.94)";
-  ctx.strokeStyle = "#dfe2e6";
-  ctx.lineWidth = 1;
-  ctx.fillRect(panelX, panelY, panelW, panelH);
-  ctx.strokeRect(panelX, panelY, panelW, panelH);
-
-  ctx.textAlign = "left";
-  ctx.font = `${TICK_FONT_PX}px system-ui, sans-serif`;
-  ctx.fillStyle = "#646a73";
-  ctx.fillText("速度", panelX + 12, panelY + 24);
-  ctx.fillStyle = "#00b42a";
-  ctx.fillText(`v≈${sig(state.velocityMS)} m/s`, panelX + 12, panelY + 52);
-  ctx.fillStyle = "#646a73";
-  ctx.fillText("加速度", panelX + 12, panelY + 74);
-  ctx.fillStyle = "#ff8800";
-  ctx.fillText(`a=-g≈${sig(state.accelerationMS2)} m/s²`, panelX + 12, panelY + 98);
-}
-
 export function drawMotionVerticalScene(
   ctx: CanvasRenderingContext2D,
   canvas: HTMLCanvasElement,
@@ -232,6 +205,4 @@ export function drawMotionVerticalScene(
   drawVerticalArrow(ctx, accelerationX, accelerationStartY, accelerationEndY, "#ff8800");
   ctx.fillStyle = "#ff8800";
   ctx.fillText("a", accelerationX + 12, (accelerationStartY + accelerationEndY) / 2 + 7);
-
-  drawReadoutPanel(ctx, canvas, state);
 }
