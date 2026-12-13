@@ -1,0 +1,1174 @@
+{
+  "datasetId": "ZJ-GAOKAO-PHYSICS-CANDIDATE-001",
+  "datasetVersion": "0.1.0",
+  "generatedAt": "2026-12-13",
+  "sourceRepository": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+  "sourceCommit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+  "sourceFiles": [
+    {
+      "path": "physics_practice.md",
+      "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+      "extractedRecords": 27
+    },
+    {
+      "path": "comprehensive.html",
+      "blobSha": "4d61a99330ab6f3ff1307b73dea8c6c6fec13884",
+      "extractedRecords": 4
+    }
+  ],
+  "attribution": "白毛驴爱科",
+  "licenseDeclaredByRepository": "MIT",
+  "limitations": [
+    "Official paper citations are repository-provided and not independently verified.",
+    "No original official exam scan/image assets were found in the extracted question records.",
+    "All 31 records are parsing candidates only; none is an OCR benchmark sample or verified gold annotation.",
+    "The repository license statement does not by itself verify third-party exam-content redistribution rights."
+  ],
+  "counts": {
+    "practiceQuestions": 27,
+    "comprehensiveQuestions": 4,
+    "total": 31,
+    "parsingCandidates": 31,
+    "ocrEligible": 0,
+    "reviewed": 0
+  },
+  "records": [
+    {
+      "sampleId": "ZJPHY-001",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2024年6月·浙江选考 · 矢量与标量",
+        "year": 2024,
+        "session": "6月",
+        "questionNumber": null,
+        "module": "力学（Mechanics）",
+        "knowledgePoint": "1.运动的描述"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "下列物理量中，属于矢量的是（ ）  A.位移  B.时间  C.电流  D.热量",
+      "referenceAnswer": "A。位移是矢量；时间、热量为标量；电流虽有方向但为标量。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-002",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2018年11月·浙江选考 · v-t 图像·面积=位移",
+        "year": 2018,
+        "session": "11月",
+        "questionNumber": null,
+        "module": "力学（Mechanics）",
+        "knowledgePoint": "2.匀变速直线运动"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "一辆汽车沿平直道路行驶，其 v-t 图像如图所示。在 t=0 到 t=40 s 这段时间内，汽车的位移是（ ）  A.0  B.30 m  C.750 m  D.1200 m",
+      "referenceAnswer": "C。v-t 图线与时间轴围成的面积即位移：x=(10+40)/2×30=750 m（梯形面积）。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": true,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-003",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2023年6月·浙江选考 · 共点力平衡",
+        "year": 2023,
+        "session": "6月",
+        "questionNumber": null,
+        "module": "力学（Mechanics）",
+        "knowledgePoint": "3.相互作用与力"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "水平面上固定两排平行半圆柱体，重为 G 的光滑圆柱体静置其上，a、b 为相切点，半径 Ob 与重力夹角 37°。已知 sin37°=0.6、cos37°=0.8，则两支持力 Fa、Fb 大小为（ ）",
+      "referenceAnswer": "由对称与平衡：Fa=Fb=G/(2cos37°)=5G/8。选 D。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-004",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2024年6月·浙江选考 · 牛顿第三定律·相互作用",
+        "year": 2024,
+        "session": "6月",
+        "questionNumber": null,
+        "module": "力学（Mechanics）",
+        "knowledgePoint": "4.牛顿运动定律"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "小猫蹬地跃起腾空追蝶。下列说法正确的是（ ）  A.飞行蝴蝶只受重力  B.蝴蝶转弯合力沿运动方向  C.小猫在空中受重力和弹力  D.小猫蹬地时弹力大于所受重力",
+      "referenceAnswer": "D。蹬地加速向上，地面弹力>重力；离地后无弹力。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-005",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2017年11月·浙江选考 · 圆周运动临界·向心力来源",
+        "year": 2017,
+        "session": "11月",
+        "questionNumber": null,
+        "module": "力学（Mechanics）",
+        "knowledgePoint": "5.曲线运动（平抛·圆周）"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "照片中汽车在水平路面上做匀速圆周运动，已知双向四车道总宽约15m，内车道边缘间最远距离为150m。假设汽车受到的最大静摩擦力等于车重的0.7倍，则（ ）  A.所受合力可能为零  B.只受重力和地面支持力作用  C.最大速度不能超过25m/s  D.所需向心力由重力和支持力的合力提供",
+      "referenceAnswer": "C。圆心在车道中线，半径 R=0.5×150+15=90m；由 0.7mg=mv²/R 得 v=√(0.7gR)≈25m/s。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-006",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2023年·浙江选考 · 参考系（航天情境）",
+        "year": 2023,
+        "session": "unspecified",
+        "questionNumber": null,
+        "module": "力学（Mechanics）",
+        "knowledgePoint": "6.万有引力与航天"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "“神舟十五号”飞船与“天和”核心舱成功对接后在轨运行。下列说法正确的是（ ）  A.选地球为参考系“天和”静止  B.选地球为参考系“神舟十五号”静止  C.选“天和”为参考系“神舟十五号”静止  D.选“神舟十五号”为参考系“天和”运动",
+      "referenceAnswer": "C。对接后两者相对静止，以任一为参考系另一均静止。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-007",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2023年6月·浙江选考（力学计算节选） · 机械能守恒·圆周最低点",
+        "year": 2023,
+        "session": "6月",
+        "questionNumber": null,
+        "module": "力学（Mechanics）",
+        "knowledgePoint": "7.机械能守恒定律"
+      },
+      "questionType": "unclassified",
+      "questionText": "质量为3m的滑块a以初速度v₀从D处进入半径为R的竖直圆弧管道DEF，不计摩擦。求：(1)到达管道最低点F时速度大小vF；(2)在F点所受支持力FN。",
+      "referenceAnswer": "(1)机械能守恒：½·3m·v₀²+3mg·2R=½·3m·vF² → vF=√(v₀²+4gR)；(2)F_N−3mg=3m·vF²/R → F_N=3mg(1+(v₀²+4gR)/R)。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-008",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2024年1月·浙江选考（压轴节选） · 动量定理·冲量",
+        "year": 2024,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "力学（Mechanics）",
+        "knowledgePoint": "8.动量守恒定律"
+      },
+      "questionType": "unclassified",
+      "questionText": "弹簧平台振动模型中，已知 t1、t2 时刻弹簧弹性势能均等于动能，由动量与动能关系及动量定理求弹簧弹力冲量大小。",
+      "referenceAnswer": "由 Ek=p²/2m 得动量 p=√(2mEk)；弹力冲量 I=Δp（取两时刻动量差）。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-009",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2023年1月·浙江选考 · 电场线·等势面·电势",
+        "year": 2023,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "电磁学（Electromagnetism）",
+        "knowledgePoint": "1.静电场"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "如图所示是某一带电导体周围的电场线与等势面，A、C是同一等势面上的两点，B是另一等势面上的一点。下列说法正确的是（ ）  A.导体内部场强左端大于右端  B.A、C两点电势均低于B点  C.B点电场强度大于A点  D.正电荷从A沿虚线移到B电场力做正功、电势能减小",
+      "referenceAnswer": "CD。等势面上电势相等且沿电场线降低→A、C等势且高于B（B错）；电场线密处场强大→B处比A处密（C对）；正电荷从高电势A移到低电势B，电场力做正功、电势能减小（D对）。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": true,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-010",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2022年6月·浙江选考 · 电阻测量·电阻率·R-x 图像",
+        "year": 2022,
+        "session": "6月",
+        "questionNumber": null,
+        "module": "电磁学（Electromagnetism）",
+        "knowledgePoint": "2.恒定电流"
+      },
+      "questionType": "unclassified",
+      "questionText": "小明用图1电路“探究导体电阻与其影响因素的定量关系”：多次改变合金丝甲接入电路的长度，调节滑动变阻器使电流表读数达同一相同值，记录电压表示数 U，作 R–x 图像得图线 a。(1)实验用（选填“0~20”或“0~200”）Ω 滑动变阻器；(2)某次 3V 量程电压表指针位置如图，读数 U=__V；(3)已知合金丝甲横截面积 7.0×10⁻⁸ m²，则其电阻率 ρ=__Ω·m（保留2位有效数字）；(4)图线 b 为另一根等长同材合金丝乙与甲并联后同法所得，则甲横截面积__（大于/等于/小于）乙。",
+      "referenceAnswer": "(1)0~20Ω（阻值过大会使电压表读数变化不明显）；(2)约 1.32V（1.31~1.34）；(3)由图线斜率 R/x=ρ/S 得 ρ≈1.1×10⁻⁶ Ω·m；(4)小于（并联总阻更小→同等电流下 U 更小→图线更平缓→乙电阻更小→横截面积更大）。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": true,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-011",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2024年6月·浙江选考 · 洛伦兹力·冲量",
+        "year": 2024,
+        "session": "6月",
+        "questionNumber": null,
+        "module": "电磁学（Electromagnetism）",
+        "knowledgePoint": "3.磁场"
+      },
+      "questionType": "unclassified",
+      "questionText": "带电小球套在固定光滑绝缘斜杆上，处于垂直杆面的匀强磁场中，以 v0 上滑至最高点。判断合力冲量、重力冲量、洛伦兹力冲量及弹力冲量是否为零。",
+      "referenceAnswer": "洛伦兹力 F=qvB 随时间线性变化，冲量 I=∫Fdt=½qB·v0·t；若 v0=0 时洛力=mg 分量则弹力冲量为零。选 CD。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-012",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2024年1月·浙江选考（压轴） · 电磁感应综合",
+        "year": 2024,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "电磁学（Electromagnetism）",
+        "knowledgePoint": "4.电磁感应"
+      },
+      "questionType": "unclassified",
+      "questionText": "弹簧平台上固定三个线圈，磁场随时间变化使线圈产生感应电流。求：(1)平台静止时弹簧伸长量；(2)t1 时每个线圈安培力大小；(3)t1~t2 内每个线圈焦耳热 Q；(4)该时段弹簧弹力冲量。",
+      "referenceAnswer": "(1)平衡+胡克定律；(2)E=nΔΦ/Δt→I→F=BIL；(3)能量守恒减小的机械能转为焦耳热；(4)由动量定理 I弹=Δp。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-013",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2024年1月·浙江选考 · 变压器·升压·匝数比",
+        "year": 2024,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "电磁学（Electromagnetism）",
+        "knowledgePoint": "5.交变电流"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "燃气灶点火装置原理图：直流电经转换器输出交流电，经原、副线圈匝数分别为 n₁、n₂ 的变压器升压至峰值大于某值即引发电火花。下列正确的是（ ）  A.n₂<n₁  B.n₂>n₁  C.电压表测原线圈示数为峰值  D.副线圈输出交流电压的频率是 2f",
+      "referenceAnswer": "B。点火需升压→n₂>n₁（A错）；电压表测有效值（C错）；变压器不改变频率，副线圈频率=f（D错）。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-014",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2026年1月·浙江选考 · 电磁波谱·单位",
+        "year": 2026,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "电磁学（Electromagnetism）",
+        "knowledgePoint": "6.电磁波"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "第六代移动通信(6G)部分使用太赫兹(THz)波段。单位 THz 对应的物理量是（ ）  A.能量  B.功率  C.频率  D.波长",
+      "referenceAnswer": "C。Hz（赫兹）是频率单位，THz 为其倍数单位。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-015",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2026年1月·浙江选考（实验） · 油膜法·分子直径估算",
+        "year": 2026,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "热学（Thermal）",
+        "knowledgePoint": "1.分子动理论"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "在'油膜法估测油酸分子的大小'实验中：(1)以下说法正确的是（ ）  A.图示油膜形状由于撒粉太少  B.按图示油膜面积计算，测得油酸分子直径偏大  C.油酸酒精溶液放置长时间后使用，测得油酸分子直径偏大  (2)测得一滴油酸酒精溶液所含纯油酸体积为 V，数出轮廓整格 n 个、多于半格 m 个，每格面积 S，则分子直径 d=___。",
+      "referenceAnswer": "(1)C（久置后酒精挥发，同体积溶液含纯油酸偏多→测得直径偏大）；(2)d=V/[(n+m)S]。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-016",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2023年1月·浙江选考 · 气体实验定律",
+        "year": 2023,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "热学（Thermal）",
+        "knowledgePoint": "2.气体实验定律"
+      },
+      "questionType": "unclassified",
+      "questionText": "圆柱形容器内用活塞密封一定质量理想气体，A→B 活塞缓慢上升（压强不变），B→C 体积不变被加热至触动报警器。已知 TA、ΔU。求：(1)B 的温度；(2)C 的压强；(3)A→C 吸热量 Q。",
+      "referenceAnswer": "(1)等压 V∝T→TB=TA·VB/VA；(2)等容 p∝T→pc=pA·TC/TA；(3)Q=ΔU+W，W=pΔV。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-017",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2023年1月·浙江选考（同上题第3问） · 热力学第一定律",
+        "year": 2023,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "热学（Thermal）",
+        "knowledgePoint": "3.热力学定律"
+      },
+      "questionType": "unclassified",
+      "questionText": "上题中气体从状态 A 到 C 内能增加 ΔU，求从外界吸收的热量 Q。",
+      "referenceAnswer": "由 ΔU=Q-W（W 为气体对外做功=pΔV），得 Q=ΔU+W。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-018",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2024年6月·浙江选考 · 全反射",
+        "year": 2024,
+        "session": "6月",
+        "questionNumber": null,
+        "module": "光学（Optics）",
+        "knowledgePoint": "1.几何光学"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "水流导光实验：出水口受激光照射，下方桶中水被照亮。下列说法正确的是（ ）  A.激光在水、空气中速度相同  B.激光在水流中有全反射现象  C.水在空中做匀速率曲线运动  D.水在水平方向做匀加速运动",
+      "referenceAnswer": "B。水流中光多次全反射使桶中水被照亮；水在空中做平抛（匀变速）。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-019",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2021年6月·浙江选考 · 双缝干涉·条纹间距调控",
+        "year": 2021,
+        "session": "6月",
+        "questionNumber": null,
+        "module": "光学（Optics）",
+        "knowledgePoint": "2.物理光学"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "'用双缝干涉测量光的波长'实验：①观察到较模糊的干涉条纹，要使条纹变得清晰，值得尝试的是（ ）  A.旋转测量头  B.增大单缝与双缝间的距离  C.调节拨杆使单缝与双缝平行  ②要增大观察到的条纹间距，正确的做法是（ ）  A.减小单缝与光源间的距离  B.减小单缝与双缝间的距离  C.增大透镜与单缝间的距离  D.增大双缝与测量头间的距离",
+      "referenceAnswer": "①C（单缝与双缝不平行则无清晰干涉条纹，调拨杆使二者平行）；②D（Δx=Lλ/d，增大双缝到屏的距离 L 可增大间距）。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-020",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2023年1月·浙江选考 · 能级跃迁·干涉·光电效应综合",
+        "year": 2023,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "原子物理与近代物理（Atomic & Modern）",
+        "knowledgePoint": "1.原子结构（玻尔模型）"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "氢原子从能级6跃迁到能级2产生可见光Ⅰ，从能级3跃迁到能级2产生可见光Ⅱ。用同一双缝干涉装置研究两种光得到干涉条纹，两种光分别照射光电管都能产生光电效应。下列说法正确的是（ ）  A.图1中的 Hα 对应的是Ⅰ  B.图2中的干涉条纹对应的是Ⅱ  C.Ⅰ的光子动量大于Ⅱ的光子动量  D.P向a移动，电流表示数为零时Ⅰ对应的电压表示数比Ⅱ的大",
+      "referenceAnswer": "CD。6→2能级差大于3→2→Ⅰ能量更高、频率更高、波长短、光子动量 p=h/λ 更大（C对）；频率越大遏止电压越大（D对）；Ⅱ(3→2)能量小、波长长、条纹更宽，故图2宽条纹对应Ⅱ（B错）；偏红光能量低对应Ⅱ（A错）。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": true,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-021",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2024年6月·浙江选考 · 核反应方程",
+        "year": 2024,
+        "session": "6月",
+        "questionNumber": null,
+        "module": "原子物理与近代物理（Atomic & Modern）",
+        "knowledgePoint": "2.原子核"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "发现中子的核反应：⁴₂He+⁹₄Be→X+¹₀n；“玉兔二号”核电池中²³⁸₉₄Pu→²³⁴₉₂U+Y。正确的是（ ）  A.X 为 ¹²₆C  B.Y 为 ³₂He  C.中子质量数为零  D.钚238衰变吸收能量",
+      "referenceAnswer": "A。质量数、电荷数守恒得 X=¹²₆C、Y=⁴₂He；衰变释放能量。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-022",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2026年1月·浙江选考（压轴节选） · 德布罗意波·光电效应",
+        "year": 2026,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "原子物理与近代物理（Atomic & Modern）",
+        "knowledgePoint": "3.波粒二象性"
+      },
+      "questionType": "unclassified",
+      "questionText": "用动能 Ek 的电子束轰击样品激发俄歇过程。求：(1)入射电子的德布罗意波长 λ；(2)射出的 X 光子波长（已知能级差 ΔΕ）。",
+      "referenceAnswer": "(1)λ=h/p，p=√(2mEk)；(2)λ光=hc/ΔE。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-023",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2024年·浙江选考 · 相对论·光速不变原理",
+        "year": 2024,
+        "session": "unspecified",
+        "questionNumber": null,
+        "module": "原子物理与近代物理（Atomic & Modern）",
+        "knowledgePoint": "4.相对论简介"
+      },
+      "questionType": "multiple_choice",
+      "questionText": "下列说法正确的是（ ）  A.中子整体呈电中性但内部有复杂结构  B.真空中的光速在不同的惯性参考系中大小都相同  C.增加接收电路的线圈匝数，可接收更高频率的电台信号  D.分子间作用力从斥力变为引力的过程中，分子势能先增加后减少",
+      "referenceAnswer": "AB。光速不变原理：真空中光速在所有惯性系相同（B对）；中子由夸克组成、内部有结构（A对）；增加线圈匝数减小固有频率→接收更低频（C错）；r<r₀时斥力、r>r₀时引力，从斥变引过程分子势能先减后增（D错）。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-024",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2024年1月·浙江选考 · 探究加速度与力、质量",
+        "year": 2024,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "实验探究（Experiments）",
+        "knowledgePoint": "1.力学实验"
+      },
+      "questionType": "unclassified",
+      "questionText": "“探究加速度与力、质量的关系”实验：(1)研究方法___（控制变量法）；(2)正确操作___（先通电后放车、细绳平行）；(3)小车质量___（远大于）槽码质量时拉力≈槽码重力，该误差为___（系统误差）；(4)由纸带写 v₅、a 表达式。",
+      "referenceAnswer": "(1)B 控制变量；(2)B；(3)远大于、系统误差、C(力传感器)；(4)v₅=(x₆−x₄)/2T，a=(x₄+x₅+x₆−x₁−x₂−x₃)/(9T²)。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-025",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2023年1月·浙江选考 · 伏安法·电表改装",
+        "year": 2023,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "实验探究（Experiments）",
+        "knowledgePoint": "2.电学实验"
+      },
+      "questionType": "unclassified",
+      "questionText": "测金属丝电阻：分压式接法，导线 a 接___（0.6A）接线柱，b 接___（外接）；滑片置___（左）端保护；由 U-I 图求 R；将表头 G 改装为大量程电流表需并联电阻 R=___。",
+      "referenceAnswer": "a→0.6A；b→0.6A（外接）；左；R=IgRg/(I−Ig)。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-026",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2021年1月·浙江选考（实验） · 测玻璃折射率·插针法",
+        "year": 2021,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "实验探究（Experiments）",
+        "knowledgePoint": "3.热学·光学实验"
+      },
+      "questionType": "unclassified",
+      "questionText": "小明做'测定玻璃的折射率'实验，发现只有3枚大头针A、B、C插在图示位置，并据此测出了玻璃折射率。请画出光路图，标出入射角 i 和折射角 r，并写出折射率 n 的计算式。",
+      "referenceAnswer": "连接OC得折射光线、AB延长线得入射光线；i 为入射光线与法线夹角，r 为OC与法线夹角；由折射定律 n=sin i/sin r。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-027",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "physics_practice.md",
+        "blobSha": "0b6cbf42f663ae1c4be1884fd6ef880f9c630678",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/physics_practice.md"
+      },
+      "exam": {
+        "sourceCitation": "2026年1月·浙江选考（节选） · 实验方案设计",
+        "year": 2026,
+        "session": "1月",
+        "questionNumber": null,
+        "module": "实验探究（Experiments）",
+        "knowledgePoint": "4.探究性 / 设计性实验"
+      },
+      "questionType": "unclassified",
+      "questionText": "测量俄歇电子动能：甲用'电子在磁场中偏转'测（由 y 坐标求 R→动能）；乙设计'用电子在电场中运动'的方案，列出需测物理量并给出动能表达式。",
+      "referenceAnswer": "甲：qvB=mv²/R→Ek=½mv²=q²B²R²/2m；乙：测偏转位移 y、板长 L、电压 U，由类平抛得 Ek=qU·L²/(4y·d) 等（依装置而定）。",
+      "asset": {
+        "inputKind": "transcribed_markdown",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": false,
+        "inlineDiagramAvailable": false
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Extracted verbatim from the pinned repository file. Candidate text data only; not OCR ground truth and not independently checked against the official exam paper."
+    },
+    {
+      "sampleId": "ZJPHY-C01",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "comprehensive.html",
+        "blobSha": "4d61a99330ab6f3ff1307b73dea8c6c6fec13884",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/comprehensive.html"
+      },
+      "exam": {
+        "sourceCitation": "2024年1月·浙江选考·第21题",
+        "year": 2024,
+        "session": "1月",
+        "questionNumber": "21",
+        "module": "力+电+磁综合",
+        "knowledgePoint": [
+          "电磁感应（法拉第定律·安培力）",
+          "动量定理",
+          "能量守恒",
+          "胡克定律"
+        ]
+      },
+      "questionType": "comprehensive_multi_part",
+      "questionText": "如图，扫描隧道显微镜减振装置由绝缘减振平台和磁阻尼减振器组成。平台通过三根关于 O′O″ 轴对称的相同轻杆悬挂在轻弹簧的下端 O，弹簧上端固定悬挂在 O′ 点；三个相同的、关于 O′O″ 轴对称的减振器位于平台下方。每个减振器由通过绝缘轻杆固定在平台下表面的线圈和固定在桌面上能产生辐向磁场的铁磁体组成，辐向磁场分布关于线圈中心竖直轴对称，线圈所在处磁感应强度大小均为 B。处于静止状态的平台受到外界微小扰动，线圈在磁场中做竖直方向的阻尼运动。已知 t=0 时速度为 v₀（方向向下），t₁、t₂ 时刻的振幅分别为 A₁、A₂。平台和三个线圈的总质量为 m，弹簧的劲度系数为 k，每个线圈半径为 r、电阻为 R。弹簧弹性势能 E_p=½kΔx²。不计空气阻力，求：(1) 平台静止时弹簧的伸长量 Δx₀；(2) t=0 时，每个线圈所受到安培力 F 的大小；(3) 在 0~t₁ 时间内，每个线圈产生的焦耳热 Q；(4) 在 t₁~t₂ 时间内，弹簧弹力冲量 I_弹 的大小。",
+      "referenceAnswer": "(1) Δx₀=mg/k。(2) F=B²(2πr)²v₀/R。(3) 每线圈 Q=⅙mv₀²−⅙kA₁²。(4) 取向上为正，I_弹+I_安−mg(t₂−t₁)=0，I_弹 大小=mg(t₂−t₁)−I_安（I_安=2×2πrB·Δq，Δq 由电量关系求得）。",
+      "asset": {
+        "inputKind": "transcription_with_author_drawn_svg",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": true,
+        "inlineDiagramAvailable": true
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Contains author-drawn inline SVG diagrams, not original official exam scans. Candidate text/structure data only."
+    },
+    {
+      "sampleId": "ZJPHY-C02",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "comprehensive.html",
+        "blobSha": "4d61a99330ab6f3ff1307b73dea8c6c6fec13884",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/comprehensive.html"
+      },
+      "exam": {
+        "sourceCitation": "2023年6月·浙江选考·第18题",
+        "year": 2023,
+        "session": "6月",
+        "questionNumber": "18",
+        "module": "力学多过程综合",
+        "knowledgePoint": [
+          "圆周运动向心力",
+          "机械能守恒/动能定理",
+          "动量守恒",
+          "能量守恒",
+          "弹簧模型"
+        ]
+      },
+      "questionType": "comprehensive_multi_part",
+      "questionText": "为了探究物体间碰撞特性，设计了如图所示的实验装置。水平直轨道 AB、CD 和水平传送带平滑无缝连接，两半径均为 R=0.4m 的四分之一圆周组成的竖直细圆弧管道 DEF 与轨道 CD 和足够长的水平直轨道 FG 平滑相切连接。质量为 3m 的滑块 b 与质量为 2m 的滑块 c 用劲度系数 k=100N/m 的轻质弹簧连接，静置于轨道 FG 上。现有质量 m=0.12kg 的滑块 a 以初速度 v₀=2√21 m/s 从 D 处进入，经 DEF 管道后，与 FG 上的滑块 b 碰撞（时间极短）。已知传送带长 L=0.8m，以 v=2m/s 的速率顺时针转动，滑块 a 与传送带间的动摩擦因数 μ=0.5，其它摩擦和阻力均不计，各滑块均可视为质点，弹簧的弹性势能 E_p=½kx²（x 为形变量）。(1) 求滑块 a 到达圆弧管道 DEF 最低点 F 时速度大小 v_F 和所受支持力大小 F_N；(2) 若滑块 a 碰后返回到 B 点时速度 v_B=1m/s，求滑块 a、b 碰撞过程中损失的机械能 ΔE；(3) 若滑块 a 碰到滑块 b 立即被粘住，求碰撞后弹簧最大长度与最小长度之差 Δx。",
+      "referenceAnswer": "(1) v_F=10m/s，F_N=31.2N。(2) ΔE=0（弹性碰撞）。(3) Δx=0.2m。",
+      "asset": {
+        "inputKind": "transcription_with_author_drawn_svg",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": true,
+        "inlineDiagramAvailable": true
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Contains author-drawn inline SVG diagrams, not original official exam scans. Candidate text/structure data only."
+    },
+    {
+      "sampleId": "ZJPHY-C03",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "comprehensive.html",
+        "blobSha": "4d61a99330ab6f3ff1307b73dea8c6c6fec13884",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/comprehensive.html"
+      },
+      "exam": {
+        "sourceCitation": "2024年1月·浙江选考·第19题",
+        "year": 2024,
+        "session": "1月",
+        "questionNumber": "19",
+        "module": "力+热综合",
+        "knowledgePoint": [
+          "理想气体状态方程/实验定律",
+          "热力学第一定律",
+          "力平衡（活塞）",
+          "可逆性"
+        ]
+      },
+      "questionType": "comprehensive_multi_part",
+      "questionText": "如图，一个固定在水平面上的绝热容器被隔板 A 分成体积均为 V₁=750cm³ 的左右两部分。面积为 S=100cm² 的绝热活塞 B 被锁定，隔板 A 的左侧为真空，右侧中一定质量的理想气体处于温度 T₁=300K、压强 p₁=2.04×10⁵Pa 的状态 1。抽取隔板 A，右侧中的气体就会扩散到左侧中，最终达到状态 2。然后解锁活塞 B，同时施加水平恒力 F，仍使其保持静止，当电阻丝 C 加热时，活塞 B 能缓慢滑动（无摩擦），使气体达到温度 T₃=350K 的状态 3，气体内能增加 ΔU=63.8J。已知大气压强 p₀=1.01×10⁵Pa，隔板厚度不计。(1) 气体从状态 1 到状态 2 是___（选填可逆或不可逆）过程，分子平均动能___（选填增大、减小或不变）；(2) 求水平恒力 F 的大小；(3) 求电阻丝 C 放出的热量 Q。",
+      "referenceAnswer": "(1) 不可逆；不变。(2) F=10N。(3) Q=89.3J（气体吸收，电阻丝放出热量 89.3J）。",
+      "asset": {
+        "inputKind": "transcription_with_author_drawn_svg",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": true,
+        "inlineDiagramAvailable": true
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Contains author-drawn inline SVG diagrams, not original official exam scans. Candidate text/structure data only."
+    },
+    {
+      "sampleId": "ZJPHY-C04",
+      "track": "parsing_candidate",
+      "source": {
+        "repository": "baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph",
+        "commit": "58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39",
+        "path": "comprehensive.html",
+        "blobSha": "4d61a99330ab6f3ff1307b73dea8c6c6fec13884",
+        "attribution": "白毛驴爱科",
+        "licenseDeclaredByRepository": "MIT",
+        "rightsNote": "Repository license declaration does not independently establish rights to redistribute third-party exam scans.",
+        "sourceUrl": "https://github.com/baimaolv-cloud/zhejiang-gaokao-physics-knowledge-graph/blob/58f54c3ced6b70b23ce2056b2d3400ec2a6d8a39/comprehensive.html"
+      },
+      "exam": {
+        "sourceCitation": "2021年6月·浙江选考·实验题",
+        "year": 2021,
+        "session": "6月",
+        "questionNumber": null,
+        "module": "实验设计综合",
+        "knowledgePoint": [
+          "伏安法测电阻（内接/外接）",
+          "误差分析（大内小外）",
+          "等效替代法测电阻",
+          "电路设计"
+        ]
+      },
+      "questionType": "comprehensive_multi_part",
+      "questionText": "小李在实验室测量一电阻 R_x 的阻值。(1) 因电表内阻未知，用如图 1 所示电路来判定电流表该内接还是外接。正确连线后，合上开关 S，将滑动变阻器滑片 P 移至合适位置。单刀双掷开关 K 掷到 1，电压表读数为 U₁，电流表读数如图 2 所示为 I₁；将 K 掷到 2，电压表和电流表读数分别为 U₂、I₂。由此可知应采用电流表___（填内或外）接法。(2) 完成上述实验后，小李进一步尝试用其它方法：① 器材连线如图 3，请在虚线框中画出对应电路图；先将单刀双掷开关掷到左边，记录电流表读数，再将开关掷到右边，调节电阻箱阻值使电流表读数与前一次尽量相同，电阻箱示数如图 3。则待测电阻 R_x=___；此方法___（填有或无）明显实验误差，其理由是___。(3) 请根据题中给定电路且滑片 P 位置保持不变，给出另一种测量电阻的简要方案。注：具体电表读数需结合原卷图示；本题为真实浙江选考实验题，以方法设计为核心。",
+      "referenceAnswer": "(1) 由电压表/电流表读数变化相对大小判定：电压变化更大→外接；电流变化更大→内接。(2) R_x=电阻箱示数；无（或极小）明显误差，因等效替代抵消系统误差。(3) 示例：伏阻法（R_x 与电阻箱串联，电压表测两端电压，由分压比求 R_x）。",
+      "asset": {
+        "inputKind": "transcription_with_author_drawn_svg",
+        "originalExamImageAvailable": false,
+        "diagramReferenced": true,
+        "inlineDiagramAvailable": true
+      },
+      "provenanceStatus": "repository_recorded_official_paper_unverified",
+      "reviewStatus": "not_reviewed",
+      "ocrEligible": false,
+      "parsingEligible": true,
+      "notes": "Contains author-drawn inline SVG diagrams, not original official exam scans. Candidate text/structure data only."
+    }
+  ]
+}
